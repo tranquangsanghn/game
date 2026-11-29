@@ -337,6 +337,15 @@ export function datLaiMeCung(rnd: () => number = Math.random): void {
 export const trongMeCung = (x: number, y: number, le = 0) => x >= MC.x0 - le && x <= MC.x1 + le && y >= MC.y0 - le && y <= MC.y1 + le;
 /** Điểm nằm trên đường hầm (phần nối từ đảo 1 tới mê cung, nới `le`) */
 export const trongHam = (x: number, y: number, le = 0) => x >= MC_HAM.x0 - le && x <= MC_HAM.x1 + le && Math.abs(y - MC_HAM.y) <= MC_HAM.r + le;
+let hamBoCache: number | null = null;
+/** x nơi đường hầm ra khỏi đảo 1 (bờ thật: dò doSau ngay ngoài hai mép hầm từ cửa hầm về phía tây); cần lưới `chuanBiSaMac()` đã tính */
+export function hamBo(): number {
+  if (hamBoCache !== null) return hamBoCache;
+  const H = MC_HAM, dy = H.r + 120;
+  let x = H.x1;
+  while (x > MC.x1 && (doSau(x, H.y - dy) > 0 || doSau(x, H.y + dy) > 0)) x -= 20;
+  return (hamBoCache = x);
+}
 /** Ô (cột i, hàng j) chứa điểm (x, y); ngoài lưới thì trả chỉ số ngoài khoảng */
 export const oCua = (x: number, y: number) => ({ i: Math.floor((x - MC.x0) / MC_O), j: Math.floor((y - MC.y0) / MC_O) });
 export const tamO = (i: number, j: number) => ({ x: MC.x0 + (i + 0.5) * MC_O, y: MC.y0 + (j + 0.5) * MC_O });

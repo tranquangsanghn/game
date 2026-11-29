@@ -10,7 +10,7 @@ import type { NhanVatSprite } from './nhan-vat-sprite';
 import { MABU } from './nhan-vat-du-lieu';
 import { SP_FRIEZA, SP_FRIEZA_VANG, FZ_TEN, FZ_TEN_VANG, FZ_TO, FZ_VANG_TO, FZ_VANG_AURA, FZ_VANG_T, FZ_KHUNG, FZ_CHET_T, FZ_DANH_T, FZ_CHUONG_NAP, fzKhung, fzVang, fzKhungVang, fzHpMax, fzGap } from './frieza';
 import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG } from './ginyu';
-import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, mcO, tamO } from './ban-do';
+import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, hamBo, mcO, tamO } from './ban-do';
 import { O_RA_MC, bayBom, BOM_NO_T, BOM_TAM_MAX, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
 import { DAO, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG } from './ban-do';
 import { RONG } from './dua-rong';
@@ -1879,6 +1879,29 @@ export class VeCanvas {
         ctx.fill();
         ctx.fillStyle = '#5a3a1e';
         ctx.fillRect(x - 8, H.y - r - 60, 16, 50);
+      }
+      // Đoạn hầm đã sập sau lưng người đi sau (c.hamCat): phủ màu vực lên cả nền đảo vẽ sẵn ở canvas nền, mép sập mờ dần
+      // và lổn nhổn đá vụn rơi xuống vực
+      const bo = hamBo();
+      if (c.hamCat < bo) {
+        const cat = c.hamCat, yt = H.y - r - 180, yd = H.y + r + SA_VACH_SAU + 60;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(cat, yt, bo - cat, yd - yt);
+        const g = ctx.createLinearGradient(cat - 220, 0, cat, 0);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(1, 'rgba(0,0,0,1)');
+        ctx.fillStyle = g;
+        ctx.fillRect(cat - 220, yt, 220, yd - yt);
+        for (let k = 0; k < 9; k++) {
+          const pha = (c.t * 0.9 + k * 0.37) % 1;
+          const x = cat - 40 + ((k * 73) % 200);
+          const y = H.y - r + ((k * 131) % (2 * r)) + pha * pha * 420;
+          ctx.globalAlpha = 1 - pha;
+          ctx.fillStyle = k % 2 ? '#3a302b' : '#5a4a40';
+          const w = 18 + (k % 3) * 10;
+          ctx.fillRect(x - w / 2, y - w / 2, w, w);
+        }
+        ctx.globalAlpha = 1;
       }
       // Cửa hầm phía đảo 1: vòm đá và bảng tên
       const cx = H.x1;
