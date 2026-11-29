@@ -2400,7 +2400,8 @@ export class VeCanvas {
     const n = c.nguoi[p]!;
     const s = c.mc.nv[p];
     if (!s || n.vang || (n.het && !s.guc) || !c.xep.some((o) => o.loai === 'nv' && o.p === p)) return;
-    const cx = n.x, cy = n.het ? n.y - 60 : n.y - 110;
+    const ny = c.nvChanY(p);
+    const cx = n.x, cy = n.het ? ny - 60 : ny - 110;
     ctx.save();
     const kieu = s.guc ?? s.trang?.loai;
     if (kieu === 'bong') {
@@ -2424,7 +2425,7 @@ export class VeCanvas {
     }
     if (s.trang && !n.het) {
       const tr = s.trang;
-      const yb = n.y - 560;
+      const yb = ny - 400;
       ctx.fillStyle = 'rgba(0,0,0,0.7)';
       tronCD(ctx, cx - 190, yb, 380, 56, 28);
       ctx.fill();
@@ -2434,7 +2435,7 @@ export class VeCanvas {
     }
     if (s.guc) {
       // Gục chờ cứu: bong bóng nhấp nháy đồ cần mang tới (xô nước / kim châm)
-      const yb = n.y - 430 + 10 * Math.sin(c.t * 4);
+      const yb = ny - 360 + 10 * Math.sin(c.t * 4);
       ctx.fillStyle = Math.floor(c.t * 3) % 2 ? 'rgba(255,77,77,0.9)' : 'rgba(255,255,255,0.9)';
       duongTron(ctx, 110, cx, yb);
       ctx.fill();
@@ -2449,7 +2450,7 @@ export class VeCanvas {
     // Mạng dự phòng: trái tim nhỏ bên trái đầu
     for (let k = 0; k < s.mang; k++) {
       ctx.save();
-      ctx.translate(cx - 170, n.y - 400 + k * 120);
+      ctx.translate(cx - 170, ny - 400 + k * 120);
       ctx.scale(5, 5);
       this.veVpMc(ctx, 'mang');
       ctx.restore();
@@ -2470,7 +2471,7 @@ export class VeCanvas {
     if (muc > 0 && s.nap) {
       const mau = s.nap.loai === 'lua' ? '#ff6a2a' : s.nap.loai === 'nuoc' ? '#5ab4ff' : '#cfcfcf';
       for (let k = 0; k < 4; k++) {
-        duongTron(ctx, 40, cx - 165 + k * 110, n.y - 650);
+        duongTron(ctx, 40, cx - 165 + k * 110, ny - 430);
         ctx.fillStyle = k < muc ? mau : 'rgba(0,0,0,0.45)';
         ctx.fill();
         ctx.strokeStyle = '#fff';

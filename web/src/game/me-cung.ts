@@ -71,7 +71,10 @@ export const MC_NGOC_SAO = 4;
 
 /** Trong / quanh mê cung và đường hầm: nhân vật vẽ to gấp MC_TO_NV; trên đường hầm camera lùi xa (zoom × MC_ZOOM_HE),
  *  mọi người đã vào lưới mê cung thì camera đặt ở tâm mê cung, zoom vừa đủ thấy toàn bộ (cộng lề MC_CAM_LE mỗi bên) */
-export const MC_TO_NV = 2.5;
+export const MC_TO_NV = 1.8;
+/** Trong mê cung / đường hầm chân nhân vật vẽ hạ xuống MC_HA_Y (gần đáy ô) để cả người nằm gọn trong ô của mình,
+ *  đầu không đè lên tường trên / hàng ô phía trên (chỉ dời hình vẽ, vị trí logic vẫn là tâm ô) */
+export const MC_HA_Y = 150;
 export const MC_ZOOM_HE = 0.75;
 export const MC_CAM_LE = 160;
 /** Camera nhìn toàn mê cung: chừa MC_CAM_TREN điểm ảnh phía trên map (nửa vòng tròn avatar R_TUONG + chỗ cho đồ / chữ trên đầu người ở hàng trên cùng) */
