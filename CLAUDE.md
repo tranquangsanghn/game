@@ -95,6 +95,7 @@
   - Gà đỏ: 48 · 0,8s (nhận 24)
   - Gà đen: 60 · 1,5s (nhận 30)
   - Gà tướng: 80 · 2s (nhận 40)
+- **Rung tay cầm**: bị đánh rung nhẹ 180ms (`rungTayCam()`); gục / chết (hết máu, rơi vực, gục trong mê cung; mọi đường đi qua `n.het = true` trong `nhanSatThuong()` / `chetNv()`) rung mạnh `RUNG_CHET_MS` = 800ms rồi 2 nhịp ngắn (`rungChet()`, đè lên rung đang chạy), chỉ tay cầm của người đó.
 - Nhân vật dạng mây không nhận sát thương. Nhân vật hết máu thì ngã và không điều khiển được; cả hai cùng hết máu thì thua (`ketThuc()`).
 - Quái chỉ chết khi máu về 0 (chết thì mới tính điểm). Đòn trúng mà chưa chết thì gà nháy sáng. Hạ gà tướng không còn thưởng mạng; thay vào đó hồi `HOI_MAU_TUONG` = 60 máu (không giới hạn) cho mỗi nhân vật còn sống.
 - Vật phẩm là quả táo (`vatPham` → `vatPhamView`), chỉ rơi từ cây đổ: mỗi cây đổ có `TAO_ROI` = 30% rơi 1 quả, đỏ hoặc xanh ngẫu nhiên 75% đỏ / 25% xanh (`TAO_DO_TI_LE`) (không rơi theo thời gian, không rơi từ gà). Máu và mana cộng không giới hạn: táo đỏ cộng `VP_HOI` = 100 máu, táo xanh cộng `VP_MANA` = 80 mana và mở khoá bay (`hoiDayMana()`). Nhân vật (không phải mây, chưa gục) đi vào bán kính `VP_BAN_KINH` là nhặt ngay. Gà (mọi loại, kể cả gà mẹ) đi qua trong `VP_GA_BAN_KINH` thì mổ ăn táo, hồi 100 máu không trần (gà không có mana nên táo xanh cũng như táo đỏ); gà không làm cây đổ. Không ai nhặt sau `VP_TON_TAI` = 45s thì biến mất (nhấp nháy 8s cuối). Không bị sương mù.

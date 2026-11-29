@@ -543,6 +543,8 @@ const HOI_MAU_TUONG = 60;
 // Nhân vật (không phải mây, chưa gục) đi vào bán kính VP_BAN_KINH thì nhặt; không ai nhặt sau VP_TON_TAI giây thì biến mất.
 const TAO_ROI = 0.3;
 const TAO_DO_TI_LE = 0.75;
+// Nhân vật gục / chết: tay cầm rung mạnh chừng này ms (rồi 2 nhịp ngắn, rungChet())
+const RUNG_CHET_MS = 800;
 const VP_HOI = 100;
 // Táo xanh hồi VP_MANA mana
 const VP_MANA = 80;
@@ -6789,7 +6791,7 @@ export class Game {
     this.chu.push({ id: this.id++, x: n.x, y: n.y - 220, text: motMang ? '💀 MẤT MẠNG!' : `-${nhan}`, mau: mauChu, t: 0 });
     n.hp = Math.max(0, n.hp - nhan);
     this.rung = Math.max(this.rung, 0.15);
-    this.rungTayCam(this.nguoi.indexOf(n), n.hp <= 0 ? 600 : 180, n.hp <= 0 ? 1 : 0.6);
+    if (n.hp > 0) this.rungTayCam(this.nguoi.indexOf(n), 180, 0.6);
     if (n.hp > 0) return true;
     // Super Bư bị hạ: không gục, tách ra sớm (mỗi người còn ít máu)
     if (this.hopThe?.chu === this.nguoi.indexOf(n)) {
@@ -6797,6 +6799,7 @@ export class Game {
       return true;
     }
     n.het = true;
+    this.rungChet(this.nguoi.indexOf(n));
     this.am.phat('nvChet');
     n.dich = null;
     n.dangDi = false;
@@ -7098,6 +7101,7 @@ export class Game {
   private chetNv(n: NguoiChoi): void {
     n.hp = 0;
     n.het = true;
+    this.rungChet(this.nguoi.indexOf(n));
     this.am.phat('nvChet');
     n.dich = null;
     n.dangDi = false;
@@ -8249,6 +8253,20 @@ export class Game {
     rungDc.playEffect('dual-rumble', { duration: ms, strongMagnitude: manh, weakMagnitude: manh * 0.7 }).catch(() => {});
   }
 
+  /** Nhân vật p gục / chết: rung mạnh RUNG_CHET_MS rồi 2 nhịp ngắn (dứt khoát hơn rung bị đánh); đè lên rung đang chạy */
+  private rungChet(p: number): void {
+    const g = p >= 0 && this.dangGan[p] >= 0 ? navigator.getGamepads?.()[this.dangGan[p]] : null;
+    const rungDc = (g as any)?.vibrationActuator;
+    if (!rungDc?.playEffect) return;
+    this.rungLan[p] = this.t + 1.6;
+    const choi = (ms: number, manh: number) => rungDc.playEffect('dual-rumble', { duration: ms, strongMagnitude: manh, weakMagnitude: manh }).catch(() => {});
+    Promise.resolve(rungDc.reset?.()).catch(() => {}).finally(() => {
+      choi(RUNG_CHET_MS, 1);
+      setTimeout(() => choi(150, 0.8), RUNG_CHET_MS + 150);
+      setTimeout(() => choi(150, 0.6), RUNG_CHET_MS + 450);
+    });
+  }
+
   private doiTayCam(): void {
     if (this.soNguoi < 2) return;
     this.nguoi[this.tayCam].dich = null;
@@ -8940,7 +8958,6 @@ export class Game {
     }
     this.chetNv(n);
     s.guc = kieu;
-    this.rungTayCam(p, 600, 1);
     this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: kieu === 'chay' ? `💀 ${n.ten} GỤC: CẦN XÔ NƯỚC DẬP LỬA!` : `💀 ${n.ten} GỤC TRONG BONG BÓNG: CẦN KIM CHÂM!`, mau: '#ff4d4d', t: 0 });
     if (this.nguoi.every((m) => m.het)) this.ketThuc(false);
   }
