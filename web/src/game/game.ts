@@ -289,7 +289,7 @@ export interface TrangThaiLuu {
   /** Frieza: máu (dạng thường) và đã bị hạ chưa (thiếu = Frieza mới) */
   frieza?: { hp: number; chet: boolean; hoiLan?: number };
   /** Đã có người ra khỏi vườn gà / ở lì vườn gà 5 phút (on: máy bay thôi hồi máu) / Cell đỏ, Frieza, bóng ma Goku đang truy sát (thiếu = ván lưu cũ: coi như đã ra vườn) */
-  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean };
+  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean };
   nguoi: (Omit<NguoiChoi, 'nv' | 'cuaCan' | 'dich' | 'bay'> & { nhom: number; lat: boolean; huong: 'ngang' | 'len' | 'xuong' })[];
 }
 
@@ -1216,6 +1216,11 @@ export class Game {
   trieuHoi = false;
   /** Phút 25 (SANG_MC_T): người chơi đã bị dịch chuyển từ thần điện tới cửa mê cung bom, thôi bị giam trên thần điện (trùm vẫn bị giam) */
   sangMc = false;
+  /** Phút 20 mà 4 trùm (Cell đỏ, Frieza, bóng ma Goku, vua gà) đều đã chết: thay vì triệu hồi về thần điện, cả đội bị triệu hồi vào đường hầm
+   *  mê cung bom chơi lượt cuối (kiemTraTrieuHoi() → trieuVeMc()); đã xảy ra thì không triệu hồi nữa */
+  trieuMc = false;
+  /** Lượt cuối mê cung bom (trieuMc) đang diễn ra: không ai ra khỏi map mê cung bằng đường hầm, chỉ ra được bằng lối thoát (tắt trong mcRaNui()) */
+  mcCuoi = false;
   ngocBay: { x: number; y: number; t: number; slot: number; sao: number }[] = [];
   readonly NGOC_BAY_T = 1.1;
   /** Đang đua rồng (map Long Mạch, dừng cả thế giới): pha 'vao' = rồng bay lên từ tượng · 'dua' · 'ra' = bay về thần điện; null = không đua (không lưu ván) */
@@ -1489,7 +1494,7 @@ export class Game {
     this.chonNguoiDau();
     // Máy bay đậu trong vườn gà, gần chỗ xuất phát (phía trong vườn)
     this.mayBay = taoMayBay(kep(gx + vao * 700, TUONG + MB_LE, MAP - TUONG - MB_LE), kep(gy + xuong * 380, TUONG + MB_LE, MAP - TUONG - MB_LE));
-    this.daRaVuon = this.cellTruyVuon = this.cellTruyT = this.fzTruy = this.gyTruy = this.trieuHoi = this.sangMc = this.hopMoBao = this.cellCuuDo = false;
+    this.daRaVuon = this.cellTruyVuon = this.cellTruyT = this.fzTruy = this.gyTruy = this.trieuHoi = this.sangMc = this.trieuMc = this.mcCuoi = this.hopMoBao = this.cellCuuDo = false;
     this.cellTruyBao = false;
     this.phiThuyen = taoPhiThuyen(this.mayBay);
     this.ga = [];
@@ -1563,7 +1568,7 @@ export class Game {
       cayDo: this.trangTri.flatMap((c, i) => (c.doLuc === undefined ? [] : [[i, c.doLuc, c.huongDo ?? 1, c.mat ? 1 : 0]])),
       thanVo: thanVo.flatMap((v, i) => (v ? [i] : [])),
       frieza: { hp: Math.min(FZ_HP, Math.max(1, this.frieza.hp / fzMauGap(this.frieza))), chet: this.frieza.chet, hoiLan: this.frieza.hoiLan },
-      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo },
+      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi },
       nguoi: this.nguoi.map((n, p) => {
         const { nv, cuaCan, dich, bay, ...r } = n;
         void cuaCan; void dich;
@@ -1626,6 +1631,8 @@ export class Game {
     this.gyTruy = d.truyVuon?.gy ?? false;
     this.trieuHoi = d.truyVuon?.th ?? false;
     this.sangMc = this.trieuHoi && (d.truyVuon?.mc ?? false);
+    this.trieuMc = d.truyVuon?.tmc ?? false;
+    this.mcCuoi = this.trieuMc && (d.truyVuon?.mcc ?? false);
     this.cellCuuDo = d.truyVuon?.cdo ?? false;
     if (this.trieuHoi) thanVo.fill(true);
     for (const c of this.trangTri) { delete c.doLuc; delete c.huongDo; delete c.mat; }
@@ -3275,14 +3282,15 @@ export class Game {
       // Người bị nhập (hợp thể) luôn đứng chung chỗ thân Super Bư: chỉ xét người mang thân
       if (this.biNhap(p)) return;
       // Mê cung bom lần cuối (phút 25): chưa nhặt đủ ngọc thì không ai ra khỏi map mê cung (chơi 1 người cũng được ở trong)
-      if (this.giamMc) {
+      // Lượt cuối mê cung bom (phút 20, 4 trùm đã chết): chỉ ra được bằng lối thoát, không chạy ra đường hầm về đảo 1
+      if (this.giamMc || this.mcCuoi) {
         if (!n.vang && !this.trongMb(p) && this.vungMc(truoc[p]!) && !this.vungMc(n)) {
           n.x = truoc[p]!.x;
           n.y = truoc[p]!.y;
           n.dich = null;
           if (this.t - this.mcBaoLuc > 3) {
             this.mcBaoLuc = this.t;
-            this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: '🧨 CHƯA LẤY NGỌC 4 SAO: KHÔNG RA KHỎI MÊ CUNG ĐƯỢC!', mau: '#ffd27a', t: 0 });
+            this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: this.giamMc ? '🧨 CHƯA LẤY NGỌC 4 SAO: KHÔNG RA KHỎI MÊ CUNG ĐƯỢC!' : '🧨 LƯỢT CUỐI: CHỈ RA BẰNG LỐI THOÁT GÓC DƯỚI TRÁI!', mau: '#ffd27a', t: 0 });
           }
         }
         return;
@@ -6274,18 +6282,14 @@ export class Game {
   /** Phút 20 (TRIEU_HOI_T) mà còn người chơi sống: người chơi (cả người đang gục) và mọi quái còn sống (Cell mọi cấp, Frieza, bóng ma Goku, vua gà, tướng gà, gà con, trứng) bị triệu hồi về thần điện.
    *  Từ đó không ai ra khỏi thần điện được (giamThan(), cổng / máy bay / phi thuyền khoá), đánh tới khi một bên thua; phút 25 còn sống thì thưởng 4 ngọc rồi sang mê cung bom (kiemTraSangMc()) */
   private kiemTraTrieuHoi(): void {
-    if (this.trieuHoi || this.tGame < TRIEU_HOI_T || banDoHt !== 'sa' || this.tThang >= 0) return;
+    if (this.trieuHoi || this.trieuMc || this.tGame < TRIEU_HOI_T || banDoHt !== 'sa' || this.tThang >= 0) return;
     if (!this.nguoi.some((m) => !m.vang && !m.het)) return;
+    if (this.hetTrum()) { this.trieuVeMc(); return; }
     this.trieuHoi = true;
     this.cellTruyT = true;
     if (!this.frieza.chet) this.fzTruy = true;
     if (!this.ginyu.chet) this.gyTruy = true;
-    // Ra khỏi máy bay / phi thuyền / quả cầu trốn
-    const m = this.mayBay;
-    if (m.ngoi.length) { m.ngoi = []; m.pha = 'dau'; m.t = 0; m.z = 0; m.x = m.goc.x; m.y = m.goc.y; }
-    const pt = this.phiThuyen;
-    if (pt.ngoi.length) { pt.ngoi = []; pt.pha = 'dau'; pt.t = 0; pt.z = 0; pt.mo = 0; pt.noi = 'vuon'; pt.x = pt.vuon.x; pt.y = pt.vuon.y; pt.cho = []; }
-    for (const q of this.cauTron) if (q.pha === 'trong' || q.pha === 'vo') { q.pha = 'moc'; q.t = 0; }
+    this.raKhoiXe();
     // Thần điện trơ trọi: mọi cây cối / vật dụng (điện thờ, chòi, cọ…) nổ tung, chỉ còn nền gạch (mất luôn vật cản); cổng cũng biến mất
     THAN_VAT_TG.forEach((v, k) => {
       if (thanVo[k]) return;
@@ -6337,6 +6341,52 @@ export class Game {
     if (n) {
       this.chu.push({ id: this.id++, x: n.x, y: n.y - 420, text: '🏯 PHÚT 20: MỌI QUÁI VẬT BỊ TRIỆU HỒI VỀ THẦN ĐIỆN!', mau: '#d9b3ff', t: 0 });
       this.chu.push({ id: this.id++, x: n.x, y: n.y - 350, text: '⚔ TRỤ VỮNG TỚI PHÚT 25: THƯỞNG 4 VIÊN NGỌC RỒNG!', mau: '#ffd23f', t: 0 });
+    }
+  }
+
+  /** Mọi người chơi ra khỏi máy bay / phi thuyền / quả cầu trốn (lúc bị triệu hồi) */
+  private raKhoiXe(): void {
+    const m = this.mayBay;
+    if (m.ngoi.length) { m.ngoi = []; m.pha = 'dau'; m.t = 0; m.z = 0; m.x = m.goc.x; m.y = m.goc.y; }
+    const pt = this.phiThuyen;
+    if (pt.ngoi.length) { pt.ngoi = []; pt.pha = 'dau'; pt.t = 0; pt.z = 0; pt.mo = 0; pt.noi = 'vuon'; pt.x = pt.vuon.x; pt.y = pt.vuon.y; pt.cho = []; }
+    for (const q of this.cauTron) if (q.pha === 'trong' || q.pha === 'vo') { q.pha = 'moc'; q.t = 0; }
+  }
+
+  /** 4 trùm (Cell đỏ, Frieza, bóng ma Goku, vua gà) đều đã chết hẳn */
+  private hetTrum(): boolean {
+    return this.soLanTuong > TUONG_HOI_SINH && this.frieza.chet && this.ginyu.chet && !this.cell.some((c) => c.cap === SO_CAP - 1 && !c.chet) && !this.ga.some((g) => g.goc && !g.chet);
+  }
+
+  /** Phút 20 mà 4 trùm đều đã chết: cả đội (cả người gục) bị triệu hồi vào đường hầm mê cung bom (đoạn đã ra khỏi đảo 1, sát cửa vào) chơi lượt cuối;
+   *  không ai ra khỏi map mê cung bằng đường hầm được (chanMeCung(), hầm sập sau lưng), chỉ ra bằng lối thoát góc dưới trái (mcRaNui() tắt mcCuoi) */
+  private trieuVeMc(): void {
+    this.trieuMc = true;
+    this.mcCuoi = true;
+    this.raKhoiXe();
+    if (this.hopThe) this.tachHopThe(false);
+    const ds = this.nguoi.map((n, p) => ({ n, p })).filter(({ n }) => !n.vang);
+    ds.forEach(({ n, p }, i) => {
+      n.x = MC.x1 + 180 + i * 300;
+      n.y = MC_HAM.y;
+      n.dich = null;
+      n.dangDi = false;
+      n.bay = null;
+      const s = this.mc.nv[p]!;
+      s.toi = null;
+      s.di = null;
+      s.nap = null;
+      for (const cu of this.cuu) if (cu.p === p) { cu.x = n.x; cu.y = n.y; }
+      this.vet.push({ id: this.id++, x: n.x, y: n.y - 120, t: 0, loai: 'chay', co: 1.4 });
+    });
+    this.congCho = ds.map(({ p }) => p);
+    this.camNgay = true;
+    this.am.phat('chuong');
+    this.rungMan(0.8, 14);
+    const n = ds.find(({ n }) => !n.het)?.n ?? ds[0]?.n;
+    if (n) {
+      this.chu.push({ id: this.id++, x: n.x, y: n.y - 420, text: '🧨 PHÚT 20: 4 TRÙM ĐÃ BỊ HẠ: TRIỆU HỒI VÀO MÊ CUNG BOM LƯỢT CUỐI!', mau: '#ffb347', t: 0 });
+      this.chu.push({ id: this.id++, x: n.x, y: n.y - 350, text: '🚪 CHỈ RA ĐƯỢC BẰNG LỐI THOÁT GÓC DƯỚI TRÁI!', mau: '#ffd23f', t: 0 });
     }
   }
 
@@ -6419,6 +6469,9 @@ export class Game {
       if (this.sangMc) return this.giamMc ? { chu: '🧨 Mê cung bom lần cuối: lấy ngọc 4 sao!', mau: '#ffb347' } : null;
       return { chu: `⭐ Trụ tới thưởng 4 ngọc: ${mmss(SANG_MC_T - this.tGame)}`, mau: '#ffb347' };
     }
+    if (this.mcCuoi) return { chu: '🧨 Mê cung bom lượt cuối: ra bằng lối thoát!', mau: '#ffb347' };
+    if (this.trieuMc) return null;
+    if (this.tGame >= TRIEU_HOI_T - TRIEU_HOI_BAO && this.hetTrum()) return { chu: `⚠ Triệu hồi vào mê cung bom: ${mmss(TRIEU_HOI_T - this.tGame)}`, mau: '#ffb347' };
     if (this.tGame >= TRIEU_HOI_T - TRIEU_HOI_BAO) return { chu: `⚠ Triệu hồi về thần điện: ${mmss(TRIEU_HOI_T - this.tGame)}`, mau: '#d9b3ff' };
     return null;
   }
@@ -9009,6 +9062,7 @@ export class Game {
   /** Lối ra mê cung: mọi người đang đi bộ (kể cả người gục) dịch chuyển tới núi đá, chỗ bóng ma Goku; ra khỏi lưới mê cung
    *  nên máu / mana trả lại đúng như lúc bước vào (người gục thì trả lại khi được cứu sống) */
   private mcRaNui(raT: { x: number; y: number }): void {
+    this.mcCuoi = false;
     const dung = this.nguoi.map((n, p) => ({ n, p })).filter(({ n, p }) => !n.vang && !this.trongMb(p) && !this.trongCau(p));
     this.vet.push({ id: this.id++, x: raT.x, y: raT.y - 120, t: 0, loai: 'chay', co: 1.2 });
     const dx = NUI.x, dy = NUI.y + NUI.ry * 0.5;
