@@ -76,8 +76,6 @@ export const MC_ZOOM_HE = 0.75;
 export const MC_CAM_LE = 160;
 /** Camera nhìn toàn mê cung: chừa MC_CAM_TREN điểm ảnh phía trên map (nửa vòng tròn avatar R_TUONG + chỗ cho đồ / chữ trên đầu người ở hàng trên cùng) */
 export const MC_CAM_TREN = 90;
-/** Đứng yên bấm hướng khác hướng đang nhìn: nhả trước MC_QUAY_T giây thì chỉ quay mặt (để ném bom), giữ lâu hơn mới bước sang ô */
-export const MC_QUAY_T = 0.15;
 /** Đi theo ô tức thời: bấm hướng là nhảy ngay sang ô kế bên; giữ nút thì cứ MC_BUOC_LAP giây nhảy thêm một ô */
 export const MC_BUOC_LAP = 0.18;
 
@@ -233,9 +231,8 @@ export interface NvMc {
   /** Đi theo ô: ô đang đi tới (luôn dừng ở tâm ô), hướng đang giữ (tay cầm, chỉ 4 hướng) */
   toi: { i: number; j: number } | null;
   di: { x: number; y: number } | null;
-  /** lúc bắt đầu giữ hướng `di` (this.t) và có phải quay mặt trước không (đứng yên, hướng giữ khác hướng đang nhìn):
-   *  bấm nhẹ dưới MC_QUAY_T giây chỉ quay mặt tại chỗ, giữ lâu hơn mới bước */
-  diT0?: number; quay?: boolean;
+  /** lúc bắt đầu bấm hướng `di` (this.t): bấm hướng nào cũng nhảy ngay một ô */
+  diT0?: number;
   /** lúc nhảy sang ô gần nhất (this.t): giữ hướng thì lặp mỗi MC_BUOC_LAP giây */
   buocT?: number;
 }
