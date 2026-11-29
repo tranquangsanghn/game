@@ -4661,7 +4661,8 @@ export class Game {
   /** Frieza đánh nhau với mục tiêu `muc` (null = hết mục tiêu, chỉ làm nốt chưởng đang vận) */
   private fzChien(muc: NguoiChoi | null, thay: boolean, dt: number): void {
     const f = this.frieza;
-    const satDam = fzSatDam(f), gt = fzTocDanh(f);
+    // gt: tốc độ tấn công (hồi đấm / chưởng), chay: tốc độ chạy
+    const satDam = fzSatDam(f), gt = fzTocDanh(f), chay = fzToc(f);
     f.nghi = 0.1;
     if (f.nap) {
       f.nap.t += dt;
@@ -4711,14 +4712,14 @@ export class Game {
     f.nghi = 0;
     // Truy sát ngoài thần điện: bay thẳng (qua vực, qua tường vườn) tốc độ FZ_BAY_TOC × FZ_TRUY_GAP, gần thì chạy tới như thường
     if (this.fzTruy && (!trongThan(muc.x, muc.y) || !trongThan(f.x, f.y))) {
-      const toc = (d > FZ_BAY_GAN ? Math.max(FZ_BAY_TOC, FZ_TOC_DANH * gt) : FZ_TOC_DANH * gt) * FZ_TRUY_GAP;
+      const toc = (d > FZ_BAY_GAN ? Math.max(FZ_BAY_TOC, FZ_TOC_DANH * chay) : FZ_TOC_DANH * chay) * FZ_TRUY_GAP;
       const b = Math.min(d, toc * dt);
       f.x += (dx / d) * b;
       f.y += (dy / d) * b;
       return;
     }
     const w = this.fzDuongToi(muc.x, muc.y);
-    this.fzDuoi(f, w.x, w.y, FZ_TOC_DANH * gt, dt);
+    this.fzDuoi(f, w.x, w.y, FZ_TOC_DANH * chay, dt);
     if (Math.abs(dx) > 5) f.lat = dx < 0;
   }
 

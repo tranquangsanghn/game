@@ -25,6 +25,8 @@ const FZ_DO_SAT = 3;
 /** Frieza đỏ: tốc độ tấn công (hồi đấm / chưởng, vận chưởng nhanh hơn) gấp FZ_DO_TOC_DANH lần Golden Frieza, tầm chưởng gấp FZ_DO_TAM lần Golden Frieza */
 const FZ_DO_TOC_DANH = 2;
 const FZ_DO_TAM = 2;
+/** Frieza đỏ: tốc độ chạy / đi gấp FZ_DO_TOC_CHAY lần Golden Frieza */
+const FZ_DO_TOC_CHAY = 1.5;
 export const FZ_DO_LAI = 0.1;
 /** Bộ lọc nhuộm đỏ sprite Frieza trắng (ve-canvas `nguon()`, kiểu 'do:') */
 export const LOC_FZ_DO = 'do:fz';
@@ -275,9 +277,9 @@ export function fzSatChuong(f: Frieza): number {
   return fzDo(f) ? FZ_CHUONG_SAT_VANG * FZ_DO_SAT : f.vang > 0 ? FZ_CHUONG_SAT_VANG : FZ_CHUONG_SAT;
 }
 
-/** Hệ số tốc độ (đi / chạy, đánh, hồi chưởng): dạng vàng gấp FZ_VANG_TOC */
+/** Hệ số tốc độ (đi / chạy, đánh, hồi chưởng): dạng vàng gấp FZ_VANG_TOC, Frieza đỏ chạy gấp FZ_DO_TOC_CHAY lần dạng vàng (đánh theo `fzTocDanh()`) */
 export function fzToc(f: Frieza): number {
-  return fzVangChien(f) ? FZ_VANG_TOC : 1;
+  return fzDo(f) ? FZ_VANG_TOC * FZ_DO_TOC_CHAY : fzVangChien(f) ? FZ_VANG_TOC : 1;
 }
 
 export function fzGap(f: Frieza): number {
