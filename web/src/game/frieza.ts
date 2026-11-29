@@ -12,6 +12,19 @@ export const SP_FRIEZA: KhungSprite = { atlas: 'assets/game/frieza_atlas.png', a
 export const FZ_KHUNG = { dung: [0, 1], di: [2, 3, 4, 5] } as const;
 export const FZ_TEN = 'Frieza';
 export const FZ_TEN_VANG = 'Golden Frieza';
+export const FZ_TEN_DO = 'Frieza đỏ';
+
+/**
+ * Frieza đỏ: máu xuống dưới mỗi mốc FZ_DO_MOC (tỉ lệ máu tối đa của dạng đang có) thì biến thành Frieza đỏ FZ_DO_T giây (sprite Frieza trắng nhuộm đỏ,
+ * dùng chiêu của Frieza trắng): không nhận sát thương, mọi đòn đánh vào bị phản lại 100% cho người đánh, sức tấn công gấp FZ_DO_SAT lần Golden Frieza;
+ * hết giờ thì về lại dạng trước đó (đang Golden Frieza thì đồng hồ dạng vàng tạm dừng trong lúc đỏ). Mỗi mốc dùng lại được khi máu hồi lên trên mốc + FZ_DO_LAI.
+ */
+export const FZ_DO_MOC = [0.7, 0.4, 0.1];
+export const FZ_DO_T = 5;
+const FZ_DO_SAT = 3;
+export const FZ_DO_LAI = 0.1;
+/** Bộ lọc nhuộm đỏ sprite Frieza trắng (ve-canvas `nguon()`, kiểu 'do:') */
+export const LOC_FZ_DO = 'do:fz';
 
 /**
  * Chiêu đặc biệt: biến thành Golden Frieza. Sprite web/public/assets/game/golden_frieza.png (tools/tao-atlas-golden-frieza.py từ sheet người dùng gửi),
@@ -139,6 +152,9 @@ export interface Frieza {
   vang: number;
   /** Giây còn hồi chiêu biến hình */
   hoiVang: number;
+  /** Giây còn ở dạng Frieza đỏ (> 0 là đang đỏ, không lưu ván); mốc máu đã dùng (bit k = FZ_DO_MOC[k]) */
+  doT?: number;
+  doMoc?: number;
   /** Chiến đấu (không lưu ván trừ hp / chet): đang ra đòn (giây còn lại), chờ đòn / chưởng kế tiếp (giây), đang vận chưởng (giây đã vận, mục tiêu) */
   danh: number; choDanh: number; choChuong: number;
   nap?: { t: number; x: number; y: number };
@@ -160,7 +176,7 @@ export interface Frieza {
 }
 
 /** Sự kiện của chiêu biến hình trong khung vừa cập nhật (Game hiện chữ, nổ, rung màn) */
-export type SuKienFz = 'batDau' | 'aura' | 'phong' | 'xong' | 'het' | null;
+export type SuKienFz = 'batDau' | 'aura' | 'phong' | 'xong' | 'het' | 'hetDo' | null;
 
 export function taoFrieza(): Frieza {
   const i = 4;
@@ -185,7 +201,11 @@ function khungBien(t: number): number {
 export function capNhatFrieza(f: Frieza, dt: number, thay = false, huongX?: number): SuKienFz {
   f.t += dt;
   let su: SuKienFz = null;
-  if (f.hoiVang > 0) f.hoiVang -= dt;
+  // Frieza đỏ: đếm giờ, đồng hồ dạng vàng / hồi biến hình tạm dừng; hết giờ về dạng trước
+  if (fzDo(f)) {
+    f.doT! -= dt;
+    if (f.doT! <= 0) { f.doT = 0; su = 'hetDo'; }
+  } else if (f.hoiVang > 0) f.hoiVang -= dt;
   // Đang biến hình: đứng yên chạy hết các khung
   if (f.bien >= 0) {
     const k0 = khungBien(f.bien);
@@ -196,10 +216,11 @@ export function capNhatFrieza(f: Frieza, dt: number, thay = false, huongX?: numb
     if (f.bien >= FZ_VANG_BIEN_T) { f.bien = -1; f.vang = FZ_VANG_T; f.nghi = 1; f.hp = f.hp * FZ_VANG_MAU + FZ_VANG_THEM; su = 'xong'; }
     return su;
   }
-  if (f.vang > 0) {
+  if (fzDo(f)) { /* đang đỏ: không biến hình vàng */ }
+  else if (f.vang > 0) {
     f.vang -= dt;
     if (f.vang <= 0) { f.vang = 0; f.hoiVang = FZ_VANG_HOI; f.hp = Math.max(1, f.hp / FZ_VANG_TL); su = 'het'; }
-  } else if (thay && f.hoiVang <= 0) {
+  } else if (thay && f.hoiVang <= 0 && su !== 'hetDo') {
     // Chiêu đặc biệt: thấy nhân vật thì biến thành Golden Frieza
     f.bien = 0;
     if (huongX !== undefined && Math.abs(huongX - f.x) > 1) f.lat = huongX < f.x;
@@ -249,21 +270,31 @@ export function fzVangMoTa(): string {
 /** Hệ số chỉ số: dạng vàng (sau khi biến hình xong) gấp FZ_VANG_GAP */
 /** Sát thương gốc đấm theo dạng (thường FZ_SAT, vàng FZ_SAT_VANG) */
 export function fzSatDam(f: Frieza): number {
-  return f.vang > 0 ? FZ_SAT_VANG : FZ_SAT;
+  return fzDo(f) ? FZ_SAT_VANG * FZ_DO_SAT : f.vang > 0 ? FZ_SAT_VANG : FZ_SAT;
 }
 
 /** Sát thương gốc chưởng theo dạng (thường FZ_CHUONG_SAT, vàng FZ_CHUONG_SAT_VANG) */
 export function fzSatChuong(f: Frieza): number {
-  return f.vang > 0 ? FZ_CHUONG_SAT_VANG : FZ_CHUONG_SAT;
+  return fzDo(f) ? FZ_CHUONG_SAT_VANG * FZ_DO_SAT : f.vang > 0 ? FZ_CHUONG_SAT_VANG : FZ_CHUONG_SAT;
 }
 
 /** Hệ số tốc độ (đi / chạy, đánh, hồi chưởng): dạng vàng gấp FZ_VANG_TOC */
 export function fzToc(f: Frieza): number {
-  return f.vang > 0 ? FZ_VANG_TOC : 1;
+  return fzVangChien(f) ? FZ_VANG_TOC : 1;
 }
 
 export function fzGap(f: Frieza): number {
-  return f.vang > 0 ? FZ_VANG_GAP : 1;
+  return fzVangChien(f) ? FZ_VANG_GAP : 1;
+}
+
+/** Đang ở dạng Frieza đỏ */
+export function fzDo(f: Frieza): boolean {
+  return (f.doT ?? 0) > 0;
+}
+
+/** Đang đánh bằng chiêu Golden Frieza (dạng vàng và không đang đỏ; Frieza đỏ dùng chiêu Frieza trắng) */
+export function fzVangChien(f: Frieza): boolean {
+  return f.vang > 0 && !fzDo(f);
 }
 
 /** Hệ số máu tối đa: dạng vàng = (FZ_HP × FZ_VANG_MAU + FZ_VANG_THEM) / FZ_HP */
@@ -298,7 +329,7 @@ export function fzVeDuong(f: Frieza): void {
 
 /** Đang vẽ bằng sprite Golden Frieza (đang biến hình hoặc đang ở dạng vàng) */
 export function fzVang(f: Frieza): boolean {
-  return f.bien >= 0 || f.vang > 0;
+  return !fzDo(f) && (f.bien >= 0 || f.vang > 0);
 }
 
 /** Khung Golden Frieza hiện tại: đang biến hình thì theo thời gian, dạng vàng thì đứng thủ thế (khung 0) */

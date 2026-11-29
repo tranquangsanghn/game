@@ -8,7 +8,7 @@ import { cellHpMax, CELL_SO_DAO, CELL_TEN, capCuaDao, cellK, CELL_CHET_T, CELL_K
 import { BANH_FPS, BANH_KHUNG, SP_BANH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, TIEC_CHUONG_T, SP_CONG, CONG_TO, CONG_FPS, CONG_CHIM } from './tiec';
 import type { NhanVatSprite } from './nhan-vat-sprite';
 import { MABU } from './nhan-vat-du-lieu';
-import { SP_FRIEZA, SP_FRIEZA_VANG, FZ_TEN, FZ_TEN_VANG, FZ_TO, FZ_VANG_TO, FZ_VANG_AURA, FZ_VANG_T, FZ_KHUNG, FZ_CHET_T, FZ_DANH_T, FZ_CHUONG_NAP, fzKhung, fzVang, fzKhungVang, fzHpMax, fzGap } from './frieza';
+import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_VANG, FZ_TEN, FZ_TEN_VANG, FZ_TO, FZ_VANG_TO, FZ_VANG_AURA, FZ_VANG_T, FZ_KHUNG, FZ_CHET_T, FZ_DANH_T, FZ_CHUONG_NAP, fzKhung, fzVang, fzKhungVang, fzHpMax, fzGap } from './frieza';
 import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG } from './ginyu';
 import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, hamBo, mcO, tamO } from './ban-do';
 import { O_RA_MC, bayBom, BOM_NO_T, BOM_TAM_MAX, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
@@ -220,7 +220,10 @@ export class VeCanvas {
       cv.width = img.naturalWidth;
       cv.height = img.naturalHeight;
       const x = cv.getContext('2d')!;
-      if (boLoc.startsWith('tint:')) {
+      if (boLoc === LOC_FZ_DO) {
+        x.drawImage(img, 0, 0);
+        this.nhuomDoFz(x, cv.width, cv.height);
+      } else if (boLoc.startsWith('tint:')) {
         x.drawImage(img, 0, 0);
         this.nhuomMau(x, cv.width, cv.height, boLoc.slice(5));
       } else {
@@ -230,6 +233,23 @@ export class VeCanvas {
       this.nhuom.set(khoa, cv);
     }
     return cv;
+  }
+
+  /** Frieza đỏ: phần trắng / xám của thân (ít bão hoà) đổi sang đỏ theo độ sáng, giữ nét tối và phần có màu (ngọc tím, mắt) */
+  private nhuomDoFz(x: CanvasRenderingContext2D, w: number, h: number): void {
+    const d = x.getImageData(0, 0, w, h);
+    const p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      if (p[i + 3] === 0) continue;
+      const r = p[i]!, g = p[i + 1]!, b = p[i + 2]!;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if (mx < 60 || (mx - mn) / mx > 0.3) continue;
+      const L = (0.3 * r + 0.59 * g + 0.11 * b) / 255;
+      p[i] = Math.min(255, 90 + 190 * L);
+      p[i + 1] = Math.min(255, 255 * L * L * 0.45);
+      p[i + 2] = Math.min(255, 255 * L * L * 0.35);
+    }
+    x.putImageData(d, 0, 0);
   }
 
   /** Nhuộm cả thân sang màu hex, giữ độ sáng tối của nét vẽ; chỉ giữ nguyên phần trắng (đầu) và phần vàng (mỏ, chân) */
@@ -1642,13 +1662,14 @@ export class VeCanvas {
     // Ra đòn: lao người về phía trước rồi lùi lại
     if (f.danh > 0) ctx.translate((f.lat ? -1 : 1) * Math.sin((1 - f.danh / FZ_DANH_T) * Math.PI) * 50, 0);
     // Vận chưởng: quả cầu năng lượng lớn dần ở tay (tím; dạng vàng vàng), gradient không shadowBlur
+    const doF = fzDo(f);
     if (f.nap) {
-      const vang = f.vang > 0;
+      const vang = fzVangChien(f);
       const r = 20 + 40 * Math.min(1, f.nap.t / FZ_CHUONG_NAP);
       const hx = (f.lat ? -1 : 1) * (vang ? 90 : 60), hy = -(vang ? 200 : 110);
       const gr = ctx.createRadialGradient(hx, hy, 2, hx, hy, r);
       gr.addColorStop(0, '#ffffff');
-      gr.addColorStop(0.4, vang ? 'rgba(255,220,80,0.9)' : 'rgba(200,120,255,0.9)');
+      gr.addColorStop(0.4, vang ? 'rgba(255,220,80,0.9)' : doF ? 'rgba(255,90,60,0.9)' : 'rgba(200,120,255,0.9)');
       gr.addColorStop(1, 'rgba(160,60,255,0)');
       ctx.fillStyle = gr;
       ctx.beginPath();
@@ -1682,8 +1703,23 @@ export class VeCanvas {
       ctx.scale(FZ_VANG_TO, FZ_VANG_TO);
       this.sprite(ctx, SP_FRIEZA_VANG, k, !f.lat, true);
     } else {
+      if (doF) {
+        // Frieza đỏ: quầng đỏ dưới chân (gradient), rung nhẹ; giây cuối nhấp nháy báo sắp hết
+        const gr = ctx.createRadialGradient(0, 0, 10, 0, 0, 170);
+        gr.addColorStop(0, `rgba(255,60,30,${0.55 + 0.2 * Math.sin(c.t * 10)})`);
+        gr.addColorStop(1, 'rgba(255,40,20,0)');
+        ctx.fillStyle = gr;
+        ctx.save();
+        ctx.scale(1, 0.35);
+        ctx.beginPath();
+        ctx.arc(0, 0, 170, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.translate((Math.random() - 0.5) * 3, 0);
+        if ((f.doT ?? 0) < 1 && Math.floor((f.doT ?? 0) * 10) % 2 === 0) ctx.globalAlpha *= 0.6;
+      }
       ctx.scale(FZ_TO, FZ_TO);
-      this.sprite(ctx, SP_FRIEZA, fzKhung(f), f.lat, false);
+      this.sprite(ctx, SP_FRIEZA, fzKhung(f), f.lat, false, doF ? LOC_FZ_DO : null);
     }
     ctx.restore();
   }
@@ -1798,14 +1834,14 @@ export class VeCanvas {
     ctx.fillStyle = 'rgba(13,27,18,0.75)';
     ctx.fill();
     tronCD(ctx, -31, -3, Math.min(62, Math.max(0, (62 * f.hp) / toiDa)), 6, 3);
-    ctx.fillStyle = f.vang > 0 ? '#ffd23f' : '#b46bff';
+    ctx.fillStyle = fzDo(f) ? '#ff3b2a' : f.vang > 0 ? '#ffd23f' : '#b46bff';
     ctx.fill();
     ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.lineWidth = 3;
     ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-    const chu = `${Math.ceil(f.hp)}${fzGap(f) > 1 ? '  ⚔x2,5' : ''}`;
+    const chu = `${Math.ceil(f.hp)}${fzDo(f) ? '  🔴 PHẢN 100%' : fzGap(f) > 1 ? '  ⚔x2,5' : ''}`;
     ctx.strokeText(chu, 0, -9);
     ctx.fillStyle = '#fff';
     ctx.fillText(chu, 0, -9);
@@ -3145,8 +3181,8 @@ export class VeCanvas {
     let so: number | string | null = null;
     if (c.dua && c.dua.pha !== 'vao') { ten = '🐉 Đua rồng Long Mạch'; so = 'Về đích trước nhận ngọc rồng 6 sao'; mo = false; }
     else if (c.trenThan) {
-      ten = fzVang(c.frieza) ? FZ_TEN_VANG : FZ_TEN; mo = c.frieza.chet;
-      if (!c.frieza.chet) so = c.frieza.vang > 0 ? `✨ ${Math.ceil(c.frieza.vang)}s / ${FZ_VANG_T}s` : c.hopThe ? '⚔ Super Bư mạnh gấp bội!' : '⚔ Hợp thể Super Bư đánh mạnh hơn';
+      ten = fzDo(c.frieza) ? FZ_TEN_DO : fzVang(c.frieza) ? FZ_TEN_VANG : FZ_TEN; mo = c.frieza.chet;
+      if (!c.frieza.chet) so = fzDo(c.frieza) ? `🔴 Phản 100% đòn · ${Math.ceil(c.frieza.doT ?? 0)}s / ${FZ_DO_T}s` : c.frieza.vang > 0 ? `✨ ${Math.ceil(c.frieza.vang)}s / ${FZ_VANG_T}s` : c.hopThe ? '⚔ Super Bư mạnh gấp bội!' : '⚔ Hợp thể Super Bư đánh mạnh hơn';
     }
     else if (c.trenNui) {
       ten = GY_TEN; mo = c.ginyu.chet && !c.ginyu.choHoi;
@@ -3201,7 +3237,7 @@ export class VeCanvas {
         } else {
           ctx.translate(0, 72);
           ctx.scale(1.1, 1.1);
-          this.sprite(ctx, SP_FRIEZA, FZ_KHUNG.dung[Math.floor(c.t * 1.5) % FZ_KHUNG.dung.length]!, false, false);
+          this.sprite(ctx, SP_FRIEZA, FZ_KHUNG.dung[Math.floor(c.t * 1.5) % FZ_KHUNG.dung.length]!, false, false, fzDo(c.frieza) ? LOC_FZ_DO : null);
         }
       } else if (c.trenMeCung) {
         // Mê cung bom: avatar bà phù thuỷ (đã bị hạ thì khỉ đột gầm)
