@@ -244,8 +244,8 @@ export interface TrangTri { x: number; y: number; loai: number; lat: boolean; /*
 // Cây đổ xong CAY_MOC_LAI giây thì mọc lại. Cây to (to gấp CAY_TO_HE_SO) đổ thì chắc chắn rơi CAY_TO_MAU táo đỏ + CAY_TO_MANA táo xanh
 const CAY_MOC_LAI = 10;
 const CAY_TO_HE_SO = 1.8;
-const CAY_TO_MAU = 2;
-const CAY_TO_MANA = 2;
+const CAY_TO_MAU = 3;
+const CAY_TO_MANA = 1;
 const CAY_DO_KINH = 90;
 /** Chiều cao thân cây tính từ gốc: đòn trúng trong khoảng này phía trên gốc là trúng cây */
 const CAY_DO_CAO = 220;
@@ -539,9 +539,10 @@ const DOT_NHIP = 0.5;
 const MO_THOI_GIAN = 0.35;
 // Hạ được gà tướng thì mỗi nhân vật còn sống hồi chừng này máu
 const HOI_MAU_TUONG = 60;
-// Quả táo: mỗi lần cây đổ có TAO_ROI = 30% rơi 1 quả (cây to chắc chắn rơi 4 quả), đỏ / xanh ngẫu nhiên (50/50). Táo đỏ +VP_HOI máu, táo xanh +VP_MANA mana và mở khoá bay (không giới hạn).
+// Quả táo: mỗi lần cây đổ có TAO_ROI = 30% rơi 1 quả (cây to chắc chắn rơi 4 quả), đỏ / xanh ngẫu nhiên (TAO_DO_TI_LE = 75% đỏ, 25% xanh). Táo đỏ +VP_HOI máu, táo xanh +VP_MANA mana và mở khoá bay (không giới hạn).
 // Nhân vật (không phải mây, chưa gục) đi vào bán kính VP_BAN_KINH thì nhặt; không ai nhặt sau VP_TON_TAI giây thì biến mất.
 const TAO_ROI = 0.3;
+const TAO_DO_TI_LE = 0.75;
 const VP_HOI = 100;
 // Táo xanh hồi VP_MANA mana
 const VP_MANA = 80;
@@ -2189,7 +2190,7 @@ export class Game {
     this.chuongLenTroi(this.nguoi.indexOf(n));
   }
 
-  private themVatPham(x: number, y: number, loai: 'do' | 'xanh' | 'dau' = Math.random() < 0.5 ? 'do' : 'xanh'): void {
+  private themVatPham(x: number, y: number, loai: 'do' | 'xanh' | 'dau' = Math.random() < TAO_DO_TI_LE ? 'do' : 'xanh'): void {
     const v = { x, y };
     giuTrongMap(v, LE_VP);
     this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai });
@@ -2597,7 +2598,7 @@ export class Game {
       c.mat = true;
       for (let k = 0; k < DAU_ROI; k++) this.themVatPham(c.x + ngauNhien(-50, 50), c.y + ngauNhien(0, 40), 'dau');
     } else if (c.to) {
-      // Cây to: chắc chắn rơi 2 táo đỏ (máu) + 2 táo xanh (mana)
+      // Cây to: chắc chắn rơi 3 táo đỏ (máu) + 1 táo xanh (mana)
       c.mat = true;
       for (let k = 0; k < CAY_TO_MAU + CAY_TO_MANA; k++) this.themVatPham(c.x + ngauNhien(-70, 70), c.y + ngauNhien(0, 50), k < CAY_TO_MAU ? 'do' : 'xanh');
     } else if (Math.random() < TAO_ROI) {

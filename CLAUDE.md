@@ -97,7 +97,7 @@
   - Gà tướng: 80 · 2s (nhận 40)
 - Nhân vật dạng mây không nhận sát thương. Nhân vật hết máu thì ngã và không điều khiển được; cả hai cùng hết máu thì thua (`ketThuc()`).
 - Quái chỉ chết khi máu về 0 (chết thì mới tính điểm). Đòn trúng mà chưa chết thì gà nháy sáng. Hạ gà tướng không còn thưởng mạng; thay vào đó hồi `HOI_MAU_TUONG` = 60 máu (không giới hạn) cho mỗi nhân vật còn sống.
-- Vật phẩm là quả táo (`vatPham` → `vatPhamView`), chỉ rơi từ cây đổ: mỗi cây đổ có `TAO_ROI` = 30% rơi 1 quả, đỏ hoặc xanh ngẫu nhiên 50/50 (không rơi theo thời gian, không rơi từ gà). Máu và mana cộng không giới hạn: táo đỏ cộng `VP_HOI` = 100 máu, táo xanh cộng `VP_MANA` = 80 mana và mở khoá bay (`hoiDayMana()`). Nhân vật (không phải mây, chưa gục) đi vào bán kính `VP_BAN_KINH` là nhặt ngay. Gà (mọi loại, kể cả gà mẹ) đi qua trong `VP_GA_BAN_KINH` thì mổ ăn táo, hồi 100 máu không trần (gà không có mana nên táo xanh cũng như táo đỏ); gà không làm cây đổ. Không ai nhặt sau `VP_TON_TAI` = 45s thì biến mất (nhấp nháy 8s cuối). Không bị sương mù.
+- Vật phẩm là quả táo (`vatPham` → `vatPhamView`), chỉ rơi từ cây đổ: mỗi cây đổ có `TAO_ROI` = 30% rơi 1 quả, đỏ hoặc xanh ngẫu nhiên 75% đỏ / 25% xanh (`TAO_DO_TI_LE`) (không rơi theo thời gian, không rơi từ gà). Máu và mana cộng không giới hạn: táo đỏ cộng `VP_HOI` = 100 máu, táo xanh cộng `VP_MANA` = 80 mana và mở khoá bay (`hoiDayMana()`). Nhân vật (không phải mây, chưa gục) đi vào bán kính `VP_BAN_KINH` là nhặt ngay. Gà (mọi loại, kể cả gà mẹ) đi qua trong `VP_GA_BAN_KINH` thì mổ ăn táo, hồi 100 máu không trần (gà không có mana nên táo xanh cũng như táo đỏ); gà không làm cây đổ. Không ai nhặt sau `VP_TON_TAI` = 45s thì biến mất (nhấp nháy 8s cuối). Không bị sương mù.
 
 # Nguyên tắc mana
 
@@ -278,7 +278,7 @@
 - Cần trái gạt nhẹ (dưới `VUNG_BAY_CAN`) thì chạy bộ theo hướng gạt (không còn đứng yên); gạt mạnh mà hết mana / đang khoá bay thì vẫn chạy, không đứng.
 - Tay cầm: chiêu riêng (B / cần phải: Biến mây / socola) hết mana hoặc đang hồi thì tự dùng chưởng, hết mana chưởng thì dùng đá (`dungChieu()`), không còn bấm mà không có tác dụng. Mây đang chạy vẫn không ra đòn khác.
 
-- Cây mọc lại: cây đổ (kể cả cây đã rơi táo và biến mất) sau `CAY_MOC_LAI` = 10s thì mọc lại đứng thẳng (`capNhatCay()`). Một phần cây là **cây to** (`TrangTri.to`, to gấp `CAY_TO_HE_SO` = 1,8; hộp đánh đổ cũng to theo): đổ thì chắc chắn rơi `CAY_TO_MAU` = 2 táo đỏ + `CAY_TO_MANA` = 2 táo xanh.
+- Cây mọc lại: cây đổ (kể cả cây đã rơi táo và biến mất) sau `CAY_MOC_LAI` = 10s thì mọc lại đứng thẳng (`capNhatCay()`). Một phần cây là **cây to** (`TrangTri.to`, to gấp `CAY_TO_HE_SO` = 1,8; hộp đánh đổ cũng to theo): đổ thì chắc chắn rơi `CAY_TO_MAU` = 3 táo đỏ + `CAY_TO_MANA` = 1 táo xanh.
 
 - Màn kết thúc (tay cầm): chơi lại phải bấm X rồi B (`choiLaiChoB`); Menu / X đơn lẻ không còn chơi lại ngay.
 - Màn kết thúc (`htmlKetThuc()` trong `giao-dien.ts`): chỉ có tiêu đề, 2 ô avatar nhân vật (`anhNv(n.ki, 3.2)`, không tên / điểm / thống kê) và 2 nút: "Chơi lại" và "Thoát game (nhấn Y)". Đã bỏ dòng kết luận, điểm đội / kỷ lục và bảng điểm. Thoát game = phím **Y** trên bàn phím hoặc nút Y tay cầm (nút 3) ở màn kết thúc (`phimXuong()` / `docTayCam()`, gọi `onDong()`); ngoại lệ của mục "không thêm phím tắt" do người dùng yêu cầu.
