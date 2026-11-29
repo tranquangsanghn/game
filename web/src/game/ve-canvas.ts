@@ -4,7 +4,7 @@ import { HN } from './do-hieu-nang';
 import type { ConBu } from './con-bu';
 import type { Game, Ga, TrangTri, Cuu, CauTron, MbHinh } from './game';
 import type { KhungSprite } from './sprite';
-import { cellHpMax, CELL_SO_DAO, CELL_TEN, capCuaDao, cellK, CELL_CHET_T, CELL_KHUNG, CELL_NGOI_NANG, SO_CAP, SP_CELL, type Cell } from './cell';
+import { cellHpMax, CELL_SO_DAO, CELL_TEN, cellK, CELL_CHET_T, CELL_KHUNG, CELL_NGOI_NANG, SO_CAP, SP_CELL, type Cell } from './cell';
 import { BANH_FPS, BANH_KHUNG, SP_BANH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, TIEC_CHUONG_T, SP_CONG, CONG_TO, CONG_FPS, CONG_CHIM } from './tiec';
 import type { NhanVatSprite } from './nhan-vat-sprite';
 import { MABU } from './nhan-vat-du-lieu';
@@ -3143,14 +3143,15 @@ export class VeCanvas {
     }
   }
 
-  // ─── Tên quái trên thanh đen, ngay trên đầu avatar: vườn gà = vua gà, đảo = Cell của đảo, núi đá = bóng ma Goku ───
+  // ─── Tên quái trên thanh đen, ngay trên đầu avatar: trùm gần Mabu / Zinbu nhất (`trumBang`: Cell đỏ, Frieza, bóng ma Goku, vua gà) ───
 
   private veBangTen(ctx: CanvasRenderingContext2D, c: Game, tg: Ga | null): void {
     let ten: string;
     let mo: boolean;
     let so: number | string | null = null;
     if (c.dua && c.dua.pha !== 'vao') { ten = '🐉 Đua rồng Long Mạch'; so = 'Về đích trước nhận ngọc rồng 6 sao'; mo = false; }
-    else if (c.trenThan) {
+    else if (c.trenMeCung) { ten = c.baSong ? BA_TEN : MC_TEN; so = c.baSong ? `🔁 ${BA_HOI_SINH - c.mc.ba.hoiSinh}` : null; mo = false; }
+    else if (c.trumBang === 'fz') {
       ten = fzDo(c.frieza) ? FZ_TEN_DO : fzVang(c.frieza) ? FZ_TEN_VANG : FZ_TEN; mo = c.frieza.chet;
       // Thông số Frieza chỉ hiện ở đây (không có thanh máu / chữ trên đầu Frieza): máu, dạng đang có và thời gian còn lại
       const f = c.frieza;
@@ -3159,14 +3160,20 @@ export class VeCanvas {
         : f.vang > 0 ? `${mau} · ✨ ${Math.ceil(f.vang)}s / ${FZ_VANG_T}s · thủ x${String(fzGap(f)).replace('.', ',')}`
         : f.bien >= 0 ? `${mau} · ✨ đang biến hình` : `${mau} · ${c.hopThe ? '⚔ Super Bư mạnh gấp bội!' : '⚔ Hợp thể Super Bư đánh mạnh hơn'}`;
     }
-    else if (c.trenNui) {
+    else if (c.trumBang === 'gy') {
       ten = GY_TEN; mo = c.ginyu.chet && !c.ginyu.choHoi;
       // Đang là bản sao: máu THẬT hiện dưới tên (thanh máu trên đầu bản sao chỉ để lừa)
       if (c.gySao && !c.ginyu.chet) so = `❤ ${Math.max(0, Math.ceil(c.ginyu.hp))} / ${c.ginyu.hpMax}`;
     }
-    else if (c.trenMeCung) { ten = c.baSong ? BA_TEN : MC_TEN; so = c.baSong ? `🔁 ${BA_HOI_SINH - c.mc.ba.hoiSinh}` : null; mo = false; }
-    else if (c.trenDao) { ten = CELL_TEN[capCuaDao(c.daoHienTai)] ?? 'Cell'; so = c.soCellDao; mo = c.soCellDao <= 0; }
-    else { ten = 'Vua gà'; mo = !tg; }
+    else if (c.trumBang === 'cell') {
+      const cd = c.cellDo;
+      ten = CELL_TEN[SO_CAP - 1] ?? 'Cell'; mo = !cd;
+      if (cd) so = `❤ ${Math.max(0, Math.ceil(cd.hp))} / ${Math.round(Math.max(cellHpMax(cd), cd.hp))}`;
+    }
+    else {
+      ten = 'Vua gà'; mo = !tg;
+      if (tg) so = `❤ ${Math.max(0, Math.ceil(tg.hp))}`;
+    }
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -3200,43 +3207,42 @@ export class VeCanvas {
       // Đua rồng: avatar là viên ngọc rồng 6 sao (phần thưởng)
       ctx.globalAlpha = 1;
       this.veNgoc(ctx, c.SP_NGOC, 0, 38, c.t, 0.2, 6);
-    } else if (c.trenDao) {
-      // Đang ở đảo: avatar là Cell của đảo đó, đứng nhún nhảy; núi đá: avatar bóng ma Goku xoay người (mờ khi đã bị hạ)
-      if (c.trenThan) {
-        // Thần điện: avatar Frieza đứng thở (dạng vàng: Golden Frieza, khung đang biến hình)
-        ctx.globalAlpha = 1;
-        if (fzVang(c.frieza)) {
-          ctx.translate(0, 150);
-          ctx.scale(0.24, 0.24);
-          this.sprite(ctx, SP_FRIEZA_VANG, fzKhungVang(c.frieza), false, true);
-        } else {
-          ctx.translate(0, 72);
-          ctx.scale(1.1, 1.1);
-          this.sprite(ctx, SP_FRIEZA, FZ_KHUNG.dung[Math.floor(c.t * 1.5) % FZ_KHUNG.dung.length]!, false, false, fzDo(c.frieza) ? LOC_FZ_DO : null);
-        }
-      } else if (c.trenMeCung) {
-        // Mê cung bom: avatar bà phù thuỷ (đã bị hạ thì khỉ đột gầm)
-        ctx.globalAlpha = 1;
-        if (c.baSong) {
-          ctx.translate(0, 92);
-          ctx.scale(0.32, 0.32);
-          this.sprite(ctx, SP_BA, c.khungBa(), false, true);
-        } else {
-          ctx.translate(0, 70);
-          ctx.scale(0.42, 0.42);
-          this.sprite(ctx, SP_QUAI, Math.floor(c.t * 2) % 2 ? 14 : 16, false, false);
-        }
-      } else if (c.trenNui) {
-        ctx.globalAlpha = c.ginyu.chet && !c.ginyu.choHoi ? 0.25 : 0.9;
-        ctx.translate(0, 98);
-        ctx.scale(0.5, 0.5);
-        this.sprite(ctx, SP_GINYU, GY_KHUNG.quay[Math.floor(c.t * 4) % GY_KHUNG.quay.length]!, false, true);
+    } else if (c.trenMeCung) {
+      // Mê cung bom: avatar bà phù thuỷ (đã bị hạ thì khỉ đột gầm)
+      ctx.globalAlpha = 1;
+      if (c.baSong) {
+        ctx.translate(0, 92);
+        ctx.scale(0.32, 0.32);
+        this.sprite(ctx, SP_BA, c.khungBa(), false, true);
       } else {
-        ctx.globalAlpha = 1;
-        ctx.translate(0, 66);
-        ctx.scale(1.3, 1.3);
-        this.sprite(ctx, SP_CELL, capCuaDao(c.daoHienTai) * SP_CELL.cot + CELL_KHUNG.dung[Math.floor(c.t * 2.5) % CELL_KHUNG.dung.length], false, false);
+        ctx.translate(0, 70);
+        ctx.scale(0.42, 0.42);
+        this.sprite(ctx, SP_QUAI, Math.floor(c.t * 2) % 2 ? 14 : 16, false, false);
       }
+    } else if (c.trumBang === 'fz') {
+      // Trùm gần nhất là Frieza: avatar Frieza đứng thở (dạng vàng: Golden Frieza, khung đang biến hình)
+      ctx.globalAlpha = c.frieza.chet ? 0.25 : 1;
+      if (fzVang(c.frieza)) {
+        ctx.translate(0, 150);
+        ctx.scale(0.24, 0.24);
+        this.sprite(ctx, SP_FRIEZA_VANG, fzKhungVang(c.frieza), false, true);
+      } else {
+        ctx.translate(0, 72);
+        ctx.scale(1.1, 1.1);
+        this.sprite(ctx, SP_FRIEZA, FZ_KHUNG.dung[Math.floor(c.t * 1.5) % FZ_KHUNG.dung.length]!, false, false, fzDo(c.frieza) ? LOC_FZ_DO : null);
+      }
+    } else if (c.trumBang === 'gy') {
+      // Bóng ma Goku xoay người (mờ khi đã bị hạ)
+      ctx.globalAlpha = c.ginyu.chet && !c.ginyu.choHoi ? 0.25 : 0.9;
+      ctx.translate(0, 98);
+      ctx.scale(0.5, 0.5);
+      this.sprite(ctx, SP_GINYU, GY_KHUNG.quay[Math.floor(c.t * 4) % GY_KHUNG.quay.length]!, false, true);
+    } else if (c.trumBang === 'cell') {
+      // Cell đỏ đứng nhún nhảy
+      ctx.globalAlpha = c.cellDo ? 1 : 0.25;
+      ctx.translate(0, 66);
+      ctx.scale(1.3, 1.3);
+      this.sprite(ctx, SP_CELL, (SO_CAP - 1) * SP_CELL.cot + CELL_KHUNG.dung[Math.floor(c.t * 2.5) % CELL_KHUNG.dung.length], false, false);
     } else {
       ctx.translate(0, 35);
       ctx.scale(70 / 110, 70 / 110);

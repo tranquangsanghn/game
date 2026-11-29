@@ -17,6 +17,7 @@ import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_
 import { GA_DEN, GA_DO, GA_TRANG, GA_TUONG, KHUNG_BAY, KHUNG_CHAY, KHUNG_CHET, KHUNG_DUNG } from './ga-du-lieu';
 
 export type ManChoi = 'start' | 'play' | 'pause' | 'over';
+export type Trum = 'cell' | 'fz' | 'gy' | 'vua';
 // hen = gà trắng (đi bộ) · rooster = gà đỏ (đi nhanh, nhảy) · flyer = gà đen (bay, thả trứng)
 // boss = gà tướng (to gấp 5 lần, đủ 3 màu, nhiều máu)
 type LoaiGa = 'hen' | 'rooster' | 'flyer' | 'boss';
@@ -2878,17 +2879,47 @@ export class Game {
   }
 
   // Góc rung của quả trứng sắp nở
-  /** Đảo gần nhân vật còn sống nhất (trung điểm); avatar trên thanh đen là Cell của đảo này khi `trenDao` */
+  /** Đảo gần nhân vật còn sống nhất (trung điểm); dùng cho log đo hiệu năng */
   get daoHienTai(): number {
     const song = this.nguoi.filter((n) => !n.vang && !n.het);
     if (!song.length) return 0;
     return daoCua(song.reduce((t, n) => t + n.x, 0) / song.length, song.reduce((t, n) => t + n.y, 0) / song.length);
   }
 
-  /** Số Cell còn sống trên đảo hiện tại (`daoHienTai`) */
-  get soCellDao(): number {
-    const d = this.daoHienTai;
-    return this.cell.filter((c) => !c.chet && this.daoCell(c) === d).length;
+  /** Trùm gần Mabu / Zinbu nhất (Cell đỏ, Frieza, bóng ma Goku, vua gà): avatar + tên trên thanh đen (tính mỗi khung trong `capNhatView()`) */
+  trumBang: Trum = 'vua';
+  /** Trùm đó đã bị hạ (chỉ khi cả 4 trùm đều chết: lấy trùm gần nhất, avatar mờ) */
+  trumChet = false;
+
+  /** Cell đỏ (cấp cao nhất) còn sống, không có thì null */
+  get cellDo(): Cell | null {
+    for (const c of this.cell) if (c.cap === SO_CAP - 1 && !c.chet) return c;
+    return null;
+  }
+
+  private timTrumGan(): Trum {
+    let song = this.nguoi.filter((n) => !n.vang && !n.het);
+    if (!song.length) song = this.nguoi.filter((n) => !n.vang);
+    const cd = this.cellDo;
+    const gy = this.ginyu;
+    const ds: { t: Trum; x: number; y: number; song: boolean }[] = [
+      { t: 'cell', x: cd?.x ?? DAO[0]!.x, y: cd?.y ?? DAO[0]!.y, song: !!cd },
+      { t: 'fz', x: this.frieza.x, y: this.frieza.y, song: !this.frieza.chet },
+      { t: 'gy', x: gy.x, y: gy.y, song: !gy.chet || !!gy.choHoi },
+      { t: 'vua', x: this.tuongSong?.x ?? MAP / 2, y: this.tuongSong?.y ?? MAP / 2, song: !!this.tuongSong || this.soLanTuong <= TUONG_HOI_SINH },
+    ];
+    const coSong = ds.some((d) => d.song);
+    let tot: Trum = 'vua';
+    let dTot = Infinity;
+    for (const d of ds) {
+      if (coSong && !d.song) continue;
+      for (const n of song) {
+        const k = (n.x - d.x) * (n.x - d.x) + (n.y - d.y) * (n.y - d.y);
+        if (k < dTot) { dTot = k; tot = d.t; }
+      }
+    }
+    this.trumChet = !coSong;
+    return tot;
   }
 
   /** Nhân vật còn sống nào cũng đang ngoài vườn gà (ở đảo / trên biển): hiệu ứng của vườn gà tắt, avatar trên thanh đen là Cell đỏ */
@@ -3131,6 +3162,7 @@ export class Game {
       if (!song.length && !tuongGan) tuongGan = g;
     }
     this.tuongBang = tuongGan ?? this.tuongSong;
+    this.trumBang = this.timTrumGan();
     this.vachView = [];
     for (const t of cacTuong) {
       if (t.chieu?.pha !== 'bao' || !this.thay(t.x, t.y)) continue;
