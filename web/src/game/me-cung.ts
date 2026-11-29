@@ -75,6 +75,9 @@ export const MC_TO_NV = 1.8;
 /** Đường hầm sập dần: mép sập cách người đi sau nhất (về phía đảo 1) và tốc độ mép sập đuổi theo (đơn vị / giây) */
 export const HAM_SAP_SAU = 260;
 export const HAM_SAP_TOC = 1800;
+/** Đường hầm là băng chuyền (như thang cuốn): khi cả đội đã vào đường hầm / mê cung thì nền hầm tự đẩy người đứng trên đó về phía mê cung,
+ *  đứng yên thì mất khoảng HAM_DAY_T giây từ đầu (phía đảo 1) tới cuối (ô cửa vào) — chống đứng mãi ở hầm không chịu vào */
+export const HAM_DAY_T = 10;
 /** Trong mê cung / đường hầm chân nhân vật vẽ hạ xuống MC_HA_Y (gần đáy ô) để cả người nằm gọn trong ô của mình,
  *  đầu không đè lên tường trên / hàng ô phía trên (chỉ dời hình vẽ, vị trí logic vẫn là tâm ô) */
 export const MC_HA_Y = 150;

@@ -1860,6 +1860,23 @@ export class VeCanvas {
       ctx.fillRect(H.x0, H.y - r, H.x1 - H.x0, 2 * r);
       ctx.fillStyle = 'rgba(255,255,255,0.05)';
       for (let x = H.x0 + 60; x < H.x1; x += 240) ctx.fillRect(x, H.y - r + 20, 6, 2 * r - 40);
+      // Băng chuyền: hàng mũi tên « trên nền hầm chạy về phía mê cung khi đang đẩy (c.hamDayDi), đứng yên thì mờ
+      {
+        const B = 240, pha = c.hamDayDi % B, w = 70, h = r * 0.55;
+        const a0 = Math.max(H.x0 + 40, x0 - B), a1 = Math.min(H.x1 - 40, x1 + B);
+        ctx.strokeStyle = c.hamDayBat ? 'rgba(255,210,122,0.75)' : 'rgba(255,210,122,0.2)';
+        ctx.lineWidth = 18;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let x = H.x1 - ((H.x1 - a1) - ((H.x1 - a1) % B)) - pha; x > a0; x -= B) {
+          if (x > a1) continue;
+          ctx.moveTo(x + w / 2, H.y - h);
+          ctx.lineTo(x - w / 2, H.y);
+          ctx.lineTo(x + w / 2, H.y + h);
+        }
+        ctx.stroke();
+      }
       for (const [y, h, mat] of [[H.y - r - 150, 150, '#2a211d'], [H.y + r - 10, 70, '#241c19']] as const) {
         ctx.fillStyle = mat;
         ctx.fillRect(H.x0, y, H.x1 - H.x0, h);

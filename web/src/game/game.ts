@@ -7,7 +7,7 @@ import { NHAN_VAT, SUPER_BU } from './nhan-vat-du-lieu';
 import { HN } from './do-hieu-nang';
 import { CON_BU_SO, CON_BU_LAN, CON_BU_GAP, CON_BU_MAU_SAN, CON_BU_CHET_T, CON_BU_HOI_DE, CON_BU_TO, CON_BU_TOC, CON_BU_BAM, CON_BU_BAM_MIN, CON_BU_BAM_MAX, CON_BU_DOI, CON_BU_DAO, CON_BU_XA, CON_BU_DICH, CON_BU_TAM, CON_BU_TAM_DAM, CON_BU_TAM_CHUONG, CON_BU_HOI_DON, CON_BU_HOI_CHUONG, CON_BU_TI_LE_MA, type ConBu } from './con-bu';
 import { MC, MC_COT, MC_HANG, MC_HAM, MC_O, datLaiMeCung, hamBo, oCua, oTrongVao, oCung, oTuongMc, oMc, tamO, trongHam, trongMeCung, mcO } from './ban-do';
-import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, MC_HA_Y, MC_TO_ZINBU, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, BOM_TAM_MAX, BOM_NO_T, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MANG_TOI_DA, BAY_BAY, BAY_NO, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, QUAI_DAU_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_BOM_CHO, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
+import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, HAM_DAY_T, MC_HA_Y, MC_TO_ZINBU, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, BOM_TAM_MAX, BOM_NO_T, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MANG_TOI_DA, BAY_BAY, BAY_NO, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, QUAI_DAU_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_BOM_CHO, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
 import { chuanBiSaMac, daoCua, diemTrenDao, doSau, raKhoiChanThan, raKhoiMeCung, trongNui, trongThan, trongVuon, trongVongDao, veDat, DAO, NUI, SO_DAO, TG, TG_SA, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, XUAT_PHAT, type LoaiBanDo } from './ban-do';
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SO_CAP, CELL_DO_NHANH, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, CELL_TO, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
@@ -1918,7 +1918,10 @@ export class Game {
       }
     }
     const truoc = this.nguoi.map((n) => ({ x: n.x, y: n.y }));
+    this.hamDayTruoc = this.hamDayBat;
+    this.hamDayBat = false;
     this.dieuKhien(dt, dung);
+    if (this.hamDayBat) this.hamDayDi += ((MC_HAM.x1 - MC.x1) / HAM_DAY_T) * dt;
     HN.moc('cn.dieuKhien');
     this.rangBuoc(truoc);
     this.gyPhu(() => this.rangBuoc(truoc));
@@ -2258,6 +2261,7 @@ export class Game {
       }
       // Mê cung bom: đi theo ô, chỉ lên / xuống / trái / phải, luôn dừng ở giữa ô
       if (this.mcDi(p, dt)) return;
+      this.hamDay(p, dt);
 
       let dx = 0;
       let dy = 0;
@@ -3362,6 +3366,33 @@ export class Game {
       n.x = chan;
       n.dich = null;
     });
+  }
+
+  /** Băng chuyền đường hầm đang chạy khung này (vẽ mũi tên chạy trên nền hầm) và quãng đã chạy (pha mũi tên); không lưu ván */
+  hamDayBat = false;
+  hamDayDi = 0;
+  private hamDayTruoc = false;
+
+  /**
+   * Đường hầm mê cung bom là băng chuyền: chơi 2 người, người đang đứng trên đường hầm (chưa vào lưới, chưa gục, không ngồi xe) mà đồng đội
+   * cũng đã ở đường hầm hoặc map mê cung thì bị nền hầm đẩy dần về phía mê cung, tốc độ = chiều dài hầm / HAM_DAY_T (~10s đứng yên là tới ô cửa vào),
+   * và gần cuối hầm kéo về giữa cho khớp hàng ô cửa vào. Đi về phía mê cung thì nhanh hơn, đi ngược thì chậm hẳn. Ô cửa vào đang có người / quái thì
+   * `mcDi()` giữ lại ở mép như khi tự đi. Chơi 1 người hay đồng đội còn ở ngoài thì băng chuyền đứng yên (không đẩy ai vào chỗ bị chặn / chết).
+   */
+  private hamDay(p: number, dt: number): void {
+    const n = this.nguoi[p]!;
+    if (banDoHt !== 'sa' || n.het || n.bay || this.biNhap(p) || !trongHam(n.x, n.y) || trongMeCung(n.x, n.y)) return;
+    const q = this.nguoi[1 - p];
+    if (!q || q.vang || this.trongMb(1 - p) || !(this.vungMc(q) || (!q.het && trongHam(q.x, q.y, 200)))) return;
+    const v = (MC_HAM.x1 - MC.x1) / HAM_DAY_T;
+    n.x = Math.max(MC.x1 - 1, n.x - v * dt);
+    // Gần cuối hầm mới kéo về giữa (khớp hàng ô cửa vào); kéo sớm thì hai người đứng chồng lên nhau suốt đường hầm
+    if (n.x < MC.x1 + 700) n.y += (MC_HAM.y - n.y) * Math.min(1, 3 * dt);
+    if (!this.hamDayTruoc && this.t - this.mcBaoLuc > 3 && !this.vungMc(n)) {
+      this.mcBaoLuc = this.t;
+      this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: '⏩ ĐƯỜNG HẦM TỰ ĐẨY VÀO MÊ CUNG BOM!', mau: '#ffd27a', t: 0 });
+    }
+    this.hamDayBat = true;
   }
 
   /** Lần cuối báo "mê cung bom phải cả 2 người cùng vào" (giây `t`) */
