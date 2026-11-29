@@ -2957,7 +2957,7 @@ export class Game {
     // Đang ở đường hầm (chưa vào lưới): cùng góc camera như trong mê cung, camera bám người theo trục x nhưng không qua tâm mê cung
     // về phía tây, nên vừa thấy người trong hầm vừa lộ dần mê cung; vào hết lưới thì đứng đúng tâm mê cung
     const tamMcX = (MC.x0 + MC.x1) / 2;
-    const tx = toanMc ? Math.max(tamMcX, (a.x + b.x) / 2 - (this.W / 2 / zMc - MC_CAM_LE * 2)) : (a.x + b.x) / 2;
+    const tx = toanMc ? Math.max(tamMcX, (a.x + b.x) / 2 - (this.W / 2 / zMc - MC_CAM_LE * 8)) : (a.x + b.x) / 2;
     // Máy bay bay cao: camera lùi ra (thấy xa hơn, vật dưới đất nhỏ đi) và nâng lên theo độ cao
     const zb = Math.max(this.mayBay.pha === 'bay' || this.mayBay.pha === 'trung' || this.mayBay.pha === 'cat' ? this.mayBay.z : 0, this.phiThuyen.ngoi.length ? this.phiThuyen.z : 0);
     // Tâm khung nhìn nằm trên TAM_VIEW_Y (không phải giữa màn hình): dời camera để tâm mê cung nằm giữa phần map dưới MC_CAM_TREN
