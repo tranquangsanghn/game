@@ -85,7 +85,7 @@ export interface TrungGa {
   ap?: number;
 }
 /** soc = chưởng biến socola của Zinbu · troi = chưởng tự bắn lên trời (chỉ để đẹp, không gây sát thương) */
-interface Dan { id: number; p: number; /** nhóm đòn đã ra (0 Đấm · 1 Đá · 2 Chiêu đặc biệt) */ nhom?: number; /** chưởng xuyên: id các gà đã trúng trên đường bay */ da?: number[]; x0: number; y0: number; x1: number; y1: number; t: number; T: number; phu: boolean; to: boolean; sat: number; soc?: boolean; troi?: boolean; /** đòn ăn: gà con trúng thì hoá socola (hong = socola hồng của Mabu) và bị kéo về nhân vật ăn */ an?: 'soc' | 'hong'; /** chưởng của Vegeta (vẽ bằng quả chưởng sao chổi) */ vg?: boolean; /** đòn của bản sao bóng ma Goku (p = người bị sao chép, chỉ trúng nhân vật) */ gy?: boolean; /** chưởng của Super Bư (quả cầu vàng to) */ sb?: boolean; /** chiêu Bóng ma của Super Bư (con ma bay tới rồi nổ to) */ ma?: boolean; /** đòn của con Bư (p = người mang thân Super Bư): không hồi mana, không đổi combo của người đó, không đụng máy bay / bánh / đồng đội */ con?: boolean; /** id lần ra đòn (các đạn của cùng một lần ra đòn chung một bậc combo trên quái); thiếu thì dùng id đạn */ don?: number; }
+interface Dan { id: number; p: number; /** nhóm đòn đã ra (0 Đấm · 1 Đá · 2 Chiêu đặc biệt) */ nhom?: number; /** chưởng xuyên: id các gà đã trúng trên đường bay */ da?: number[]; x0: number; y0: number; x1: number; y1: number; t: number; T: number; phu: boolean; to: boolean; sat: number; soc?: boolean; troi?: boolean; /** đòn ăn: gà con trúng thì hoá socola (hong = socola hồng của Mabu) và bị kéo về nhân vật ăn */ an?: 'soc' | 'hong'; /** chưởng của Vegeta (vẽ bằng quả chưởng sao chổi) */ vg?: boolean; /** đòn của bản sao bóng ma Goku (p = người bị sao chép, chỉ trúng nhân vật) */ gy?: boolean; /** chưởng của Super Bư (quả cầu vàng to) */ sb?: boolean; /** chiêu Bóng ma của Super Bư (con ma bay tới rồi nổ to) */ ma?: boolean; /** đòn của con Bư (p = người mang thân Super Bư): không hồi mana, không đổi combo của người đó, không đụng máy bay / bánh / đồng đội */ con?: boolean; /** id con Bư ra đòn này (Frieza đỏ phản đòn vào đúng con đó) */ conId?: number; /** id lần ra đòn (các đạn của cùng một lần ra đòn chung một bậc combo trên quái); thiếu thì dùng id đạn */ don?: number; }
 /** Quả táo rơi từ cây đổ: đỏ = hồi máu, xanh = hồi mana */
 /** socola = gà con bị biến thành socola: nhân vật ăn +SOCOLA_NV_MAU máu +SOCOLA_NV_MANA mana, gà ăn hồi SOCOLA_GA_TI_LE máu tối đa */
 export interface VatPham { id: number; x: number; y: number; t: number; loai?: 'do' | 'xanh' | 'socola' | 'ngoc' | 'dau'; /** ngọc: số sao (thiếu = 1) */ sao?: number; /** ngọc: độ to khi vẽ (thiếu = 0,55) */ to?: number; /** socola: số máu = số mana nhân vật nhận khi ăn (thiếu thì SOCOLA_NV_MAU / SOCOLA_NV_MANA) */ luong?: number; /** socola: máu tối đa của con gà đã chết thành socola; gà ăn hồi SOCOLA_GA_TI_LE × số này */ hpGa?: number; /** socola: sức mạnh (nhân sát thương) người / Cell ăn được cộng thêm (thiếu thì `CELL_AN_SUC`) */ sucAn?: number; }
@@ -2528,7 +2528,7 @@ export class Game {
     // Frieza (đánh dấu bằng id -2)
     if (!this.frieza.chet && !d.da?.includes(-2) && this.fzGan(vt.x, vt.y, CHUONG_XUYEN + FZ_BK)) {
       (d.da ??= []).push(-2);
-      if (this.trungFz(d.p, d.sat)) this.dungKhung(0.03);
+      if (this.trungFz(d.p, d.sat, d.conId)) this.dungKhung(0.03);
     }
     // Trên núi đá Mabu / Zinbu đánh được nhau (đánh dấu trong `da` bằng -10 - ô)
     if (!d.con && this.danTrungDongDoi(d, vt.x, vt.y, CHUONG_XUYEN + 70)) this.dungKhung(0.03);
@@ -2657,7 +2657,7 @@ export class Game {
         return true;
       })) return;
       if (!this.frieza.chet && this.fzGan(x, y, FZ_BK * 1.3)) {
-        if (this.trungFz(p, d.sat) && (d.nhom === 0 || d.nhom === 1)) {
+        if (this.trungFz(p, d.sat, d.conId) && (d.nhom === 0 || d.nhom === 1)) {
           if (!d.con) this.hoiMana(this.nguoi[p], MANA_DAM);
           if (d.nhom === 1) this.dungKhung(0.04);
         }
@@ -2754,7 +2754,7 @@ export class Game {
       this.trungGy(d.p, sat);
     });
     const fzTrung = !this.frieza.chet && !d.da?.includes(-2) && this.fzGan(d.x1, d.y1, bk + FZ_BK);
-    if (fzTrung) this.trungFz(d.p, sat);
+    if (fzTrung) this.trungFz(d.p, sat, d.conId);
     const dongDoi = !d.con && this.danTrungDongDoi(d, d.x1, d.y1, bk + 60);
     if (d.vg) this.vet.push({ id: this.id++, x: d.x1, y: d.y1, t: 0, loai: 'chay', co: 1, vg: true });
     else if (d.ma || d.sb) {
@@ -4605,20 +4605,27 @@ export class Game {
    * qua giáp FZ_GIAP, dạng vàng phòng thủ gấp FZ_VANG_GAP (`fzGap()`). Đòn có tỉ lệ MISS
    * (FZ_MISS dạng thường, FZ_MISS_VANG dạng vàng): không mất máu, mất chuỗi combo trên Frieza. Trả true nếu mất máu.
    */
-  private trungFz(p: number, sat: number): boolean {
+  private trungFz(p: number, sat: number, conId?: number): boolean {
     const f = this.frieza;
     if (f.chet) return false;
     const n = this.nguoi[p];
     const t = this.tamFz();
-    // Frieza đỏ: không nhận sát thương, phản lại 100% đòn (sát thương gốc × sức mạnh + đậu thần × combo) cho người đánh (mây không bị phản)
+    // Frieza đỏ: không nhận sát thương, phản lại 100% đòn (sát thương gốc × sức mạnh + đậu thần × combo) vào đúng kẻ đã đánh:
+    // đòn của con Bư thì phản vào con Bư đó, không phản vào Super Bư / nhân vật khác (mây không bị phản)
     if (fzDo(f)) {
       this.chu.push({ id: this.id++, x: t.x + ngauNhien(-30, 30), y: t.y - 100, text: '🔴 PHẢN 100%!', mau: '#ff4a2e', t: 0 });
-      if (n && !n.het && !n.nv.laMay) this.nhanSatThuong(n, (sat * (n.suc ?? 1) + (n.satDau ?? 0)) * this.heCombo(f), true);
+      const phan = (sat * (n?.suc ?? 1) + (n?.satDau ?? 0)) * this.heCombo(f);
+      if (conId !== undefined) {
+        const cb = this.conBu.find((c) => c.id === conId);
+        if (cb) this.conBuNhan(cb, phan);
+      } else if (n && !n.het && !n.nv.laMay) this.nhanSatThuong(n, phan, true);
       return false;
     }
-    if (Math.random() < (f.vang > 0 ? FZ_MISS_VANG : FZ_MISS)) {
+    // MISS: không mất máu, mất combo (chuỗi trên Frieza và combo của người đánh; đòn con Bư không đổi combo người ra đòn)
+    if (Math.random() < (fzVangChien(f) ? FZ_MISS_VANG : FZ_MISS)) {
       this.chu.push({ id: this.id++, x: t.x + ngauNhien(-30, 30), y: t.y - 100, text: 'MISS', mau: '#ffd23f', t: 0 });
       f.cb = undefined;
+      if (n && conId === undefined) { n.combo = 0; n.banTruot++; }
       return false;
     }
     const mat = Math.max(1, Math.round(((sat * (n?.suc ?? 1) + (n?.satDau ?? 0)) * this.heCombo(f) * (1 - FZ_GIAP)) / fzGap(f)));
@@ -8182,7 +8189,7 @@ export class Game {
     const suc = Math.max(0.01, C.suc);
     const sat = Math.max(1, (CON_BU_GAP * (this.satNv(p, nhom) * suc + C.satDau) - C.satDau) / suc);
     const T = hyp(muc.x - tay.x, muc.y - tay.y) / (chuong ? TOC_DO_DAN * 0.55 : TOC_DO_DAN);
-    this.dan.push({ id: this.id++, p, x0: tay.x, y0: tay.y, x1: muc.x, y1: muc.y, t: 0, T, phu: false, to: chuong, sat, nhom, sb: chuong && !ma, ma, con: true });
+    this.dan.push({ id: this.id++, p, x0: tay.x, y0: tay.y, x1: muc.x, y1: muc.y, t: 0, T, phu: false, to: chuong, sat, nhom, sb: chuong && !ma, ma, con: true, conId: cb.id });
   }
 
   /** Vị trí chân + hệ số phóng khi vẽ con Bư (như `nvViTri()`, thu nhỏ CON_BU_TO) */
