@@ -78,6 +78,8 @@ export const MC_CAM_LE = 160;
 export const MC_CAM_TREN = 90;
 /** Đứng yên bấm hướng khác hướng đang nhìn: nhả trước MC_QUAY_T giây thì chỉ quay mặt (để ném bom), giữ lâu hơn mới bước sang ô */
 export const MC_QUAY_T = 0.15;
+/** Đi theo ô tức thời: bấm hướng là nhảy ngay sang ô kế bên; giữ nút thì cứ MC_BUOC_LAP giây nhảy thêm một ô */
+export const MC_BUOC_LAP = 0.18;
 
 /** Giữ nút ném: mỗi BOM_NAP_BUOC giây thêm một mức (1..BOM_MUC), mức = số ô bom bay xa */
 export const BOM_MUC = 4;
@@ -234,6 +236,8 @@ export interface NvMc {
   /** lúc bắt đầu giữ hướng `di` (this.t) và có phải quay mặt trước không (đứng yên, hướng giữ khác hướng đang nhìn):
    *  bấm nhẹ dưới MC_QUAY_T giây chỉ quay mặt tại chỗ, giữ lâu hơn mới bước */
   diT0?: number; quay?: boolean;
+  /** lúc nhảy sang ô gần nhất (this.t): giữ hướng thì lặp mỗi MC_BUOC_LAP giây */
+  buocT?: number;
 }
 export interface TrangThaiMc {
   bom: BomMc[]; lua: LuaMc[]; quai: QuaiMc[]; tia: TiaMc[]; vp: VpMc[]; doCuu: DoMc[]; oHoi: { i: number; j: number; t: number }[];

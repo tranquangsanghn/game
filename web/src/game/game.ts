@@ -7,7 +7,7 @@ import { NHAN_VAT, SUPER_BU } from './nhan-vat-du-lieu';
 import { HN } from './do-hieu-nang';
 import { CON_BU_SO, CON_BU_LAN, CON_BU_GAP, CON_BU_MAU_SAN, CON_BU_CHET_T, CON_BU_HOI_DE, CON_BU_TO, CON_BU_TOC, CON_BU_BAM, CON_BU_BAM_MIN, CON_BU_BAM_MAX, CON_BU_DOI, CON_BU_DAO, CON_BU_XA, CON_BU_DICH, CON_BU_TAM, CON_BU_TAM_DAM, CON_BU_TAM_CHUONG, CON_BU_HOI_DON, CON_BU_HOI_CHUONG, CON_BU_TI_LE_MA, type ConBu } from './con-bu';
 import { MC, MC_COT, MC_HANG, MC_HAM, MC_O, datLaiMeCung, oCua, oTrongVao, oCung, oTuongMc, oMc, tamO, trongHam, trongMeCung, mcO } from './ban-do';
-import { taoMeCung, O_RA_MC, MC_TO_NV, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_QUAY_T, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, BOM_TAM_MAX, BOM_NO_T, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MANG_TOI_DA, BAY_BAY, BAY_NO, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, QUAI_DAU_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_BOM_CHO, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
+import { taoMeCung, O_RA_MC, MC_TO_NV, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_QUAY_T, MC_BUOC_LAP, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, BOM_TAM_MAX, BOM_NO_T, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MANG_TOI_DA, BAY_BAY, BAY_NO, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, QUAI_DAU_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_BOM_CHO, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
 import { chuanBiSaMac, daoCua, diemTrenDao, doSau, raKhoiChanThan, raKhoiMeCung, trongNui, trongThan, trongVuon, trongVongDao, veDat, DAO, NUI, SO_DAO, TG, TG_SA, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, XUAT_PHAT, type LoaiBanDo } from './ban-do';
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SO_CAP, CELL_DO_NHANH, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, CELL_TO, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
@@ -2954,7 +2954,10 @@ export class Game {
     // Mê cung bom: mọi người đã vào lưới thì camera đứng giữa mê cung, lùi cao lên thấy toàn bộ (không sương mù)
     const toanMc = this.camMcToan();
     const zMc = Math.min(this.W / (MC.w + 2 * MC_CAM_LE), (H - MC_CAM_TREN) / (MC.h + 2 * MC_CAM_LE + 120));
-    const tx = toanMc ? (MC.x0 + MC.x1) / 2 : (a.x + b.x) / 2;
+    // Đang ở đường hầm (chưa vào lưới): cùng góc camera như trong mê cung, camera bám người theo trục x nhưng không qua tâm mê cung
+    // về phía tây, nên vừa thấy người trong hầm vừa lộ dần mê cung; vào hết lưới thì đứng đúng tâm mê cung
+    const tamMcX = (MC.x0 + MC.x1) / 2;
+    const tx = toanMc ? Math.max(tamMcX, (a.x + b.x) / 2 - (this.W / 2 / zMc - MC_CAM_LE * 2)) : (a.x + b.x) / 2;
     // Máy bay bay cao: camera lùi ra (thấy xa hơn, vật dưới đất nhỏ đi) và nâng lên theo độ cao
     const zb = Math.max(this.mayBay.pha === 'bay' || this.mayBay.pha === 'trung' || this.mayBay.pha === 'cat' ? this.mayBay.z : 0, this.phiThuyen.ngoi.length ? this.phiThuyen.z : 0);
     // Tâm khung nhìn nằm trên TAM_VIEW_Y (không phải giữa màn hình): dời camera để tâm mê cung nằm giữa phần map dưới MC_CAM_TREN
@@ -8592,13 +8595,13 @@ export class Game {
     return co;
   }
 
-  /** Mọi nhân vật có mặt (không ngồi xe) đều đứng trong lưới mê cung: camera đặt ở tâm mê cung, thấy toàn bộ */
+  /** Mọi nhân vật có mặt (không ngồi xe) đều ở lưới mê cung hoặc bất kỳ đoạn nào của đường hầm: camera lùi cao như trong mê cung, thấy toàn bộ */
   private camMcToan(): boolean {
     let co = false;
     for (let p = 0; p < this.nguoi.length; p++) {
       const n = this.nguoi[p]!;
       if (n.vang) continue;
-      if (this.trongMb(p) || banDoHt !== 'sa' || !trongMeCung(n.x, n.y)) return false;
+      if (this.trongMb(p) || banDoHt !== 'sa' || (!trongMeCung(n.x, n.y) && !trongHam(n.x, n.y, 200))) return false;
       co = true;
     }
     return co;
@@ -8702,55 +8705,41 @@ export class Game {
       s.toi = null; s.di = null; n.dangDi = false;
       return true;
     }
-    let con = TOC_DO_DI * dt;
-    for (let lan = 0; lan < 3 && con > 0; lan++) {
-      const o = oCua(n.x, n.y);
-      if (!s.toi) {
-        const t = tamO(o.i, o.j);
-        if (Math.abs(n.x - t.x) + Math.abs(n.y - t.y) > 0.5) {
-          // Vừa bước từ đường hầm vào ô cửa mà ô đó đã có người / quái: lùi lại ra đường hầm, chờ ô trống
-          // Trả true (dừng khung này) để đoạn đi bộ thường không kéo người đó vào lại, ra / vào lặp mỗi khung
-          if (lan === 0 && this.mcChiem(o.i, o.j, p) && o.i === MC_COT - 1) {
-            n.x = MC.x1 + 2;
-            n.dich = null;
-            n.dangDi = false;
-            n.nv.capNhat(dt, false);
-            return true;
-          }
-          s.toi = o;
-        } else {
-          n.x = t.x;
-          n.y = t.y;
-          if (!s.di) break;
-          if (s.quay) {
-            if (this.t - (s.diT0 ?? 0) < MC_QUAY_T) { this.mcQuay(n, s.di.x, s.di.y); break; }
-            s.quay = false;
-          }
+    // Đi theo ô tức thời: mỗi lần bấm hướng nhảy ngay sang tâm ô kế bên (không đi từng điểm ảnh), giữ thì lặp mỗi MC_BUOC_LAP giây
+    s.toi = null;
+    const o = oCua(n.x, n.y);
+    const t = tamO(o.i, o.j);
+    if (Math.abs(n.x - t.x) + Math.abs(n.y - t.y) > 0.5) {
+      // Vừa bước từ đường hầm vào ô cửa mà ô đó đã có người / quái: lùi lại ra đường hầm, chờ ô trống
+      // Trả true (dừng khung này) để đoạn đi bộ thường không kéo người đó vào lại, ra / vào lặp mỗi khung
+      if (this.mcChiem(o.i, o.j, p) && o.i === MC_COT - 1) {
+        n.x = MC.x1 + 2;
+        n.dangDi = false;
+        n.nv.capNhat(dt, false);
+        return true;
+      }
+      n.x = t.x;
+      n.y = t.y;
+    }
+    let buoc = false;
+    if (s.di) {
+      if (s.quay && this.t - (s.diT0 ?? 0) < MC_QUAY_T) this.mcQuay(n, s.di.x, s.di.y);
+      else {
+        s.quay = false;
+        if ((s.buocT ?? -1) < (s.diT0 ?? 0) || this.t - (s.buocT ?? 0) >= MC_BUOC_LAP) {
           const ke = { i: o.i + s.di.x, j: o.j + s.di.y };
-          if (this.mcVao(ke.i, ke.j) && !this.mcChiem(ke.i, ke.j, p)) s.toi = ke;
-          else {
-            // Ô kế bị chắn hoặc đang có người / quái: đứng chờ ở tâm ô, quay mặt theo hướng giữ
-            this.mcQuay(n, s.di.x, s.di.y);
-            break;
+          this.mcQuay(n, s.di.x, s.di.y);
+          if (this.mcVao(ke.i, ke.j) && !this.mcChiem(ke.i, ke.j, p)) {
+            const k = tamO(ke.i, ke.j);
+            n.x = k.x;
+            n.y = k.y;
+            s.buocT = this.t;
+            buoc = true;
           }
         }
-      } else if (s.di) {
-        // Đang đi giữa 2 ô mà bấm hướng ngược lại: quay về ô vừa rời
-        const t = tamO(s.toi.i, s.toi.j);
-        const mx = Math.sign(t.x - n.x), my = Math.sign(t.y - n.y);
-        if (Math.abs(mx) + Math.abs(my) === 1 && s.di.x === -mx && s.di.y === -my && !this.mcChiem(s.toi.i - mx, s.toi.j - my, p)) s.toi = { i: s.toi.i - mx, j: s.toi.j - my };
       }
-      // Đi thẳng theo trục tới tâm ô (lệch tâm lúc mới vào lưới thì đi ngang trước rồi dọc)
-      const t = tamO(s.toi.i, s.toi.j);
-      const dx = t.x - n.x;
-      if (dx) { const b = Math.min(Math.abs(dx), con); n.x += Math.sign(dx) * b; con -= b; this.mcQuay(n, Math.sign(dx), 0); }
-      const dy = t.y - n.y;
-      if (dy && con > 0) { const b = Math.min(Math.abs(dy), con); n.y += Math.sign(dy) * b; con -= b; this.mcQuay(n, 0, Math.sign(dy)); }
-      if (n.x !== t.x || n.y !== t.y) break;
-      s.toi = null;
-      if (!this.oMeCung(p)) break;
     }
-    n.dangDi = !!s.toi || (!!s.di && con <= 0);
+    n.dangDi = buoc || (!!s.di && !s.quay);
     // Không trượt theo động tác đòn (ném bom) để luôn đứng đúng tâm ô
     n.nv.capNhat(dt, n.dangDi);
     return true;
@@ -9043,7 +9032,7 @@ export class Game {
     }
     // Nhân vật to dần khi vào mê cung / đường hầm, nhỏ lại khi ra
     this.nguoi.forEach((n, p) => {
-      const dich = !n.vang && !this.trongMb(p) && this.vungMc(n) ? MC_TO_NV : 1;
+      const dich = !n.vang && !this.trongMb(p) && (this.vungMc(n) || trongHam(n.x, n.y, 200)) ? MC_TO_NV : 1;
       this.toMc[p] = this.toMc[p]! + (dich - this.toMc[p]!) * Math.min(1, dt * 4);
     });
     // Lối ra góc dưới trái: ai (còn sống, không bị cháy / bong bóng / lưới) tới tâm ô lối ra thì cả đội dịch chuyển tới núi đá
