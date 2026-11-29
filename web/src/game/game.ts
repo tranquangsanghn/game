@@ -12,7 +12,7 @@ import { chuanBiSaMac, daoCua, diemTrenDao, doSau, raKhoiChanThan, raKhoiMeCung,
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SO_CAP, CELL_DO_NHANH, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, CELL_TO, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
-import { taoFrieza, capNhatFrieza, fzVangMoTa, fzDo, fzVang, fzVangChien, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_TAM, FZ_CHUONG_NAP, FZ_VANG_TAM_GAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
+import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_TAM, FZ_CHUONG_NAP, FZ_VANG_TAM_GAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
 import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_SAO_DANH, GY_TI_LE_DAM, GY_TI_LE_DA, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
 import { GA_DEN, GA_DO, GA_TRANG, GA_TUONG, KHUNG_BAY, KHUNG_CHAY, KHUNG_CHET, KHUNG_DUNG } from './ga-du-lieu';
 
@@ -2155,7 +2155,6 @@ export class Game {
         const f = this.frieza;
         const hoi = Math.round(fzHpMax(f) * (dau ? FZ_AN_DAU : FZ_AN_TAO) * FZ_AN_GAP);
         f.hp += hoi;
-        this.chuGa({ id: this.id++, x: f.x, y: f.y - 340, text: `${dau ? '🫘' : '🍎'} FRIEZA ĂN +${hoi} ❤`, mau: dau ? '#7be04a' : '#ff6b6b', t: 0 });
         this.vetGa({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'bui' });
         continue;
       }
@@ -4613,7 +4612,6 @@ export class Game {
     // Frieza đỏ: không nhận sát thương, phản lại 100% đòn (sát thương gốc × sức mạnh + đậu thần × combo) vào đúng kẻ đã đánh:
     // đòn của con Bư thì phản vào con Bư đó, không phản vào Super Bư / nhân vật khác (mây không bị phản)
     if (fzDo(f)) {
-      this.chu.push({ id: this.id++, x: t.x + ngauNhien(-30, 30), y: t.y - 100, text: '🔴 PHẢN 100%!', mau: '#ff4a2e', t: 0 });
       const phan = (sat * (n?.suc ?? 1) + (n?.satDau ?? 0)) * this.heCombo(f);
       if (conId !== undefined) {
         const cb = this.conBu.find((c) => c.id === conId);
@@ -4623,7 +4621,6 @@ export class Game {
     }
     // MISS: không mất máu, mất combo (chuỗi trên Frieza và combo của người đánh; đòn con Bư không đổi combo người ra đòn)
     if (Math.random() < (fzVangChien(f) ? FZ_MISS_VANG : FZ_MISS)) {
-      this.chu.push({ id: this.id++, x: t.x + ngauNhien(-30, 30), y: t.y - 100, text: 'MISS', mau: '#ffd23f', t: 0 });
       f.cb = undefined;
       if (n && conId === undefined) { n.combo = 0; n.banTruot++; }
       return false;
@@ -4632,7 +4629,6 @@ export class Game {
     this.noiCombo(f, t.x, t.y);
     f.hp -= mat;
     f.nhay = 0.15;
-    this.chu.push({ id: this.id++, x: t.x + ngauNhien(-30, 30), y: t.y - 100, text: `-${mat}`, mau: '#ffd23f', t: 0 });
     if (n) { n.combo++; n.banTrung++; }
     if (f.hp <= 0) this.fzChet(p);
     return true;
@@ -4654,13 +4650,11 @@ export class Game {
     this.rungMan(0.5, 14);
     this.dungKhung(0.18);
     this.am.phat('meChet');
-    this.chu.push({ id: this.id++, x: t.x, y: t.y - 220, text: '💥 FRIEZA ĐÃ BỊ HẠ!', mau: '#ffd23f', t: 0 });
     this.congDiem(p, FZ_DIEM, t.x, t.y - 160, `+${FZ_DIEM}`);
     this.nguoi.forEach((_, q) => this.chuongLenTroi(q));
     // Rơi viên ngọc rồng FZ_NGOC_SAO sao tại chỗ Frieza ngã
     if (!this.ngocNhat.includes(FZ_NGOC_SAO) && !this.vatPham.some((v) => v.loai === 'ngoc' && v.sao === FZ_NGOC_SAO)) {
       this.vatPham.push({ id: this.id++, x: f.x, y: f.y, t: 0, loai: 'ngoc', sao: FZ_NGOC_SAO });
-      this.chu.push({ id: this.id++, x: t.x, y: t.y - 300, text: `⭐ FRIEZA RƠI NGỌC RỒNG ${FZ_NGOC_SAO} SAO!`, mau: '#ffb347', t: 0 });
     }
   }
 
@@ -4692,7 +4686,6 @@ export class Game {
     const vangF = fzVangChien(f);
     if (thay && (vangF || d > FZ_CHUONG_XA) && d < FZ_CHUONG_TAM * (vangF ? FZ_VANG_TAM_GAP : 1) && f.choChuong <= 0) {
       f.nap = { t: 0, x: muc.x, y: muc.y - 70 };
-      this.chuGa({ id: this.id++, x: f.x, y: f.y - 300, text: vangF ? '✨ GOLDEN FRIEZA VẬN CHƯỞNG!' : fzDo(f) ? '🔴 FRIEZA ĐỎ VẬN CHƯỞNG!' : '💜 FRIEZA VẬN CHƯỞNG!', mau: vangF ? '#ffd23f' : fzDo(f) ? '#ff6a4a' : '#d9b3ff', t: 0 });
       return;
     }
     // Con Bư chắn đường thì Frieza đấm con Bư (người chơi chưa tới tầm đấm)
@@ -4894,7 +4887,7 @@ export class Game {
     if (!k) return;
     const moi = m.cb?.n !== k;
     m.cb = { n: k, luc: this.t, don: this.donDang! };
-    if (moi && k >= 2) this.chu.push({ id: this.id++, x, y: y - 140, text: `💥 COMBO ${k} x${String(this.heCombo(m)).replace('.', ',')}!`, mau: '#ffd23f', t: 0 });
+    if (moi && k >= 2 && m !== this.frieza) this.chu.push({ id: this.id++, x, y: y - 140, text: `💥 COMBO ${k} x${String(this.heCombo(m)).replace('.', ',')}!`, mau: '#ffd23f', t: 0 });
   }
 
   /** Chưởng của Frieza tới nơi: ai (không ẩn / gục / mây) nằm trên chùm thì trúng (vẫn né / giảm 50%, combo tăng dần như Cell bạo nộ); không bắn máy bay */
@@ -4925,10 +4918,8 @@ export class Game {
       f.hoi = true;
       f.hoiLan = (f.hoiLan ?? 0) + 1;
       f.choDich = 0;
-      this.chuGa({ id: this.id++, x: f.x, y: f.y - 360, text: '🫘 FRIEZA ĐI ĂN ĐẬU THẦN HỒI MÁU!', mau: '#7be04a', t: 0 });
     } else if (f.hp >= max * FZ_HOI_TREN) {
       f.hoi = false; f.cayI = undefined; f.nap = undefined;
-      this.chuGa({ id: this.id++, x: f.x, y: f.y - 360, text: '💜 FRIEZA HỒI SỨC, QUAY LẠI ĐÁNH!', mau: '#d9b3ff', t: 0 });
       return false;
     }
     f.chien = true;
@@ -4978,7 +4969,6 @@ export class Game {
         f.x = t.x + (Math.random() - 0.5) * FZ_CAY_TAM; f.y = t.y + 160 + Math.random() * 80;
         giuTrongMap(f, LE_FZ, true, 'dao');
         this.vetGa({ id: this.id++, x: f.x, y: f.y - 100, t: 0, loai: 'no' });
-        this.chuGa({ id: this.id++, x: f.x, y: f.y - 360, text: '💨 FRIEZA DỊCH CHUYỂN!', mau: '#d9b3ff', t: 0 });
         f.cayI = iCho;
         return true;
       }
@@ -5007,7 +4997,6 @@ export class Game {
       f.lat = cay.x < f.x;
       if (f.choChuong <= 0) {
         f.nap = { t: 0, x: cay.x, y: cay.y - 110 };
-        this.chuGa({ id: this.id++, x: f.x, y: f.y - 300, text: '💜 FRIEZA VẬN CHƯỞNG VÀO CÂY!', mau: '#d9b3ff', t: 0 });
       }
       return true;
     }
@@ -5026,14 +5015,13 @@ export class Game {
     FZ_DO_MOC.forEach((m, k) => {
       const bit = 1 << k;
       if (moc & bit) { if (tl > m + FZ_DO_LAI) moc &= ~bit; }
-      else if (tl <= m && f.bien < 0 && !fzDo(f)) { moc |= bit; moi = true; }
+      else if (tl <= m && !fzDo(f)) { moc |= bit; moi = true; }
     });
     f.doMoc = moc;
     if (!moi) return;
     f.doT = FZ_DO_T;
     f.nap = undefined;
     this.vetGa({ id: this.id++, x: f.x, y: f.y - 120, t: 0, loai: 'chay', co: 1.8 });
-    this.chuGa({ id: this.id++, x: f.x, y: f.y - 420, text: '🔴 FRIEZA ĐỎ! PHẢN 100% ĐÒN, SỨC x3 GOLDEN FRIEZA!', mau: '#ff4a2e', t: 0 });
     if (this.nvThay(f.x, f.y - 120, 300, 60)) this.rungMan(0.35, 10);
   }
 
@@ -5053,10 +5041,8 @@ export class Game {
     const thay = !an && (this.nvThay(f.x, f.y - cao, 300, 60) || this.fzVangThay());
     // Nhận ra nhân vật ở bất kỳ đâu trên thần điện và đuổi đánh (chống câu giờ); chưởng / biến hình chỉ khi nhân vật nhìn thấy Frieza
     const muc = an ? null : this.fzMuc();
-    if (muc && !f.chien) {
-      f.chien = true;
-      this.chuGa({ id: this.id++, x: f.x, y: f.y - 360, text: '⚔ FRIEZA XUẤT TRẬN!', mau: '#d9b3ff', t: 0 });
-    } else if (!an && !muc && f.chien && f.bien < 0 && !f.nap && (!this.fzTruy || trongThan(f.x, f.y))) fzVeDuong(f);
+    if (muc && !f.chien) f.chien = true;
+    else if (!an && !muc && f.chien && f.bien < 0 && !f.nap && (!this.fzTruy || trongThan(f.x, f.y))) fzVeDuong(f);
     let gan: NguoiChoi | null = muc;
     if (!gan) {
       let dMin = Infinity;
@@ -5067,7 +5053,7 @@ export class Game {
       }
     }
     const su = capNhatFrieza(f, dt, thay && !f.nap && f.danh <= 0, gan?.x);
-    if (f.chien && f.bien < 0 && !an) this.fzChien(muc, thay, dt);
+    if (f.chien && (f.bien < 0 || fzDo(f)) && !an) this.fzChien(muc, thay, dt);
     // Truy sát: ra khỏi thần điện thì bay lơ lửng (qua vực, qua tường vườn). Chỉ kẹp trong tường vườn khi cả Frieza lẫn mục tiêu
     // đều ở trong vườn; không thì kẹp theo TG (trước kẹp theo vị trí nên vào vườn rồi là kẹt luôn, không bay ra đảo được)
     f.bay = this.fzTruy && !trongThan(f.x, f.y);
@@ -5075,9 +5061,7 @@ export class Game {
     else giuTrongMap(f, LE_FZ, false, 'dao');
     if (!su) return;
     const tamY = f.y - 768 * FZ_VANG_TO * 0.4;
-    if (su === 'batDau') {
-      this.chuGa({ id: this.id++, x: f.x, y: f.y - 420, text: '✨ FRIEZA BIẾN HÌNH: GOLDEN FRIEZA!', mau: '#ffd23f', t: 0 });
-    } else if (su === 'aura') {
+    if (su === 'aura') {
       this.vetGa({ id: this.id++, x: f.x, y: tamY, t: 0, loai: 'chay', co: 1.8 });
       if (this.nvThay(f.x, tamY, 300, 60)) this.rungMan(0.3, 9);
     } else if (su === 'phong') {
@@ -5085,14 +5069,10 @@ export class Game {
       this.vetGa({ id: this.id++, x: f.x + huong * 160, y: tamY - 40, t: 0, loai: 'chay', co: 2.6 });
       this.vetGa({ id: this.id++, x: f.x, y: f.y, t: 0, loai: 'bui' });
       if (this.nvThay(f.x, tamY, 300, 60)) this.rungMan(0.45, 14);
-    } else if (su === 'xong') {
-      this.chuGa({ id: this.id++, x: f.x, y: f.y - 420, text: `👑 GOLDEN FRIEZA! ${fzVangMoTa()}`, mau: '#ffd23f', t: 0 });
     } else if (su === 'hetDo') {
       this.vetGa({ id: this.id++, x: f.x, y: f.y - 120, t: 0, loai: 'chay', co: 1.2 });
-      this.chuGa({ id: this.id++, x: f.x, y: f.y - 360, text: f.vang > 0 ? 'Frieza đỏ trở lại Golden Frieza' : 'Frieza đỏ trở lại dạng thường', mau: '#ff9a7a', t: 0 });
     } else if (su === 'het') {
       this.vetGa({ id: this.id++, x: f.x, y: tamY, t: 0, loai: 'chay', co: 1.2 });
-      this.chuGa({ id: this.id++, x: f.x, y: f.y - 360, text: 'Frieza trở lại dạng thường', mau: '#d9b3ff', t: 0 });
     }
   }
 

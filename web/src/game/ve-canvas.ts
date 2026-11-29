@@ -1102,11 +1102,6 @@ export class VeCanvas {
     };
     veMauGy();
     c.gyPhu(veMauGy);
-    if (c.fzView && !c.frieza.chet) {
-      ctx.globalAlpha = c.doRo(c.frieza.x, c.frieza.y);
-      this.veMauFz(ctx, c);
-      ctx.globalAlpha = 1;
-    }
 
     HN.moc('ve.gaBayTiecThanh');
     // Đạn / chưởng
@@ -1823,31 +1818,6 @@ export class VeCanvas {
   }
 
   // Thanh máu trên đầu Cell: vẽ ở lượt riêng sau mọi vật (như thanh máu gà tướng) để không bị Cell / cây / chưởng phía trước che mất
-  /** Thanh máu Frieza trên đầu (tím, dạng vàng vàng), kèm số máu; dạng vàng máu tối đa gấp đôi */
-  private veMauFz(ctx: CanvasRenderingContext2D, c: Game): void {
-    const f = c.frieza;
-    const toiDa = Math.max(fzHpMax(f), f.hp);
-    ctx.save();
-    ctx.translate(f.x, f.y - (fzVang(f) ? 380 : 270));
-    ctx.scale(3, 3);
-    tronCD(ctx, -34, -6, 68, 12, 6);
-    ctx.fillStyle = 'rgba(13,27,18,0.75)';
-    ctx.fill();
-    tronCD(ctx, -31, -3, Math.min(62, Math.max(0, (62 * f.hp) / toiDa)), 6, 3);
-    ctx.fillStyle = fzDo(f) ? '#ff3b2a' : f.vang > 0 ? '#ffd23f' : '#b46bff';
-    ctx.fill();
-    ctx.font = 'bold 15px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-    const chu = `${Math.ceil(f.hp)}${fzDo(f) ? '  🔴 PHẢN 100%' : fzGap(f) > 1 ? '  ⚔x2,5' : ''}`;
-    ctx.strokeText(chu, 0, -9);
-    ctx.fillStyle = '#fff';
-    ctx.fillText(chu, 0, -9);
-    ctx.restore();
-  }
-
   private veMauCell(ctx: CanvasRenderingContext2D, c: Game, ce: Cell): void {
     const k = cellK(ce.cap);
     // Thanh máu trên đầu (kiểu như gà tướng) chỉ có ở Cell đỏ (cấp cao nhất), con đi ăn đậu thần (`vai: 'an'` hoặc đã từng là nó,
@@ -3182,7 +3152,12 @@ export class VeCanvas {
     if (c.dua && c.dua.pha !== 'vao') { ten = '🐉 Đua rồng Long Mạch'; so = 'Về đích trước nhận ngọc rồng 6 sao'; mo = false; }
     else if (c.trenThan) {
       ten = fzDo(c.frieza) ? FZ_TEN_DO : fzVang(c.frieza) ? FZ_TEN_VANG : FZ_TEN; mo = c.frieza.chet;
-      if (!c.frieza.chet) so = fzDo(c.frieza) ? `🔴 Phản 100% đòn · ${Math.ceil(c.frieza.doT ?? 0)}s / ${FZ_DO_T}s` : c.frieza.vang > 0 ? `✨ ${Math.ceil(c.frieza.vang)}s / ${FZ_VANG_T}s` : c.hopThe ? '⚔ Super Bư mạnh gấp bội!' : '⚔ Hợp thể Super Bư đánh mạnh hơn';
+      // Thông số Frieza chỉ hiện ở đây (không có thanh máu / chữ trên đầu Frieza): máu, dạng đang có và thời gian còn lại
+      const f = c.frieza;
+      const mau = `❤ ${Math.max(0, Math.ceil(f.hp))} / ${Math.round(Math.max(fzHpMax(f), f.hp))}`;
+      if (!f.chet) so = fzDo(f) ? `${mau} · 🔴 Phản 100% đòn · ${Math.ceil(f.doT ?? 0)}s / ${FZ_DO_T}s`
+        : f.vang > 0 ? `${mau} · ✨ ${Math.ceil(f.vang)}s / ${FZ_VANG_T}s · thủ x${String(fzGap(f)).replace('.', ',')}`
+        : f.bien >= 0 ? `${mau} · ✨ đang biến hình` : `${mau} · ${c.hopThe ? '⚔ Super Bư mạnh gấp bội!' : '⚔ Hợp thể Super Bư đánh mạnh hơn'}`;
     }
     else if (c.trenNui) {
       ten = GY_TEN; mo = c.ginyu.chet && !c.ginyu.choHoi;
