@@ -153,7 +153,7 @@ export class VeDuaRong {
     });
   }
 
-  /** Bản đồ nhỏ duy nhất giữa hai nửa (ảnh rồng nét vẽ người dùng gửi): 6 chấm chạy theo thân rồng, người chơi chấm xanh (P1) / đỏ (P2) */
+  /** Bản đồ nhỏ duy nhất giữa hai nửa (ảnh rồng nét vẽ người dùng gửi): 6 chấm màu của 6 con rồng chạy theo thân rồng */
   private veBanDo(ctx: CanvasRenderingContext2D, d: DuaRong, xg: number, H: number): void {
     const anh = this.layAnh(ANH_BAN_DO);
     if (!anh) return;
@@ -161,14 +161,14 @@ export class VeDuaRong {
     const bw = BAN_DO_W * k, bh = BAN_DO_H * k;
     const x = xg - bw / 2, y = BD_TREN + (H - BD_TREN - BD_DUOI - bh) / 2;
     ctx.drawImage(anh, x, y, bw, bh);
-    // Máy lái vẽ trước (chấm nhỏ màu rồng), người chơi vẽ sau cùng cho nằm trên
+    // 6 chấm màu của 6 con rồng, cùng cỡ; rồng người chơi vẽ sau cùng cho nằm trên
     for (const o of [...d.rong].sort((a, b) => (a.nguoi >= 0 ? 1 : 0) - (b.nguoi >= 0 ? 1 : 0))) {
-      const p = viTriBanDo(o.s), nguoi = o.nguoi >= 0;
-      ctx.fillStyle = nguoi ? MAU_NGUOI[o.nguoi]! : o.dl.mau;
+      const p = viTriBanDo(o.s);
+      ctx.fillStyle = o.dl.mau;
       ctx.strokeStyle = '#000000';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(x + p.x * k, y + p.y * k, nguoi ? 8 : 5, 0, TAU);
+      ctx.arc(x + p.x * k, y + p.y * k, 7, 0, TAU);
       ctx.fill();
       ctx.stroke();
     }
