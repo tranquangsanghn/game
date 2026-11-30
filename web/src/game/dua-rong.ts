@@ -3,6 +3,8 @@
 // bộ vẽ ve-dua-rong.ts đọc dữ liệu ra vẽ. Toạ độ đường đua: s = quãng đã bay dọc thân rồng (0 = chóp đuôi, DUONG_DAI = viên ngọc trong miệng),
 // u = vị trí ngang tính theo luồng (0..5, số thực khi đang đổi luồng). Xem mục "Nguyên tắc đua rồng" trong CLAUDE.md.
 
+import { BAN_DO_W, DUONG_ANH } from './dua-rong-duong';
+
 /** Số luồng bay */
 export const SO_LUONG = 6;
 /** Bề rộng một luồng (đơn vị đường đua) */
@@ -36,22 +38,49 @@ const VAY_TRAN = 10;
 const THUONG_VAY = 5;
 const THUONG_HOI = 3;
 
-/** Chặng theo giây (bay tối đa tốc độ chuẩn): Đuôi 0–30 · Bụng 30–70 · Lưng Vảy 70–110 · Cổ 110–150 · Đầu 150–180 */
+/**
+ * 10 chặng dọc thân Cổ Long (mỗi chặng 18 giây bay tối đa tốc độ chuẩn), mỗi chặng một ảnh nền (assets/game/dua_rong/chang_NN.webp,
+ * tools/tao-anh-dua-rong.py). Lối chơi (chướng ngại, biên hở, tách nhánh, Rết Đá) theo 5 vùng VUNG, mỗi vùng 2 chặng liền nhau.
+ */
 export const CHANG: { ten: string; s0: number; s1: number }[] = [
-  { ten: 'Đuôi Rồng', s0: 0, s1: 30 },
-  { ten: 'Bụng Rồng', s0: 30, s1: 70 },
-  { ten: 'Lưng Vảy', s0: 70, s1: 110 },
-  { ten: 'Cổ Rồng', s0: 110, s1: 150 },
-  { ten: 'Đầu Rồng', s0: 150, s1: 180 },
-].map((c) => ({ ten: c.ten, s0: (c.s0 / 180) * DUONG_DAI, s1: (c.s1 / 180) * DUONG_DAI }));
+  'Đuôi Rồng', 'Khúc Cận Đuôi', 'Móng Vuốt Dưới', 'Thân Dưới', 'Móng Vuốt Giữa',
+  'Khúc Cua Chữ S', 'Thân Trên', 'Móng Vuốt Trên', 'Khúc Cua Cổ', 'Đầu Rồng',
+].map((ten, i) => ({ ten, s0: (i / 10) * DUONG_DAI, s1: ((i + 1) / 10) * DUONG_DAI }));
 
-export const changCua = (s: number): number => {
-  for (let i = CHANG.length - 1; i > 0; i--) if (s >= CHANG[i]!.s0) return i;
-  return 0;
+/** 5 vùng lối chơi (Đuôi · Bụng · Lưng Vảy · Cổ · Đầu), vùng v = chặng 2v và 2v + 1 */
+export const VUNG: { s0: number; s1: number }[] = [0, 1, 2, 3, 4].map((v) => ({ s0: CHANG[2 * v]!.s0, s1: CHANG[2 * v + 1]!.s1 }));
+
+export const changCua = (s: number): number => Math.max(0, Math.min(CHANG.length - 1, Math.floor((s / DUONG_DAI) * CHANG.length)));
+export const vungCua = (s: number): number => changCua(s) >> 1;
+
+// Đường tâm thân rồng theo ảnh bản đồ (dua-rong-duong.ts): s dọc theo quãng đường trên ảnh, lệch ngang = toạ độ x trên ảnh
+const BD_N = DUONG_ANH.length / 2;
+const BD_L: number[] = [0];
+for (let i = 1; i < BD_N; i++) {
+  const dx = DUONG_ANH[2 * i]! - DUONG_ANH[2 * i - 2]!, dy = DUONG_ANH[2 * i + 1]! - DUONG_ANH[2 * i - 1]!;
+  BD_L.push(BD_L[i - 1]! + Math.sqrt(dx * dx + dy * dy));
+}
+const BD_TONG = BD_L[BD_N - 1]!;
+/** Vị trí trên ảnh bản đồ (toạ độ ảnh gốc) của điểm s trên đường đua */
+export const viTriBanDo = (s: number): { x: number; y: number } => {
+  const q = (Math.max(0, Math.min(DUONG_DAI, s)) / DUONG_DAI) * BD_TONG;
+  let a = 0, b = BD_N - 1;
+  while (b - a > 1) { const m = (a + b) >> 1; if (BD_L[m]! <= q) a = m; else b = m; }
+  const f = (q - BD_L[a]!) / Math.max(1e-6, BD_L[b]! - BD_L[a]!);
+  return { x: DUONG_ANH[2 * a]! + (DUONG_ANH[2 * b]! - DUONG_ANH[2 * a]!) * f, y: DUONG_ANH[2 * a + 1]! + (DUONG_ANH[2 * b + 1]! - DUONG_ANH[2 * a + 1]!) * f };
 };
+/** Lệch ngang của đường tâm theo ảnh: (x − giữa ảnh) × hệ số, bảng tra mỗi TAM_BUOC đơn vị đường đua */
+const TAM_HE = 1.25;
+const TAM_BUOC = 100;
+const TAM_BANG = new Float32Array(Math.ceil(DUONG_DAI / TAM_BUOC) + 2);
+for (let i = 0; i < TAM_BANG.length; i++) TAM_BANG[i] = (viTriBanDo(i * TAM_BUOC).x - BAN_DO_W / 2) * TAM_HE;
 
-/** Đường tâm thân rồng uốn lượn (toạ độ ngang của tâm đường đua tại s) */
-export const tamDuong = (s: number): number => 260 * Math.sin(s / 3300) + 120 * Math.sin(s / 1270 + 1.3);
+/** Đường tâm thân rồng uốn lượn theo ảnh bản đồ + gợn nhỏ (toạ độ ngang của tâm đường đua tại s) */
+export const tamDuong = (s: number): number => {
+  const q = Math.max(0, Math.min(TAM_BANG.length - 1.001, s / TAM_BUOC));
+  const i = q | 0, f = q - i;
+  return TAM_BANG[i]! + (TAM_BANG[i + 1]! - TAM_BANG[i]!) * f + 110 * Math.sin(s / 1270 + 1.3);
+};
 /** Toạ độ ngang của vị trí u (luồng) tại s */
 export const xLuong = (s: number, u: number): number => tamDuong(s) + (u - (SO_LUONG - 1) / 2) * LW;
 
@@ -208,7 +237,7 @@ export const UNG_BAO = 1;
 export const nhipBen = (c: ChuongNgai, t: number): number => (((t + c.pha) % BEN_CHU_KY) + BEN_CHU_KY) % BEN_CHU_KY;
 export const nhipLua = (c: ChuongNgai, t: number): number => (((t + c.pha) % LUA_CHU_KY) + LUA_CHU_KY) % LUA_CHU_KY;
 
-/** Rết Đá ở chặng Cổ Rồng: bò theo sau, đớp rồng nào chậm (mất 1 tim, mỗi rồng một lần) */
+/** Rết Đá ở vùng Cổ Rồng (chặng 7–8): bò theo sau, đớp rồng nào chậm (mất 1 tim, mỗi rồng một lần) */
 export interface RetDa { s: number; chay: boolean; xong: boolean; daDop: Set<number> }
 
 export class DuaRong {
@@ -240,7 +269,7 @@ export class DuaRong {
   constructor(chon: number[], ten: string[], hat = Date.now()) {
     this.rnd = taoNgauNhien(hat);
     this.taoDuong();
-    this.ret = { s: CHANG[3]!.s0 - 1500, chay: false, xong: false, daDop: new Set() };
+    this.ret = { s: VUNG[3]!.s0 - 1500, chay: false, xong: false, daDop: new Set() };
     const nguoi = chon.map((ki, p) => ({ ki, p })).filter((x) => x.ki >= 0);
     const may = RONG.map((_, ki) => ki).filter((ki) => !nguoi.some((x) => x.ki === ki));
     const ds = [...nguoi.map((x) => ({ ki: x.ki, p: x.p })), ...may.map((ki) => ({ ki, p: -1 }))];
@@ -265,20 +294,20 @@ export class DuaRong {
 
   private taoDuong(): void {
     const L = DUONG_DAI, r = this.rnd;
-    // Hàng vật phẩm: 2 hàng mỗi chặng
-    for (const c of CHANG) for (const f of [0.3, 0.75]) this.hang.push({ s: Math.round(c.s0 + (c.s1 - c.s0) * f), o: this.taoHang() });
+    // Hàng vật phẩm: 2 hàng mỗi vùng (1 hàng mỗi chặng)
+    for (const c of VUNG) for (const f of [0.3, 0.75]) this.hang.push({ s: Math.round(c.s0 + (c.s1 - c.s0) * f), o: this.taoHang() });
     // Điểm hồi sinh mỗi 1/36 đường (~5 giây bay)
     for (let i = 0; i < 36; i++) this.moc.push((i * L) / 36);
     // Biên hai bên: đoạn dài 2500–5000, đuôi hầu hết có vách, càng lên càng nhiều đoạn hở
     const tiLeHo = [0.15, 0.5, 0.4, 0.6, 0.5];
     for (let s = 0; s < L + 3000;) {
       const dai = 2500 + r() * 2500;
-      const h = tiLeHo[changCua(s)]!;
+      const h = tiLeHo[vungCua(s)]!;
       this.bien.push({ s0: s, s1: s + dai, trai: s < 2500 || r() > h ? 'vach' : 'ho', phai: s < 2500 || r() > h ? 'vach' : 'ho' });
       s += dai;
     }
     // Tách nhánh ở Bụng và Đầu
-    const bung = CHANG[1]!, dau = CHANG[4]!, co = CHANG[3]!;
+    const bung = VUNG[1]!, dau = VUNG[4]!, co = VUNG[3]!;
     this.nhanh.push({ s0: bung.s0 + (bung.s1 - bung.s0) * 0.42, s1: bung.s0 + (bung.s1 - bung.s0) * 0.42 + 5000 });
     this.nhanh.push({ s0: dau.s0 + (dau.s1 - dau.s0) * 0.38, s1: dau.s0 + (dau.s1 - dau.s0) * 0.38 + 4500 });
     // Cổ Rồng co lại: vách dài chắn luồng mép
@@ -306,7 +335,7 @@ export class DuaRong {
       return ds[0]![0];
     };
     for (let s = 2600; s < L - 1500;) {
-      const c = changCua(s);
+      const c = vungCua(s);
       const [a, b] = khoangCach[c]!;
       s += a + r() * (b - a);
       if (tranh(s)) continue;
@@ -1024,7 +1053,7 @@ export class DuaRong {
   }
 
   private capNhatRet(dt: number): void {
-    const re = this.ret, co = CHANG[3]!;
+    const re = this.ret, co = VUNG[3]!;
     if (re.xong) return;
     if (!re.chay) {
       if (this.rong.some((r) => r.s > co.s0 + 800)) re.chay = true;

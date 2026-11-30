@@ -313,7 +313,7 @@ export class VeCanvas {
       ctx.beginPath();
       ctx.rect(0, 0, W, H);
       ctx.clip();
-      this.veDua.ve(ctx, c.dua!.d, W, H, c.t, (cx, x, y, k) => this.veNgoc(cx, c.SP_NGOC, x, y, c.t, k, 6), (cx, hang, k) => this.sprite(cx, SP_RONG, hang * SP_RONG.cot + k, false, true));
+      this.veDua.ve(ctx, c.dua!.d, W, H, c.t, (cx, x, y, k) => this.veNgoc(cx, c.SP_NGOC, x, y, c.t, k, 6), (cx, hang, k) => this.sprite(cx, SP_RONG, hang * SP_RONG.cot + k, false, true), (url) => this.lay(url));
       ctx.restore();
       HN.moc('ve.duaRong');
     } else {
