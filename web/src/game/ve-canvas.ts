@@ -1093,6 +1093,8 @@ export class VeCanvas {
       const t = c.conBuThanh(cb);
       this.veThanhNv(ctx, t.x, t.y, t.mau);
     }
+    // Thanh máu Frieza (lượt riêng sau mọi vật): thanh xanh không số; Frieza đỏ thì chữ "BẤT TỬ - VÔ ĐỊCH"
+    if (c.fzView && !c.frieza.chet) this.veMauFrieza(ctx, c);
     // Thanh máu bóng ma Goku (lượt riêng sau mọi vật để không bị che)
     const veMauGy = () => {
       if (!c.gyView || c.ginyu.chet) return;
@@ -1790,6 +1792,23 @@ export class VeCanvas {
     ctx.translate(0, -bay);
     ctx.scale(GY_TO, GY_TO);
     this.sprite(ctx, SP_GINYU, khung, g.lat, true, loc);
+    ctx.restore();
+  }
+
+  private veMauFrieza(ctx: CanvasRenderingContext2D, c: Game): void {
+    const t = c.fzThanh();
+    if (!t.do) { this.veThanhNv(ctx, t.x, t.y, t.mau); return; }
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.scale(2.2, 2.2);
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.strokeText('🔴 BẤT TỬ - VÔ ĐỊCH', 0, 0);
+    ctx.fillStyle = Math.floor(c.t * 6) % 2 === 0 ? '#ff4a3a' : '#ffd23a';
+    ctx.fillText('🔴 BẤT TỬ - VÔ ĐỊCH', 0, 0);
     ctx.restore();
   }
 

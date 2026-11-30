@@ -5686,6 +5686,13 @@ export class Game {
     return { x: g.x, y: g.y - ((nv?.cao ?? 0) - (nv?.nhun ?? 0)) * S_NV, k: S_NV * (nv?.heSoTo ?? 1) * (nv?.sp.toBanDo ?? 1) };
   }
 
+  /** Thanh máu xanh trên đầu Frieza (không số); Frieza đỏ thì không có thanh, chỉ chữ "BẤT TỬ - VÔ ĐỊCH" (`do`) */
+  fzThanh(): { x: number; y: number; mau: number; do: boolean } {
+    const f = this.frieza;
+    const cao = fzVang(f) ? 480 : 320;
+    return { x: f.x, y: f.y - cao - (f.bay ? 82 : 0), mau: Math.max(0, Math.min(1, f.hp / Math.max(1, fzHpMax(f)))), do: fzDo(f) };
+  }
+
   /** Thanh máu bản sao: vị trí và tỉ lệ đầy như của nhân vật thật */
   gyThanh(): { x: number; y: number; mau: number } {
     const g = this.ginyu, nv = this.gyNv;
