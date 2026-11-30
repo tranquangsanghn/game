@@ -124,8 +124,8 @@ export const CELL_DICH_DAN = 3;
 /** Cell bạo nộ (cấp 4): giáp giảm 50% sát thương; người đánh đang combo từ `CELL_PHA_GIAP` đòn trở lên thì phá giáp (nhận đủ) */
 export const CELL_GIAP = 0.5;
 export const CELL_PHA_GIAP = 10;
-/** Cell bạo nộ dính Biến socola thì hoá socola `CELL_SOCOLA_T` giây (đứng yên, không giáp); dính mây lúc đó thì mất `CELL_SOCOLA_MAY` máu tối đa (một lần mỗi lần hoá) */
-export const CELL_SOCOLA_T = 4;
+/** Cell (mọi cấp) dính Biến socola mà chưa chết thì hoá socola `CELL_SOCOLA_T` giây (đứng yên, không giáp); dính mây lúc đó thì mất `CELL_SOCOLA_MAY` máu tối đa (một lần mỗi lần hoá) */
+export const CELL_SOCOLA_T = 2;
 export const CELL_SOCOLA_MAY = 0.3;
 /** Độ to (nhân kích thước sprite) */
 // Cỡ gốc nhân: cấp 0–2 gấp 2, cấp 3 (đảo 4, 10 con) gấp 1, cấp 4 (đảo 0) gấp 2 (nhỏ lại một mức cho nhẹ máy)
