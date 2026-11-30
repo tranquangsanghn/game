@@ -5,7 +5,7 @@ import {
   CHANG, DUONG_DAI, LW, SO_LUONG, TIM_MAX, TOC_CHET, VP_ICON, VAY_MOI, DEM_NGUOC, BEN_BAO, BEN_DANH, LUA_BAO, LUA_PHUN,
   changCua, vungCua, viTriBanDo, nhipBen, nhipLua, tamDuong, xLuong, type ChuongNgai, type DuaRong, type Rong, type LoaiVp,
 } from './dua-rong';
-import { BAN_DO_W, BAN_DO_H, DUONG_ANH } from './dua-rong-duong';
+import { BAN_DO_W, BAN_DO_H } from './dua-rong-duong';
 import type { KhungSprite } from './sprite';
 
 const TAU = Math.PI * 2;
@@ -19,8 +19,8 @@ export const RONG_HANG_DA = 6;
 export const RONG_KHUNG = { thang: [0, 1], vo: [2, 4, 3, 4], trai: [5, 6, 7, 8, 9], phai: [10, 11, 12, 13, 14] };
 /** Vẽ một khung atlas rồng tại gốc toạ độ hiện tại (sprite của bộ vẽ chính) */
 export type VeAnhRong = (ctx: CanvasRenderingContext2D, hang: number, khung: number) => void;
-/** Bề rộng dải đen giữa hai nửa (thanh tiến trình) */
-const GIUA_W = 56;
+/** Bề rộng dải đen giữa hai nửa (bản đồ nhỏ) */
+const GIUA_W = 260;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 /** Màu người chơi: P1 xanh, P2 đỏ */
 export const MAU_NGUOI = ['#4da3ff', '#ff5a5a'];
@@ -32,8 +32,10 @@ const ANH_BAN_DO = 'assets/game/dua_rong/ban_do.webp';
 /** Biển mây trắng mờ ngoài thân rồng: ô lưới mây (đơn vị đường đua) và hệ số thị sai của 2 lớp mây */
 const MAY_O = 360;
 const MAY_LOP = [0.45, 0.8];
-/** Bản đồ rồng thu nhỏ góc trái mỗi nửa: chiều cao (px màn hình) */
-const BD_CAO = 250;
+/** Bản đồ nhỏ trong dải đen giữa: lề hai bên, mép trên (dưới nửa vòng tròn avatar) và mép dưới (px màn hình) */
+const BD_LE = 10;
+const BD_TREN = 95;
+const BD_DUOI = 20;
 /** Nạp ảnh (bộ nạp của VeCanvas): null khi chưa nạp xong */
 export type LayAnh = (url: string) => HTMLImageElement | null;
 /** Nút tay cầm của 3 skill và màu viền */
@@ -55,8 +57,6 @@ export class VeDuaRong {
   private k = 1;
   private sMin = 0;
   private sMax = 0;
-  /** Đang vẽ hai nửa (HUD phải chừa chỗ cho nửa vòng tròn avatar giữa mép trên) */
-  private giuaCo = false;
   private veAnh: VeAnhRong = () => {};
   private layAnh: LayAnh = () => null;
 
@@ -68,8 +68,7 @@ export class VeDuaRong {
     this.layAnh = layAnh;
     const xem = d.rong.filter((r) => r.nguoi >= 0).sort((a, b) => a.nguoi - b.nguoi);
     if (!xem.length) xem.push(d.rong[0]!);
-    // Hai người: nửa trái / phải, giữa là dải đen GIUA_W chứa thanh tiến trình; một người: cả khung, thanh tiến trình sát mép phải
-    this.giuaCo = xem.length > 1;
+    // Hai người: nửa trái / phải, giữa là dải đen GIUA_W chứa bản đồ nhỏ; một người: cả khung, bản đồ nhỏ sát mép phải
     const khung = xem.length > 1 ? [[0, W / 2 - GIUA_W / 2], [W / 2 + GIUA_W / 2, W / 2 - GIUA_W / 2]] : [[0, W - GIUA_W]];
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
@@ -82,7 +81,7 @@ export class VeDuaRong {
       this.veNua(ctx, d, r, x0!, w!, H, t, veNgoc);
       ctx.restore();
     });
-    this.veTienTrinh(ctx, d, xem.length > 1 ? W / 2 : W - GIUA_W / 2, H, t, veNgoc);
+    this.veBanDo(ctx, d, xem.length > 1 ? W / 2 : W - GIUA_W / 2, H);
   }
 
   // ─── Một nửa màn hình ───
@@ -154,50 +153,25 @@ export class VeDuaRong {
     });
   }
 
-  /** Bản đồ rồng thu nhỏ (ảnh người dùng gửi): thân rồng là đường đua, chặng đang bay sáng lên, chấm màu từng rồng */
-  private veBanDo(ctx: CanvasRenderingContext2D, d: DuaRong, r: Rong, x: number, y: number): void {
+  /** Bản đồ nhỏ duy nhất giữa hai nửa (ảnh rồng nét vẽ người dùng gửi): 6 chấm chạy theo thân rồng, người chơi chấm xanh (P1) / đỏ (P2) */
+  private veBanDo(ctx: CanvasRenderingContext2D, d: DuaRong, xg: number, H: number): void {
     const anh = this.layAnh(ANH_BAN_DO);
     if (!anh) return;
-    const k = BD_CAO / BAN_DO_H, bw = BAN_DO_W * k;
-    ctx.save();
-    ctx.globalAlpha = 0.88;
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    ctx.beginPath();
-    ctx.roundRect(x - 6, y - 6, bw + 12, BD_CAO + 12, 10);
-    ctx.fill();
-    ctx.drawImage(anh, x, y, bw, BD_CAO);
-    ctx.globalAlpha = 1;
-    // Chặng đang bay: vệt sáng dọc đường tâm
-    const ch = CHANG[changCua(r.s)]!;
-    ctx.strokeStyle = 'rgba(255,240,150,0.75)';
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    for (let q = ch.s0; ; q = Math.min(ch.s1, q + DUONG_DAI / 200)) {
-      const p = viTriBanDo(q);
-      ctx.lineTo(x + p.x * k, y + p.y * k);
-      if (q >= ch.s1) break;
-    }
-    ctx.stroke();
-    ctx.lineCap = 'butt';
-    ctx.lineJoin = 'miter';
-    // Vạch xuất phát (đuôi) và đích (sau đầu)
-    ctx.fillStyle = '#7dff7d';
-    ctx.fillRect(x + DUONG_ANH[0]! * k - 4, y + DUONG_ANH[1]! * k - 4, 8, 8);
-    for (const o of [...d.rong].sort((a, b) => (a === r ? 1 : 0) - (b === r ? 1 : 0))) {
-      const p = viTriBanDo(o.s);
-      ctx.fillStyle = o.dl.mau;
+    const k = Math.min((GIUA_W - 2 * BD_LE) / BAN_DO_W, (H - BD_TREN - BD_DUOI) / BAN_DO_H);
+    const bw = BAN_DO_W * k, bh = BAN_DO_H * k;
+    const x = xg - bw / 2, y = BD_TREN + (H - BD_TREN - BD_DUOI - bh) / 2;
+    ctx.drawImage(anh, x, y, bw, bh);
+    // Máy lái vẽ trước (chấm nhỏ màu rồng), người chơi vẽ sau cùng cho nằm trên
+    for (const o of [...d.rong].sort((a, b) => (a.nguoi >= 0 ? 1 : 0) - (b.nguoi >= 0 ? 1 : 0))) {
+      const p = viTriBanDo(o.s), nguoi = o.nguoi >= 0;
+      ctx.fillStyle = nguoi ? MAU_NGUOI[o.nguoi]! : o.dl.mau;
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(x + p.x * k, y + p.y * k, o.nguoi >= 0 ? 6 : 4, 0, TAU);
+      ctx.arc(x + p.x * k, y + p.y * k, nguoi ? 8 : 5, 0, TAU);
       ctx.fill();
-      if (o.nguoi >= 0) {
-        ctx.strokeStyle = MAU_NGUOI[o.nguoi]!;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
+      ctx.stroke();
     }
-    ctx.restore();
   }
 
   // ─── Thân Cổ Long, luồng bay ───
@@ -1020,15 +994,12 @@ export class VeDuaRong {
 
   // ─── HUD mỗi nửa ───
 
-  private veHud(ctx: CanvasRenderingContext2D, d: DuaRong, r: Rong, x0Nua: number, wNua: number, H: number, t: number): void {
+  private veHud(ctx: CanvasRenderingContext2D, d: DuaRong, r: Rong, x0: number, w: number, H: number, t: number): void {
     const mauP = MAU_NGUOI[r.nguoi] ?? '#ffffff';
-    // Chừa chỗ cho nửa vòng tròn avatar ở giữa mép trên (thanh đen trên): nửa trái lùi mép phải, nửa phải lùi mép trái
-    const tranh = this.giuaCo ? 64 : 0;
-    const x0 = x0Nua + (x0Nua > 0 ? tranh : 0), w = wNua - tranh;
     // Bom Mây: màn hình mờ trắng
     if (r.mu > 0) {
       ctx.fillStyle = `rgba(245,248,255,${0.82 * Math.min(1, r.mu)})`;
-      ctx.fillRect(x0Nua, 0, wNua, H);
+      ctx.fillRect(x0, 0, w, H);
     }
     // Hạng, tim, vảy
     this.chu(ctx, `${r.hang}/${d.rong.length}`, x0 + 22, 46, 46, r.hang === 1 ? '#ffd23f' : '#ffffff', 'left');
@@ -1047,7 +1018,6 @@ export class VeDuaRong {
     if (r.bong > 0) tt.push(`🫧${Math.ceil(r.bong)}`);
     if (r.cham > 0) tt.push(`🐢${Math.ceil(r.cham)}`);
     if (tt.length) this.chu(ctx, tt.join(' '), x0 + 18, 172, 22, '#ffffff', 'left');
-    this.veBanDo(ctx, d, r, x0 + 18, 330);
     // Ô vật phẩm (nút A)
     const bx = x0 + w - 108, by = 18;
     ctx.fillStyle = 'rgba(0,0,0,0.55)';
@@ -1113,7 +1083,7 @@ export class VeDuaRong {
     // Chết: đếm ngược hồi sinh
     if (r.chet > 0) {
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.fillRect(x0Nua, 0, wNua, H);
+      ctx.fillRect(x0, 0, w, H);
       this.chu(ctx, 'HỒI SINH', x0 + w / 2, H * 0.4, 44, '#ffffff');
       this.chu(ctx, String(Math.ceil(r.chet)), x0 + w / 2, H * 0.52, 130, '#ffd23f');
     }
@@ -1171,40 +1141,4 @@ export class VeDuaRong {
     ctx.restore();
   }
 
-  /** Thanh tiến trình hình con rồng: đuôi dưới, đầu (ngọc 6 sao) trên, chấm màu từng rồng */
-  private veTienTrinh(ctx: CanvasRenderingContext2D, d: DuaRong, x: number, H: number, t: number, veNgoc: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => void): void {
-    const y0 = H - 40, y1 = 175;
-    const yS = (s: number) => y0 - (Math.max(0, Math.min(DUONG_DAI, s)) / DUONG_DAI) * (y0 - y1);
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#3b6b52';
-    ctx.lineWidth = 18;
-    ctx.beginPath();
-    for (let y = y0; y >= y1; y -= 10) ctx.lineTo(x + Math.sin(y / 40) * 6, y);
-    ctx.stroke();
-    ctx.lineCap = 'butt';
-    // Vạch chặng
-    ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    for (const c of CHANG) ctx.fillRect(x - 14, yS(c.s0) - 1, 28, 2);
-    ctx.save();
-    ctx.translate(x, y1 - 26);
-    veNgoc(ctx, 0, 0, 0.16);
-    ctx.restore();
-    for (const r of [...d.rong].sort((a, b) => (a.nguoi >= 0 ? 1 : 0) - (b.nguoi >= 0 ? 1 : 0))) {
-      const y = yS(r.s);
-      ctx.fillStyle = r.dl.mau;
-      ctx.beginPath();
-      ctx.arc(x, y, r.nguoi >= 0 ? 11 : 8, 0, TAU);
-      ctx.fill();
-      if (r.nguoi >= 0) {
-        ctx.strokeStyle = MAU_NGUOI[r.nguoi]!;
-        ctx.lineWidth = 4;
-        ctx.stroke();
-      }
-    }
-    // Rết Đá
-    if (d.ret.chay && !d.ret.xong && Math.sin(t * 8) > 0) {
-      ctx.fillStyle = '#ff5a3a';
-      ctx.fillRect(x - 14, yS(d.ret.s) - 3, 28, 6);
-    }
-  }
 }

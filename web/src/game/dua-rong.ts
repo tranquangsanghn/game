@@ -70,7 +70,7 @@ export const viTriBanDo = (s: number): { x: number; y: number } => {
   return { x: DUONG_ANH[2 * a]! + (DUONG_ANH[2 * b]! - DUONG_ANH[2 * a]!) * f, y: DUONG_ANH[2 * a + 1]! + (DUONG_ANH[2 * b + 1]! - DUONG_ANH[2 * a + 1]!) * f };
 };
 /** Lệch ngang của đường tâm theo ảnh: (x − giữa ảnh) × hệ số, bảng tra mỗi TAM_BUOC đơn vị đường đua */
-const TAM_HE = 1.25;
+const TAM_HE = 0.85;
 const TAM_BUOC = 100;
 const TAM_BANG = new Float32Array(Math.ceil(DUONG_DAI / TAM_BUOC) + 2);
 for (let i = 0; i < TAM_BANG.length; i++) TAM_BANG[i] = (viTriBanDo(i * TAM_BUOC).x - BAN_DO_W / 2) * TAM_HE;

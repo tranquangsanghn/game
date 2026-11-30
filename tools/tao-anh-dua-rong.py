@@ -1,13 +1,9 @@
-"""Dựng ảnh map đua rồng (Long Mạch) từ 2 ảnh người dùng gửi:
+"""Dựng ảnh nền 10 chặng map đua rồng (Long Mạch) từ ảnh người dùng gửi (bản đồ nhỏ: tools/tao-ban-do-dua-rong.py):
   - tools/dua-rong-chang-goc.webp (848×1264): bảng 10 khung cảnh "SEGMENT 01 (đầu rồng) … SEGMENT 10 (đuôi rồng)".
     Cắt từng khung, xoá viền / biểu tượng camera / nhãn "CAM …" (tô lấp bằng cv2.inpaint), phóng ×3.
     Đường đua bay từ đuôi lên đầu nên chặng 1 = SEGMENT 10, …, chặng 10 = SEGMENT 01.
-  - tools/dua-rong-ban-do-goc.webp (768×1376): rồng toàn thân, đường đua là thân rồng.
-    Đường tâm đường đua chấm tay theo ảnh (DIEM, từ đầu về đuôi), làm mịn Catmull-Rom.
 Dùng: python3 tools/tao-anh-dua-rong.py   (cần Pillow + numpy + opencv-python-headless)
-Ra: web/public/assets/game/dua_rong/chang_01.webp … chang_10.webp (nền từng chặng, theo thứ tự đua),
-    web/public/assets/game/dua_rong/ban_do.webp (bản đồ rồng thu nhỏ),
-    web/src/game/dua-rong-duong.ts (đường tâm theo toạ độ ảnh bản đồ, từ đuôi lên đầu; không sửa tay)."""
+Ra: web/public/assets/game/dua_rong/chang_01.webp … chang_10.webp (nền từng chặng, theo thứ tự đua)."""
 import os
 import numpy as np
 import cv2
@@ -80,30 +76,3 @@ for k, (x0, y0, x1, y1) in enumerate(BOX):
     im = Image.fromarray(a).resize((w * 3, h * 3), Image.LANCZOS)
     chang = 10 - k  # SEGMENT 01 (đầu) = chặng 10
     im.save(os.path.join(RA, f'chang_{chang:02d}.webp'), quality=82)
-
-# ─── Bản đồ rồng + đường tâm ───
-bd = Image.open(os.path.join(GOC, 'dua-rong-ban-do-goc.webp')).convert('RGB')
-BW, BH = bd.size
-bd.resize((BW // 2, BH // 2), Image.LANCZOS).save(os.path.join(RA, 'ban_do.webp'), quality=85)
-
-# Đường tâm chấm tay từ sau đầu rồng xuống chóp đuôi (toạ độ ảnh 768×1376)
-DIEM = [(450, 225), (520, 260), (555, 330), (560, 420), (530, 480), (470, 520), (390, 560), (300, 590), (240, 630),
-        (215, 690), (225, 735), (280, 755), (380, 750), (480, 738), (580, 730), (640, 760), (660, 830), (650, 900),
-        (610, 960), (540, 985), (440, 975), (340, 935), (240, 912), (150, 925), (100, 980), (90, 1060), (110, 1140),
-        (170, 1185), (260, 1200), (340, 1190), (380, 1180)][::-1]
-P = np.array(DIEM, float)
-Q = np.vstack([P[0], P, P[-1]])
-pts = []
-for i in range(1, len(Q) - 2):
-    p0, p1, p2, p3 = Q[i - 1:i + 3]
-    for t in np.linspace(0, 1, 12, endpoint=False):
-        pts.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
-pts.append(P[-1])
-so = ', '.join(f'{x:.1f}, {y:.1f}' for x, y in pts)
-with open(os.path.join(WEB, 'src', 'game', 'dua-rong-duong.ts'), 'w', encoding='utf-8') as f:
-    f.write('// Sinh bằng tools/tao-anh-dua-rong.py, không sửa tay.\n')
-    f.write('// Đường tâm đường đua trên ảnh bản đồ rồng (assets/game/dua_rong/ban_do.webp, toạ độ ảnh gốc), từ chóp đuôi lên sau đầu.\n')
-    f.write(f'export const BAN_DO_W = {BW};\nexport const BAN_DO_H = {BH};\n')
-    f.write(f'/** Nửa bề rộng đường đua trên ảnh gốc (điểm ảnh) */\nexport const BAN_DO_NUA_RONG = 55;\n')
-    f.write(f'/** x0, y0, x1, y1, … */\nexport const DUONG_ANH: number[] = [{so}];\n')
-print('xong', len(pts), 'điểm')
