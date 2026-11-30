@@ -505,7 +505,7 @@ const TRON_LAN = 2;
 const TRON_HUONG = 16;
 const TRON_NHIN = 900;
 // Vua gà còn khoẻ (máu từ TRON_MAU trở lên) đuổi nhân vật với tốc độ TOC_DO_TUONG × VUA_DUOI_TOC
-const VUA_DUOI_TOC = 3;
+const VUA_DUOI_TOC = 9;
 const GOI_HOI = 30;
 const GOI_DAN: ('hen' | 'rooster' | 'flyer')[] = ['hen', 'hen', 'rooster', 'rooster', 'flyer'];
 const GOI_HIEN = 1.2;
