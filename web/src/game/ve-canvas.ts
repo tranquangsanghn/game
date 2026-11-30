@@ -2857,6 +2857,19 @@ export class VeCanvas {
     duongTron(ctx, c.R_NV, tn.x, tn.y);
     ctx.fillStyle = '#000';
     ctx.fill();
+    // Đua rồng: nửa vòng tròn chỉ có con rồng người này đang cưỡi (vỗ cánh), bỏ máu / mana / nút chiêu
+    if (c.dua && c.dua.pha !== 'vao') {
+      const r = c.dua.d.rong.find((o) => o.nguoi === p);
+      if (r) {
+        const ds = RONG_KHUNG.vo;
+        ctx.save();
+        ctx.translate(tn.x + (p === 0 ? 62 : -62), tn.y - 60);
+        ctx.scale(0.42, 0.42);
+        this.sprite(ctx, SP_RONG, r.ki * SP_RONG.cot + ds[Math.floor(c.t * 8) % ds.length]!, false, true);
+        ctx.restore();
+      }
+      return;
+    }
 
     // Chân dung (cùng animation với trên map)
     ctx.save();

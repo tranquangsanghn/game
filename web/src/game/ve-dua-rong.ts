@@ -27,14 +27,11 @@ export const MAU_NGUOI = ['#4da3ff', '#ff5a5a'];
 /** Màu thân rồng theo vùng (Đuôi · Bụng · Lưng Vảy · Cổ · Đầu, mỗi vùng 2 chặng) và màu vảy */
 const MAU_THAN = ['#2b3038', '#2d3039', '#2a3036', '#2f2c37', '#332a2e'];
 const MAU_VAY = ['#343a44', '#363a45', '#333a42', '#393544', '#3e3337'];
-/** Màu trời theo vùng (trên, dưới): nền dự phòng khi ảnh chặng chưa nạp */
-const MAU_TROI: [string, string][] = [['#8fc8ff', '#e6f3ff'], ['#30406e', '#7d8fc4'], ['#5d86c4', '#b8d3f2'], ['#1d2236', '#4c5570'], ['#ff8f5a', '#ffd7a8']];
-/** Ảnh nền chặng i (0..9) và bản đồ rồng (tools/tao-anh-dua-rong.py) */
-const anhChang = (i: number): string => `assets/game/dua_rong/chang_${String(i + 1).padStart(2, '0')}.webp`;
+/** Ảnh bản đồ rồng (tools/tao-anh-dua-rong.py) */
 const ANH_BAN_DO = 'assets/game/dua_rong/ban_do.webp';
-/** Ảnh chặng phóng thêm để trượt dần khi bay, và đoạn cuối chặng hoà sang ảnh chặng sau */
-const NEN_PHONG = 1.18;
-const NEN_HOA = 2500;
+/** Biển mây trắng mờ ngoài thân rồng: ô lưới mây (đơn vị đường đua) và hệ số thị sai của 2 lớp mây */
+const MAY_O = 360;
+const MAY_LOP = [0.45, 0.8];
 /** Bản đồ rồng thu nhỏ góc trái mỗi nửa: chiều cao (px màn hình) */
 const BD_CAO = 250;
 /** Nạp ảnh (bộ nạp của VeCanvas): null khi chưa nạp xong */
@@ -120,52 +117,38 @@ export class VeDuaRong {
     return this.camS - s;
   }
 
-  /** Nền: ảnh cảnh của chặng đang bay (trượt xuống dần, cuối chặng hoà sang ảnh chặng sau) + biển mây trôi chậm (thị sai) */
+  /** Nền ngoài thân rồng: trời trắng mờ như biển mây, 2 lớp cụm mây trắng trôi theo thị sai (vẽ trên lớp nền sương) */
   private veTroi(ctx: CanvasRenderingContext2D, x0: number, w: number, H: number, yP: number): void {
-    const s = Math.max(0, Math.min(DUONG_DAI - 1, this.camS));
-    const c = changCua(s);
-    const ch = CHANG[c]!;
-    const f = (s - ch.s0) / (ch.s1 - ch.s0);
-    const anh = this.layAnh(anhChang(c));
-    if (anh) {
-      this.veNenAnh(ctx, anh, x0, w, H, f, 1);
-      const conLai = ch.s1 - s;
-      const sau = c + 1 < CHANG.length && conLai < NEN_HOA ? this.layAnh(anhChang(c + 1)) : null;
-      if (sau) this.veNenAnh(ctx, sau, x0, w, H, 0, 1 - conLai / NEN_HOA);
-      ctx.fillStyle = 'rgba(8,10,24,0.28)';
-      ctx.fillRect(x0, 0, w, H);
-    } else {
-      const [tren, duoi] = MAU_TROI[vungCua(s)]!;
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, tren);
-      g.addColorStop(1, duoi);
-      ctx.fillStyle = g;
-      ctx.fillRect(x0, 0, w, H);
-    }
-    const o = 420, sp = this.camS * 0.55;
-    const j0 = Math.floor((sp - (H - yP) / this.k) / o) - 1, j1 = Math.ceil((sp + yP / this.k) / o) + 1;
-    ctx.fillStyle = 'rgba(255,255,255,0.33)';
-    for (let j = j0; j <= j1; j++) {
-      for (let q = 0; q < 2; q++) {
-        const h = bam(j * 7 + q * 131);
-        const x = x0 + h * w;
-        const y = yP - (j * o + q * 200 - sp) * this.k;
-        const rx = (90 + bam(j * 13 + q) * 120) * this.k * 1.6;
-        ctx.beginPath();
-        ctx.ellipse(x, y, rx, rx * 0.45, 0, 0, TAU);
-        ctx.fill();
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#dfe6ef');
+    g.addColorStop(0.5, '#eef2f7');
+    g.addColorStop(1, '#d9e1ea');
+    ctx.fillStyle = g;
+    ctx.fillRect(x0, 0, w, H);
+    MAY_LOP.forEach((ts, l) => {
+      const sp = this.camS * ts, o = MAY_O * (l ? 1.4 : 1);
+      const j0 = Math.floor((sp - (H - yP) / this.k) / o) - 2, j1 = Math.ceil((sp + yP / this.k) / o) + 2;
+      for (let j = j0; j <= j1; j++) {
+        for (let q = 0; q < 3; q++) {
+          const n = j * 7 + q * 131 + l * 977;
+          const x = x0 + bam(n) * w;
+          const y = yP - (j * o + q * (o / 3) - sp) * this.k;
+          const rx = (140 + bam(n * 13 + 5) * 200) * this.k * (l ? 2.2 : 1.6);
+          // Cụm mây = vài bầu dục chồng nhau: bóng xám nhạt phía dưới, thân trắng mờ
+          for (let b = 0; b < 3; b++) {
+            const dx = (b - 1) * rx * 0.6, dy = b === 1 ? -rx * 0.18 : 0, r = rx * (b === 1 ? 0.75 : 0.55);
+            ctx.fillStyle = 'rgba(170,182,200,0.18)';
+            ctx.beginPath();
+            ctx.ellipse(x + dx, y + dy + r * 0.18, r, r * 0.5, 0, 0, TAU);
+            ctx.fill();
+            ctx.fillStyle = l ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.55)';
+            ctx.beginPath();
+            ctx.ellipse(x + dx, y + dy, r, r * 0.5, 0, 0, TAU);
+            ctx.fill();
+          }
+        }
       }
-    }
-  }
-
-  /** Ảnh phủ kín nửa màn hình (cover, phóng NEN_PHONG); f = 0..1 tiến độ trong chặng: trượt từ phần dưới ảnh lên phần trên */
-  private veNenAnh(ctx: CanvasRenderingContext2D, anh: HTMLImageElement, x0: number, w: number, H: number, f: number, alpha: number): void {
-    const k = Math.max(w / anh.naturalWidth, H / anh.naturalHeight) * NEN_PHONG;
-    const dw = anh.naturalWidth * k, dh = anh.naturalHeight * k;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(anh, x0 + (w - dw) / 2, -(dh - H) * (1 - f), dw, dh);
-    ctx.restore();
+    });
   }
 
   /** Bản đồ rồng thu nhỏ (ảnh người dùng gửi): thân rồng là đường đua, chặng đang bay sáng lên, chấm màu từng rồng */
