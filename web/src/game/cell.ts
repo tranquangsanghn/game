@@ -74,6 +74,8 @@ export const CELL_HOI_DUOI = 0.2;
 /** Cell đỏ đầy máu và không bị đánh CELL_DO_TANG_CHO giây thì máu tối đa (và máu hiện có) tăng CELL_DO_TANG mỗi giây, không giới hạn */
 export const CELL_DO_TANG = 5;
 export const CELL_DO_TANG_CHO = 1;
+/** Từ phút 5 (đã chơi tới CELL_TRUY_T): Cell đỏ còn sống cứ mỗi giây +CELL_DO_SAT_TANG sát thương cộng thẳng mỗi đòn (`satDau`, không giới hạn) */
+export const CELL_DO_SAT_TANG = 1;
 /** Máu tối đa của Cell: CELL_HP theo cấp + phần Cell đỏ đã tăng thêm (`hpThem`) */
 export const cellHpMax = (c: Cell) => CELL_HP[c.cap]! + (c.hpThem ?? 0);
 export const CELL_HOI_TREN = 1.5;
@@ -189,6 +191,8 @@ export interface Cell {
   hpThem?: number;
   /** Cell đỏ: số giây từ lần mất máu gần nhất, và giây dồn lại khi đang đầy máu (đủ 1s thì tăng máu tối đa) */
   yen?: number; tang?: number;
+  /** Cell đỏ: giây dồn lại để tăng sát thương từ phút 5 (đủ 1s thì +CELL_DO_SAT_TANG) */
+  tangSat?: number;
 }
 
 /** Đảo có Cell giữ ngọc (1 con, Cell bạo nộ): ngồi im giữa đảo trên viên ngọc rồng 2 sao */
