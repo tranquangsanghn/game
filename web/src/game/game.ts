@@ -5689,8 +5689,10 @@ export class Game {
   /** Thanh máu xanh trên đầu Frieza (không số); Frieza đỏ thì không có thanh, chỉ chữ "BẤT TỬ - VÔ ĐỊCH" (`do`) */
   fzThanh(): { x: number; y: number; mau: number; do: boolean } {
     const f = this.frieza;
-    const cao = fzVang(f) ? 370 : 280;
-    return { x: f.x, y: f.y - cao - (f.bay ? 82 : 0), mau: Math.max(0, Math.min(1, f.hp / Math.max(1, fzHpMax(f)))), do: fzDo(f) };
+    const cao = fzVang(f) ? 345 : 280;
+    // Ra đòn: thân lao về phía trước rồi lùi lại (như `veFrieza()`), thanh đi theo thân cho cân với đầu
+    const lech = f.danh > 0 && !f.chet ? (f.lat ? -1 : 1) * Math.sin((1 - f.danh / FZ_DANH_T) * Math.PI) * 50 : 0;
+    return { x: f.x + lech, y: f.y - cao - (f.bay ? 82 : 0), mau: Math.max(0, Math.min(1, f.hp / Math.max(1, fzHpMax(f)))), do: fzDo(f) };
   }
 
   /** Thanh máu bản sao: vị trí và tỉ lệ đầy như của nhân vật thật */
