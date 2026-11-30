@@ -14,7 +14,7 @@ import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, hamBo, mcO, tamO } from './ban-do';
 import { O_RA_MC, bayBom, BOM_NO_T, BOM_TAM_MAX, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
 import { DAO, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG } from './ban-do';
 import { RONG } from './dua-rong';
-import { VeDuaRong, MAU_NGUOI } from './ve-dua-rong';
+import { VeDuaRong, MAU_NGUOI, SP_RONG, RONG_HANG_DA, RONG_KHUNG } from './ve-dua-rong';
 
 /** Con ma của chiêu Bóng ma (Super Bư), tách nền bằng tools/tao-atlas-super-buu.py */
 const SP_SB_MA: KhungSprite = { atlas: 'assets/game/super_buu_ma.png', atlasW: 161, atlasH: 256, w: 161, h: 256, cot: 1, neoX: 80, neoY: 128 };
@@ -313,7 +313,7 @@ export class VeCanvas {
       ctx.beginPath();
       ctx.rect(0, 0, W, H);
       ctx.clip();
-      this.veDua.ve(ctx, c.dua!.d, W, H, c.t, (cx, x, y, k) => this.veNgoc(cx, c.SP_NGOC, x, y, c.t, k, 6));
+      this.veDua.ve(ctx, c.dua!.d, W, H, c.t, (cx, x, y, k) => this.veNgoc(cx, c.SP_NGOC, x, y, c.t, k, 6), (cx, hang, k) => this.sprite(cx, SP_RONG, hang * SP_RONG.cot + k, false, true));
       ctx.restore();
       HN.moc('ve.duaRong');
     } else {
@@ -2551,53 +2551,25 @@ export class VeCanvas {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#3a342c';
     ctx.fillText(dl.ten, 0, -30);
-    // Rồng cuộn mình (bay lên khi đang sang map đua)
-    ctx.translate(0, -80 - bay * bay * 900);
+    // Rồng (sprite SP_RONG, màu theo từng con; đường đua đã đóng thì hàng đá xám) đậu trên bệ, đầu hướng lên;
+    // có người nhập thì vỗ cánh, lúc sang map đua vỗ cánh nhanh rồi vút lên
+    ctx.translate(0, -150 - bay * bay * 900);
     if (p >= 0) {
       ctx.shadowColor = MAU_NGUOI[p]!;
       ctx.shadowBlur = (24 + 10 * Math.sin(c.t * 6)) * ctx.getTransform().a;
     }
-    const mau = dong ? '#8a8a8a' : dl.mau, mau2 = dong ? '#b5b5b5' : dl.mau2;
-    const vo = p >= 0 ? Math.sin(c.t * 10) * 0.3 : 0;
-    ctx.fillStyle = mau2;
-    for (const b of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(b * 20, -170);
-      ctx.lineTo(b * (130 + 20 * vo), -260 - 30 * vo);
-      ctx.lineTo(b * 120, -170);
-      ctx.lineTo(b * 60, -130);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.fillStyle = mau;
-    for (let k = 0; k < 12; k++) {
-      const y = -k * 22;
-      const x = Math.sin(k * 0.65 + (p >= 0 ? c.t * 4 : 0)) * (60 - k * 3);
-      ctx.beginPath();
-      ctx.arc(x, y, 30 - k * 1.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // Đầu, sừng, mắt
-    const hx = Math.sin(12 * 0.65 + (p >= 0 ? c.t * 4 : 0)) * 24;
-    ctx.beginPath();
-    ctx.ellipse(hx, -285, 40, 30, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = mau2;
-    ctx.beginPath();
-    ctx.moveTo(hx - 22, -305); ctx.lineTo(hx - 40, -350); ctx.lineTo(hx - 8, -310);
-    ctx.moveTo(hx + 22, -305); ctx.lineTo(hx + 40, -350); ctx.lineTo(hx + 8, -310);
-    ctx.fill();
+    const ds = bay > 0 ? RONG_KHUNG.vo : RONG_KHUNG.thang;
+    const k = p >= 0 ? ds[Math.floor(c.t * (bay > 0 ? 12 : 4) + i) % ds.length]! : RONG_KHUNG.thang[0]!;
+    ctx.save();
+    ctx.scale(1.3, 1.3);
+    this.sprite(ctx, SP_RONG, (dong ? RONG_HANG_DA : i) * SP_RONG.cot + k, false, true);
+    ctx.restore();
     ctx.shadowBlur = 0;
-    ctx.fillStyle = dong ? '#555' : p >= 0 ? '#fff27a' : '#ffffff';
-    ctx.beginPath();
-    ctx.arc(hx - 15, -290, 6, 0, Math.PI * 2);
-    ctx.arc(hx + 15, -290, 6, 0, Math.PI * 2);
-    ctx.fill();
     if (dong) {
       ctx.strokeStyle = '#3a3a3a';
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(-20, -40); ctx.lineTo(10, -120); ctx.lineTo(-10, -180); ctx.lineTo(25, -250);
+      ctx.moveTo(-20, 40); ctx.lineTo(10, -10); ctx.lineTo(-10, -50); ctx.lineTo(25, -90);
       ctx.stroke();
     }
     ctx.restore();

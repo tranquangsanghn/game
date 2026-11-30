@@ -5,8 +5,19 @@ import {
   CHANG, DUONG_DAI, LW, SO_LUONG, TIM_MAX, TOC_CHET, VP_ICON, VAY_MOI, DEM_NGUOC, BEN_BAO, BEN_DANH, LUA_BAO, LUA_PHUN,
   changCua, nhipBen, nhipLua, tamDuong, xLuong, type ChuongNgai, type DuaRong, type Rong, type LoaiVp,
 } from './dua-rong';
+import type { KhungSprite } from './sprite';
 
 const TAU = Math.PI * 2;
+/**
+ * Atlas rồng (tools/tao-atlas-rong.py từ ảnh người dùng gửi): 7 hàng = 6 rồng theo thứ tự RONG + đá xám (RONG_HANG_DA),
+ * 15 khung nhìn từ trên xuống, đầu hướng lên, neo ở tâm thân: RONG_KHUNG.
+ */
+export const SP_RONG: KhungSprite = { atlas: 'assets/game/rong_atlas.webp', atlasW: 4800, atlasH: 1470, w: 320, h: 210, cot: 15, neoX: 160, neoY: 72 };
+export const RONG_HANG_DA = 6;
+/** Khung: bay thẳng (nhìn ngực, dùng cho tượng) · vỗ cánh bay lên · rẽ trái · rẽ phải */
+export const RONG_KHUNG = { thang: [0, 1], vo: [2, 4, 3, 4], trai: [5, 6, 7, 8, 9], phai: [10, 11, 12, 13, 14] };
+/** Vẽ một khung atlas rồng tại gốc toạ độ hiện tại (sprite của bộ vẽ chính) */
+export type VeAnhRong = (ctx: CanvasRenderingContext2D, hang: number, khung: number) => void;
 /** Bề rộng dải đen giữa hai nửa (thanh tiến trình) */
 const GIUA_W = 56;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -35,11 +46,13 @@ export class VeDuaRong {
   private sMax = 0;
   /** Đang vẽ hai nửa (HUD phải chừa chỗ cho nửa vòng tròn avatar giữa mép trên) */
   private giuaCo = false;
+  private veAnh: VeAnhRong = () => {};
 
   /**
    * Vẽ cả màn đua vào khung 0..W × 0..H. veNgoc(ctx, x, y, k) vẽ viên ngọc 6 sao (sprite của bộ vẽ chính) tại toạ độ hiện tại.
    */
-  ve(ctx: CanvasRenderingContext2D, d: DuaRong, W: number, H: number, t: number, veNgoc: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => void): void {
+  ve(ctx: CanvasRenderingContext2D, d: DuaRong, W: number, H: number, t: number, veNgoc: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => void, veAnh: VeAnhRong): void {
+    this.veAnh = veAnh;
     const xem = d.rong.filter((r) => r.nguoi >= 0).sort((a, b) => a.nguoi - b.nguoi);
     if (!xem.length) xem.push(d.rong[0]!);
     // Hai người: nửa trái / phải, giữa là dải đen GIUA_W chứa thanh tiến trình; một người: cả khung, thanh tiến trình sát mép phải
@@ -779,52 +792,19 @@ export class VeDuaRong {
     ctx.stroke();
   }
 
-  /** Rồng nhìn từ trên xuống, đầu hướng lên (về phía trước): thân uốn sóng, cánh vỗ, sừng, mắt */
+  /** Rồng nhìn từ trên xuống, đầu hướng lên (về phía trước): vỗ cánh khi bay thẳng, nghiêng người khi đổi luồng (sprite SP_RONG) */
   private veThanRong(ctx: CanvasRenderingContext2D, r: Rong, t: number): void {
-    const pha = t * 9 + r.id;
-    const vo = Math.sin(t * 12 + r.id);
-    // Cánh
-    ctx.fillStyle = r.dl.mau2;
-    ctx.globalAlpha *= 0.9;
-    for (const b of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(b * 10, -18);
-      ctx.lineTo(b * (70 + 18 * vo), -50 - 10 * vo);
-      ctx.lineTo(b * (88 + 22 * vo), 0);
-      ctx.lineTo(b * 50, 4);
-      ctx.lineTo(b * 12, 14);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.globalAlpha /= 0.9;
-    // Thân: chuỗi đốt uốn sóng, đuôi nhỏ dần
-    ctx.fillStyle = r.dl.mau;
-    for (let i = 7; i >= 0; i--) {
-      const yi = -24 + i * 13;
-      const xi = Math.sin(pha - i * 0.7) * (3 + i * 2.2);
-      ctx.beginPath();
-      ctx.arc(xi, yi, 22 - i * 2.2, 0, TAU);
-      ctx.fill();
-    }
-    // Đầu
-    ctx.beginPath();
-    ctx.ellipse(0, -44, 20, 26, 0, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = r.dl.mau2;
-    ctx.beginPath();
-    ctx.moveTo(-12, -58); ctx.lineTo(-22, -82); ctx.lineTo(-4, -62);
-    ctx.moveTo(12, -58); ctx.lineTo(22, -82); ctx.lineTo(4, -62);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(-8, -50, 5, 0, TAU);
-    ctx.arc(8, -50, 5, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = '#111';
-    ctx.beginPath();
-    ctx.arc(-8, -52, 2.5, 0, TAU);
-    ctx.arc(8, -52, 2.5, 0, TAU);
-    ctx.fill();
+    const lech = r.luong - r.u;
+    const ds = Math.abs(lech) > 0.05 ? (lech > 0 ? RONG_KHUNG.phai : RONG_KHUNG.trai) : RONG_KHUNG.vo;
+    const k = ds[Math.floor(t * (ds === RONG_KHUNG.vo ? 8 : 10) + r.id * 1.7) % ds.length]!;
+    ctx.save();
+    // Bóng đổ tối cho rồng nổi trên nền thân rồng / trời
+    ctx.shadowColor = 'rgba(0,0,0,0.7)';
+    ctx.shadowBlur = 14 * ctx.getTransform().a;
+    ctx.shadowOffsetY = 10 * ctx.getTransform().a;
+    ctx.scale(0.75, 0.75);
+    this.veAnh(ctx, r.ki, k);
+    ctx.restore();
   }
 
   // ─── Đạn, hiệu ứng, chữ ───
