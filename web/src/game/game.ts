@@ -90,7 +90,7 @@ export interface TrungGa {
 interface Dan { id: number; p: number; /** nhóm đòn đã ra (0 Đấm · 1 Đá · 2 Chiêu đặc biệt) */ nhom?: number; /** chưởng xuyên: id các gà đã trúng trên đường bay */ da?: number[]; x0: number; y0: number; x1: number; y1: number; t: number; T: number; phu: boolean; to: boolean; sat: number; soc?: boolean; troi?: boolean; /** đòn ăn: gà con trúng thì hoá socola (hong = socola hồng của Mabu) và bị kéo về nhân vật ăn */ an?: 'soc' | 'hong'; /** chưởng của Vegeta (vẽ bằng quả chưởng sao chổi) */ vg?: boolean; /** đòn của bản sao bóng ma Goku (p = người bị sao chép, chỉ trúng nhân vật) */ gy?: boolean; /** chưởng của Super Bư (quả cầu vàng to) */ sb?: boolean; /** chiêu Bóng ma của Super Bư (con ma bay tới rồi nổ to) */ ma?: boolean; /** đòn của con Bư (p = người mang thân Super Bư): không hồi mana, không đổi combo của người đó, không đụng máy bay / bánh / đồng đội */ con?: boolean; /** id con Bư ra đòn này (Frieza đỏ phản đòn vào đúng con đó) */ conId?: number; /** id lần ra đòn (các đạn của cùng một lần ra đòn chung một bậc combo trên quái); thiếu thì dùng id đạn */ don?: number; }
 /** Quả táo rơi từ cây đổ: đỏ = hồi máu, xanh = hồi mana */
 /** socola = gà con bị biến thành socola: nhân vật ăn +SOCOLA_NV_MAU máu +SOCOLA_NV_MANA mana, gà ăn hồi SOCOLA_GA_TI_LE máu tối đa */
-export interface VatPham { id: number; x: number; y: number; t: number; loai?: 'do' | 'xanh' | 'socola' | 'ngoc' | 'dau'; /** ngọc: số sao (thiếu = 1) */ sao?: number; /** ngọc: độ to khi vẽ (thiếu = 0,55) */ to?: number; /** socola: số máu = số mana nhân vật nhận khi ăn (thiếu thì SOCOLA_NV_MAU / SOCOLA_NV_MANA) */ luong?: number; /** socola: máu tối đa của con gà đã chết thành socola; gà ăn hồi SOCOLA_GA_TI_LE × số này */ hpGa?: number; /** socola: sức mạnh (nhân sát thương) người / Cell ăn được cộng thêm (thiếu thì `CELL_AN_SUC`) */ sucAn?: number; }
+export interface VatPham { id: number; x: number; y: number; t: number; loai?: 'do' | 'xanh' | 'socola' | 'ngoc' | 'dau'; /** ngọc: số sao (thiếu = 1) */ sao?: number; /** ngọc: độ to khi vẽ (thiếu = 0,55) */ to?: number; /** socola: số máu = số mana nhân vật nhận khi ăn (thiếu thì SOCOLA_NV_MAU / SOCOLA_NV_MANA) */ luong?: number; /** socola: máu tối đa của con gà đã chết thành socola; gà ăn hồi SOCOLA_GA_TI_LE × số này */ hpGa?: number; /** socola: sức mạnh (nhân sát thương) Cell ăn được cộng thêm (thiếu thì `CELL_AN_SUC`) */ sucAn?: number; /** socola: sức mạnh Mabu / Zinbu ăn được cộng thêm (Cell: `CELL_AN_SUC_NV`, gà: `GA_AN_SUC` × sức mạnh gà; ván lưu cũ thiếu mà có `sucAn` thì `CELL_AN_SUC_NV`) */ sucNv?: number; }
 interface Chu { id: number; x: number; y: number; text: string; mau: string; t: number; }
 interface Long { id: number; x: number; y: number; vx: number; vy: number; xoay: number; vxoay: number; t: number; mau: string; }
 /** chay = cháy nổ (lửa + tia lửa); co = hệ số kích thước */
@@ -451,6 +451,10 @@ const SOCOLA_AN_TI_LE = 0.5;
 const CELL_AN_TI_LE = 0.3;
 const CELL_SUC_THAM_CHIEU = 50;
 const CELL_AN_SUC = 0.3;
+// Mabu / Zinbu ăn socola của Cell (cấp nào cũng vậy): +10% sức mạnh
+const CELL_AN_SUC_NV = 0.1;
+// Mabu / Zinbu ăn gà (thanh socola từ gà, hoặc đòn ăn kéo gà về): +2% sức mạnh của con gà đó (sức mạnh gà `suc`, thiếu = 1)
+const GA_AN_SUC = 0.02;
 // Gà (con, mẹ gốc, mẹ phụ) ăn socola: hồi SOCOLA_GA_TI_LE máu tối đa, sức mạnh (nhân sát thương) +SOCOLA_SUC_GA, độ to +SOCOLA_TO_GA mỗi thanh; có trần để không to vô hạn
 const SOCOLA_SUC_GA = 0.5;
 const SOCOLA_TO_GA = 0.25;
@@ -2105,7 +2109,7 @@ export class Game {
       if (n) {
         this.am.phat('anTao');
         if (v.loai === 'socola') {
-          this.anSocola(n, v.luong, v.sucAn);
+          this.anSocola(n, v.luong, v.sucNv ?? (v.sucAn ? CELL_AN_SUC_NV : undefined));
         } else if (dau) {
           this.hoiMau(n, DAU_MAU);
           this.hoiDayMana(n, DAU_MANA);
@@ -2723,6 +2727,8 @@ export class Game {
       }
       this.hoiMau(n, k.an);
       this.hoiMana(n, k.an);
+      const sucGa = GA_AN_SUC * (g.suc ?? 1);
+      n.suc += sucGa;
       n.bayKhoa = 0;
       n.combo++;
       n.banTrung++;
@@ -2730,7 +2736,7 @@ export class Game {
       const hs = this.heSo(k.p);
       const diem = DIEM[g.loai] * (g.suc ?? 1) * hs;
       this.congDiem(k.p, diem, n.x, n.y - 200, `+${diem}${hs > 1 ? ` x${hs}` : ''}`);
-      this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: `${g.hong ? '🍬' : '🍫'} +${k.an} ❤ +${k.an} mana`, mau: g.hong ? '#ff7eb6' : '#c98a4b', t: 0 });
+      this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: `${g.hong ? '🍬' : '🍫'} +${k.an} ❤ +${k.an} mana 💪 +${Math.round(sucGa * 100)}%`, mau: g.hong ? '#ff7eb6' : '#c98a4b', t: 0 });
       return false;
     });
   }
@@ -2824,7 +2830,7 @@ export class Game {
       const v = { x: g.x, y: g.y };
       giuTrongMap(v, LE_VP);
       const luong = Math.max(1, Math.round(truoc * SOCOLA_AN_TI_LE));
-      this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong, hpGa: hpToiDa(g) });
+      this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong, hpGa: hpToiDa(g), sucNv: GA_AN_SUC * (g.suc ?? 1) });
       g.tChet = 2;
       return;
     }
@@ -4480,7 +4486,7 @@ export class Game {
       giuTrongMap(v, LE_VP);
       const luong = soc ? Math.max(1, Math.round(Math.max(0, hp0) * SOCOLA_AN_TI_LE)) : Math.max(1, Math.round(HP_GA * (g.suc ?? 1) * AN_TI_LE[1]!));
       if (soc) g.tChet = 1;
-      this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong, hpGa: hpToiDa(g) });
+      this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong, hpGa: hpToiDa(g), sucNv: GA_AN_SUC * (g.suc ?? 1) });
       this.vet.push({ id: this.id++, x: g.x, y: tam.y, t: 0, loai: 'chay', co: 0.7 });
       this.chu.push({ id: this.id++, x: tam.x, y: tam.y - 60, text: '🍫 HOÁ SOCOLA!', mau: '#c98a4b', t: 0 });
     } else {
@@ -5791,7 +5797,7 @@ export class Game {
       // Ăn Cell: nhận 30% máu (tối đa) và 30% sức mạnh của con Cell này
       const luong = Math.max(1, Math.round(CELL_HP[c.cap]! * (c.suc ?? 1) * CELL_AN_TI_LE));
       const sucAn = (CELL_SAT[c.cap]! / CELL_SUC_THAM_CHIEU) * (c.suc ?? 1) * CELL_AN_TI_LE;
-      this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong, hpGa: CELL_HP[c.cap]!, sucAn });
+      this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong, hpGa: CELL_HP[c.cap]!, sucAn, sucNv: CELL_AN_SUC_NV });
       c.tChet = CELL_CHET_T;
     }
     this.vet.push({ id: this.id++, x: c.x, y: tam.y, t: 0, loai: 'chay', co: 0.5 + c.cap * 0.15 });
