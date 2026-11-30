@@ -5757,8 +5757,9 @@ export class Game {
       this.chu.push({ id: this.id++, x: tam.x + ngauNhien(-40, 40), y: tam.y - 40, text: 'NÉ!', mau: '#9be7ff', t: 0 });
       return false;
     }
-    // Sức mạnh nhân vật nhân sát thương, đậu thần cộng thẳng mỗi đòn (giáp Cell bạo nộ vẫn giảm cả phần cộng thêm)
-    sat = sat * (n?.suc ?? 1) + (n?.satDau ?? 0);
+    // Sức mạnh nhân vật nhân sát thương, đậu thần cộng thẳng mỗi đòn (giáp Cell bạo nộ vẫn giảm cả phần cộng thêm).
+    // Combo socola + mây (xuyenGiap) tính theo % máu tối đa của Cell nên không nhân / cộng
+    if (!xuyenGiap) sat = sat * (n?.suc ?? 1) + (n?.satDau ?? 0);
     // Combo trên con Cell này nhân sát thương (combo socola + mây xuyên giáp tính theo % máu, không nhân)
     let he = xuyenGiap ? 1 : this.heCombo(c);
     if (c.cap === SO_CAP - 1 && !xuyenGiap && !((c.socola ?? 0) > 0)) {
@@ -8214,9 +8215,10 @@ export class Game {
     const { dx, dy } = nv.diemBan;
     const k = S_NV * nv.heSoTo * (nv.sp.toBanDo ?? 1) * CON_BU_TO;
     const tay = { x: cb.x + (nv.lat ? -dx : dx) * k, y: cb.y + dy * k - nv.cao * S_NV };
-    // Sát thương gốc = CON_BU_GAP × đòn Super Bư (cả phần sức mạnh / đậu thần của người ra đòn); trungGa() / trungFz() sẽ nhân lại suc + cộng satDau
+    // Sát thương gốc = CON_BU_GAP × đòn Super Bư (cả phần sức mạnh / đậu thần của người ra đòn); trungGa() / trungCell() / trungGy() / trungFz() sẽ nhân lại suc + cộng satDau.
+    // Không kẹp tối thiểu 1: đậu thần nhiều thì số gốc có thể âm, sau khi cộng lại satDau vẫn đúng CON_BU_GAP × đòn Super Bư (kẹp 1 làm con Bư đánh mạnh hơn cả Super Bư)
     const suc = Math.max(0.01, C.suc);
-    const sat = Math.max(1, (CON_BU_GAP * (this.satNv(p, nhom) * suc + C.satDau) - C.satDau) / suc);
+    const sat = (CON_BU_GAP * (this.satNv(p, nhom) * suc + C.satDau) - C.satDau) / suc;
     const T = hyp(muc.x - tay.x, muc.y - tay.y) / (chuong ? TOC_DO_DAN * 0.55 : TOC_DO_DAN);
     this.dan.push({ id: this.id++, p, x0: tay.x, y0: tay.y, x1: muc.x, y1: muc.y, t: 0, T, phu: false, to: chuong, sat, nhom, sb: chuong && !ma, ma, con: true, conId: cb.id });
   }
