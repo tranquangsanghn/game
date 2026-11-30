@@ -501,6 +501,11 @@ const PHU_DU_TO_MAX = 1.5;
 const TRON_TOC = 4;
 // Vua gà không hồi sinh nên được trốn chạy nhanh TRON_LAN lần; trong lúc chạy thì bất tử; mỗi lần đều khi máu dưới TRON_MAU và còn bị đuổi
 const TRON_LAN = 2;
+// Chạy trốn tránh tường / góc vườn: thử TRON_HUONG hướng, nhìn trước TRON_NHIN px (huongTron())
+const TRON_HUONG = 16;
+const TRON_NHIN = 900;
+// Vua gà còn khoẻ (máu từ TRON_MAU trở lên) đuổi nhân vật với tốc độ TOC_DO_TUONG × VUA_DUOI_TOC
+const VUA_DUOI_TOC = 3;
 const GOI_HOI = 30;
 const GOI_DAN: ('hen' | 'rooster' | 'flyer')[] = ['hen', 'hen', 'rooster', 'rooster', 'flyer'];
 const GOI_HIEN = 1.2;
@@ -3717,7 +3722,7 @@ export class Game {
   }
 
   // Vua gà dưới TRON_MAU máu: chỉ chạy trốn nhân vật gần nhất (trong TAM_NHIN_TUONG), mỗi mạng 1 lần chạy trốn nhanh. Trả về true nếu đã điều khiển.
-  private tronNhanh(g: Ga): boolean {
+  private tronNhanh(g: Ga, dt: number): boolean {
     if (g.hp >= hpToiDa(g) * TRON_MAU) {
       g.tron = 0;
       return false;
@@ -3736,9 +3741,16 @@ export class Game {
       if (d < gan) { gan = d; muc = n; }
     }
     if (!muc) return false;
-    const d = hyp(g.x - muc.x, g.y - muc.y) || 1;
-    const ux = (g.x - muc.x) / d;
-    const uy = (g.y - muc.y) / d;
+    // Hướng chạy: tránh tường / góc vườn (huongTron()), giữ hướng cũ tới nhịp đổi tiếp cho khỏi giật
+    g.doiHuong -= dt;
+    if (g.doiHuong <= 0 || !(g.vx || g.vy)) {
+      g.doiHuong = 0.3;
+      const h = this.huongTron(g);
+      g.tronX = h.x;
+      g.tronY = h.y;
+    }
+    const ux = g.tronX ?? 0;
+    const uy = g.tronY ?? 0;
     let toc = TOC_TRON;
     if ((g.daTron ?? 0) < TRON_LAN && this.gaTrenCam(g)) {
       // Trốn chạy nhanh (tối đa TRON_LAN lần): khoá hướng ra xa nhân vật gần nhất, bất tử trong lúc chạy
@@ -3752,31 +3764,50 @@ export class Game {
     g.vx = ux * toc;
     g.vy = uy * toc;
     g.lat = g.vx < 0;
-    g.doiHuong = 0;
     return true;
   }
 
-  // Gà mẹ gốc không đi đánh: có trứng đỏ đang ấp thì canh quanh quả trứng, không thì chạy trốn nhân vật gần nhất, không ai tới gần thì đi loanh quanh
-  private dieuTuongGoc(g: Ga, dt: number): void {
-    if (this.tronNhanh(g)) return;
-    // Phút 15: vua gà bỏ canh trứng / ăn socola, đi bộ theo sát Mabu / Zinbu / Super Bư gần nhất (xa thì gaBayTruy() bay tới); vừa đuổi vừa đẻ trứng
-    if (this.gaTruy) {
-      let muc: NguoiChoi | null = null;
+  // Hướng chạy trốn của vua gà: thử TRON_HUONG hướng, điểm tới (nhìn trước TRON_NHIN, kẹp trong vùng như lúc đi thật) càng xa
+  // nhân vật gần nhất càng tốt ⇒ bị dồn vào tường / góc vườn thì chạy dọc tường thoát ra, không ghì mãi vào góc
+  private huongTron(g: Ga): { x: number; y: number } {
+    const ds = this.nguoi.filter((n) => !n.vang && !this.khuat(n));
+    const le = leCuaGa(g);
+    const vung = this.vungGa(g);
+    let tot = -Infinity, hx = 1, hy = 0;
+    for (let i = 0; i < TRON_HUONG; i++) {
+      const a = (i / TRON_HUONG) * Math.PI * 2;
+      const o = { x: g.x + Math.cos(a) * TRON_NHIN, y: g.y + Math.sin(a) * TRON_NHIN };
+      giuTrongMap(o, le, false, vung);
       let gan = Infinity;
-      for (const n of this.nguoi) {
-        if (n.vang || this.khuat(n)) continue;
-        const d = hyp(n.x - g.x, n.y - g.y);
-        if (d < gan) { gan = d; muc = n; }
-      }
-      if (muc) {
-        const d = gan || 1;
-        const v = d > 300 ? TOC_DO_TUONG * 3 : 0;
-        g.vx = ((muc.x - g.x) / d) * v;
-        g.vy = ((muc.y - g.y) / d) * v;
-        g.lat = muc.x < g.x;
-        g.doiHuong = 0;
-        return;
-      }
+      for (const n of ds) gan = Math.min(gan, hyp(n.x - o.x, n.y - o.y));
+      const di = hyp(o.x - g.x, o.y - g.y);
+      const diem = gan + di * 0.3;
+      if (diem > tot && di > 1) { tot = diem; hx = (o.x - g.x) / di; hy = (o.y - g.y) / di; }
+    }
+    return { x: hx, y: hy };
+  }
+
+  // Vua gà: máu dưới TRON_MAU thì chạy trốn (tronNhanh()); còn khoẻ mà thấy nhân vật trong TAM_NHIN_TUONG thì đuổi tới mổ / đá;
+  // không ai gần thì canh trứng đỏ đang ấp, đi ăn socola hoặc đi loanh quanh
+  private dieuTuongGoc(g: Ga, dt: number): void {
+    if (this.tronNhanh(g, dt)) return;
+    // Còn khoẻ: thấy nhân vật trong TAM_NHIN_TUONG thì đuổi tới sát rồi mổ / đá (gaDanhNguoi()); phút 15 (truy sát) nhận người ở mọi nơi
+    // (xa thì gaBayTruy() bay tới), vừa đuổi vừa đẻ trứng
+    let muc: NguoiChoi | null = null;
+    let gan = this.gaTruy ? Infinity : TAM_NHIN_TUONG;
+    for (const n of this.nguoi) {
+      if (n.vang || this.khuat(n)) continue;
+      const d = hyp(n.x - g.x, n.y - g.y);
+      if (d < gan) { gan = d; muc = n; }
+    }
+    if (muc) {
+      const d = gan || 1;
+      const v = d > CHAM_GA.boss * (g.to ?? 1) * 0.7 ? TOC_DO_TUONG * VUA_DUOI_TOC : 0;
+      g.vx = ((muc.x - g.x) / d) * v;
+      g.vy = ((muc.y - g.y) / d) * v;
+      g.lat = muc.x < g.x;
+      g.doiHuong = 0;
+      return;
     }
     const e = this.trungDe.find((t) => t.db && t.me === g.id);
     if (e) {
@@ -3799,28 +3830,13 @@ export class Game {
       if (g.vx) g.lat = g.vx < 0;
       return;
     }
-    let muc: NguoiChoi | null = null;
-    let gan = TAM_NHIN_TUONG;
-    for (const n of this.nguoi) {
-      if (this.khuat(n)) continue;
-      const d = hyp(n.x - g.x, n.y - g.y);
-      if (d < gan) { gan = d; muc = n; }
-    }
     // Không có nhân vật nào gần mà có socola trong tầm ngửi thì đi ăn
     const soc = this.socolaGan(g);
-    if (soc && (!muc || gan > 800)) {
+    if (soc) {
       const d = hyp(soc.x - g.x, soc.y - g.y) || 1;
       g.vx = ((soc.x - g.x) / d) * TOC_DO_TUONG * 3;
       g.vy = ((soc.y - g.y) / d) * TOC_DO_TUONG * 3;
       g.lat = g.vx < 0;
-      return;
-    }
-    if (muc) {
-      const d = hyp(muc.x - g.x, muc.y - g.y) || 1;
-      g.vx = ((g.x - muc.x) / d) * TOC_TRON;
-      g.vy = ((g.y - muc.y) / d) * TOC_TRON;
-      g.lat = g.vx < 0;
-      g.doiHuong = 0;
       return;
     }
     g.doiHuong -= dt;
@@ -6953,8 +6969,8 @@ export class Game {
     const muc = this.nguoi.filter((n) => !this.khuat(n) && !n.nv.khoa);
     if (!muc.length) return;
     for (const g of this.ga) {
-      // Gà mẹ gốc không đi đánh; gà mẹ đang là socola thì đứng yên không đánh; gà đang cập nhật thưa (dtThua) ở xa mọi nhân vật nên bỏ qua
-      if (g.chet || g.chieu || g.goc || g.dtThua || (g.socola ?? 0) > 0 || (g.choang ?? 0) > 0 || (g.choDanh ?? 0) > this.t) continue;
+      // Vua gà đang trốn chạy nhanh (bất tử) thì không đánh; gà mẹ đang là socola thì đứng yên không đánh; gà đang cập nhật thưa (dtThua) ở xa mọi nhân vật nên bỏ qua
+      if (g.chet || g.chieu || g.tron || g.dtThua || (g.socola ?? 0) > 0 || (g.choang ?? 0) > 0 || (g.choDanh ?? 0) > this.t) continue;
       let danh = false;
       for (const n of muc) {
         if (n.het) continue;
