@@ -5689,7 +5689,7 @@ export class Game {
   /** Thanh máu xanh trên đầu Frieza (không số); Frieza đỏ thì không có thanh, chỉ chữ "BẤT TỬ - VÔ ĐỊCH" (`do`) */
   fzThanh(): { x: number; y: number; mau: number; do: boolean } {
     const f = this.frieza;
-    const cao = fzVang(f) ? 480 : 320;
+    const cao = fzVang(f) ? 370 : 280;
     return { x: f.x, y: f.y - cao - (f.bay ? 82 : 0), mau: Math.max(0, Math.min(1, f.hp / Math.max(1, fzHpMax(f)))), do: fzDo(f) };
   }
 
