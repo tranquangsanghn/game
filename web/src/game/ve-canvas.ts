@@ -2863,10 +2863,12 @@ export class VeCanvas {
       if (r) {
         const ds = RONG_KHUNG.vo;
         ctx.save();
-        ctx.translate(tn.x + (p === 0 ? 62 : -62), tn.y - 60);
-        ctx.scale(0.42, 0.42);
+        ctx.translate(tn.x + (p === 0 ? 66 : -66), tn.y - 66);
+        ctx.scale(0.52, 0.52);
         this.sprite(ctx, SP_RONG, r.ki * SP_RONG.cot + ds[Math.floor(c.t * 8) % ds.length]!, false, true);
         ctx.restore();
+        // 3 skill của rồng (X · Y · B) ở chỗ nút chiêu của Mabu / Zinbu, từ dưới lên
+        this.veDua.veNutSkill(ctx, r, [0, 1, 2].map((i) => ({ x: xt, y: c.H - 50 - i * 70 })), c.R_NUT * 0.8, p === 1);
       }
       return;
     }

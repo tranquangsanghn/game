@@ -36,6 +36,9 @@ const MAY_LOP = [0.45, 0.8];
 const BD_CAO = 250;
 /** Nạp ảnh (bộ nạp của VeCanvas): null khi chưa nạp xong */
 export type LayAnh = (url: string) => HTMLImageElement | null;
+/** Nút tay cầm của 3 skill và màu viền */
+const NUT_SKILL = ['X', 'Y', 'B'];
+const MAU_NUT = ['#4da3ff', '#ffd23f', '#ff5a5a'];
 const MAU_VP: Record<LoaiVp, string> = { khien: '#6fd3ff', longKhi: '#7dffb0', hoaCau: '#ff7a2f', tim: '#ff4d6d', thienLoi: '#c38bff' };
 
 /** Hash số nguyên → 0..1 (vị trí mây cố định theo ô) */
@@ -1092,38 +1095,7 @@ export class VeDuaRong {
     ctx.fillRect(gx - 16, y50 - 2, 32, 4);
     ctx.fillRect(gx - 14, y100 - 1, 28, 2);
     this.chu(ctx, '50%', gx - 20, y50, 16, '#ffffff', 'right');
-    // 3 nút skill (X · Y · B)
-    const nut = ['X', 'Y', 'B'];
-    const mauNut = ['#4da3ff', '#ffd23f', '#ff5a5a'];
-    const rr = Math.min(38, w / 12);
-    for (let k = 0; k < 3; k++) {
-      const cx = x0 + w / 2 + (k - 1) * (rr * 2.6), cy = H - rr - 18;
-      const sk = r.dl.skill[k]!;
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.strokeStyle = mauNut[k]!;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rr, 0, TAU);
-      ctx.fill();
-      ctx.stroke();
-      ctx.font = `${Math.round(rr * 1.05)}px ${FONT}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#fff';
-      ctx.fillText(sk.icon, cx, cy + 2);
-      const hoi = r.hoi[k]!;
-      if (hoi > 0) {
-        ctx.fillStyle = 'rgba(0,0,0,0.6)';
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, rr, -Math.PI / 2, -Math.PI / 2 + TAU * (hoi / sk.hoi));
-        ctx.closePath();
-        ctx.fill();
-        this.chu(ctx, String(Math.ceil(hoi)), cx, cy, Math.round(rr * 0.8), '#ffffff');
-      }
-      this.chu(ctx, nut[k]!, cx + rr * 0.8, cy - rr * 0.8, 20, mauNut[k]!);
-    }
-    this.chu(ctx, `${r.dl.ten} · ${r.dl.loai}`, x0 + w / 2, H - rr * 2 - 40, 20, r.dl.mau2);
+    this.chu(ctx, `${r.dl.ten} · ${r.dl.loai}`, x0 + w / 2, H - 30, 22, r.dl.mau2);
     // Biển chặng khi vừa vào chặng mới
     const c = changCua(r.s);
     const vao = r.s - CHANG[c]!.s0;
@@ -1136,7 +1108,7 @@ export class VeDuaRong {
     // Cảnh báo Rết Đá sau lưng, gió
     const re = d.ret;
     if (re.chay && !re.xong && r.s > re.s - 200 && r.s - re.s < 1600 && !re.daDop.has(r.id) && Math.sin(t * 12) > -0.3)
-      this.chu(ctx, '⚠ RẾT ĐÁ ĐUỔI SAU LƯNG!', x0 + w / 2, H - rr * 2 - 76, 30, '#ff5a3a');
+      this.chu(ctx, '⚠ RẾT ĐÁ ĐUỔI SAU LƯNG!', x0 + w / 2, H - 70, 30, '#ff5a3a');
     if (d.dem <= 0 && d.gio !== 1) this.chu(ctx, d.gio > 1 ? '🌬 GIÓ XUÔI' : '🌬 GIÓ NGƯỢC', x0 + w / 2, H * 0.2, 24, d.gio > 1 ? '#bfffbf' : '#ffbfbf');
     // Chết: đếm ngược hồi sinh
     if (r.chet > 0) {
@@ -1148,6 +1120,40 @@ export class VeDuaRong {
     // Đếm ngược xuất phát
     if (d.dem > 0) this.chu(ctx, String(Math.ceil(d.dem)), x0 + w / 2, H * 0.45, 160, '#ffd23f');
     else if (d.t - DEM_NGUOC < 0.8) this.chu(ctx, 'BAY!', x0 + w / 2, H * 0.45, 130, '#7dff7d');
+  }
+
+  /** 3 nút skill của rồng r (X · Y · B) xếp dọc từ dưới lên trên thanh đen bên, tâm các nút ở ds (vòng hồi chiêu + số giây) */
+  veNutSkill(ctx: CanvasRenderingContext2D, r: Rong, ds: { x: number; y: number }[], rr: number, nutTrai: boolean): void {
+    for (let k = 0; k < 3 && k < ds.length; k++) {
+      const { x: cx, y: cy } = ds[k]!;
+      const sk = r.dl.skill[k]!;
+      const hoi = r.hoi[k]!;
+      ctx.save();
+      if (hoi <= 0) { ctx.shadowColor = MAU_NUT[k]!; ctx.shadowBlur = 12; }
+      ctx.fillStyle = '#0d1420';
+      ctx.strokeStyle = MAU_NUT[k]!;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rr, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      ctx.font = `${Math.round(rr * 1.05)}px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff';
+      ctx.fillText(sk.icon, cx, cy + 2);
+      if (hoi > 0) {
+        ctx.fillStyle = 'rgba(0,0,0,0.62)';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, rr, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, hoi / sk.hoi));
+        ctx.closePath();
+        ctx.fill();
+        this.chu(ctx, String(Math.ceil(hoi)), cx, cy, Math.round(rr * 0.8), '#ffffff');
+      }
+      this.chu(ctx, NUT_SKILL[k]!, cx + (nutTrai ? -1 : 1) * rr * 0.85, cy - rr * 0.8, 15, MAU_NUT[k]!);
+    }
   }
 
   private veTim(ctx: CanvasRenderingContext2D, x: number, y: number, day: boolean): void {
