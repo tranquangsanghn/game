@@ -49,6 +49,8 @@ export const GY_SAO_DANH: [number, number] = [0.5, 1];
 /** Tỉ lệ chọn đòn của bản sao: Đấm · Đá (phần còn lại là chưởng) */
 export const GY_TI_LE_DAM = 0.25;
 export const GY_TI_LE_DA = 0.25;
+/** Hai bản sao (1 Mabu + 1 Zinbu) cùng lúc: tỉ lệ mỗi lượt đánh chọn người ít máu hơn (2 đánh 1, dồn người yếu) */
+export const GY_HAI_DON_YEU = 0.85;
 /** Tâm thân bản sao cao hơn chân (trúng đòn) */
 export const GY_SAO_TAM = 80;
 /** Xác bản sao mờ dần (giây) */
