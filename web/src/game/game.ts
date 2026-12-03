@@ -14,7 +14,7 @@ import { SP_RONG } from './ve-dua-rong';
 import { SO_CAP, CELL_DO_NHANH, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, CELL_TO, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
 import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
-import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_SAO_DANH, GY_TI_LE_DAM, GY_TI_LE_DA, GY_HAI_DON_YEU, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
+import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_SAO_DANH, GY_TI_LE_DAM, GY_TI_LE_DA, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
 import { GA_DEN, GA_DO, GA_TRANG, GA_TUONG, KHUNG_BAY, KHUNG_CHAY, KHUNG_CHET, KHUNG_DUNG } from './ga-du-lieu';
 
 export type ManChoi = 'start' | 'play' | 'pause' | 'over';
@@ -5270,6 +5270,7 @@ export class Game {
     if (b && no) this.vetGa({ id: this.id++, x: b.x, y: b.y - 80, t: 0, loai: 'no' });
     this.gy2 = null;
     this.gyNv2 = null;
+    this.gyHopCho = 0;
     this.gyView2 = false;
     this.gyTruocDay2 = null;
   }
@@ -5294,12 +5295,51 @@ export class Game {
       this.gyBoPhu(false);
       return;
     }
-    if (a.lao !== undefined && a.toi && b.lao !== undefined && b.toi && a.muc !== undefined && b.muc !== undefined) this.gyBienSao(a.muc, b.muc);
+    if (a.lao !== undefined && a.toi && b.lao !== undefined && b.toi && a.muc !== undefined && b.muc !== undefined) { this.gyBienSao(a.muc, b.muc); return; }
+    // Hai bản sao đang đi về phía nhau: đủ gần (hoặc đã đi GY_HOP_CHO giây, tránh kẹt dây buộc / địa hình) thì tự hợp thể; đang hoá socola thì chờ
+    if (a.sao && b.sao && (a.socola ?? 0) <= 0 && (b.socola ?? 0) <= 0) {
+      this.gyHopCho += dt;
+      if (hyp(a.x - b.x, a.y - b.y) <= GY_HOP_GAN || this.gyHopCho >= GY_HOP_CHO) this.gyTuHopThe();
+    }
+  }
+
+  /** Giây hai bản sao đã đi về phía nhau (chưa hợp thể) */
+  private gyHopCho = 0;
+
+  /** Hai bản sao Mabu + Zinbu tự hợp thể thành bản sao Super Bư GY_HOP_T giây: máu × GY_HOP_GAP, sát thương = HOP_THE_SAT_GAP × (đòn hai bản sao cộng lại).
+   *  Người mang thân như hợp thể thật: người bị sao chép nhiều máu hơn (bằng nhau thì Mabu) */
+  private gyTuHopThe(): void {
+    const a = this.ginyu, b = this.gy2!, sa = a.sao!, sb = b.sao!;
+    const na = this.nguoi[sa.p]!, nb = this.nguoi[sb.p]!;
+    const chu = na.hp > nb.hp || (na.hp === nb.hp && na.ki === 0) ? sa.p : sb.p;
+    a.x = (a.x + b.x) / 2;
+    a.y = (a.y + b.y) / 2;
+    a.sat = [0, 1, 2].map((i) => Math.round(HOP_THE_SAT_GAP * (a.sat[i]! + b.sat[i]!))) as [number, number, number];
+    a.hpMax = Math.max(1, Math.round(a.hpMax * GY_HOP_GAP));
+    a.hp = Math.max(1, Math.round(a.hp * GY_HOP_GAP));
+    a.hpGia = undefined;
+    a.ki = this.nguoi[chu]!.ki;
+    a.socola = undefined;
+    a.sao = { p: chu, con: GY_HOP_T, danh: ngauNhien(GY_SAO_DANH[0], GY_SAO_DANH[1]), nhom: 0, doi: 0, di: false, sb: true, tu: true };
+    const nv = new NhanVat(SUPER_BU);
+    nv.lat = this.gyNv?.lat ?? false;
+    this.gyNv = nv;
+    this.gyBoPhu(false);
+    this.gyGiu(LE_NV);
+    this.vetGa({ id: this.id++, x: a.x, y: a.y - 120, t: 0, loai: 'chay', co: 1.6 });
+    this.vetGa({ id: this.id++, x: a.x, y: a.y, t: 0, loai: 'bui' });
+    this.chuGa({ id: this.id++, x: a.x, y: a.y - 380, text: 'Super Bư thật? Super Bư giả?', mau: '#c39bff', t: 0 });
+    this.rungMan(0.35, 11);
   }
 
   /** Hết GY_SAO_T giây: bản sao tan ra, trở lại hình bóng ma (bất khả xâm phạm) rồi lại khiêu khích */
   private gyHetSao(): void {
     const g = this.ginyu;
+    // Hết hợp thể tự thân: máu chia lại theo GY_HOP_GAP (giữ phần trăm máu); sát thương tính lại ở lần nhập kế tiếp
+    if (g.sao?.tu) {
+      g.hpMax = Math.max(1, Math.round(g.hpMax / GY_HOP_GAP));
+      g.hp = Math.max(1, Math.round(g.hp / GY_HOP_GAP));
+    }
     g.sao = undefined;
     g.socola = undefined;
     g.nhay = 0;
@@ -5483,18 +5523,19 @@ export class Game {
     } else if (!nv.khoa) {
       s.danh -= dt;
       const hopLe = [0, 1].filter((q) => this.gyHopLe(q));
-      // Tới lượt đánh: chọn Mabu hoặc Zinbu (người còn đánh được) và đòn; đến đủ gần thì ra đòn.
-      // Hai bản sao cùng lúc (1 Mabu + 1 Zinbu) thì có xu hướng 2 đánh 1: dồn người ít máu hơn (GY_HAI_DON_YEU)
-      if (s.danh <= 0 && s.muc === undefined && hopLe.length) {
-        if (this.gy2?.sao && hopLe.length > 1 && Math.random() < GY_HAI_DON_YEU) {
-          s.muc = hopLe.reduce((a, b) => (this.nguoi[b]!.hp < this.nguoi[a]!.hp ? b : a));
-        } else s.muc = hopLe[Math.floor(Math.random() * hopLe.length)]!;
+      // Hai bản sao cùng lúc (1 Mabu + 1 Zinbu): bỏ đánh, đi về phía nhau để tự hợp thể Super Bư (`gyTuHopThe()` trong `gyCapNhatPhu()`)
+      const ban = this.gy2?.sao ? this.gy2 : null;
+      if (ban) s.muc = undefined;
+      // Tới lượt đánh: chọn Mabu hoặc Zinbu (người còn đánh được) và đòn; đến đủ gần thì ra đòn
+      else if (s.danh <= 0 && s.muc === undefined && hopLe.length) {
+        s.muc = hopLe[Math.floor(Math.random() * hopLe.length)]!;
         const r = Math.random();
         s.nhom = r < GY_TI_LE_DAM ? 0 : r < GY_TI_LE_DAM + GY_TI_LE_DA ? 1 : 2;
       }
       if (s.muc !== undefined && !this.gyHopLe(s.muc)) s.muc = undefined;
       let tx: number | undefined, ty: number | undefined;
-      if (s.muc !== undefined) {
+      if (ban) { tx = ban.x; ty = ban.y; }
+      else if (s.muc !== undefined) {
         const ke = this.nguoi[s.muc]!;
         // Chưởng bắn từ xa (gần hết tầm chưởng), Đấm / Đá phải lại gần
         const tam = s.nhom === 2 ? TAM_CHIEU : s.nhom === 1 ? TAM_DA_GAN : TAM_DAM_GAN;
@@ -5520,7 +5561,7 @@ export class Game {
         const dx = tx - g.x, dy = ty - g.y, d = hyp(dx, dy);
         if (d > 8) {
           dangDi = true;
-          const b = Math.min(d, TOC_DO_DI * dt);
+          const b = Math.min(d, TOC_DO_DI * (ban ? GY_HOP_TOC : 1) * dt);
           const nx = g.x + (dx / d) * b, ny = g.y + (dy / d) * b;
           const ok = (x: number, y: number) => this.gyDuocDi(x, y);
           if (ok(nx, ny) || !ok(g.x, g.y)) { g.x = nx; g.y = ny; }
@@ -5731,7 +5772,7 @@ export class Game {
     const g = this.ginyu;
     const hp = g.hpGia ? Math.max(0, g.hp) * g.hpGia / Math.max(1, g.hpMax) : Math.max(0, g.hp);
     // Bản sao Super Bư: đầy thanh theo máu Super Bư thật lúc hợp thể (như thanh máu Super Bư)
-    const day = g.sao?.sb ? this.hopThe?.hpMax ?? g.hpMax / GY_SAO_TI_LE : this.nguoi[g.sao?.p ?? 0]?.hpMax ?? HP_NV;
+    const day = g.sao?.tu ? g.hpMax : g.sao?.sb ? this.hopThe?.hpMax ?? g.hpMax / GY_SAO_TI_LE : this.nguoi[g.sao?.p ?? 0]?.hpMax ?? HP_NV;
     return Math.min(1, hp / Math.max(day, hp));
   }
 

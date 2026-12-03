@@ -49,8 +49,14 @@ export const GY_SAO_DANH: [number, number] = [0.5, 1];
 /** Tỉ lệ chọn đòn của bản sao: Đấm · Đá (phần còn lại là chưởng) */
 export const GY_TI_LE_DAM = 0.25;
 export const GY_TI_LE_DA = 0.25;
-/** Hai bản sao (1 Mabu + 1 Zinbu) cùng lúc: tỉ lệ mỗi lượt đánh chọn người ít máu hơn (2 đánh 1, dồn người yếu) */
-export const GY_HAI_DON_YEU = 0.85;
+/** Hai bản sao (1 Mabu + 1 Zinbu) cùng lúc thì có xu hướng tự hợp thể: bỏ đánh, đi về phía nhau (tốc độ × GY_HOP_TOC), cách nhau ≤ GY_HOP_GAN
+ *  (hoặc đã đi về phía nhau GY_HOP_CHO giây) thì hợp thể thành bản sao Super Bư GY_HOP_T giây: máu × GY_HOP_GAP (như Super Bư thật),
+ *  sát thương = HOP_THE_SAT_GAP × (đòn bản sao Mabu + đòn bản sao Zinbu); hết giờ trở lại bóng ma, máu chia lại theo GY_HOP_GAP (giữ phần trăm) */
+export const GY_HOP_T = 30;
+export const GY_HOP_GAN = 300;
+export const GY_HOP_CHO = 3;
+export const GY_HOP_TOC = 1.3;
+export const GY_HOP_GAP = 3;
 /** Tâm thân bản sao cao hơn chân (trúng đòn) */
 export const GY_SAO_TAM = 80;
 /** Xác bản sao mờ dần (giây) */
@@ -108,7 +114,8 @@ export interface Ginyu {
   /** Đang khiêu khích: giây còn lại; nghỉ = giây còn nghỉ sau lần lao hụt; quang = quãng đã lao */
   khieu?: number; nghi?: number; quang?: number;
   /** Đang là bản sao của người chơi ô `p` (ki = nhân vật): con = giây còn lại; danh = giây tới đòn kế; muc = người sắp bị đánh; nhom = đòn sắp ra;
-   *  dich = chỗ đang đi tới (lảng vảng cạnh đồng đội như người thật); doi = giây tới lúc đổi chỗ đi */
+   *  dich = chỗ đang đi tới (lảng vảng cạnh đồng đội như người thật); doi = giây tới lúc đổi chỗ đi;
+   *  tu = bản sao Super Bư do 2 bản sao Mabu + Zinbu tự hợp thể (GY_HOP_T giây, hết giờ chia máu lại theo GY_HOP_GAP) */
   /** Phiên bản bản sao lần trước (máu tối đa, sát thương, hệ số suc × hồi sinh lúc đó): từ lần biến hình thứ 2, người bị sao chép yếu hơn bản này
    *  thì bóng ma giữ nguyên máu / sức mạnh của bản này (`gyBienSao()`) */
   /** Đã nhập vào người ít nhất một lần (lần sau máu bản sao = GY_SAO_TI_LE thay GY_SAO_TI_LE_DAU) */
@@ -119,7 +126,7 @@ export interface Ginyu {
   /** Máu tối đa "giả" của bản sao (theo người bị sao chép) khi đang giữ chỉ số cũ: thanh máu trên đầu chỉ để lừa, máu thật hiện trên thanh đen */
   hpGia?: number;
   /** `sb`: bản sao Super Bư (gặp Mabu + Zinbu đang hợp thể): thân, chỉ số và thời gian như Super Bư (HOP_THE_T giây) */
-  sao?: { p: number; con: number; danh: number; muc?: number; nhom: number; dich?: { x: number; y: number }; doi: number; di: boolean; sb?: boolean };
+  sao?: { p: number; con: number; danh: number; muc?: number; nhom: number; dich?: { x: number; y: number }; doi: number; di: boolean; sb?: boolean; tu?: boolean };
 }
 
 export function taoGinyu(): Ginyu {
