@@ -11,7 +11,7 @@ import { MABU } from './nhan-vat-du-lieu';
 import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_VANG, FZ_TEN, FZ_TEN_VANG, FZ_TO, FZ_VANG_TO, FZ_VANG_AURA, FZ_VANG_T, FZ_KHUNG, FZ_CHET_T, FZ_DANH_T, fzNap, fzKhung, fzVang, fzKhungVang, fzHpMax, fzGap } from './frieza';
 import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG } from './ginyu';
 import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, hamBo, mcO, tamO } from './ban-do';
-import { O_RA_MC, bayBom, BOM_NO_T, BOM_TAM_MAX, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
+import { O_RA_MC, bayBom, BOM_NO_T, BOM_NO_BK, BOM_TAM_MAX, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
 import { DAO, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG } from './ban-do';
 import { RONG } from './dua-rong';
 import { VeDuaRong, MAU_NGUOI, SP_RONG, RONG_HANG_DA, RONG_KHUNG } from './ve-dua-rong';
@@ -2392,7 +2392,7 @@ export class VeCanvas {
     const t = tamO(b.i, b.j);
     const bay = Math.min(1, b.t / bayBom(b));
     // Bom luôn đáp đúng giữa ô
-    const x = b.x0 + (t.x - b.x0) * bay, y = b.y0 + (t.y - b.y0) * bay - Math.sin(bay * Math.PI) * 260;
+    const x = b.x0 + (t.x - b.x0) * bay, y = b.y0 + (t.y - b.y0) * bay - Math.sin(bay * Math.PI) * (260 + 0.25 * (Math.abs(t.x - b.x0) + Math.abs(t.y - b.y0)));
     ctx.save();
     if (bay >= 1) {
       ctx.fillStyle = 'rgba(0,0,0,0.3)';
@@ -2426,11 +2426,12 @@ export class VeCanvas {
     ctx.textBaseline = 'middle';
     ctx.fillText(chu, 40 + rongO / 2, -212);
     if (b.loai === 'no') {
-      // Vùng nổ 5 × 5 ô (nét đứt đỏ)
+      // Vùng nổ (2 × BOM_NO_BK + 1) ô vuông (nét đứt đỏ)
+      const nua = MC_O * (BOM_NO_BK + 0.5);
       ctx.setLineDash([30, 24]);
       ctx.strokeStyle = 'rgba(255,59,59,0.55)';
       ctx.lineWidth = 10;
-      ctx.strokeRect(t.x - x - MC_O * 2.5 + 10, t.y - y - MC_O * 2.5 + 10, MC_O * 5 - 20, MC_O * 5 - 20);
+      ctx.strokeRect(t.x - x - nua + 10, t.y - y - nua + 10, nua * 2 - 20, nua * 2 - 20);
     }
     ctx.restore();
   }

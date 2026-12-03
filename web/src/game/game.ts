@@ -9151,8 +9151,8 @@ export class Game {
     }
   }
 
-  /** Ném bom đang nạp theo hướng (dx, dy) (làm tròn về 4 hướng): bay xa đúng số mức nạp, dừng trước gạch / hang / bom khác;
-   *  bom bay qua và đáp được lên thùng gỗ / ô bí ẩn (nổ là phá luôn thùng đó), nhưng không bao giờ nằm trên gạch / hang */
+  /** Ném bom đang nạp theo hướng (dx, dy) (làm tròn về 4 hướng): bay xa đúng số mức nạp, bay qua được gạch / thùng gỗ / ô bí ẩn / bom khác;
+   *  đáp lên được thùng gỗ / ô bí ẩn (nổ là phá luôn thùng đó), ô đích là gạch / hang / ngoài lưới / có bom / bà phù thuỷ thì lùi về ô hợp lệ gần nhất */
   private mcNem(p: number, dx: number, dy: number): void {
     const n = this.nguoi[p]!;
     const s = this.mc.nv[p]!;
@@ -9165,14 +9165,13 @@ export class Game {
     if (!dx && !dy) hx = n.nv.lat ? -1 : 1;
     else if (Math.abs(dx) >= Math.abs(dy)) hx = dx < 0 ? -1 : 1;
     else hy = dy < 0 ? -1 : 1;
-    let { i, j } = oCua(n.x, n.y);
+    const o = oCua(n.x, n.y);
     const coBom = (a: number, b: number) => this.mc.bom.some((q) => q.i === a && q.j === b);
-    for (let k = 0; k < muc; k++) {
-      const ni = i + hx, nj = j + hy;
-      if (oTuongMc(oMc(ni, nj)) || coBom(ni, nj) || this.oBa(ni, nj)) break;
-      i = ni; j = nj;
-    }
-    if (coBom(i, j) || oTuongMc(oMc(i, j)) || this.oBa(i, j)) return;
+    const dat = (a: number, b: number) => !oTuongMc(oMc(a, b)) && !coBom(a, b) && !this.oBa(a, b);
+    let k = muc;
+    while (k >= 0 && !dat(o.i + hx * k, o.j + hy * k)) k--;
+    if (k < 0) return;
+    const i = o.i + hx * k, j = o.j + hy * k;
     const tay = this.viTriTay(p);
     this.mc.bom.push({ id: this.id++, p, loai: nap.loai, i, j, x0: tay.x, y0: tay.y, t: 0 });
     s.bom[nap.loai]--;
@@ -9190,7 +9189,7 @@ export class Game {
   }
 
   /** Bom nổ: lửa / nước chữ thập dài theo thời gian chờ (bị gạch / hang chặn, phá thùng / ô bí ẩn đầu tiên rồi dừng);
-   *  bom nổ là vùng vuông bán kính BOM_NO_BK, ô sau gạch (theo đường từ tâm) được che. Bom khác trong vùng nổ theo. */
+   *  bom nổ là mọi ô quanh nó trong bán kính BOM_NO_BK (3 × 3, trừ gạch / hang). Bom khác trong vùng nổ theo. */
   private mcNo(b: BomMc): void {
     const k = this.mc.bom.indexOf(b);
     if (k < 0) return;
@@ -9205,8 +9204,7 @@ export class Game {
     if (b.loai === 'no') {
       for (let dj = -BOM_NO_BK; dj <= BOM_NO_BK; dj++) for (let di = -BOM_NO_BK; di <= BOM_NO_BK; di++) {
         const i = b.i + di, j = b.j + dj, c = oMc(i, j);
-        if (c === '#' || c === 'H' || i < 0 || j < 0) continue;
-        if (Math.max(Math.abs(di), Math.abs(dj)) === 2 && oMc(b.i + Math.round(di / 2), b.j + Math.round(dj / 2)) === '#') continue;
+        if (c === '#' || c === 'H') continue;
         if (c === 'w' || c === '?') this.mcPha(i, j);
         dat(i, j);
       }
@@ -9607,7 +9605,7 @@ export class Game {
     return trung > 0 && (song < 2 || trung < song);
   }
 
-  /** Ô (i, j) sắp dính bom của người chơi (bom đã chạm đất: lửa / nước dọc hàng / cột tới BOM_TAM_MAX ô, bom nổ vùng 5 × 5): bà né */
+  /** Ô (i, j) sắp dính bom của người chơi (bom đã chạm đất: lửa / nước dọc hàng / cột tới BOM_TAM_MAX ô, bom nổ vùng 3 × 3): bà né */
   private mcNguyBa(i: number, j: number): boolean {
     for (const b of this.mc.bom) {
       if (b.p < 0 || b.t < bayBom(b)) continue;
@@ -9744,7 +9742,7 @@ export class Game {
     if (truoc < BA_PHA[1]! && ba.pha >= BA_PHA[1]! && muc) {
       const o = oCua(muc.x, muc.y);
       if (!oCung(oMc(o.i, o.j)) && !this.mc.bom.some((b) => b.i === o.i && b.j === o.j) && !this.oBa(o.i, o.j)) {
-        // Bom nổ (vùng 5 × 5) mà trùm cả hai người đang đứng (chơi 2 người) thì đổi sang lửa / nước: một quả bom không hạ cả đội
+        // Bom nổ (vùng 3 × 3) mà trùm cả hai người đang đứng (chơi 2 người) thì đổi sang lửa / nước: một quả bom không hạ cả đội
         if (ba.loai === 'no' && this.soSongMc() >= 2 && this.nguoi.every((n, p) => {
           if (n.vang || n.het || !this.oMeCung(p)) return true;
           const c = oCua(n.x, n.y);

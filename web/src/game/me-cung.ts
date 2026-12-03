@@ -97,9 +97,9 @@ export const BOM_NAP_BUOC = 0.35;
 const BOM_BAY_T = 0.35;
 /** Bom lửa / nước: chạm đất rồi chờ bao lâu thì tia nổ dài bấy nhiêu ô (1..BOM_TAM_MAX); đủ BOM_TAM_MAX giây thì tự nổ */
 export const BOM_TAM_MAX = 4;
-/** Bom nổ: tự nổ sau BOM_NO_T giây kể từ lúc chạm đất, vùng vuông bán kính BOM_NO_BK ô; gạch che được */
+/** Bom nổ: tự nổ sau BOM_NO_T giây kể từ lúc chạm đất, nổ ở mọi ô quanh nó 1 ô (vùng 3 × 3, BOM_NO_BK = 1) */
 export const BOM_NO_T = 2;
-export const BOM_NO_BK = 2;
+export const BOM_NO_BK = 1;
 /** Sát thương bom nổ lên nhân vật (trước khi giảm 50%, không né được) */
 export const BOM_NO_SAT = 160;
 /** Lửa / nước của vụ nổ còn trên ô bao lâu (ai đi vào vẫn dính) */
@@ -124,8 +124,10 @@ const MC_BOM_DAU = 5;
 /** Nhặt thêm: mỗi lần nhặt xô / kim (ô K / X và ô bí ẩn) được MC_DO_THEM, túi bom (ô bí ẩn) được MC_BOM_THEM mỗi loại */
 export const MC_DO_THEM = 2;
 export const MC_BOM_THEM = 2;
-/** Mạng dự phòng (ô bí ẩn): gục thì dùng một mạng, đứng dậy ngay tại chỗ; giữ tối đa MANG_TOI_DA */
+/** Mạng dự phòng: gục thì dùng một mạng, đứng dậy ngay tại chỗ; giữ tối đa MANG_TOI_DA (nhặt thêm ở ô bí ẩn).
+ *  Mỗi nhân vật vào mê cung có MC_MANG_DAU mạng dự phòng (tổng 1 + MC_MANG_DAU = 3 mạng); được đồng đội cứu không tốn mạng */
 export const MANG_TOI_DA = 3;
+const MC_MANG_DAU = 2;
 /** Bom bẫy nhảy ra từ ô bí ẩn (p = -3): bay BAY_BAY giây, tự nổ BAY_NO giây sau khi chạm đất, tia lửa / nước dài BAY_TAM ô */
 export const BAY_BAY = 0.6;
 export const BAY_NO = 1.5;
@@ -266,7 +268,7 @@ export const O_NGOC_MC = oTheo('D')[0]!;
 /** Lối ra (góc dưới trái): bước tới tâm ô này thì cả đội dịch chuyển tới núi đá (chỗ bóng ma Goku) */
 export const O_RA_MC = oTheo('E')[0]!;
 
-const taoNvMc = (): NvMc => ({ nap: null, bom: { lua: MC_BOM_DAU, nuoc: MC_BOM_DAU, no: MC_BOM_DAU }, mang: 0, xo: MC_XO_DAU, kim: MC_KIM_DAU, trang: null, guc: null, luu: null, toi: null, di: null });
+const taoNvMc = (): NvMc => ({ nap: null, bom: { lua: MC_BOM_DAU, nuoc: MC_BOM_DAU, no: MC_BOM_DAU }, mang: MC_MANG_DAU, xo: MC_XO_DAU, kim: MC_KIM_DAU, trang: null, guc: null, luu: null, toi: null, di: null });
 /** Bà phù thuỷ mới (mạng đầu) ở ô ngọc */
 function taoBa(): BaMc {
   const t = tamO(O_NGOC_MC.i, O_NGOC_MC.j);
