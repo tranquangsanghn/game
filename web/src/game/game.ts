@@ -5205,6 +5205,8 @@ export class Game {
     // Thanh máu trên đầu mỗi bản sao chỉ tính phần máu của người nó sao chép
     const gia = g.hpGia ?? g.hpMax;
     if (n2) g.hpGia = Math.max(1, gia * Math.max(1, n.hp) / hpBase);
+    // Máu tối đa (thanh đen) không bao giờ thấp hơn máu đang có (giữ máu cũ / lần nhập đầu 120% cao hơn mốc 80%)
+    g.hpMax = Math.max(g.hpMax, g.hp);
     g.toi = undefined;
     g.lao = undefined;
     g.quang = undefined;

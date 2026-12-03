@@ -117,6 +117,8 @@ export const FZ_CHAM = 150;
 export const FZ_CHUONG_XA = 350;
 const FZ_CHUONG_TAM = 500;
 export const FZ_CHUONG_NAP = 0.8;
+/** Golden Frieza vận chưởng nhanh hơn: thời gian vận = FZ_CHUONG_NAP × FZ_VANG_NAP (0,4s) */
+export const FZ_VANG_NAP = 0.5;
 /** Golden Frieza: tầm chưởng gấp FZ_VANG_TAM_GAP, hồi chưởng như dạng thường ÷ FZ_VANG_TOC, bắn liên tục bất kể gần / xa (không cần xa hơn FZ_CHUONG_XA) */
 const FZ_VANG_TAM_GAP = 2;
 /** Bán kính thân (trúng đòn), tâm thân cao (dạng thường / vàng) */
@@ -293,7 +295,7 @@ export function fzTocDanh(f: Frieza): number {
 
 /** Thời gian vận chưởng: Frieza đỏ nhanh gấp FZ_DO_TOC_DANH (Golden Frieza vận như dạng thường) */
 export function fzNap(f: Frieza): number {
-  return fzDo(f) ? FZ_CHUONG_NAP / FZ_DO_TOC_DANH : FZ_CHUONG_NAP;
+  return fzDo(f) ? FZ_CHUONG_NAP / FZ_DO_TOC_DANH : fzVangChien(f) ? FZ_CHUONG_NAP * FZ_VANG_NAP : FZ_CHUONG_NAP;
 }
 
 /** Tầm chưởng: dạng thường FZ_CHUONG_TAM, Golden Frieza gấp FZ_VANG_TAM_GAP, Frieza đỏ gấp FZ_DO_TAM lần Golden Frieza */
