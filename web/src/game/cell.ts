@@ -191,6 +191,8 @@ export interface Cell {
   hoiT?: number;
   /** Cell đỏ: máu tối đa tăng thêm (đầy máu và không bị đánh thì +CELL_DO_TANG mỗi giây, không giới hạn; lưu ván theo `cell`) */
   hpThem?: number;
+  /** Cell đỏ do Super Bư giả (bóng ma Goku) triệu hồi: giây còn sống (không lưu ván, chết / hết giờ thì tan, không thưởng) */
+  trieu?: number;
   /** Cell đỏ: số giây từ lần mất máu gần nhất, và giây dồn lại khi đang đầy máu (đủ 1s thì tăng máu tối đa) */
   yen?: number; tang?: number;
   /** Giây dồn lại để tăng sát thương từ phút 5 (đủ một nhịp thì +CELL_SAT_TANG) */

@@ -57,6 +57,10 @@ export const GY_HOP_GAN = 300;
 export const GY_HOP_CHO = 3;
 export const GY_HOP_TOC = 1.3;
 export const GY_HOP_GAP = 3;
+/** Super Bư giả (tự hợp thể) triệu hồi Cell đỏ + Frieza lúc còn sống GY_TRIEU_MOC giây; hai trùm sống GY_TRIEU_T giây,
+ *  sức mạnh như lúc chúng vừa chết (còn sống thì như hiện tại), đầy máu, đuổi đánh Mabu / Zinbu ở bất kỳ đâu */
+export const GY_TRIEU_MOC = [25, 5];
+export const GY_TRIEU_T = 10;
 /** Tâm thân bản sao cao hơn chân (trúng đòn) */
 export const GY_SAO_TAM = 80;
 /** Xác bản sao mờ dần (giây) */
