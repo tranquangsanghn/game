@@ -1583,7 +1583,7 @@ export class Game {
       vuon: { ngu: this.vuonNgu },
       cayDo: this.trangTri.flatMap((c, i) => (c.doLuc === undefined ? [] : [[i, c.doLuc, c.huongDo ?? 1, c.mat ? 1 : 0]])),
       thanVo: thanVo.flatMap((v, i) => (v ? [i] : [])),
-      frieza: { hp: Math.min(FZ_HP, Math.max(1, this.frieza.hp / fzMauGap(this.frieza))), chet: this.frieza.chet || !!this.trieuFz?.chet, hoiLan: this.frieza.hoiLan },
+      frieza: { hp: Math.min(FZ_HP, Math.max(1, this.frieza.hp / fzMauGap(this.frieza))), chet: this.frieza.chet || !!this.trieuFz, hoiLan: this.frieza.hoiLan },
       truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi },
       nguoi: this.nguoi.map((n, p) => {
         const { nv, cuaCan, dich, bay, ...r } = n;
@@ -4699,7 +4699,7 @@ export class Game {
   private fzChet(p: number): void {
     const f = this.frieza;
     // Frieza do Super Bư giả triệu hồi từ cõi chết: bị hạ lại thì chỉ tan đi, không điểm / ngọc
-    const hon = !!this.trieuFz?.chet;
+    const hon = !!this.trieuFz;
     this.trieuFz = null;
     f.chet = true;
     f.hp = 0;
@@ -5315,8 +5315,8 @@ export class Game {
   }
 
   // ─── Super Bư giả triệu hồi Cell đỏ + Frieza (GY_TRIEU_T giây) ───
-  /** Frieza đang bị triệu hồi: t = giây còn lại; chet = vốn đã chết (hết giờ / bị hạ thì chết lại, không thưởng); x, y = chỗ cũ (còn sống thì hết giờ trả về) */
-  trieuFz: { t: number; chet: boolean; x: number; y: number } | null = null;
+  /** Frieza (vốn đã chết) đang được triệu hồi sống lại: t = giây còn lại (hết giờ / bị hạ thì chết lại, không thưởng) */
+  trieuFz: { t: number } | null = null;
   /** Sức mạnh Cell đỏ lúc vừa chết (lưu ván) */
   private cellDoChet: { suc?: number; satDau?: number; hpThem?: number } | null = null;
 
@@ -5325,8 +5325,8 @@ export class Game {
     return this.fzTruy || !!this.trieuFz;
   }
 
-  /** Super Bư giả triệu hồi Cell đỏ (bản triệu hồi, sức như lúc vừa chết / như Cell đỏ đang sống) và Frieza (vốn đã chết thì sống lại đầy máu,
-   *  còn sống thì bị kéo tới) đứng hai bên, đánh Mabu / Zinbu GY_TRIEU_T giây */
+  /** Super Bư giả triệu hồi trùm ĐÃ CHẾT: Cell đỏ (bản triệu hồi, sức như lúc vừa chết) và Frieza (sống lại đầy máu) đứng hai bên,
+   *  đánh Mabu / Zinbu GY_TRIEU_T giây. Trùm còn sống thì không triệu hồi */
   private gyTrieuHoi(): void {
     const g = this.ginyu;
     const cho = (dx: number) => {
@@ -5334,36 +5334,35 @@ export class Game {
       giuTrongMap(v, LE_NV, false, 'dao');
       return v;
     };
-    // Cell đỏ
+    const f = this.frieza;
+    const cellChet = !this.cell.some((c) => c.cap === SO_CAP - 1 && !c.chet && c.trieu === undefined);
+    const fzChet = f.chet;
+    if (!cellChet && !fzChet) return;
+    if (cellChet) this.trieuCell(cho(-420), g.x);
+    if (fzChet) {
+      const vf = cho(420);
+      this.trieuFz = { t: GY_TRIEU_T };
+      f.chet = false; f.tChet = 0; f.hp = FZ_HP; f.hoiVang = 0; f.doMoc = 0; f.cb = undefined;
+      f.bien = -1; f.vang = 0; f.doT = 0;
+      f.nap = undefined; f.danh = 0; f.hoi = false; f.cayI = undefined; f.chien = true; f.nghi = 0;
+      f.x = vf.x; f.y = vf.y; f.lat = vf.x > g.x;
+      this.vetGa({ id: this.id++, x: vf.x, y: vf.y - 150, t: 0, loai: 'chay', co: 1.6 });
+    }
+    const ten = cellChet && fzChet ? 'CELL ĐỎ + FRIEZA' : cellChet ? 'CELL ĐỎ' : 'FRIEZA';
+    this.chuGa({ id: this.id++, x: g.x, y: g.y - 420, text: `☠ SUPER BƯ GIẢ TRIỆU HỒI ${ten}!`, mau: '#ff5ad1', t: 0 });
+    this.rungMan(0.4, 12);
+  }
+
+  /** Cell đỏ triệu hồi (sức như lúc Cell đỏ vừa chết) ở chỗ v */
+  private trieuCell(v: { x: number; y: number }, gx: number): void {
     this.cell = this.cell.filter((c) => c.trieu === undefined);
-    const that = this.cell.find((c) => c.cap === SO_CAP - 1 && !c.chet);
-    const sm = that ? { suc: that.suc, satDau: that.satDau, hpThem: that.hpThem } : this.cellDoChet ?? {};
-    const vc = cho(-420);
+    const sm = this.cellDoChet ?? {};
     this.cell.push({
-      id: this.id++, cap: SO_CAP - 1, dao: CELL_NGOI_DAO, x: vc.x, y: vc.y, hx: vc.x, hy: vc.y, hp: CELL_HP[SO_CAP - 1]! + (sm.hpThem ?? 0),
-      lat: vc.x > g.x, phase: 0, chay: false, dx: vc.x, dy: vc.y, doi: 0, choDanh: 0, danh: 0, nhay: 0, chet: false, tChet: 0,
+      id: this.id++, cap: SO_CAP - 1, dao: CELL_NGOI_DAO, x: v.x, y: v.y, hx: v.x, hy: v.y, hp: CELL_HP[SO_CAP - 1]! + (sm.hpThem ?? 0),
+      lat: v.x > gx, phase: 0, chay: false, dx: v.x, dy: v.y, doi: 0, choDanh: 0, danh: 0, nhay: 0, chet: false, tChet: 0,
       suc: sm.suc, satDau: sm.satDau, hpThem: sm.hpThem, hoi: 'xong', trieu: GY_TRIEU_T,
     });
-    this.vetGa({ id: this.id++, x: vc.x, y: vc.y - 150, t: 0, loai: 'chay', co: 1.6 });
-    // Frieza
-    const f = this.frieza;
-    const vf = cho(420);
-    if (!this.trieuFz) this.trieuFz = { t: GY_TRIEU_T, chet: f.chet, x: f.x, y: f.y };
-    else this.trieuFz.t = GY_TRIEU_T;
-    if (f.chet) {
-      f.chet = false;
-      f.tChet = 0;
-      f.hp = FZ_HP;
-      f.hoiVang = 0;
-      f.doMoc = 0;
-      f.cb = undefined;
-    }
-    f.bien = -1; f.vang = 0; f.doT = 0;
-    f.nap = undefined; f.danh = 0; f.hoi = false; f.cayI = undefined; f.chien = true; f.nghi = 0;
-    f.x = vf.x; f.y = vf.y; f.lat = vf.x > g.x;
-    this.vetGa({ id: this.id++, x: vf.x, y: vf.y - 150, t: 0, loai: 'chay', co: 1.6 });
-    this.chuGa({ id: this.id++, x: g.x, y: g.y - 420, text: '☠ SUPER BƯ GIẢ TRIỆU HỒI CELL ĐỎ + FRIEZA!', mau: '#ff5ad1', t: 0 });
-    this.rungMan(0.4, 12);
+    this.vetGa({ id: this.id++, x: v.x, y: v.y - 150, t: 0, loai: 'chay', co: 1.6 });
   }
 
   /** Cell đỏ triệu hồi hết giờ: tan đi (không thưởng) */
@@ -5375,16 +5374,14 @@ export class Game {
     this.vetGa({ id: this.id++, x: c.x, y: this.tamCell(c).y, t: 0, loai: 'no' });
   }
 
-  /** Frieza triệu hồi hết giờ: vốn đã chết thì tan đi, còn sống thì về chỗ cũ */
+  /** Frieza triệu hồi hết giờ: chết lại (tan đi, không thưởng) */
   private fzTrieuHet(): void {
-    const tf = this.trieuFz, f = this.frieza;
+    const f = this.frieza;
     this.trieuFz = null;
-    if (!tf || f.chet) return;
+    if (f.chet) return;
     this.vetGa({ id: this.id++, x: f.x, y: f.y - 120, t: 0, loai: 'no' });
     f.nap = undefined; f.danh = 0; f.bien = -1; f.vang = 0; f.doT = 0;
-    if (tf.chet) { f.chet = true; f.hp = 0; f.tChet = FZ_CHET_T; return; }
-    f.x = tf.x; f.y = tf.y; f.bay = false; f.chien = false;
-    if (trongThan(f.x, f.y)) fzVeDuong(f);
+    f.chet = true; f.hp = 0; f.tChet = FZ_CHET_T;
   }
 
   /** Bóng ma chết: mọi trùm đang bị triệu hồi tan theo */
@@ -6627,7 +6624,7 @@ export class Game {
 
   /** 4 trùm (Cell đỏ, Frieza, bóng ma Goku, vua gà) đều đã chết hẳn */
   private hetTrum(): boolean {
-    return this.soLanTuong > TUONG_HOI_SINH && (this.frieza.chet || !!this.trieuFz?.chet) && this.ginyu.chet && !this.cell.some((c) => c.cap === SO_CAP - 1 && !c.chet && c.trieu === undefined) && !this.ga.some((g) => g.goc && !g.chet);
+    return this.soLanTuong > TUONG_HOI_SINH && (this.frieza.chet || !!this.trieuFz) && this.ginyu.chet && !this.cell.some((c) => c.cap === SO_CAP - 1 && !c.chet && c.trieu === undefined) && !this.ga.some((g) => g.goc && !g.chet);
   }
 
   /** Phút 20 mà 4 trùm đều đã chết: cả đội (cả người gục) bị triệu hồi vào đường hầm mê cung bom (đoạn đã ra khỏi đảo 1, sát cửa vào) chơi lượt cuối;
