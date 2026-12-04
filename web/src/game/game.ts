@@ -307,8 +307,8 @@ const CELL_TRUY_T = 300;
 const CELL_SAO_T = 420;
 const CELL_SAO_NHIP = 180;
 const CELL_SAO_TOI_DA = 5;
-/** Combo đôi chưởng Cell đỏ: người chơi (Mabu / Zinbu / thân Super Bư) dính 2 phát chưởng Cell đỏ (cùng một con hay hai con, gốc hay bản sao)
- *  trong CELL_DO_DOI_CUA giây thì phát thứ 2 sát thương × CELL_DO_DOI_GAP (nhân thêm trên combo hiện có); xong một cặp thì đếm lại từ đầu */
+/** Combo đôi chưởng Cell đỏ: người chơi (Mabu / Zinbu / thân Super Bư) dính chưởng của HAI con Cell đỏ khác nhau (gốc / bản sao) trong CELL_DO_DOI_CUA giây
+ *  thì phát của con thứ 2 sát thương × CELL_DO_DOI_GAP (nhân thêm trên combo hiện có); xong một cặp thì đếm lại từ đầu. Một con bắn 2 lần thì tính như cũ */
 const CELL_DO_DOI_CUA = 3;
 const CELL_DO_DOI_GAP = 5;
 /** Nhặt đủ ngọc rồng xong chờ chừng này giây rồi mới hiện màn chiến thắng (kiemTraThang()) */
@@ -1117,8 +1117,8 @@ export class Game {
   cellChuongLuc: number[] = [];
   /** Thứ tự đòn chưởng của Cell bạo nộ trong chuỗi combo hiện tại trên mỗi nhân vật (không lưu ván) */
   cellComboDem: number[] = [];
-  /** Giờ game của phát chưởng Cell đỏ (gốc hay bản sao) trúng người chơi gần nhất còn chưa thành cặp (combo đôi CELL_DO_DOI_*, không lưu ván) */
-  cellDoDoiLuc: number[] = [];
+  /** Phát chưởng Cell đỏ (gốc hay bản sao) trúng mỗi người chơi gần nhất còn chưa thành cặp: giờ game và id con bắn (combo đôi CELL_DO_DOI_*, không lưu ván) */
+  cellDoDoiLuc: { t: number; cid?: number }[] = [];
   /** Combo đòn Frieza (đấm + chưởng chung chuỗi, như Cell bạo nộ): lúc trúng gần nhất và thứ tự đòn trong chuỗi trên mỗi nhân vật (không lưu ván) */
   fzChuongLuc: number[] = [];
   fzComboDem: number[] = [];
@@ -6995,7 +6995,7 @@ export class Game {
       this.chuongTiec.push({
         id: this.id++, k, loai: c.loaiChuong ?? 0, x0: hx, y0: hy,
         x1: hx + ((tx - hx) / dd) * dai, y1: hy + ((ty - hy) / dd) * dai, t: 0,
-        ...(cay ? { cay: c.cay, cap: c.cap } : { sat: Math.round(CELL_CHUONG_SAT[c.cap]! * (c.suc ?? 1) + (c.satDau ?? 0)), cap: c.cap }),
+        ...(cay ? { cay: c.cay, cap: c.cap } : { sat: Math.round(CELL_CHUONG_SAT[c.cap]! * (c.suc ?? 1) + (c.satDau ?? 0)), cap: c.cap, cid: c.id }),
       });
       this.vetGa({ id: this.id++, x: hx, y: hy, t: 0, loai: 'chay', co: 0.25 + 0.05 * k });
     }
@@ -7136,16 +7136,17 @@ export class Game {
       const combo = this.t - (this.cellChuongLuc[p] ?? -99) <= (CELL_COMBO_CUA[cap] ?? 0.5);
       // Cell bạo nộ: hệ số theo thứ tự đòn trong chuỗi (đòn 2 ×1,5 · đòn 3 ×2 · từ đòn 4 ×3); Cell khác: từ đòn 2 ×CELL_COMBO_CHUONG
       const thu = combo ? (cap === SO_CAP - 1 ? (this.cellComboDem[p] ?? 1) + 1 : 2) : 1;
-      const doi = cap === SO_CAP - 1 && this.t - (this.cellDoDoiLuc[p] ?? -99) <= CELL_DO_DOI_CUA;
+      const tr = this.cellDoDoiLuc[p];
+      const doi = cap === SO_CAP - 1 && !!tr && tr.cid !== q.cid && this.t - tr.t <= CELL_DO_DOI_CUA;
       const he1 = cap === SO_CAP - 1
         ? CELL_DO_COMBO[Math.min(thu, CELL_DO_COMBO.length) - 1]!
         : (thu > 1 ? CELL_COMBO_CHUONG[cap] ?? 1 : 1);
       const he = he1 * (doi ? CELL_DO_DOI_GAP : 1);
-      if (doi) this.chu.push({ id: this.id++, x: n.x, y: n.y - 340, text: `💥 COMBO 2 CHƯỞNG CELL ĐỎ x${CELL_DO_DOI_GAP}!`, mau: '#ff3b30', t: 0 });
+      if (doi) this.chu.push({ id: this.id++, x: n.x, y: n.y - 340, text: `💥 COMBO 2 CELL ĐỎ x${CELL_DO_DOI_GAP}!`, mau: '#ff3b30', t: 0 });
       if (he1 > 1) this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: `💥 COMBO CHƯỞNG CELL x${String(he1).replace('.', ',')}!`, mau: '#ff9f1a', t: 0 });
       if (this.nhanSatThuong(n, q.sat! * he)) {
         this.cellChuongLuc[p] = this.t;
-        if (cap === SO_CAP - 1) { this.cellComboDem[p] = thu; this.cellDoDoiLuc[p] = doi ? -99 : this.t; }
+        if (cap === SO_CAP - 1) { this.cellComboDem[p] = thu; this.cellDoDoiLuc[p] = doi ? { t: -99 } : { t: this.t, cid: q.cid }; }
       }
       if (q.cap === SO_CAP - 1 && n.combo > 0) {
         n.combo = 0;
