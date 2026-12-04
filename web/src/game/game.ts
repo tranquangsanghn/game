@@ -18,7 +18,7 @@ import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_
 import { GA_DEN, GA_DO, GA_TRANG, GA_TUONG, KHUNG_BAY, KHUNG_CHAY, KHUNG_CHET, KHUNG_DUNG } from './ga-du-lieu';
 
 export type ManChoi = 'start' | 'play' | 'pause' | 'over';
-export type Trum = 'cell' | 'fz' | 'gy' | 'vua';
+export type Trum = 'cell' | 'fz' | 'gy' | 'vua' | 'cellCon';
 // hen = gà trắng (đi bộ) · rooster = gà đỏ (đi nhanh, nhảy) · flyer = gà đen (bay, thả trứng)
 // boss = gà tướng (to gấp 5 lần, đủ 3 màu, nhiều máu)
 type LoaiGa = 'hen' | 'rooster' | 'flyer' | 'boss';
@@ -2963,7 +2963,37 @@ export class Game {
       }
     }
     this.trumChet = !coSong;
+    // Cell con (cấp 0–3) còn sống gần hơn mọi trùm còn sống thì thanh đen hiện Cell con đó (tên, máu, sức mạnh)
+    this.trumCell = null;
+    if (coSong) {
+      for (const ce of this.cell) {
+        if (ce.chet || ce.cap >= SO_CAP - 1 || ce.trieu !== undefined) continue;
+        for (const n of song) {
+          const k = (n.x - ce.x) * (n.x - ce.x) + (n.y - ce.y) * (n.y - ce.y);
+          if (k < dTot) { dTot = k; this.trumCell = ce; }
+        }
+      }
+      if (this.trumCell) tot = 'cellCon';
+    }
     return tot;
+  }
+
+  /** Cell con gần nhất khi `trumBang` = 'cellCon' */
+  trumCell: Cell | null = null;
+
+  /** Sức mạnh hiện trên thanh đen = sát thương một đòn Đấm (đã nhân `suc`, cộng `satDau`); Super Bư theo thân Super Bư */
+  sucNv(p: number): number {
+    const n = this.nguoi[p];
+    return Math.round(this.satNv(p, 0) * (n.suc ?? 1) + (n.satDau ?? 0));
+  }
+
+  /** Sức mạnh (sát thương một đòn đấm) của quái trên thanh đen; bóng ma chưa nhập ai thì null */
+  get sucVua(): number { return this.tuongSong ? Math.round(satGa(this.tuongSong)) : 0; }
+  get sucFz(): number { return Math.round(fzSatDam(this.frieza) * (this.trieuFz ? GY_TRIEU_SUC : 1)); }
+  sucCell(c: Cell): number { return Math.round(CELL_SAT[c.cap]! * (c.suc ?? 1) + (c.satDau ?? 0)); }
+  get sucGy(): number | null {
+    const g = this.ginyu;
+    return g.ki === undefined ? null : Math.round(g.sat[0] * (g.suc ?? 1));
   }
 
   /** Nhân vật còn sống nào cũng đang ngoài vườn gà (ở đảo / trên biển): hiệu ứng của vườn gà tắt, avatar trên thanh đen là Cell đỏ */

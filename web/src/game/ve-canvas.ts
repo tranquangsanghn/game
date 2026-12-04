@@ -2876,6 +2876,22 @@ export class VeCanvas {
     const moMang = c.motMang(q); // mê cung bom: không có mana, 1 mạng, không tính máu
     this.binhSan(ctx, p * 2, xt, ym - 28, dongHe(c.mauNv(q)), '#ff3b3b', ng.het, moMang ? `${1 + (c.mc.nv[q]?.mang ?? 0)}♥` : `${c.hpNv(q)}`);
     if (!moMang) this.binhSan(ctx, p * 2 + 1, xt, ym + 14, dongHe(c.nlBay(q)), ng.bayKhoa > 0 ? '#8a9a94' : '#2fa8ff', ng.het, `${c.manaNv(q)}`);
+    // Sức mạnh (sát thương một đòn Đấm, đã tính đậu thần / ăn quái) ngay trên bình máu
+    if (!moMang) {
+      ctx.save();
+      ctx.globalAlpha = ng.het ? 0.4 : 1;
+      ctx.font = `800 15px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+      ctx.fillStyle = '#ffb347';
+      const sm = `⚔ ${c.sucNv(q)}`;
+      ctx.strokeText(sm, xt, ym - 64);
+      ctx.fillText(sm, xt, ym - 64);
+      ctx.restore();
+    }
     if (c.hopThe) {
       ctx.save();
       ctx.font = `800 14px ${FONT}`;
@@ -2886,9 +2902,9 @@ export class VeCanvas {
       ctx.strokeStyle = 'rgba(0,0,0,0.75)';
       // Hợp thể: vai của người này (người bị nhập lái đi lại / bay, người mang thân ra đòn)
       const vai = nhap ? '🕹 ĐI LẠI' : '🎯 RA ĐÒN';
-      ctx.strokeText(vai, xt, ym - 66);
+      ctx.strokeText(vai, xt, ym - 88);
       ctx.fillStyle = '#ff7ac8';
-      ctx.fillText(vai, xt, ym - 66);
+      ctx.fillText(vai, xt, ym - 88);
       ctx.restore();
     }
 
@@ -3146,7 +3162,7 @@ export class VeCanvas {
       ten = fzDo(c.frieza) ? FZ_TEN_DO : fzVang(c.frieza) ? FZ_TEN_VANG : FZ_TEN; mo = c.frieza.chet;
       // Thông số Frieza chỉ hiện ở đây (không có thanh máu / chữ trên đầu Frieza): máu, dạng đang có và thời gian còn lại
       const f = c.frieza;
-      const mau = `❤ ${Math.max(0, Math.ceil(f.hp))} / ${Math.round(Math.max(fzHpMax(f), f.hp))}`;
+      const mau = `❤ ${Math.max(0, Math.ceil(f.hp))} / ${Math.round(Math.max(fzHpMax(f), f.hp))} · ⚔ ${c.sucFz}`;
       if (!f.chet) so = fzDo(f) ? `${mau} · 🔴 Phản 100% đòn · ${Math.ceil(f.doT ?? 0)}s / ${FZ_DO_T}s`
         : f.vang > 0 ? `${mau} · ✨ ${Math.ceil(f.vang)}s / ${FZ_VANG_T}s · thủ x${String(fzGap(f)).replace('.', ',')}`
         : f.bien >= 0 ? `${mau} · ✨ đang biến hình` : `${mau} · ${c.hopThe ? '⚔ Super Bư mạnh gấp bội!' : '⚔ Hợp thể Super Bư đánh mạnh hơn'}`;
@@ -3154,16 +3170,22 @@ export class VeCanvas {
     else if (c.trumBang === 'gy') {
       ten = GY_TEN; mo = c.ginyu.chet && !c.ginyu.choHoi;
       // Đang là bản sao: máu THẬT hiện dưới tên (thanh máu trên đầu bản sao chỉ để lừa)
-      if (c.gySao && !c.ginyu.chet) so = `❤ ${Math.max(0, Math.ceil(c.ginyu.hp))} / ${c.ginyu.hpMax}`;
+      const sg = c.sucGy;
+      if (!c.ginyu.chet || c.ginyu.choHoi) so = c.gySao ? `❤ ${Math.max(0, Math.ceil(c.ginyu.hp))} / ${c.ginyu.hpMax} · ⚔ ${sg ?? 0}` : sg === null ? '⚔ Chưa nhập ai' : `⚔ ${sg} (lần nhập trước)`;
     }
     else if (c.trumBang === 'cell') {
       const cd = c.cellDo;
       ten = CELL_TEN[SO_CAP - 1] ?? 'Cell'; mo = !cd;
-      if (cd) so = `❤ ${Math.max(0, Math.ceil(cd.hp))} / ${Math.round(Math.max(cellHpMax(cd), cd.hp))}`;
+      if (cd) so = `❤ ${Math.max(0, Math.ceil(cd.hp))} / ${Math.round(Math.max(cellHpMax(cd), cd.hp))} · ⚔ ${c.sucCell(cd)}`;
+    }
+    else if (c.trumBang === 'cellCon' && c.trumCell) {
+      const ce = c.trumCell;
+      ten = CELL_TEN[ce.cap] ?? 'Cell'; mo = false;
+      so = `❤ ${Math.max(0, Math.ceil(ce.hp))} / ${Math.round(Math.max(cellHpMax(ce), ce.hp))} · ⚔ ${c.sucCell(ce)}`;
     }
     else {
       ten = 'Vua gà'; mo = !tg;
-      if (tg) so = `❤ ${Math.max(0, Math.ceil(tg.hp))}`;
+      if (tg) so = `❤ ${Math.max(0, Math.ceil(tg.hp))} · ⚔ ${c.sucVua}`;
     }
     ctx.save();
     ctx.textAlign = 'center';
@@ -3228,6 +3250,12 @@ export class VeCanvas {
       ctx.translate(0, 98);
       ctx.scale(0.5, 0.5);
       this.sprite(ctx, SP_GINYU, GY_KHUNG.quay[Math.floor(c.t * 4) % GY_KHUNG.quay.length]!, false, true);
+    } else if (c.trumBang === 'cellCon' && c.trumCell) {
+      // Cell con gần nhất (cấp 0–3) đứng nhún nhảy
+      ctx.globalAlpha = 1;
+      ctx.translate(0, 66);
+      ctx.scale(1.3, 1.3);
+      this.sprite(ctx, SP_CELL, c.trumCell.cap * SP_CELL.cot + CELL_KHUNG.dung[Math.floor(c.t * 2.5) % CELL_KHUNG.dung.length], false, false);
     } else if (c.trumBang === 'cell') {
       // Cell đỏ đứng nhún nhảy
       ctx.globalAlpha = c.cellDo ? 1 : 0.25;
