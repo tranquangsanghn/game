@@ -11,7 +11,7 @@ import { MABU } from './nhan-vat-du-lieu';
 import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_VANG, FZ_TEN, FZ_TEN_VANG, FZ_TO, FZ_VANG_TO, FZ_VANG_AURA, FZ_VANG_T, FZ_KHUNG, FZ_CHET_T, FZ_DANH_T, fzNap, fzKhung, fzVang, fzKhungVang, fzHpMax, fzGap } from './frieza';
 import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG } from './ginyu';
 import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, hamBo, mcO, tamO } from './ban-do';
-import { O_RA_MC, bayBom, BOM_NO_T, BOM_NO_BK, BOM_TAM_MAX, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
+import { O_RA_MC, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
 import { DAO, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG } from './ban-do';
 import { RONG } from './dua-rong';
 import { VeDuaRong, MAU_NGUOI, SP_RONG, RONG_HANG_DA, RONG_KHUNG } from './ve-dua-rong';
@@ -2406,16 +2406,16 @@ export class VeCanvas {
     this.bieuTuongBom(ctx, b.loai);
     ctx.restore();
     if (bay < 1) return;
-    // Lửa / nước: vòng ngòi cháy dần tới BOM_TAM_MAX giây và ô số = tầm nổ hiện tại; bom nổ: đếm ngược tới lúc nổ
+    // Vòng ngòi cháy dần tới lúc tự nổ (ngoiBom); lửa / nước: ô số = tầm nổ hiện tại; bom nổ: đếm ngược tới lúc nổ
     ctx.save();
     ctx.translate(x, y);
-    const tien = b.loai === 'no' ? dat / BOM_NO_T : dat / BOM_TAM_MAX;
+    const tien = dat / ngoiBom(b);
     ctx.strokeStyle = b.loai === 'no' ? '#ff3b3b' : '#ffe14d';
     ctx.lineWidth = 16;
     ctx.beginPath();
     ctx.arc(0, 14, 105, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, tien));
     ctx.stroke();
-    const chu = b.loai === 'no' ? Math.max(0, BOM_NO_T - dat).toFixed(1) : `${c.tamBom(b)}`;
+    const chu = b.loai === 'no' ? Math.max(0, ngoiBom(b) - dat).toFixed(1) : `${c.tamBom(b)}`;
     const rongO = b.loai === 'no' ? 250 : 160;
     ctx.fillStyle = '#1b1209';
     tronCD(ctx, 40, -290, rongO, 150, 34);

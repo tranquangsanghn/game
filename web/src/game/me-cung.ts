@@ -5,7 +5,7 @@
 import { MC_BO, MC_COT, MC_HANG, tamO } from './ban-do';
 import type { KhungSprite } from './sprite';
 
-/** lua = bom lửa · nuoc = bom nước (nổ chữ thập, bấm nút ném lần nữa để kích nổ) · no = bom nổ (nổ vùng vuông sau BOM_NO_T giây) */
+/** lua = bom lửa · nuoc = bom nước (nổ chữ thập) · no = bom nổ (nổ vùng vuông); bom người chơi tự nổ sau BOM_NGOI giây ngẫu nhiên */
 export type LoaiBom = 'lua' | 'nuoc' | 'no';
 export const LOAI_BOM: LoaiBom[] = ['lua', 'nuoc', 'no'];
 export const MC_TEN = 'Mê cung bom';
@@ -98,6 +98,12 @@ export const BOM_NAP_BUOC = 0.35;
 const BOM_BAY_T = 0.35;
 /** Bom lửa / nước: chạm đất rồi chờ bao lâu thì tia nổ dài bấy nhiêu ô (1..BOM_TAM_MAX); đủ BOM_TAM_MAX giây thì tự nổ */
 export const BOM_TAM_MAX = 4;
+/** Bom người chơi (mọi loại) tự nổ ngẫu nhiên sau 2, 3 hoặc 4 giây kể từ lúc chạm đất (không còn kích nổ bằng tay) */
+export const BOM_NGOI = [2, 3, 4];
+/** Số giây sau khi chạm đất thì bom tự nổ */
+export function ngoiBom(b: { loai: LoaiBom; ngoi?: number }): number {
+  return b.ngoi ?? (b.loai === 'no' ? BOM_NO_T : BOM_TAM_MAX);
+}
 /** Bom nổ: tự nổ sau BOM_NO_T giây kể từ lúc chạm đất, nổ ở mọi ô quanh nó 1 ô (vùng 3 × 3, BOM_NO_BK = 1) */
 export const BOM_NO_T = 2;
 export const BOM_NO_BK = 1;
@@ -205,8 +211,8 @@ export interface BomMc {
   i: number; j: number; x0: number; y0: number;
   /** giây từ lúc ném (bay BOM_BAY_T giây rồi mới chạm đất) */
   t: number;
-  /** đã bấm kích nổ khi bom còn đang bay: chạm đất là nổ (tia 1 ô) */
-  kich?: boolean;
+  /** bom người chơi: số giây sau khi chạm đất thì tự nổ (ngẫu nhiên BOM_NGOI: 2 / 3 / 4); lửa / nước nổ với tầm đúng bấy nhiêu ô */
+  ngoi?: number;
   /** bom của bà phù thuỷ (p = -1) / bom bẫy ô bí ẩn (p = -3): thời gian bay, tầm tia cố định (không ghi thì dài dần như bom người chơi) */
   bay?: number; tam?: number;
 }
