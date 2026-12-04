@@ -2567,7 +2567,7 @@ export class Game {
       (d.da ??= []).push(-2);
       if (this.trungFz(d.p, d.sat, d.conId)) this.dungKhung(0.03);
     }
-    // Trên núi đá Mabu / Zinbu đánh được nhau (đánh dấu trong `da` bằng -10 - ô)
+    // Mabu / Zinbu đánh được nhau ở mọi nơi (đánh dấu trong `da` bằng -10 - ô)
     if (!d.con && this.danTrungDongDoi(d, vt.x, vt.y, CHUONG_XUYEN + 70)) this.dungKhung(0.03);
   }
 
@@ -2700,7 +2700,7 @@ export class Game {
         }
         return;
       }
-      // Trên núi đá: đòn trúng đồng đội (Mabu đánh được Zinbu và ngược lại)
+      // Đòn trúng đồng đội ở mọi nơi (Mabu đánh được Zinbu và ngược lại)
       if (!d.con && this.danTrungDongDoi(d, x, y, 110)) {
         if (d.nhom === 1) this.dungKhung(0.04);
         return;
@@ -5776,13 +5776,14 @@ export class Game {
     }
   }
 
-  /** Đối kháng 3 bên trên núi đá (Mabu, Zinbu, bóng ma): đòn của p trúng người còn lại (cả hai đứng trên núi) trong bán kính r quanh thân. Trả về true nếu trúng */
+  /** Mabu / Zinbu đánh trúng nhau ở mọi nơi (đánh nhầm vẫn mất máu): đòn của p trúng người còn lại trong bán kính r quanh thân. Trả về true nếu trúng */
   private danTrungDongDoi(d: Dan, x: number, y: number, r: number, sat = d.sat): boolean {
     const a = this.nguoi[d.p];
-    if (!a || !trongNui(a.x, a.y, GY_NUI_LE)) return false;
+    if (!a) return false;
     let trung = false;
     this.nguoi.forEach((n, q) => {
-      if (q === d.p || !this.gyHopLe(q) || d.da?.includes(-10 - q)) return;
+      // Người ẩn (gục / mây / cầu / máy bay / bị nhập / nhập rồng) và người trong lưới mê cung bom (1 mạng) không dính
+      if (q === d.p || n.vang || this.khuat(n) || this.oMeCung(q) || d.da?.includes(-10 - q)) return;
       if (hyp(n.x - x, n.y - 80 - y) >= r) return;
       (d.da ??= []).push(-10 - q);
       const songTruoc = !n.het;
