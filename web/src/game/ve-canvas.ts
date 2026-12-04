@@ -2465,7 +2465,7 @@ export class VeCanvas {
   private veTrangMc(ctx: CanvasRenderingContext2D, c: Game, p: number): void {
     const n = c.nguoi[p]!;
     const s = c.mc.nv[p];
-    if (!s || n.vang || (n.het && !s.guc) || !c.xep.some((o) => o.loai === 'nv' && o.p === p)) return;
+    if (!s || n.vang || !c.vungMc(n) || (n.het && !s.guc) || !c.xep.some((o) => o.loai === 'nv' && o.p === p)) return;
     const ny = c.nvChanY(p);
     const cx = n.x, cy = n.het ? ny - 60 : ny - 110;
     ctx.save();
