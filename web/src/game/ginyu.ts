@@ -49,6 +49,8 @@ export const GY_SAO_SAT = 0.6;
  *  lũy kế theo số lần nhập (`Ginyu.nhapLan`): lần 1 +500 / +30, lần 2 +1000 / +60, lần n +500n / +30n so với cách tính gốc */
 export const GY_NHAP_MAU = 500;
 export const GY_NHAP_SAT = 30;
+/** Cộng thêm tối đa tới lần nhập thứ GY_NHAP_TOI_DA: từ lần 6 trở đi vẫn chỉ tính như lần 5 (+2500 máu / +150 sát thương) */
+export const GY_NHAP_TOI_DA = 5;
 export const GY_SAO_DANH: [number, number] = [0.5, 1];
 /** Tỉ lệ chọn đòn của bản sao: Đấm · Đá (phần còn lại là chưởng) */
 export const GY_TI_LE_DAM = 0.25;
