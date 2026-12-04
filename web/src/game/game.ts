@@ -8643,7 +8643,7 @@ export class Game {
       // thường báo cò LT / RT ở trục 2 / 5 (nằm yên = -1) nên bỏ qua, dùng B / R3
       const phai = g.mapping === 'standard' ? this.canGat(g, 2, 3, VUNG_CAN_PHAI) : { m: 0 };
       if (!danhDuoc) continue;
-      // Mê cung bom: X ném bom (giữ càng lâu ném càng xa), A kích nổ, B đổ nước cứu, Y chọc kim cứu
+      // Mê cung bom: A / X ném bom (giữ càng lâu ném càng xa, loại bom tự chọn), B / Y cứu đồng đội (đồ tự chọn)
       if (this.oMeCung(p)) { this.mcTayCam(p, (i) => moi(g, i), (i) => duoc(g, i)); continue; }
       // Người ra đòn lúc hợp thể (Super Bư): A đấm hoặc đá ngẫu nhiên · X đẻ con Bư · Y chưởng · B bóng ma
       if (h && p === h.chu) {
@@ -9243,24 +9243,37 @@ export class Game {
     s.nap = { loai: duoc[Math.floor(Math.random() * duoc.length)]!, t0: this.t };
   }
 
-  /** Tay cầm trong mê cung: X ném bom (giữ để nạp, thả ra thì ném theo hướng đang nhìn; loại bom là ngẫu nhiên) · A kích nổ bom lửa / nước ·
-   *  B đổ nước cứu đồng đội đang cháy (tốn 1 xô nước) · Y chọc kim cứu đồng đội đang sặc nước (tốn 1 kim châm) */
+  /** Tay cầm trong mê cung: A hoặc X ném bom (giữ để nạp, thả ra thì ném theo hướng đang nhìn; loại bom tự chọn ngẫu nhiên;
+   *  bấm lúc đang có bom lửa / nước nằm chờ thì quả đó nổ luôn rồi nạp quả mới) · B hoặc Y cứu đồng đội ở ô bên cạnh
+   *  (tự dùng đúng đồ: đang cháy thì đổ xô nước, sặc trong bong bóng thì chọc kim châm) */
   private mcTayCam(p: number, moi: (i: number) => boolean, giu: (i: number) => boolean): void {
     const s = this.mc.nv[p]!;
     const n = this.nguoi[p]!;
-    if (moi(0)) this.mcKichNo(p);
-    if (moi(1)) {
-      if (s.xo > 0) s.cuuNut = { loai: 'xo', t: this.t };
-      else this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: '🪣 HẾT XÔ NƯỚC!', mau: '#ff6b6b', t: 0 });
+    if (moi(1) || moi(3)) this.mcBamCuu(p);
+    if (moi(0) || moi(2)) {
+      this.mcKichNo(p);
+      this.mcBam(p);
     }
-    if (moi(3)) {
-      if (s.kim > 0) s.cuuNut = { loai: 'kim', t: this.t };
-      else this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: '📍 HẾT KIM CHÂM!', mau: '#ff6b6b', t: 0 });
-    }
-    if (moi(2)) this.mcBam(p);
-    if (s.nap && !giu(2)) {
+    if (s.nap && !giu(0) && !giu(2)) {
       this.mcNem(p, n.nhin.x, n.nhin.y);
     }
+  }
+
+  /** Bấm nút cứu (B / Y): ghi lúc bấm; đồ cần dùng (xô nước / kim châm) tự chọn theo trạng thái đồng đội ở ô bên cạnh lúc cứu.
+   *  Có đồng đội cần cứu ở bên cạnh mà hết đúng đồ thì báo */
+  private mcBamCuu(p: number): void {
+    const s = this.mc.nv[p]!;
+    const n = this.nguoi[p]!;
+    s.cuuNut = { t: this.t };
+    const ban = this.nguoi.findIndex((m, k) => {
+      const sk = this.mc.nv[k]!;
+      return k !== p && !m.vang && !!(sk.guc ?? sk.trang?.loai) && hyp(m.x - n.x, m.y - n.y) < CUU_MC_BK;
+    });
+    if (ban < 0) return;
+    const sk = this.mc.nv[ban]!;
+    const chay = (sk.guc ?? sk.trang?.loai) === 'chay';
+    if ((chay ? s.xo : s.kim) > 0) return;
+    this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: chay ? '🪣 HẾT XÔ NƯỚC!' : '📍 HẾT KIM CHÂM!', mau: '#ff6b6b', t: 0 });
   }
 
   /** Ném bom đang nạp theo hướng (dx, dy) (làm tròn về 4 hướng): bay xa đúng số mức nạp, bay qua được gạch / thùng gỗ / ô bí ẩn / bom khác;
@@ -9616,9 +9629,9 @@ export class Game {
         const sk = mc.nv[k]!;
         if (k === p || m.vang || m.het || sk.trang || hyp(m.x - n.x, m.y - n.y) >= CUU_MC_BK) return false;
         if ((kieu === 'chay' ? sk.xo : sk.kim) <= 0) return false;
-        // Phải bấm B (đổ nước) / Y (chọc kim) mới cứu
+        // Phải bấm B / Y mới cứu (đồ tự chọn theo kiểu: cháy → xô nước, bong bóng → kim châm)
         const c = mc.nv[k]!.cuuNut;
-        return !!c && this.t - c.t <= 0.3 && c.loai === (kieu === 'chay' ? 'xo' : 'kim');
+        return !!c && this.t - c.t <= 0.3;
       });
       if (q < 0) return;
       if (kieu === 'chay') mc.nv[q]!.xo--;

@@ -5,7 +5,7 @@
 import { MC_BO, MC_COT, MC_HANG, tamO } from './ban-do';
 import type { KhungSprite } from './sprite';
 
-/** lua = bom lửa · nuoc = bom nước (nổ chữ thập, bấm lại nút để kích nổ) · no = bom nổ (nổ vùng vuông sau BOM_NO_T giây) */
+/** lua = bom lửa · nuoc = bom nước (nổ chữ thập, bấm nút ném lần nữa để kích nổ) · no = bom nổ (nổ vùng vuông sau BOM_NO_T giây) */
 export type LoaiBom = 'lua' | 'nuoc' | 'no';
 export const LOAI_BOM: LoaiBom[] = ['lua', 'nuoc', 'no'];
 export const MC_TEN = 'Mê cung bom';
@@ -232,8 +232,8 @@ export interface NvMc {
   nap: { loai: LoaiBom; t0: number } | null;
   /** số bom còn của từng loại (ném loại nào là ngẫu nhiên trong số loại còn bom) */
   bom: Record<LoaiBom, number>;
-  /** tay cầm: nút cứu người vừa bấm (B đổ nước = 'xo', Y chọc kim = 'kim') và lúc bấm */
-  cuuNut?: { loai: 'xo' | 'kim'; t: number };
+  /** tay cầm: lúc vừa bấm nút cứu người (B / Y; đồ tự chọn theo kiểu cần cứu) */
+  cuuNut?: { t: number };
   /** mạng dự phòng (ô bí ẩn) */ mang: number;
   /** số xô nước (dập lửa) và kim châm (chọc bong bóng) còn lại; mỗi lần cứu đồng đội tốn 1 */
   xo: number; kim: number;
