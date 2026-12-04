@@ -40,7 +40,8 @@ export const BA_GAN = 3;
 export const BA_BAY_CAO = 110;
 /** Chu trình ném: giơ bom BA_PHA[0] giây → nâng bom tới BA_PHA[1] → ném tới BA_PHA[2]; nghỉ BA_NEM_CACH giây giữa 2 lần */
 export const BA_PHA = [0.5, 0.85, 1.15];
-export const BA_NEM_CACH = 2.2;
+/** = 3 × (1,15 + 2,2) − 1,15: tần suất ném bằng 1/3 bản cũ (chu trình 3,35s → 10,05s) */
+export const BA_NEM_CACH = 8.9;
 /** Chỉ ném người trong BA_TAM ô (tính theo đường đi ngang + dọc) */
 export const BA_TAM = 8;
 /** Bom bà ném (cùng 3 loại, cùng luật nổ như bom của Mabu / Zinbu) bay BA_BOM_BAY giây; bom lửa / nước của bà
