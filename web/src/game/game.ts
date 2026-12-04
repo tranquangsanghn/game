@@ -295,7 +295,7 @@ export interface TrangThaiLuu {
   /** Sức mạnh Cell đỏ lúc vừa chết (Super Bư giả triệu hồi lại với sức này) */
   cellDoChet?: { suc?: number; satDau?: number; hpThem?: number };
   /** Đã có người ra khỏi vườn gà / ở lì vườn gà 5 phút (on: máy bay thôi hồi máu) / Cell đỏ, Frieza, bóng ma Goku đang truy sát (thiếu = ván lưu cũ: coi như đã ra vườn) */
-  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean; cs?: number };
+  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean; cs?: number; csT?: number };
   nguoi: (Omit<NguoiChoi, 'nv' | 'cuaCan' | 'dich' | 'bay'> & { nhom: number; lat: boolean; huong: 'ngang' | 'len' | 'xuong' })[];
 }
 
@@ -304,10 +304,11 @@ const W_MAC_DINH = 1600;
 /** Chơi tới chừng này giây thì Cell đỏ (còn sống) rời đảo đi truy sát mọi nơi (kiemTraCellTruy()); nếu tới lúc này chưa ai ra khỏi vườn gà thì
  *  máy bay / phi thuyền thôi hồi máu / mana (kiemTraOLiVuon()) */
 const CELL_TRUY_T = 300;
-/** Cell đỏ gốc (còn sống) tự tạo bản sao giống y hệt nó (máu, máu tối đa, sức mạnh, sát thương): lần đầu ở giây CELL_SAO_T (phút 7),
- *  sau đó cứ CELL_SAO_NHIP (3 phút) một con, tối đa CELL_SAO_TOI_DA bản sao còn sống cùng lúc (kiemTraCellSao()). Bản sao không trốn đi ăn đậu hồi máu */
+/** Cell đỏ gốc (còn sống) tự tạo bản sao giống y hệt nó (máu, máu tối đa, sức mạnh, sát thương): lần đầu ở giây CELL_SAO_T (phút 7)
+ *  hoặc lúc đi ăn đậu hồi máu đầy máu quay lại (nếu sớm hơn), sau đó cứ CELL_SAO_NHIP (1 phút) kể từ lần nhân bản trước một con,
+ *  tối đa CELL_SAO_TOI_DA bản sao còn sống cùng lúc (kiemTraCellSao() / taoCellSao()). Bản sao không trốn đi ăn đậu hồi máu */
 const CELL_SAO_T = 420;
-const CELL_SAO_NHIP = 180;
+const CELL_SAO_NHIP = 60;
 const CELL_SAO_TOI_DA = 5;
 /** Combo đôi chưởng Cell đỏ: người chơi (Mabu / Zinbu / thân Super Bư) dính chưởng của HAI con Cell đỏ khác nhau (gốc / bản sao) trong CELL_DO_DOI_CUA giây
  *  thì phát của con thứ 2 sát thương × CELL_DO_DOI_GAP (nhân thêm trên combo hiện có); xong một cặp thì đếm lại từ đầu. Một con bắn 2 lần thì tính như cũ */
@@ -1226,8 +1227,9 @@ export class Game {
   private cellTruyVuon = false;
   /** Đã chơi tới CELL_TRUY_T: Cell đỏ (còn sống) truy sát mọi nơi cả ván */
   private cellTruyT = false;
-  /** Số mốc tạo bản sao Cell đỏ đã xét (mốc k ở giây CELL_SAO_T + k × CELL_SAO_NHIP; lưu ván `truyVuon.cs`) */
-  private cellSaoMoc = 0;
+  /** Giây `tGame` của lần tạo bản sao Cell đỏ kế tiếp (đầu ván CELL_SAO_T; mỗi lần nhân bản, kể cả lúc hồi máu quay lại,
+   *  đặt lại = lúc đó + CELL_SAO_NHIP; lưu ván `truyVuon.csT`) */
+  private cellSaoMoc = CELL_SAO_T;
   /** Cell đỏ đã xuống dưới CELL_HOI_DUOI và trốn đi ăn đậu: mọi Cell còn lại (cấp 0–3) dịch chuyển tới cạnh Mabu / Zinbu, truy sát khắp nơi, không ăn đậu nữa (cả ván) */
   private cellCuuDo = false;
   /** Giây đã trôi từ lúc nhặt đủ ngọc rồng (-1 = chưa đủ); đủ THANG_CHO thì thắng (kiemTraThang(), không lưu ván) */
@@ -1526,7 +1528,7 @@ export class Game {
     this.trieuFz = null;
     this.cellDoChet = null;
     this.daRaVuon = this.cellTruyVuon = this.cellTruyT = this.fzTruy = this.gyTruy = this.trieuHoi = this.sangMc = this.trieuMc = this.mcCuoi = this.hopMoBao = this.cellCuuDo = false;
-    this.cellSaoMoc = 0;
+    this.cellSaoMoc = CELL_SAO_T;
     this.cellTruyBao = false;
     this.phiThuyen = taoPhiThuyen(this.mayBay);
     this.ga = [];
@@ -1601,7 +1603,7 @@ export class Game {
       cayDo: this.trangTri.flatMap((c, i) => (c.doLuc === undefined ? [] : [[i, c.doLuc, c.huongDo ?? 1, c.mat ? 1 : 0]])),
       thanVo: thanVo.flatMap((v, i) => (v ? [i] : [])),
       frieza: { hp: Math.min(FZ_HP, Math.max(1, this.frieza.hp / fzMauGap(this.frieza))), chet: this.frieza.chet || !!this.trieuFz, hoiLan: this.frieza.hoiLan },
-      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, cs: this.cellSaoMoc },
+      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, csT: this.cellSaoMoc },
       nguoi: this.nguoi.map((n, p) => {
         const { nv, cuaCan, dich, bay, ...r } = n;
         void cuaCan; void dich;
@@ -1670,7 +1672,8 @@ export class Game {
     this.trieuMc = d.truyVuon?.tmc ?? false;
     this.mcCuoi = this.trieuMc && (d.truyVuon?.mcc ?? false);
     this.cellCuuDo = d.truyVuon?.cdo ?? false;
-    this.cellSaoMoc = d.truyVuon?.cs ?? 0;
+    // Ván lưu cũ chỉ có `cs` (số mốc đã xét, nhịp cũ 3 phút) thì quy ra mốc thời gian
+    this.cellSaoMoc = d.truyVuon?.csT ?? Math.max(CELL_SAO_T + (d.truyVuon?.cs ?? 0) * 180, (d.truyVuon?.cs ?? 0) > 0 ? this.tGame : 0);
     if (this.trieuHoi) thanVo.fill(true);
     for (const c of this.trangTri) { delete c.doLuc; delete c.huongDo; delete c.mat; }
     for (const i of d.thanVo ?? []) if (i >= 0 && i < thanVo.length) thanVo[i] = true;
@@ -6397,6 +6400,8 @@ export class Game {
       c.cay = undefined;
       if (c.nap !== undefined && c.chien) { c.nap = undefined; c.chien = false; }
       this.chuGa({ id: this.id++, x: c.x, y: c.y - 70 * k, text: '🔥 CELL ĐỎ HỒI SỨC, QUAY LẠI ĐÁNH!', mau: '#ff3b30', t: 0 });
+      // Đầy máu quay lại thì nhân bản chính mình, lấy lúc này làm mốc tính lần nhân bản kế tiếp
+      if (c.hp >= max) this.taoCellSao();
       return false;
     }
     const truy = this.cellTruy(c);
@@ -6510,12 +6515,18 @@ export class Game {
     this.rungMan(0.5, 8);
   }
 
-  /** Cell đỏ gốc tạo bản sao: từ CELL_SAO_T (phút 7) cứ CELL_SAO_NHIP (3 phút) một mốc; mỗi mốc mà Cell đỏ gốc còn sống và chưa đủ
-   *  CELL_SAO_TOI_DA bản sao còn sống thì đẻ một con giống y hệt nó (máu hiện có, máu tối đa, sức mạnh, sát thương cộng thêm) đứng cạnh.
-   *  Bản sao đánh / truy sát / tăng sức như Cell đỏ nhưng không trốn đi ăn đậu hồi máu, không giữ ngọc, chết không triệu hồi đàn Cell */
+  /** Cell đỏ gốc tạo bản sao khi tới mốc `cellSaoMoc` (đầu ván phút 7, sau đó CELL_SAO_NHIP (1 phút) kể từ lần nhân bản trước) */
   private kiemTraCellSao(): void {
-    if (banDoHt !== 'sa' || this.tGame < CELL_SAO_T + this.cellSaoMoc * CELL_SAO_NHIP) return;
-    this.cellSaoMoc++;
+    if (banDoHt !== 'sa' || this.tGame < this.cellSaoMoc) return;
+    this.taoCellSao();
+  }
+
+  /** Mốc nhân bản: đặt mốc kế tiếp = bây giờ + CELL_SAO_NHIP; Cell đỏ gốc còn sống và chưa đủ CELL_SAO_TOI_DA bản sao còn sống thì đẻ một con
+   *  giống y hệt nó (máu hiện có, máu tối đa, sức mạnh, sát thương cộng thêm) đứng cạnh. Gọi ở kiemTraCellSao() và lúc Cell đỏ hồi máu đầy quay lại.
+   *  Bản sao đánh / truy sát / tăng sức như Cell đỏ nhưng không trốn đi ăn đậu hồi máu, không giữ ngọc, chết không triệu hồi đàn Cell */
+  private taoCellSao(): void {
+    if (banDoHt !== 'sa') return;
+    this.cellSaoMoc = this.tGame + CELL_SAO_NHIP;
     const g = this.cellDo;
     if (!g) return;
     const so = this.cell.filter((c) => c.banSao && !c.chet).length;
