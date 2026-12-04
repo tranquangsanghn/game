@@ -280,7 +280,7 @@
 - Cần trái gạt nhẹ (dưới `VUNG_BAY_CAN`) thì chạy bộ theo hướng gạt (không còn đứng yên); gạt mạnh mà hết mana / đang khoá bay thì vẫn chạy, không đứng.
 - Tay cầm: chiêu riêng (B / cần phải: Biến mây / socola) hết mana hoặc đang hồi thì tự dùng chưởng, hết mana chưởng thì dùng đá (`dungChieu()`), không còn bấm mà không có tác dụng. Mây đang chạy vẫn không ra đòn khác.
 
-- Cây mọc lại: cây đổ (kể cả cây đã rơi táo và biến mất) sau `CAY_MOC_LAI` = 10s thì mọc lại đứng thẳng (`capNhatCay()`). Một phần cây là **cây to** (`TrangTri.to`, to gấp `CAY_TO_HE_SO` = 1,8; hộp đánh đổ cũng to theo): đổ thì chắc chắn rơi `CAY_TO_MAU` = 3 táo đỏ + `CAY_TO_MANA` = 1 táo xanh.
+- Cây mọc lại: cây đổ (kể cả cây đã rơi táo và biến mất) sau `CAY_MOC_LAI` = 10s thì mọc lại đứng thẳng (`capNhatCay()`); **cây vườn gà mọc lại sau `CAY_MOC_LAI_VUON` = 25s** (thêm 15s, cây đảo cát vẫn 10s). Một phần cây là **cây to** (`TrangTri.to`, to gấp `CAY_TO_HE_SO` = 1,8; hộp đánh đổ cũng to theo): đổ thì chắc chắn rơi `CAY_TO_MAU` = 3 táo đỏ + `CAY_TO_MANA` = 1 táo xanh.
 
 - Màn kết thúc (tay cầm): chơi lại phải bấm X rồi B (`choiLaiChoB`); Menu / X đơn lẻ không còn chơi lại ngay.
 - Màn kết thúc (`htmlKetThuc()` trong `giao-dien.ts`): chỉ có tiêu đề, 2 ô avatar nhân vật (`anhNv(n.ki, 3.2)`, không tên / điểm / thống kê) và 2 nút: "Chơi lại" và "Thoát game (nhấn Y)". Đã bỏ dòng kết luận, điểm đội / kỷ lục và bảng điểm. Thoát game = phím **Y** trên bàn phím hoặc nút Y tay cầm (nút 3) ở màn kết thúc (`phimXuong()` / `docTayCam()`, gọi `onDong()`); ngoại lệ của mục "không thêm phím tắt" do người dùng yêu cầu.

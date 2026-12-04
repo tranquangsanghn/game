@@ -247,6 +247,8 @@ export interface TrangTri { x: number; y: number; loai: number; lat: boolean; /*
 /** Bán kính (quanh gốc cây) mà đòn / chưởng quét qua thì cây đổ */
 // Cây đổ xong CAY_MOC_LAI giây thì mọc lại. Cây to (to gấp CAY_TO_HE_SO) đổ thì chắc chắn rơi CAY_TO_MAU táo đỏ + CAY_TO_MANA táo xanh
 const CAY_MOC_LAI = 10;
+/** Cây vườn gà (map gà) mọc lại chậm hơn cây đảo: CAY_MOC_LAI + 15s */
+const CAY_MOC_LAI_VUON = CAY_MOC_LAI + 15;
 const CAY_TO_HE_SO = 1.8;
 const CAY_TO_MAU = 3;
 const CAY_TO_MANA = 1;
@@ -2052,10 +2054,10 @@ export class Game {
   }
 
   // Quả táo: hết hạn thì biến mất, nhân vật chạm vào thì nhặt (chạm là nhặt, kể cả khi đã đầy máu / mana)
-  // Cây đã đổ được CAY_MOC_LAI giây thì mọc lại (đứng thẳng, hết "mat")
+  // Cây đã đổ được CAY_MOC_LAI giây (cây vườn gà CAY_MOC_LAI_VUON) thì mọc lại (đứng thẳng, hết "mat")
   private capNhatCay(): void {
     for (const c of this.trangTri) {
-      if (c.doLuc !== undefined && this.t - c.doLuc >= (c.nui ? DA_VO_LAI : CAY_MOC_LAI)) { delete c.doLuc; delete c.huongDo; delete c.mat; }
+      if (c.doLuc !== undefined && this.t - c.doLuc >= (c.nui ? DA_VO_LAI : c.sa ? CAY_MOC_LAI : CAY_MOC_LAI_VUON)) { delete c.doLuc; delete c.huongDo; delete c.mat; }
     }
   }
 
