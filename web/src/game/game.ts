@@ -786,18 +786,6 @@ const GA_DB_TO = [1, 2, 2.5, 3];
 const TOC_TRON = 480;
 // Gà mẹ phụ chết: điểm thưởng (không hồi máu cho đội, không hồi sinh)
 const DIEM_PHU = 200;
-// Mũi tên chỉ hướng tới gà tướng (kiểu đường chim bay của Google Maps): cứ HUONG_CHU_KY giây hiện một lần, kéo dài HUONG_HIEN giây (mờ dần vào / ra),
-// chỉ từ nhân vật gần gà tướng hơn, hướng về gà tướng, từng cụm 3 mũi tên ">" cách nhau HUONG_CACH, nằm trong khoảng HUONG_BAT_DAU..HUONG_TOI_DA tính từ nhân vật.
-// Gà tướng đã gần (trong HUONG_GAN) thì không cần chỉ nữa.
-const HUONG_CHU_KY = 5;
-const HUONG_HIEN = 2.5;
-const HUONG_CACH = 340;
-// Mỗi cụm gồm HUONG_CUM mũi tên liền nhau, cách nhau HUONG_LIEN
-const HUONG_CUM = 3;
-const HUONG_LIEN = 26;
-const HUONG_BAT_DAU = 180;
-const HUONG_TOI_DA = 1100;
-const HUONG_GAN = 600;
 const DIEM_DANH_TUONG = 15;
 // Bộ lọc màu socola của gà mẹ (vẽ bằng atlas nhuộm sẵn)
 const LOC_SOCOLA = 'sepia(1) saturate(1.6) brightness(0.5) contrast(1.1)';
@@ -1180,7 +1168,6 @@ export class Game {
   private camNgay = false;
   trungDe: TrungGa[] = [];
   trungView: TrungGa[] = [];
-  huongView: { x: number; y: number; goc: number; a: number; mau: string }[] = [];
   dan: Dan[] = [];
   vet: Vet[] = [];
   chu: Chu[] = [];
@@ -3009,39 +2996,6 @@ export class Game {
     return e.t > 1 ? Math.sin(e.t * 40) * 12 : 0;
   }
 
-  // Các mũi tên ">" chỉ từ nhân vật gần gà mẹ gốc hơn về phía nó (hiện từng đợt); chỉ lấy mũi tên nằm trong khung nhìn.
-  private huongToiTuong(trong: (x: number, y: number, le: number) => boolean) {
-    const kq: { x: number; y: number; goc: number; a: number; mau: string }[] = [];
-    const song = this.nguoi.filter((n, p) => !n.het && !this.trongCau(p) && !this.biNhap(p));
-    if (this.man !== 'play' || !song.length) return kq;
-    // Mọi nhân vật đã rời vườn gà (đang ở đảo): không còn mũi tên của vườn gà
-    if (this.trenDao) return kq;
-    const dich = this.ga.find((g) => g.goc && !g.chet);
-    if (!dich) return kq;
-    const pha = this.tGame % HUONG_CHU_KY;
-    if (pha > HUONG_HIEN) return kq;
-    const a = Math.sin((Math.PI * pha) / HUONG_HIEN) * 0.5;
-    // Chỉ nhân vật còn sống và gần đích hơn mới có mũi tên
-    const n = [...song].sort((p, q) => hyp(p.x - dich.x, p.y - dich.y) - hyp(q.x - dich.x, q.y - dich.y))[0];
-    const dx = dich.x - n.x;
-    const dy = dich.y - n.y;
-    const d = hyp(dx, dy);
-    const ux = d ? dx / d : 0;
-    const uy = d ? dy / d : 0;
-    if (d >= HUONG_GAN) {
-      const cuoi = Math.min(d - HUONG_GAN * 0.4, HUONG_TOI_DA);
-      for (let k0 = HUONG_BAT_DAU; k0 <= cuoi; k0 += HUONG_CACH) {
-        for (let i = 0; i < HUONG_CUM; i++) {
-          const k = k0 + i * HUONG_LIEN;
-          const x = n.x + ux * k;
-          const y = n.y + uy * k;
-          if (trong(x, y, 60)) kq.push({ x, y, goc: (Math.atan2(uy, ux) * 180) / Math.PI, a, mau: n.mau });
-        }
-      }
-    }
-    return kq;
-  }
-
   // Camera chung: bám trung điểm 2 nhân vật, zoom ra khi họ xa nhau; rồi lọc vật trong khung nhìn
   private capNhatView(dt: number, ngay = false): void {
     const [a0, b0] = this.nguoi;
@@ -3119,7 +3073,6 @@ export class Game {
     this.mcVpView = mc.vp.filter((v) => trongO(v.i, v.j, 200) && this.doRo(tamO(v.i, v.j).x, tamO(v.i, v.j).y) > 0);
     this.mcDoView = mc.doCuu.filter((d) => trongO(d.i, d.j, 200) && this.doRo(tamO(d.i, d.j).x, tamO(d.i, d.j).y) > 0);
     this.trungView = this.trungDe.filter((e) => trong(e.x, e.y, e.db ? 300 : 100) && this.thay(e.x, e.y));
-    this.huongView = this.huongToiTuong(trong);
     this.nhinNguon = [
       ...this.nguoi.filter((n) => !n.het).map((n) => ({ x: n.x, y: n.y })),
       ...this.dan.filter((d) => !d.troi).map((d) => { const vt = this.danHienTai(d); return { x: vt.x, y: vt.y }; }),

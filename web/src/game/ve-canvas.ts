@@ -28,7 +28,7 @@ const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 // Path2D tạo lười để không lỗi khi chạy ở máy chủ (không có Path2D)
 interface DuongVe {
-  tim: Path2D; timSang: Path2D; huong: Path2D; long: Path2D; muiTen: Path2D;
+  tim: Path2D; timSang: Path2D; long: Path2D; muiTen: Path2D;
   nutDa: Path2D; nutDaVach: Path2D; nutChuong: Path2D; nutChuongKhoi: Path2D;
   tuMo: Path2D; tuLao: Path2D; tuBay: Path2D; tuMoVach: Path2D; tuDo: Path2D;
 }
@@ -37,7 +37,6 @@ const duong = (): DuongVe =>
   (duongCache ??= {
     tim: new Path2D('M0,16 C-30,-6 -22,-26 -10,-26 C-4,-26 0,-20 0,-16 C0,-20 4,-26 10,-26 C22,-26 30,-6 0,16 Z'),
     timSang: new Path2D('M-12,-17 q4,-5 9,-3'),
-    huong: new Path2D('M-12,-11 L4,0 L-12,11'),
     long: new Path2D('M0,-9 Q6,0 0,9 Q-6,0 0,-9 Z'),
     muiTen: new Path2D('M-22,-18 L26,0 L-22,18 L-12,0 Z'),
     // Biểu tượng nút chiêu của Mabu / Zinbu
@@ -946,23 +945,6 @@ export class VeCanvas {
       ctx.restore();
     }
 
-    // Mũi tên chỉ hướng về gà tướng
-    const P = duong();
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#fff';
-    for (const m of c.huongView) {
-      ctx.save();
-      ctx.translate(m.x, m.y);
-      ctx.rotate(rad(m.goc));
-      ctx.globalAlpha = dongHe(m.a);
-      ctx.stroke(P.huong);
-      ctx.restore();
-    }
-    ctx.lineCap = 'butt';
-    ctx.lineJoin = 'miter';
-
     // Trứng
     for (const e of c.trungView) {
       ctx.save();
@@ -1201,6 +1183,7 @@ export class VeCanvas {
     }
 
     // Lông bay
+    const P = duong();
     for (const l of c.longView) {
       ctx.save();
       ctx.translate(l.x, l.y);
