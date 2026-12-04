@@ -195,6 +195,8 @@ export interface Cell {
   trieu?: number;
   /** Cell đỏ: số giây từ lần mất máu gần nhất, và giây dồn lại khi đang đầy máu (đủ 1s thì tăng máu tối đa) */
   yen?: number; tang?: number;
+  /** Bản sao do Cell đỏ gốc tạo ra từ phút 7 (giống y hệt, nhưng không trốn đi ăn đậu hồi máu, không giữ ngọc, không tính là trùm; lưu ván theo `cell`) */
+  banSao?: boolean;
   /** Giây dồn lại để tăng sát thương từ phút 5 (đủ một nhịp thì +CELL_SAT_TANG) */
   tangSat?: number;
 }

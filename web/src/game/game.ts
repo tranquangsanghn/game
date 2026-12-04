@@ -293,7 +293,7 @@ export interface TrangThaiLuu {
   /** Sức mạnh Cell đỏ lúc vừa chết (Super Bư giả triệu hồi lại với sức này) */
   cellDoChet?: { suc?: number; satDau?: number; hpThem?: number };
   /** Đã có người ra khỏi vườn gà / ở lì vườn gà 5 phút (on: máy bay thôi hồi máu) / Cell đỏ, Frieza, bóng ma Goku đang truy sát (thiếu = ván lưu cũ: coi như đã ra vườn) */
-  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean };
+  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean; cs?: number };
   nguoi: (Omit<NguoiChoi, 'nv' | 'cuaCan' | 'dich' | 'bay'> & { nhom: number; lat: boolean; huong: 'ngang' | 'len' | 'xuong' })[];
 }
 
@@ -302,6 +302,11 @@ const W_MAC_DINH = 1600;
 /** Chơi tới chừng này giây thì Cell đỏ (còn sống) rời đảo đi truy sát mọi nơi (kiemTraCellTruy()); nếu tới lúc này chưa ai ra khỏi vườn gà thì
  *  máy bay / phi thuyền thôi hồi máu / mana (kiemTraOLiVuon()) */
 const CELL_TRUY_T = 300;
+/** Cell đỏ gốc (còn sống) tự tạo bản sao giống y hệt nó (máu, máu tối đa, sức mạnh, sát thương): lần đầu ở giây CELL_SAO_T (phút 7),
+ *  sau đó cứ CELL_SAO_NHIP (3 phút) một con, tối đa CELL_SAO_TOI_DA bản sao còn sống cùng lúc (kiemTraCellSao()). Bản sao không trốn đi ăn đậu hồi máu */
+const CELL_SAO_T = 420;
+const CELL_SAO_NHIP = 180;
+const CELL_SAO_TOI_DA = 5;
 /** Nhặt đủ ngọc rồng xong chờ chừng này giây rồi mới hiện màn chiến thắng (kiemTraThang()) */
 const THANG_CHO = 3;
 /** Đua rồng: viên ngọc thưởng cho người chơi về đích trước; bán kính đứng vào tượng thì nhập; thời gian bay lên từ tượng / bay về */
@@ -1213,6 +1218,8 @@ export class Game {
   private cellTruyVuon = false;
   /** Đã chơi tới CELL_TRUY_T: Cell đỏ (còn sống) truy sát mọi nơi cả ván */
   private cellTruyT = false;
+  /** Số mốc tạo bản sao Cell đỏ đã xét (mốc k ở giây CELL_SAO_T + k × CELL_SAO_NHIP; lưu ván `truyVuon.cs`) */
+  private cellSaoMoc = 0;
   /** Cell đỏ đã xuống dưới CELL_HOI_DUOI và trốn đi ăn đậu: mọi Cell còn lại (cấp 0–3) dịch chuyển tới cạnh Mabu / Zinbu, truy sát khắp nơi, không ăn đậu nữa (cả ván) */
   private cellCuuDo = false;
   /** Giây đã trôi từ lúc nhặt đủ ngọc rồng (-1 = chưa đủ); đủ THANG_CHO thì thắng (kiemTraThang(), không lưu ván) */
@@ -1511,6 +1518,7 @@ export class Game {
     this.trieuFz = null;
     this.cellDoChet = null;
     this.daRaVuon = this.cellTruyVuon = this.cellTruyT = this.fzTruy = this.gyTruy = this.trieuHoi = this.sangMc = this.trieuMc = this.mcCuoi = this.hopMoBao = this.cellCuuDo = false;
+    this.cellSaoMoc = 0;
     this.cellTruyBao = false;
     this.phiThuyen = taoPhiThuyen(this.mayBay);
     this.ga = [];
@@ -1584,7 +1592,7 @@ export class Game {
       cayDo: this.trangTri.flatMap((c, i) => (c.doLuc === undefined ? [] : [[i, c.doLuc, c.huongDo ?? 1, c.mat ? 1 : 0]])),
       thanVo: thanVo.flatMap((v, i) => (v ? [i] : [])),
       frieza: { hp: Math.min(FZ_HP, Math.max(1, this.frieza.hp / fzMauGap(this.frieza))), chet: this.frieza.chet || !!this.trieuFz, hoiLan: this.frieza.hoiLan },
-      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi },
+      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, cs: this.cellSaoMoc },
       nguoi: this.nguoi.map((n, p) => {
         const { nv, cuaCan, dich, bay, ...r } = n;
         void cuaCan; void dich;
@@ -1652,6 +1660,7 @@ export class Game {
     this.trieuMc = d.truyVuon?.tmc ?? false;
     this.mcCuoi = this.trieuMc && (d.truyVuon?.mcc ?? false);
     this.cellCuuDo = d.truyVuon?.cdo ?? false;
+    this.cellSaoMoc = d.truyVuon?.cs ?? 0;
     if (this.trieuHoi) thanVo.fill(true);
     for (const c of this.trangTri) { delete c.doLuc; delete c.huongDo; delete c.mat; }
     for (const i of d.thanVo ?? []) if (i >= 0 && i < thanVo.length) thanVo[i] = true;
@@ -1916,6 +1925,7 @@ export class Game {
       this.capNhatVuon(dtE);
       this.kiemTraOLiVuon();
       this.kiemTraCellTruy();
+      this.kiemTraCellSao();
       this.kiemTraFzTruy();
       this.kiemTraHopMo();
       this.kiemTraGyTruy();
@@ -2059,7 +2069,7 @@ export class Game {
   private datNgocCellNgoi(): void {
     let cho = choNgoiCell();
     for (const c of this.cell) {
-      if (this.daoCell(c) !== CELL_NGOI_DAO) continue;
+      if (this.daoCell(c) !== CELL_NGOI_DAO || c.banSao) continue;
       if (!c.ngoi) { c.ngoi = true; c.hx = cho.x; c.hy = cho.y; }
       c.tiec = false;
       cho = { x: c.hx, y: c.hy };
@@ -2911,7 +2921,7 @@ export class Game {
 
   /** Cell đỏ (cấp cao nhất) còn sống, không có thì null */
   get cellDo(): Cell | null {
-    for (const c of this.cell) if (c.cap === SO_CAP - 1 && !c.chet) return c;
+    for (const c of this.cell) if (c.cap === SO_CAP - 1 && !c.chet && !c.banSao && c.trieu === undefined) return c;
     return null;
   }
 
@@ -5349,7 +5359,7 @@ export class Game {
       return v;
     };
     const f = this.frieza;
-    const cellChet = !this.cell.some((c) => c.cap === SO_CAP - 1 && !c.chet && c.trieu === undefined);
+    const cellChet = !this.cell.some((c) => c.cap === SO_CAP - 1 && !c.chet && c.trieu === undefined && !c.banSao);
     const fzChet = f.chet;
     if (!cellChet && !fzChet) return;
     if (cellChet) this.trieuCell(cho(-420), g.x);
@@ -5962,9 +5972,9 @@ export class Game {
       return true;
     }
     // Sức mạnh lúc vừa chết (Super Bư giả triệu hồi lại với sức này)
-    if (c.cap === SO_CAP - 1) this.cellDoChet = { suc: c.suc, satDau: c.satDau, hpThem: c.hpThem };
-    // Cell đỏ bị hạ (chưa kịp trốn đi ăn đậu dưới 20%): vẫn triệu hồi cả đàn Cell các đảo về chỗ nó chết để đánh
-    if (c.cap === SO_CAP - 1) this.batDauCellCuu({ x: c.x, y: c.y });
+    if (c.cap === SO_CAP - 1 && !c.banSao) this.cellDoChet = { suc: c.suc, satDau: c.satDau, hpThem: c.hpThem };
+    // Cell đỏ gốc bị hạ (chưa kịp trốn đi ăn đậu dưới 20%): vẫn triệu hồi cả đàn Cell các đảo về chỗ nó chết để đánh (bản sao chết thì không)
+    if (c.cap === SO_CAP - 1 && !c.banSao) this.batDauCellCuu({ x: c.x, y: c.y });
     // Biến socola đủ giết: Cell biến hẳn thành thanh socola (không còn hình Cell), ăn được
     if (soc) {
       const v = { x: c.x, y: c.y };
@@ -6341,7 +6351,7 @@ export class Game {
    * Trả về true khi đang hồi (capNhatCell() bỏ qua phần đánh).
    */
   private cellHoiPhuc(c: Cell, dt: number): boolean {
-    if (c.cap !== SO_CAP - 1 || c.hoi === 'xong' || c.trieu !== undefined || this.trieuHoi) return false;
+    if (c.cap !== SO_CAP - 1 || c.banSao || c.hoi === 'xong' || c.trieu !== undefined || this.trieuHoi) return false;
     const max = cellHpMax(c);
     const k = cellK(c.cap);
     if (c.hoi === undefined) {
@@ -6472,6 +6482,30 @@ export class Game {
     this.rungMan(0.5, 8);
   }
 
+  /** Cell đỏ gốc tạo bản sao: từ CELL_SAO_T (phút 7) cứ CELL_SAO_NHIP (3 phút) một mốc; mỗi mốc mà Cell đỏ gốc còn sống và chưa đủ
+   *  CELL_SAO_TOI_DA bản sao còn sống thì đẻ một con giống y hệt nó (máu hiện có, máu tối đa, sức mạnh, sát thương cộng thêm) đứng cạnh.
+   *  Bản sao đánh / truy sát / tăng sức như Cell đỏ nhưng không trốn đi ăn đậu hồi máu, không giữ ngọc, chết không triệu hồi đàn Cell */
+  private kiemTraCellSao(): void {
+    if (banDoHt !== 'sa' || this.tGame < CELL_SAO_T + this.cellSaoMoc * CELL_SAO_NHIP) return;
+    this.cellSaoMoc++;
+    const g = this.cellDo;
+    if (!g) return;
+    const so = this.cell.filter((c) => c.banSao && !c.chet).length;
+    if (so >= CELL_SAO_TOI_DA) return;
+    const k = cellK(g.cap);
+    const goc = Math.random() * Math.PI * 2;
+    const v = { x: g.x + Math.cos(goc) * 70 * k, y: g.y + Math.sin(goc) * 40 * k };
+    giuTrongMap(v, leCell(g.cap), false, 'dao');
+    if (this.trieuHoi) giamThan(v, false);
+    this.cell.push({
+      id: this.id++, cap: g.cap, dao: g.dao, x: v.x, y: v.y, hx: g.hx, hy: g.hy, hp: Math.max(1, g.hp), lat: v.x > g.x, phase: 0, chay: false,
+      dx: v.x, dy: v.y, doi: 0, choDanh: 0, danh: 0, nhay: 0, chet: false, tChet: 0,
+      suc: g.suc, satDau: g.satDau, hpThem: g.hpThem, hoi: 'xong', banSao: true, choDich: 0, choChuong: this.t + 1,
+    });
+    this.vetGa({ id: this.id++, x: v.x, y: v.y - 60 * k, t: 0, loai: 'chay', co: 1.6 });
+    this.chuGa({ id: this.id++, x: g.x, y: g.y - 80 * k, text: `🧬 CELL ĐỎ TẠO BẢN SAO! (${so + 1}/${CELL_SAO_TOI_DA})`, mau: '#ff3b30', t: 0 });
+  }
+
   /** Ghi nhớ đã có người ra khỏi vườn gà chưa (`daRaVuon`, `cellTruyVuon`, lưu trong ván lưu) */
   private kiemTraOLiVuon(): void {
     if (this.daRaVuon || banDoHt !== 'sa') return;
@@ -6589,7 +6623,7 @@ export class Game {
       giamThan(o, false);
       this.vet.push({ id: this.id++, x: o.x, y: o.y - 150, t: 0, loai: 'chay', co: 2 });
     };
-    for (const c of this.cell) if (c.cap === SO_CAP - 1 && !c.chet) { dat(c, 0.25, 0.55); c.hoi = 'xong'; c.cay = undefined; }
+    for (const c of this.cell) if (c.cap === SO_CAP - 1 && !c.chet && !c.banSao) { dat(c, 0.25, 0.55); c.hoi = 'xong'; c.cay = undefined; }
     if (!this.frieza.chet) dat(this.frieza, 0.5, 0.5);
     this.gyBoPhu();
     if (!this.ginyu.chet) dat(this.ginyu, 0.75, 0.55);
@@ -6603,7 +6637,7 @@ export class Game {
       if (no) this.vet.push({ id: this.id++, x: o.x, y: o.y - 100, t: 0, loai: 'chay', co: 1 });
     };
     for (const c of this.cell) {
-      if (c.chet || c.cap === SO_CAP - 1) continue;
+      if (c.chet || (c.cap === SO_CAP - 1 && !c.banSao)) continue;
       c.cay = undefined;
       c.tiec = false;
       if (c.nap !== undefined) { c.nap = undefined; c.chien = false; }
@@ -6640,7 +6674,7 @@ export class Game {
 
   /** 4 trùm (Cell đỏ, Frieza, bóng ma Goku, vua gà) đều đã chết hẳn */
   private hetTrum(): boolean {
-    return this.soLanTuong > TUONG_HOI_SINH && (this.frieza.chet || !!this.trieuFz) && this.ginyu.chet && !this.cell.some((c) => c.cap === SO_CAP - 1 && !c.chet && c.trieu === undefined) && !this.ga.some((g) => g.goc && !g.chet);
+    return this.soLanTuong > TUONG_HOI_SINH && (this.frieza.chet || !!this.trieuFz) && this.ginyu.chet && !this.cell.some((c) => c.cap === SO_CAP - 1 && !c.chet && c.trieu === undefined && !c.banSao) && !this.ga.some((g) => g.goc && !g.chet);
   }
 
   /** Phút 20 mà 4 trùm đều đã chết: cả đội (cả người gục) bị triệu hồi vào đường hầm mê cung bom (đoạn đã ra khỏi đảo 1, sát cửa vào) chơi lượt cuối;
