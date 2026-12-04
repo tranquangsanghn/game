@@ -348,6 +348,15 @@ export function fzVang(f: Frieza): boolean {
   return !fzDo(f) && (f.bien >= 0 || f.vang > 0);
 }
 
+/** Điểm huyệt (chỉ Frieza trắng): mỗi đòn đấm trúng có FZ_HUYET_TI_LE khả năng làm Mabu / Zinbu / Super Bư đứng yên FZ_HUYET_T giây */
+export const FZ_HUYET_TI_LE = 0.3;
+export const FZ_HUYET_T = 4;
+
+/** Frieza trắng: dạng thường, không đang biến hình Golden, không vàng, không đỏ */
+export function fzTrang(f: Frieza): boolean {
+  return !fzDo(f) && !fzVang(f);
+}
+
 /** Khung Golden Frieza hiện tại: đang biến hình thì theo thời gian, dạng vàng thì đứng thủ thế (khung 0) */
 export function fzKhungVang(f: Frieza): number {
   return f.bien >= 0 ? khungBien(f.bien) : 0;

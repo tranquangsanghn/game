@@ -2785,9 +2785,10 @@ export class VeCanvas {
     // Mê cung bom: không có chữ trên đầu (nhỏ quá, không đọc được)
     if (n.het || c.vungMc(n)) return;
     const dong: string[] = [];
+    if ((n.huyet ?? 0) > 0) dong.push(`💫 BỊ ĐIỂM HUYỆT ${Math.ceil(n.huyet!)}s`);
     if (n.combo >= 3) dong.push(`COMBO ${n.combo}${n.combo >= c.COMBO_GIAM_HOI ? ' ⚡' : ''}`);
     // Hợp thể: đang chờ hồi / đã sẵn sàng (đứng gần nhau)
-    const goiY = c.hopTheGoiY(p);
+    const goiY = (n.huyet ?? 0) > 0 ? null : c.hopTheGoiY(p);
     if (goiY) dong.push(goiY);
     if (!dong.length) return;
     ctx.save();
