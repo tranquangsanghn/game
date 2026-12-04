@@ -14,7 +14,7 @@ import { SP_RONG } from './ve-dua-rong';
 import { SO_CAP, CELL_DO_NHANH, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, CELL_TO, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
 import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
-import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_SAO_DANH, GY_TI_LE_DAM, GY_TI_LE_DA, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_TRIEU_MOC, GY_TRIEU_T, GY_TRIEU_SUC, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
+import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_NHAP_MAU, GY_NHAP_SAT, GY_SAO_DANH, GY_TI_LE_DAM, GY_TI_LE_DA, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_TRIEU_MOC, GY_TRIEU_T, GY_TRIEU_SUC, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
 import { GA_DEN, GA_DO, GA_TRANG, GA_TUONG, KHUNG_BAY, KHUNG_CHAY, KHUNG_CHET, KHUNG_DUNG } from './ga-du-lieu';
 
 export type ManChoi = 'start' | 'play' | 'pause' | 'over';
@@ -5188,11 +5188,14 @@ export class Game {
     const trMax = tr ? Math.max(1, Math.round(tr.hpMax * heSo / Math.max(0.01, tr.heSo))) : 0;
     const tong = (a: number[]) => a[0]! + a[1]! + a[2]!;
     // Máu còn lại của bóng ma trước lần nhập này (bản sao Super Bư không tính: lấy máu đã cất trước khi nhập Super Bư)
-    const hpCon = tr ? Math.max(1, Math.round((g.hpCu ?? g.hp) * heSo / Math.max(0.01, tr.heSo))) : 0;
+    // Phần máu cộng thêm theo số lần nhập (GY_NHAP_MAU × nhapLan) không tính vào máu gốc: trừ ra trước, cộng lại theo lần nhập mới ở dưới
+    const lanCu = g.nhapLan ?? 0;
+    const hpGoc = g.hpCu ?? Math.max(1, g.hp - GY_NHAP_MAU * lanCu);
+    const hpCon = tr ? Math.max(1, Math.round(hpGoc * heSo / Math.max(0.01, tr.heSo))) : 0;
     // Từ lần nhập thứ 2: chỉ lấy được 80% máu người bị nhập khi mức đó cao hơn máu bóng ma đang còn; ít hơn thì không lấy thêm gì
     // (giữ nguyên máu đang còn, vết thương cũ không được hồi lại)
     const giuMau = !sb && !!tr && hpMax <= hpCon;
-    if (sb) g.hpCu = g.hpCu ?? g.hp;
+    if (sb) g.hpCu = hpGoc;
     else g.hpCu = undefined;
     g.hpMax = sb || !tr ? hpMax : Math.max(trMax, hpMax);
     // Lần nhập đầu (120%): thanh máu trên đầu vẫn theo máu thật của người bị nhập để không lộ
@@ -5202,6 +5205,13 @@ export class Game {
     g.hp = sb || !tr ? g.hpMax : giuMau ? hpCon : hpMax;
     // Mốc "giữ chỉ số cũ" cho lần sau tính theo GY_SAO_TI_LE (80%), không theo 120% của lần nhập đầu
     if (!sb) g.truoc = { hpMax: tiLe === GY_SAO_TI_LE ? g.hpMax : Math.max(1, Math.round(hpBase * GY_SAO_TI_LE * heSo)), sat: [...g.sat], heSo };
+    // Mỗi lần nhập (lũy kế): +GY_NHAP_MAU máu và +GY_NHAP_SAT sát thương mỗi đòn × số lần đã nhập (mốc `truoc` giữ chỉ số gốc, chưa cộng)
+    const lan = lanCu + 1;
+    g.nhapLan = lan;
+    const themSat = GY_NHAP_SAT * lan;
+    g.hp += GY_NHAP_MAU * lan;
+    g.hpMax += GY_NHAP_MAU * lan;
+    g.sat = g.sat.map((v) => v + themSat) as [number, number, number];
     // Thanh máu trên đầu mỗi bản sao chỉ tính phần máu của người nó sao chép
     const gia = g.hpGia ?? g.hpMax;
     if (n2) g.hpGia = Math.max(1, gia * Math.max(1, n.hp) / hpBase);
@@ -5228,7 +5238,7 @@ export class Game {
     const b = this.gy2;
     if (!n2 || p2 === undefined || !b) return;
     b.ki = n2.ki;
-    b.sat = [0, 1, 2].map((i) => Math.round((SAT_THUONG[i]![n2.ki]! * (n2.suc ?? 1) + (n2.satDau ?? 0)) * GY_SAO_SAT)) as [number, number, number];
+    b.sat = [0, 1, 2].map((i) => Math.round((SAT_THUONG[i]![n2.ki]! * (n2.suc ?? 1) + (n2.satDau ?? 0)) * GY_SAO_SAT) + themSat) as [number, number, number];
     b.hpGia = Math.max(1, gia * Math.max(1, n2.hp) / hpBase);
     b.lao = b.quang = b.khieu = b.socola = b.toi = b.nghi = undefined;
     b.nhay = 0;
@@ -5257,7 +5267,7 @@ export class Game {
   private gyDoi(): void {
     const a = this.ginyu, b = this.gy2!;
     b.hp = a.hp; b.hpMax = a.hpMax; b.hpCu = a.hpCu; b.suc = a.suc; b.hoiSinh = a.hoiSinh; b.choHoi = a.choHoi;
-    b.chet = a.chet; b.tChet = a.tChet; b.daNhap = a.daNhap; b.truoc = a.truoc; b.hopHoi = a.hopHoi; b.hx = a.hx; b.hy = a.hy;
+    b.chet = a.chet; b.tChet = a.tChet; b.daNhap = a.daNhap; b.nhapLan = a.nhapLan; b.truoc = a.truoc; b.hopHoi = a.hopHoi; b.hx = a.hx; b.hy = a.hy;
     this.ginyu = b; this.gy2 = a;
     [this.gyNv, this.gyNv2] = [this.gyNv2, this.gyNv];
     [this.gyView, this.gyView2] = [this.gyView2, this.gyView];
@@ -5304,7 +5314,7 @@ export class Game {
     if (!b.sao && b.lao === undefined) { this.gyBoPhu(); return; }
     if (b.lao !== undefined && !a.sao && a.lao === undefined) {
       // Thân chính lao hụt: thân thứ hai thành thân chính, lao tiếp một mình
-      b.hp = a.hp; b.hpMax = a.hpMax; b.hpCu = a.hpCu; b.daNhap = a.daNhap; b.truoc = a.truoc; b.hopHoi = a.hopHoi;
+      b.hp = a.hp; b.hpMax = a.hpMax; b.hpCu = a.hpCu; b.daNhap = a.daNhap; b.nhapLan = a.nhapLan; b.truoc = a.truoc; b.hopHoi = a.hopHoi;
       this.ginyu = b;
       this.gyBoPhu(false);
       return;
