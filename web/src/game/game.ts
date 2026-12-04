@@ -304,10 +304,14 @@ const W_MAC_DINH = 1600;
 /** Chơi tới chừng này giây thì Cell đỏ (còn sống) rời đảo đi truy sát mọi nơi (kiemTraCellTruy()); nếu tới lúc này chưa ai ra khỏi vườn gà thì
  *  máy bay / phi thuyền thôi hồi máu / mana (kiemTraOLiVuon()) */
 const CELL_TRUY_T = 300;
-/** Cell đỏ gốc (còn sống) tự tạo bản sao giống y hệt nó (máu, máu tối đa, sức mạnh, sát thương): lần đầu ở giây CELL_SAO_T (phút 7)
+/** Cell đỏ gốc (còn sống) tự tạo bản sao giống y hệt nó (máu, máu tối đa, sức mạnh, sát thương): lần đầu ở giây CELL_SAO_T (phút 6)
  *  hoặc lúc đi ăn đậu hồi máu đầy máu quay lại (nếu sớm hơn), sau đó cứ CELL_SAO_NHIP (1 phút) kể từ lần nhân bản trước một con,
  *  tối đa CELL_SAO_TOI_DA bản sao còn sống cùng lúc (kiemTraCellSao() / taoCellSao()). Bản sao không trốn đi ăn đậu hồi máu */
-const CELL_SAO_T = 420;
+const CELL_SAO_T = 360;
+/** Bản sao mới xuất hiện cách Cell đỏ gốc khoảng CELL_SAO_CACH × cellK (ngang; dọc ×0,6), chọn trong CELL_SAO_HUONG hướng chỗ xa
+ *  mọi Cell đỏ (gốc / bản sao) còn sống nhất để các con không đứng chồng lên nhau */
+const CELL_SAO_CACH = 130;
+const CELL_SAO_HUONG = 12;
 const CELL_SAO_NHIP = 60;
 const CELL_SAO_TOI_DA = 5;
 /** Combo đôi chưởng Cell: người chơi (Mabu / Zinbu / thân Super Bư) dính chưởng của HAI con Cell khác nhau cùng nhóm (hai Cell đỏ gốc / bản sao, hoặc hai Cell con cấp 0–3)
@@ -6520,7 +6524,7 @@ export class Game {
     this.rungMan(0.5, 8);
   }
 
-  /** Cell đỏ gốc tạo bản sao khi tới mốc `cellSaoMoc` (đầu ván phút 7, sau đó CELL_SAO_NHIP (1 phút) kể từ lần nhân bản trước) */
+  /** Cell đỏ gốc tạo bản sao khi tới mốc `cellSaoMoc` (đầu ván phút 6, sau đó CELL_SAO_NHIP (1 phút) kể từ lần nhân bản trước) */
   private kiemTraCellSao(): void {
     if (banDoHt !== 'sa' || this.tGame < this.cellSaoMoc) return;
     this.taoCellSao();
@@ -6537,10 +6541,20 @@ export class Game {
     const so = this.cell.filter((c) => c.banSao && !c.chet).length;
     if (so >= CELL_SAO_TOI_DA) return;
     const k = cellK(g.cap);
-    const goc = Math.random() * Math.PI * 2;
-    const v = { x: g.x + Math.cos(goc) * 70 * k, y: g.y + Math.sin(goc) * 40 * k };
-    giuTrongMap(v, leCell(g.cap), false, 'dao');
-    if (this.trieuHoi) giamThan(v, false);
+    // Thử nhiều hướng quanh Cell đỏ gốc, lấy chỗ xa mọi Cell đỏ còn sống nhất (sau khi kẹp vào đất)
+    const doDo = this.cell.filter((c) => !c.chet && c.cap === g.cap);
+    const goc0 = Math.random() * Math.PI * 2;
+    let v = { x: g.x, y: g.y };
+    let tot = -1;
+    for (let i = 0; i < CELL_SAO_HUONG; i++) {
+      const goc = goc0 + (i / CELL_SAO_HUONG) * Math.PI * 2;
+      const u = { x: g.x + Math.cos(goc) * CELL_SAO_CACH * k, y: g.y + Math.sin(goc) * CELL_SAO_CACH * 0.6 * k };
+      giuTrongMap(u, leCell(g.cap), false, 'dao');
+      if (this.trieuHoi) giamThan(u, false);
+      let gan = Infinity;
+      for (const c of doDo) gan = Math.min(gan, hyp(c.x - u.x, (c.y - u.y) / 0.6));
+      if (gan > tot) { tot = gan; v = u; }
+    }
     this.cell.push({
       id: this.id++, cap: g.cap, dao: g.dao, x: v.x, y: v.y, hx: g.hx, hy: g.hy, hp: Math.max(1, g.hp), lat: v.x > g.x, phase: 0, chay: false,
       dx: v.x, dy: v.y, doi: 0, choDanh: 0, danh: 0, nhay: 0, chet: false, tChet: 0,
