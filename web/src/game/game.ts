@@ -2190,6 +2190,18 @@ export class Game {
           continue;
         }
       }
+      // Cell đỏ (gốc / bản sao) đi qua ăn táo (cả táo vườn gà): +VP_HOI máu; đang trốn đi ăn hồi máu thì gấp CELL_HOI_DAU_GAP như đậu thần
+      if (v.loai === 'do' || v.loai === 'xanh') {
+        const ce = this.cell.find((c) => !c.chet && !((c.socola ?? 0) > 0) && this.cellAnTao(c, v) && hyp(c.x - v.x, c.y - v.y) < CELL_BK * cellK(c.cap));
+        if (ce) {
+          const mauTao = VP_HOI * (ce.hoi === 'dang' ? CELL_HOI_DAU_GAP : 1);
+          ce.hp += mauTao;
+          const t = this.tamCell(ce);
+          this.chu.push({ id: this.id++, x: t.x, y: t.y - 90, text: `🍎 CELL ĐỎ ĂN TÁO +${mauTao} ❤`, mau: '#ff3b3b', t: 0 });
+          this.vet.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'bui' });
+          continue;
+        }
+      }
       // Frieza (đang đi ăn hồi máu ngoài thần điện) ăn táo / đậu thần: hồi một phần máu tối đa × FZ_AN_GAP, không giới hạn
       if (this.frieza.hoi && !this.frieza.chet && v.loai !== 'socola' && hyp(this.frieza.x - v.x, this.frieza.y - v.y) < FZ_AN_BK) {
         const f = this.frieza;
@@ -6285,13 +6297,18 @@ export class Game {
     return daoCua(v.x, v.y) === dao && trongVongDao(v.x, v.y, dao);
   }
 
-  /** Thấy đậu thần (trong TAM_NHIN của Cell, chỗ nó được ăn) thì bỏ chưởng đang vận, chạy tới ăn; trả về true khi đang đi ăn */
+  /** Táo (đỏ / xanh) Cell được ăn: chỉ Cell đỏ (gốc / bản sao), cùng chỗ được ăn như đậu thần (đang hồi máu / truy sát thì ở đâu cũng được, kể cả vườn gà) */
+  private cellAnTao(c: Cell, v: VatPham): boolean {
+    return c.cap === SO_CAP - 1 && (v.loai === 'do' || v.loai === 'xanh') && this.cellDuocAnDau(c, v);
+  }
+
+  /** Thấy đậu thần (Cell đỏ: cả táo) trong TAM_NHIN của Cell, chỗ nó được ăn, thì bỏ chưởng đang vận, chạy tới ăn; trả về true khi đang đi ăn */
   private cellChayAnDau(c: Cell, dt: number): boolean {
     let gan = TAM_NHIN + CELL_BK * cellK(c.cap), dau: VatPham | undefined;
     for (const v of this.vatPham) {
-      if (v.loai !== 'dau') continue;
+      if (v.loai !== 'dau' && v.loai !== 'do' && v.loai !== 'xanh') continue;
       const d = hyp(v.x - c.x, v.y - c.y);
-      if (d < gan && this.cellDuocAnDau(c, v)) { gan = d; dau = v; }
+      if (d < gan && (v.loai === 'dau' ? this.cellDuocAnDau(c, v) : this.cellAnTao(c, v))) { gan = d; dau = v; }
     }
     if (!dau) return false;
     if (c.nap !== undefined && c.chien) { c.nap = undefined; c.chien = false; }
@@ -6400,16 +6417,18 @@ export class Game {
       c.cay = undefined;
       if (c.nap !== undefined && c.chien) { c.nap = undefined; c.chien = false; }
       this.chuGa({ id: this.id++, x: c.x, y: c.y - 70 * k, text: '🔥 CELL ĐỎ HỒI SỨC, QUAY LẠI ĐÁNH!', mau: '#ff3b30', t: 0 });
-      // Đầy máu quay lại thì nhân bản chính mình, lấy lúc này làm mốc tính lần nhân bản kế tiếp
-      if (c.hp >= max) this.taoCellSao();
+      // Quay lại (đầy máu hay hết giờ) thì nhân bản chính mình, lấy lúc này làm mốc tính lần nhân bản kế tiếp
+      this.taoCellSao();
       return false;
     }
     const truy = this.cellTruy(c);
     const dao = this.daoCell(c);
-    const duocO = (x: number, y: number) => doSau(x, y) > 60 && !trongVuon(x, y) && (truy || (daoCua(x, y) === dao && trongVongDao(x, y, dao)));
+    // Đang truy sát thì đi khắp nơi, kể cả vườn gà (bắn cây vườn rơi táo, ăn táo)
+    const duocO = (x: number, y: number) => truy ? (trongVuon(x, y) || doSau(x, y) > 60)
+      : doSau(x, y) > 60 && !trongVuon(x, y) && daoCua(x, y) === dao && trongVongDao(x, y, dao);
     const ke = this.nguoi.filter((m) => !m.vang && !this.khuat(m));
     const xaNhat = (x: number, y: number) => ke.reduce((d, m) => Math.min(d, hyp(m.x - x, m.y - y)), Infinity);
-    const cayDung = (t: TrangTri) => !!t.sa && t.loai === 0 && t.doLuc === undefined && duocO(t.x, t.y);
+    const cayDung = (t: TrangTri) => t.loai === 0 && !t.mat && t.doLuc === undefined && (!!t.sa || trongVuon(t.x, t.y)) && duocO(t.x, t.y);
     // Dịch chuyển tức thời: lúc mới bắt đầu, hoặc nhân vật lại gần trong CELL_AN_GAP
     if ((c.choDich ?? 0) <= this.t && (c.hoi === 'dang' && (c.cay === undefined || xaNhat(c.x, c.y) < CELL_AN_GAP))) {
       let tot = -1, cho: { x: number; y: number } | undefined, iCho = -1;
@@ -6446,10 +6465,10 @@ export class Game {
       if (c.cay !== undefined) { this.cellBanChien(c, dt); return true; }
       c.nap = undefined; c.chien = false;
     }
-    // Có đậu thần gần (trong vùng được đi) thì chạy tới ăn
+    // Có đậu thần / táo gần (trong vùng được đi) thì chạy tới ăn
     let gan = Infinity, dau: VatPham | undefined;
     for (const v of this.vatPham) {
-      if (v.loai !== 'dau' || !duocO(v.x, v.y)) continue;
+      if ((v.loai !== 'dau' && v.loai !== 'do' && v.loai !== 'xanh') || !duocO(v.x, v.y)) continue;
       const d = hyp(v.x - c.x, v.y - c.y);
       if (d < gan) { gan = d; dau = v; }
     }
