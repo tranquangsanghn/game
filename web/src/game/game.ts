@@ -310,8 +310,8 @@ const CELL_TRUY_T = 300;
 const CELL_SAO_T = 420;
 const CELL_SAO_NHIP = 60;
 const CELL_SAO_TOI_DA = 5;
-/** Combo đôi chưởng Cell đỏ: người chơi (Mabu / Zinbu / thân Super Bư) dính chưởng của HAI con Cell đỏ khác nhau (gốc / bản sao) trong CELL_DO_DOI_CUA giây
- *  thì phát của con thứ 2 sát thương × CELL_DO_DOI_GAP (nhân thêm trên combo hiện có); xong một cặp thì đếm lại từ đầu. Một con bắn 2 lần thì tính như cũ */
+/** Combo đôi chưởng Cell: người chơi (Mabu / Zinbu / thân Super Bư) dính chưởng của HAI con Cell khác nhau cùng nhóm (hai Cell đỏ gốc / bản sao, hoặc hai Cell con cấp 0–3)
+ *  trong CELL_DO_DOI_CUA giây thì phát của con thứ 2 sát thương × CELL_DO_DOI_GAP (nhân thêm trên combo hiện có); xong một cặp thì đếm lại từ đầu. Một con bắn 2 lần thì tính như cũ */
 const CELL_DO_DOI_CUA = 3;
 const CELL_DO_DOI_GAP = 5;
 /** Nhặt đủ ngọc rồng xong chờ chừng này giây rồi mới hiện màn chiến thắng (kiemTraThang()) */
@@ -1109,7 +1109,7 @@ export class Game {
   /** Thứ tự đòn chưởng của Cell bạo nộ trong chuỗi combo hiện tại trên mỗi nhân vật (không lưu ván) */
   cellComboDem: number[] = [];
   /** Phát chưởng Cell đỏ (gốc hay bản sao) trúng mỗi người chơi gần nhất còn chưa thành cặp: giờ game và id con bắn (combo đôi CELL_DO_DOI_*, không lưu ván) */
-  cellDoDoiLuc: { t: number; cid?: number }[] = [];
+  cellDoDoiLuc: { t: number; cid?: number; con?: boolean }[] = [];
   /** Combo đòn Frieza (đấm + chưởng chung chuỗi, như Cell bạo nộ): lúc trúng gần nhất và thứ tự đòn trong chuỗi trên mỗi nhân vật (không lưu ván) */
   fzChuongLuc: number[] = [];
   fzComboDem: number[] = [];
@@ -7140,16 +7140,18 @@ export class Game {
       // Cell bạo nộ: hệ số theo thứ tự đòn trong chuỗi (đòn 2 ×1,5 · đòn 3 ×2 · từ đòn 4 ×3); Cell khác: từ đòn 2 ×CELL_COMBO_CHUONG
       const thu = combo ? (cap === SO_CAP - 1 ? (this.cellComboDem[p] ?? 1) + 1 : 2) : 1;
       const tr = this.cellDoDoiLuc[p];
-      const doi = cap === SO_CAP - 1 && !!tr && tr.cid !== q.cid && this.t - tr.t <= CELL_DO_DOI_CUA;
+      const laCon = cap !== SO_CAP - 1;
+      const doi = !!tr && tr.cid !== undefined && tr.cid !== q.cid && !!tr.con === laCon && this.t - tr.t <= CELL_DO_DOI_CUA;
       const he1 = cap === SO_CAP - 1
         ? CELL_DO_COMBO[Math.min(thu, CELL_DO_COMBO.length) - 1]!
         : (thu > 1 ? CELL_COMBO_CHUONG[cap] ?? 1 : 1);
       const he = he1 * (doi ? CELL_DO_DOI_GAP : 1);
-      if (doi) this.chu.push({ id: this.id++, x: n.x, y: n.y - 340, text: `💥 COMBO 2 CELL ĐỎ x${CELL_DO_DOI_GAP}!`, mau: '#ff3b30', t: 0 });
+      if (doi) this.chu.push({ id: this.id++, x: n.x, y: n.y - 340, text: `💥 COMBO 2 CELL${laCon ? '' : ' ĐỎ'} x${CELL_DO_DOI_GAP}!`, mau: '#ff3b30', t: 0 });
       if (he1 > 1) this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: `💥 COMBO CHƯỞNG CELL x${String(he1).replace('.', ',')}!`, mau: '#ff9f1a', t: 0 });
       if (this.nhanSatThuong(n, q.sat! * he)) {
         this.cellChuongLuc[p] = this.t;
-        if (cap === SO_CAP - 1) { this.cellComboDem[p] = thu; this.cellDoDoiLuc[p] = doi ? { t: -99 } : { t: this.t, cid: q.cid }; }
+        if (cap === SO_CAP - 1) this.cellComboDem[p] = thu;
+        this.cellDoDoiLuc[p] = doi ? { t: -99 } : { t: this.t, cid: q.cid, con: laCon };
       }
       if (q.cap === SO_CAP - 1 && n.combo > 0) {
         n.combo = 0;
