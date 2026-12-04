@@ -314,6 +314,9 @@ const CELL_SAO_TOI_DA = 5;
  *  trong CELL_DO_DOI_CUA giây thì phát của con thứ 2 sát thương × CELL_DO_DOI_GAP (nhân thêm trên combo hiện có); xong một cặp thì đếm lại từ đầu. Một con bắn 2 lần thì tính như cũ */
 const CELL_DO_DOI_CUA = 3;
 const CELL_DO_DOI_GAP = 5;
+/** Combo đôi của Cell con (cấp 0–3): phát thứ 2 × CELL_CON_DOI_GAP, tổng hệ số combo (kể cả combo chưởng ×3) tối đa CELL_CON_COMBO_MAX */
+const CELL_CON_DOI_GAP = 3;
+const CELL_CON_COMBO_MAX = 3;
 /** Nhặt đủ ngọc rồng xong chờ chừng này giây rồi mới hiện màn chiến thắng (kiemTraThang()) */
 const THANG_CHO = 3;
 /** Đua rồng: viên ngọc thưởng cho người chơi về đích trước; bán kính đứng vào tượng thì nhập; thời gian bay lên từ tượng / bay về */
@@ -7145,8 +7148,9 @@ export class Game {
       const he1 = cap === SO_CAP - 1
         ? CELL_DO_COMBO[Math.min(thu, CELL_DO_COMBO.length) - 1]!
         : (thu > 1 ? CELL_COMBO_CHUONG[cap] ?? 1 : 1);
-      const he = he1 * (doi ? CELL_DO_DOI_GAP : 1);
-      if (doi) this.chu.push({ id: this.id++, x: n.x, y: n.y - 340, text: `💥 COMBO 2 CELL${laCon ? '' : ' ĐỎ'} x${CELL_DO_DOI_GAP}!`, mau: '#ff3b30', t: 0 });
+      const gapDoi = laCon ? CELL_CON_DOI_GAP : CELL_DO_DOI_GAP;
+      const he = laCon ? Math.min(CELL_CON_COMBO_MAX, he1 * (doi ? gapDoi : 1)) : he1 * (doi ? gapDoi : 1);
+      if (doi) this.chu.push({ id: this.id++, x: n.x, y: n.y - 340, text: `💥 COMBO 2 CELL${laCon ? '' : ' ĐỎ'} x${gapDoi}!`, mau: '#ff3b30', t: 0 });
       if (he1 > 1) this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: `💥 COMBO CHƯỞNG CELL x${String(he1).replace('.', ',')}!`, mau: '#ff9f1a', t: 0 });
       if (this.nhanSatThuong(n, q.sat! * he)) {
         this.cellChuongLuc[p] = this.t;
