@@ -92,7 +92,7 @@ export function taoTiec(cell: Cell[]): Tiec[] {
     const ds = cell.filter((c) => daoCua(c.x, c.y) === dao && !c.chet && !c.ngoi);
     if (!ds.length) continue;
     const d = DAO[dao]!;
-    const k = cellK(ds[0]!.cap);
+    const k = cellK(ds[0]!);
     const to = (BANH_TO * k) / 3.9;
     const bk0 = Math.max(125 * to + 28 * k, (ds.length * 60 * k) / (Math.PI * 2));
     const hop = (cx: number, cy: number, bk: number) => {

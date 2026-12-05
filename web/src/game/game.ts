@@ -11,7 +11,7 @@ import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, HAM_DAY_T, MC_H
 import { chuanBiSaMac, daoCua, diemTrenDao, doSau, raKhoiChanThan, raKhoiMeCung, trongNui, trongThan, trongVuon, trongVongDao, veDat, DAO, NUI, SO_DAO, TG, TG_SA, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, XUAT_PHAT, type LoaiBanDo } from './ban-do';
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
-import { SO_CAP, CELL_DO_NHANH, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, CELL_TO, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
+import { SO_CAP, CELL_DO_NHANH, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
 import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
 import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_TI_LE_DAM, GY_TI_LE_DA, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_TRIEU_MOC, GY_TRIEU_T, GY_TRIEU_SUC, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
@@ -2167,7 +2167,7 @@ export class Game {
       }
       // Cell đi qua cũng ăn socola: +CELL_AN_TI_LE máu của con đã hoá socola và +sức mạnh (không giới hạn)
       if (v.loai === 'socola') {
-        const ce = this.cell.find((c) => !c.chet && !((c.socola ?? 0) > 0) && hyp(c.x - v.x, c.y - v.y) < CELL_BK * cellK(c.cap));
+        const ce = this.cell.find((c) => !c.chet && !((c.socola ?? 0) > 0) && hyp(c.x - v.x, c.y - v.y) < CELL_BK * cellK(c));
         if (ce) {
           const hoi = Math.max(1, Math.round((v.hpGa ?? HP_GA) * CELL_AN_TI_LE));
           const them = v.sucAn ?? CELL_AN_SUC;
@@ -2181,7 +2181,7 @@ export class Game {
       }
       // Cell đi qua cũng ăn đậu thần: +DAU_MAU máu (không giới hạn); chỉ ăn đậu nằm trong vòng đảo của chính nó
       if (dau) {
-        const ce = this.cell.find((c) => !c.chet && !((c.socola ?? 0) > 0) && hyp(c.x - v.x, c.y - v.y) < CELL_BK * cellK(c.cap)
+        const ce = this.cell.find((c) => !c.chet && !((c.socola ?? 0) > 0) && hyp(c.x - v.x, c.y - v.y) < CELL_BK * cellK(c)
           && this.cellDuocAnDau(c, v));
         if (ce) {
           // Như Mabu / Zinbu: +DAU_MAU máu; Cell không có mana nên sát thương cộng thêm nhiều hơn (CELL_DAU_SAT mỗi đòn, không giới hạn)
@@ -2198,7 +2198,7 @@ export class Game {
       }
       // Cell đỏ (gốc / bản sao) đi qua ăn táo (cả táo vườn gà): +VP_HOI máu; đang trốn đi ăn hồi máu thì gấp CELL_HOI_DAU_GAP như đậu thần
       if (v.loai === 'do' || v.loai === 'xanh') {
-        const ce = this.cell.find((c) => !c.chet && !((c.socola ?? 0) > 0) && this.cellAnTao(c, v) && hyp(c.x - v.x, c.y - v.y) < CELL_BK * cellK(c.cap));
+        const ce = this.cell.find((c) => !c.chet && !((c.socola ?? 0) > 0) && this.cellAnTao(c, v) && hyp(c.x - v.x, c.y - v.y) < CELL_BK * cellK(c));
         if (ce) {
           const mauTao = VP_HOI * (ce.hoi === 'dang' ? CELL_HOI_DAU_GAP : 1);
           ce.hp += mauTao;
@@ -2573,7 +2573,7 @@ export class Game {
     for (const c of this.cell) {
       if (c.chet || d.da?.includes(c.id)) continue;
       const tam = this.tamCell(c);
-      if (hyp(tam.x - vt.x, tam.y - vt.y) >= CHUONG_XUYEN + CELL_BK * cellK(c.cap) * 3) continue;
+      if (hyp(tam.x - vt.x, tam.y - vt.y) >= CHUONG_XUYEN + CELL_BK * cellK(c) * 3) continue;
       (d.da ??= []).push(c.id);
       if (this.trungCell(c, d.p, d.sat)) this.dungKhung(0.03);
     }
@@ -2698,7 +2698,7 @@ export class Game {
     // Gà nhỏ đứng trước mặt gà tướng thì ưu tiên gà nhỏ
     const g = trungDon.find((v) => v.loai !== 'boss') ?? trungDon[0];
     if (!g) {
-      const ce = this.cell.find((c) => !c.chet && hyp(this.tamCell(c).x - x, this.tamCell(c).y - y) < CELL_BK * cellK(c.cap) * 3.5);
+      const ce = this.cell.find((c) => !c.chet && hyp(this.tamCell(c).x - x, this.tamCell(c).y - y) < CELL_BK * cellK(c) * 3.5);
       if (ce) {
         if (this.trungCell(ce, p, d.sat) && (d.nhom === 0 || d.nhom === 1)) {
           if (!d.con) this.hoiMana(this.nguoi[p], MANA_DAM);
@@ -2805,7 +2805,7 @@ export class Game {
     });
     const { sat } = d;
     trung.forEach((g) => { if (!this.danAn(d, g)) this.trungGa(g, d.p, sat, 2); });
-    const ceTrung = this.cell.filter((c) => !c.chet && !d.da?.includes(c.id) && hyp(this.tamCell(c).x - d.x1, this.tamCell(c).y - d.y1) < bk + CELL_BK * cellK(c.cap) * 2);
+    const ceTrung = this.cell.filter((c) => !c.chet && !d.da?.includes(c.id) && hyp(this.tamCell(c).x - d.x1, this.tamCell(c).y - d.y1) < bk + CELL_BK * cellK(c) * 2);
     ceTrung.forEach((c) => this.trungCell(c, d.p, sat));
     let gyTrung = false;
     this.gyMoiThan((id) => {
@@ -2846,7 +2846,7 @@ export class Game {
     for (const g of trung.filter((v) => v.loai !== 'boss')) this.bienSocolaGa(g, d.p);
     for (const g of trung.filter((v) => v.loai === 'boss')) this.socolaTuong(g, d.p, d.sat);
     // Cell nhận sát thương; riêng Cell bạo nộ trúng thì hoá socola (chờ mây của Mabu để combo)
-    const ceTrung = this.cell.filter((c) => !c.chet && hyp(this.tamCell(c).x - d.x1, this.tamCell(c).y - d.y1) < BAN_KINH_SOCOLA + CELL_BK * cellK(c.cap));
+    const ceTrung = this.cell.filter((c) => !c.chet && hyp(this.tamCell(c).x - d.x1, this.tamCell(c).y - d.y1) < BAN_KINH_SOCOLA + CELL_BK * cellK(c));
     ceTrung.forEach((c) => { if (this.trungCell(c, d.p, SAT_SOCOLA, false, true)) this.socolaCell(c); });
     // Ginyu: đủ giết thì thành thanh socola, không thì hoá socola GY_SOCOLA_T giây (đứng yên)
     let gyTrung = false;
@@ -3133,7 +3133,7 @@ export class Game {
     }
     for (const g of this.keoGa) if (trong(g.x, g.y, 120)) xep.push({ loai: 'ga', y: g.y, ga: g });
     // Cell, bánh sinh nhật, chưởng tiệc: bị sương mù (chỉ vẽ trong tầm nhìn, mờ dần ở dải MO_RO cuối, doRo()) và lọc theo khung nhìn. Lề theo kích thước sprite thật.
-    this.cellView = this.cell.filter((c) => trong(c.x, c.y - 32 * cellK(c.cap), (c.cap === SO_CAP - 1 ? 58 : 40) * cellK(c.cap) + 60) && this.doRo(c.x, c.y) > 0);
+    this.cellView = this.cell.filter((c) => trong(c.x, c.y - 32 * cellK(c), (c.cap === SO_CAP - 1 ? 58 : 40) * cellK(c) + 60) && this.doRo(c.x, c.y) > 0);
     for (const c of this.cellView) xep.push({ loai: 'cell', y: c.y, ce: c });
     for (const q of mc.quai) if (trong(q.x, q.y - 150, 400) && this.doRo(q.x, q.y) > 0) xep.push({ loai: 'quai', y: q.y, q });
     this.mcTiaView = mc.tia.filter((t) => trong((t.x0 + t.x1) / 2, (t.y0 + t.y1) / 2, 300 + Math.abs(t.x1 - t.x0) / 2 + Math.abs(t.y1 - t.y0) / 2));
@@ -3312,7 +3312,7 @@ export class Game {
 
   /** Cell đang được nhân vật nhìn thấy (như gà: trên camera, khối đất đang thấy, trong TAM_NHIN + nửa thân của một nhân vật chưa gục, kể cả người trên máy bay) */
   private cellTrenCam(c: Cell): boolean {
-    const k = cellK(c.cap);
+    const k = cellK(c);
     return this.nvThay(c.x, c.y - 32 * k, 60 * k + 150, 20 * k);
   }
 
@@ -3320,14 +3320,14 @@ export class Game {
   /** Mục tiêu trong tầm dịch chuyển tức thời: như cellThayMuc, riêng Cell đỏ tầm gấp CELL_DO_DICH_GAP (Cell đỏ phát sáng: trên camera, cùng khối đất và trong tầm đó của một nhân vật là được) */
   private cellThayDich(c: Cell, x: number, y: number): boolean {
     if (c.cap !== SO_CAP - 1) return this.cellThayMuc(c, x, y);
-    const k = cellK(c.cap);
+    const k = cellK(c);
     const r = (TAM_NHIN + 20 * k) * CELL_DO_DICH_GAP;
     const dx = x - c.x, dy = y - c.y;
     return dx * dx + dy * dy < r * r && this.nvThay(c.x, c.y - 32 * k, 60 * k + 150, 20 * k + TAM_NHIN * (CELL_DO_DICH_GAP - 1));
   }
 
   private cellThayMuc(c: Cell, x: number, y: number): boolean {
-    const r = TAM_NHIN + 20 * cellK(c.cap);
+    const r = TAM_NHIN + 20 * cellK(c);
     const dx = x - c.x, dy = y - c.y;
     return dx * dx + dy * dy < r * r && this.cellTrenCam(c);
   }
@@ -3335,14 +3335,14 @@ export class Game {
   /** Máy bay nằm trong tầm nhìn riêng của Cell khi nhìn máy bay (CELL_MB_NHIN, tính tới thân máy bay trên cao); không cần người trên máy bay nhìn thấy Cell */
   private cellThayMb(c: Cell): boolean {
     const t = this.tamMb();
-    const dx = t.x - c.x, dy = t.y - (c.y - 32 * cellK(c.cap));
+    const dx = t.x - c.x, dy = t.y - (c.y - 32 * cellK(c));
     return dx * dx + dy * dy < CELL_MB_NHIN * CELL_MB_NHIN;
   }
 
   /** Cell "một chấm": ngoài màn hình (lề theo độ to) và xa mọi nhân vật hơn CELL_THUA_XA, không đang vận chưởng / hoá socola / chết */
   private cellThua(c: Cell): boolean {
     if (c.chet || (c.nap !== undefined && c.chien) || (c.socola ?? 0) > 0) return false;
-    if (this.trenCam(c.x, c.y - 32 * cellK(c.cap), CELL_THUA_LE * cellK(c.cap) + 300)) return false;
+    if (this.trenCam(c.x, c.y - 32 * cellK(c), CELL_THUA_LE * cellK(c) + 300)) return false;
     for (const n of this.nguoi) if (!n.vang && Math.abs(n.x - c.x) < CELL_THUA_XA && Math.abs(n.y - c.y) < CELL_THUA_XA && hyp(n.x - c.x, n.y - c.y) < CELL_THUA_XA) return false;
     return true;
   }
@@ -5978,7 +5978,7 @@ export class Game {
 
   /** Tâm thân Cell (để tính trúng đòn / vẽ số sát thương) */
   tamCell(c: Cell) {
-    return { x: c.x, y: c.y - 20 * cellK(c.cap) };
+    return { x: c.x, y: c.y - 20 * cellK(c) };
   }
 
   // Cell nhận đòn: trừ máu, nháy sáng, hết máu thì ngã (tính điểm / combo). Trả về true nếu đòn trúng.
@@ -6123,7 +6123,7 @@ export class Game {
         for (const c of ds) {
           // Từ phút 5 (CELL_TRUY_T): Cell mọi đảo (trừ Cell đỏ) rời tiệc đi bắn cây ăn đậu thần chuẩn bị đánh Mabu / Zinbu
           if (this.cellChuanBi(c)) {
-            if (c.vai !== 'an') this.chuGa({ id: this.id++, x: c.x, y: c.y - 60 * cellK(c.cap), text: '🫘 ĂN ĐẬU THẦN CHUẨN BỊ ĐÁNH!', mau: '#7be04a', t: 0 });
+            if (c.vai !== 'an') this.chuGa({ id: this.id++, x: c.x, y: c.y - 60 * cellK(c), text: '🫘 ĂN ĐẬU THẦN CHUẨN BỊ ĐÁNH!', mau: '#7be04a', t: 0 });
             this.cellRaTran(c, 'an', undefined, true);
             continue;
           }
@@ -6144,7 +6144,7 @@ export class Game {
           if (!ke.length) d = hyp(this.mayBay.x - c.x, this.mayBay.y - c.y);
           if (d > xa) { xa = d; an = c; }
         }
-        if (an) this.chuGa({ id: this.id++, x: an.x, y: an.y - 60 * cellK(an.cap), text: '🫘 ĐI ĂN ĐẬU THẦN!', mau: '#7be04a', t: 0 });
+        if (an) this.chuGa({ id: this.id++, x: an.x, y: an.y - 60 * cellK(an), text: '🫘 ĐI ĂN ĐẬU THẦN!', mau: '#7be04a', t: 0 });
       }
       doi.an = an?.id ?? -1;
       if (an) this.cellRaTran(an, 'an', undefined);
@@ -6170,7 +6170,7 @@ export class Game {
         }
         if (!chon) break;
         tach.push(chon);
-        if (ds.length > 1) this.chuGa({ id: this.id++, x: chon.x, y: chon.y - 60 * cellK(chon.cap), text: '❗ TÁCH ĐÀN', mau: '#ffd166', t: 0 });
+        if (ds.length > 1) this.chuGa({ id: this.id++, x: chon.x, y: chon.y - 60 * cellK(chon), text: '❗ TÁCH ĐÀN', mau: '#ffd166', t: 0 });
         if (chon.cay !== undefined) { chon.cay = undefined; if (!chon.chien) chon.nap = undefined; }
       }
       doi.tach = tach.map((c) => c.id);
@@ -6271,13 +6271,13 @@ export class Game {
       // Hết việc: đi về chỗ của mình trên vòng tiệc rồi ngồi tiệc tiếp
       if (tcc?.on) {
         const p = viTriVong(tcc, c.goc ?? 0);
-        if (this.cellDiToi(c, p.x, p.y, dt, 0.8) < 20 * cellK(c.cap)) { c.tiec = true; c.x = p.x; c.y = p.y; }
+        if (this.cellDiToi(c, p.x, p.y, dt, 0.8) < 20 * cellK(c)) { c.tiec = true; c.x = p.x; c.y = p.y; }
         continue;
       }
       // Đảo không có tiệc (ván lưu cũ): lang thang, hay tụ tập
       c.doi -= dt;
       if (c.doi <= 0 || hyp(c.dx - c.x, c.dy - c.y) < 30) {
-        const k = cellK(c.cap);
+        const k = cellK(c);
         const ban = this.cell.filter((o) => o !== c && !o.chet && hyp(o.x - c.x, o.y - c.y) < CELL_TU_TAM);
         const g = Math.random() * Math.PI * 2;
         if (ban.length && Math.random() < CELL_TU) {
@@ -6315,7 +6315,7 @@ export class Game {
 
   /** Thấy đậu thần (Cell đỏ: cả táo) trong TAM_NHIN của Cell, chỗ nó được ăn, thì bỏ chưởng đang vận, chạy tới ăn; trả về true khi đang đi ăn */
   private cellChayAnDau(c: Cell, dt: number): boolean {
-    let gan = TAM_NHIN + CELL_BK * cellK(c.cap), dau: VatPham | undefined;
+    let gan = TAM_NHIN + CELL_BK * cellK(c), dau: VatPham | undefined;
     for (const v of this.vatPham) {
       if (v.loai !== 'dau' && v.loai !== 'do' && v.loai !== 'xanh') continue;
       const d = hyp(v.x - c.x, v.y - c.y);
@@ -6347,12 +6347,12 @@ export class Game {
         }
         c.choDich = this.t + CELL_AN_DICH_HOI;
         if (cho && tot > CELL_AN_GAP) {
-          const k = cellK(c.cap);
+          const k = cellK(c);
           c.nap = undefined; c.chien = false; c.chay = false;
           this.vetGa({ id: this.id++, x: c.x, y: c.y - 25 * k, t: 0, loai: 'no' });
           this.chuGa({ id: this.id++, x: c.x, y: c.y - 55 * k, text: '💨 CELL TRỐN!', mau: '#7be04a', t: 0 });
           c.x = cho.x; c.y = cho.y;
-          giuTrongMap(c, leCell(c.cap), false, 'dao');
+          giuTrongMap(c, leCell(c), false, 'dao');
           this.vetGa({ id: this.id++, x: c.x, y: c.y - 25 * k, t: 0, loai: 'no' });
           return;
         }
@@ -6412,7 +6412,7 @@ export class Game {
   private cellHoiPhuc(c: Cell, dt: number): boolean {
     if (c.cap !== SO_CAP - 1 || c.banSao || c.hoi === 'xong' || c.trieu !== undefined || this.trieuHoi) return false;
     const max = cellHpMax(c);
-    const k = cellK(c.cap);
+    const k = cellK(c);
     if (c.hoi === undefined) {
       if (c.hp >= max * CELL_HOI_DUOI) return false;
       c.hoi = 'dang';
@@ -6465,7 +6465,7 @@ export class Game {
         c.nap = undefined; c.chien = false; c.chay = false;
         this.vetGa({ id: this.id++, x: c.x, y: c.y - 25 * k, t: 0, loai: 'no' });
         c.x = cho.x; c.y = cho.y;
-        giuTrongMap(c, leCell(c.cap), truy, 'dao');
+        giuTrongMap(c, leCell(c), truy, 'dao');
         this.vetGa({ id: this.id++, x: c.x, y: c.y - 25 * k, t: 0, loai: 'no' });
         this.chuGa({ id: this.id++, x: c.x, y: c.y - 55 * k, text: '💨 CELL ĐỎ DỊCH CHUYỂN!', mau: '#7be04a', t: 0 });
         if (iCho >= 0) c.cay = iCho;
@@ -6561,7 +6561,7 @@ export class Game {
     if (!g) return;
     const so = this.cell.filter((c) => c.banSao && !c.chet).length;
     if (so >= CELL_SAO_TOI_DA) return;
-    const k = cellK(g.cap);
+    const k = cellK(g);
     // Thử nhiều hướng quanh Cell đỏ gốc, lấy chỗ xa mọi Cell đỏ còn sống nhất (sau khi kẹp vào đất)
     const doDo = this.cell.filter((c) => !c.chet && c.cap === g.cap);
     const goc0 = Math.random() * Math.PI * 2;
@@ -6570,7 +6570,7 @@ export class Game {
     for (let i = 0; i < CELL_SAO_HUONG; i++) {
       const goc = goc0 + (i / CELL_SAO_HUONG) * Math.PI * 2;
       const u = { x: g.x + Math.cos(goc) * CELL_SAO_CACH * k, y: g.y + Math.sin(goc) * CELL_SAO_CACH * 0.6 * k };
-      giuTrongMap(u, leCell(g.cap), false, 'dao');
+      giuTrongMap(u, leCell(g), false, 'dao');
       if (this.trieuHoi) giamThan(u, false);
       let gan = Infinity;
       for (const c of doDo) gan = Math.min(gan, hyp(c.x - u.x, (c.y - u.y) / 0.6));
@@ -6950,10 +6950,10 @@ export class Game {
     c.lat = dx < 0;
     if (this.cellTruy(c)) {
       // Truy sát: đi khắp thế giới (qua biển, vào vườn gà), không bị giữ trong vòng đảo
-      giuTrongMap(c, leCell(c.cap), true, 'dao');
+      giuTrongMap(c, leCell(c), true, 'dao');
       return dd - b;
     }
-    giuTrongMap(c, leCell(c.cap), false, 'dao');
+    giuTrongMap(c, leCell(c), false, 'dao');
     this.cellTrongVong(c, cx, cy);
     return dd - b;
   }
@@ -6995,7 +6995,7 @@ export class Game {
    * cả đàn chỉ một con mỗi CELL_DICH_DAN giây); trong tầm thì thỉnh thoảng vận chưởng; chạm thì đấm / đá; không thì chạy tới (cả đàn đứng vây quanh, mỗi con một góc).
    */
   private cellChien(c: Cell, ke: NguoiChoi, dt: number): void {
-    const to = CELL_TO[c.cap]!;
+    const to = cellTo(c);
     const cham = CELL_CHAM * to;
     if (c.nap !== undefined && c.chien) { this.cellBanChien(c, dt); return; }
     const d = hyp(ke.x - c.x, ke.y - c.y);
@@ -7062,7 +7062,7 @@ export class Game {
     const luc = TIEC_BIEN + TIEC_AURA;
     if (ke && truoc < luc) c.lat = ke.x < c.x;
     if (ke && truoc < luc && c.nap >= luc) {
-      const k = cellK(c.cap);
+      const k = cellK(c);
       const l = CHUONG_LOAI[c.loaiChuong ?? 0]!;
       const hx = c.x + (c.lat ? -1 : 1) * l.tayX * k, hy = c.y - l.tayY * k;
       const tx = ke.x, ty = ke.y - 70;
@@ -7117,8 +7117,8 @@ export class Game {
   /** Dịch chuyển tức thời tới sát nhân vật (một góc trên cát cùng đảo), rồi ngay lập tức đấm đá hoặc vận chưởng sát mặt.
    *  `vay` (vây chưởng Cell đỏ): tới đúng góc `g` cách `r` quanh mục tiêu (lệch dần nếu chỗ đó không đứng được) rồi luôn vận chưởng */
   private cellDichChuyen(c: Cell, ke: { x: number; y: number }, vay?: { r: number; g: number }): void {
-    const to = CELL_TO[c.cap]!;
-    const k = cellK(c.cap);
+    const to = cellTo(c);
+    const k = cellK(c);
     const dao = this.daoCell(c);
     const r = vay ? vay.r : CELL_CHAM * to * 0.7;
     const g0 = vay ? vay.g : Math.random() * Math.PI * 2;
@@ -7134,7 +7134,7 @@ export class Game {
     if (!duoc) return;
     this.vetGa({ id: this.id++, x: c.x, y: c.y - 25 * k, t: 0, loai: 'no' });
     c.x = x; c.y = y;
-    giuTrongMap(c, leCell(c.cap), this.cellTruy(c), 'dao');
+    giuTrongMap(c, leCell(c), this.cellTruy(c), 'dao');
     c.lat = ke.x < c.x;
     c.chay = false;
     this.vetGa({ id: this.id++, x: c.x, y: c.y - 25 * k, t: 0, loai: 'no' });
@@ -7163,7 +7163,7 @@ export class Game {
 
   /** Một Cell dự tiệc: cả đội đi vòng quanh bánh liên tục (animation chạy); cứ `TIEC_BAN_CACH` = 3s chỉ một con (lần lượt từng con) dừng chạy: biến hình → vận nội công (hào quang) → phóng một loại chưởng ngẫu nhiên vào bánh, rồi lại chạy tiếp */
   private cellTiec(c: Cell, tc: Tiec, dt: number): void {
-    const k = cellK(c.cap);
+    const k = cellK(c);
     c.lat = tc.x < c.x;
     c.goc = (c.goc ?? 0) + ((TIEC_TOC * k) / tc.bk) * dt;
     const p = viTriVong(tc, c.goc);
@@ -8452,7 +8452,7 @@ export class Game {
     for (const c of this.cell) {
       if (c.chet) continue;
       const t = this.tamCell(c);
-      xet(t.x, t.y, CELL_BK * cellK(c.cap));
+      xet(t.x, t.y, CELL_BK * cellK(c));
     }
     if (!this.frieza.chet) {
       const t = this.tamFz();
@@ -8858,7 +8858,7 @@ export class Game {
     for (const g of this.ga) if (!g.chet) xet(this.tamGa(g), g.loai === 'boss' ? 125 : 0);
     for (const c of this.cell) {
       if (c.chet || Math.abs(c.x - n.x) > tam + 600 || Math.abs(c.y - n.y) > tam + 600) continue;
-      xet(this.tamCell(c), CELL_BK * cellK(c.cap));
+      xet(this.tamCell(c), CELL_BK * cellK(c));
     }
     if (!this.frieza.chet) xet(this.tamFz(), FZ_BK);
     if (tot) return tot;

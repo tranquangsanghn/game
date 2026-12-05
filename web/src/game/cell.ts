@@ -130,8 +130,15 @@ export const CELL_SOCOLA_MAY = 0.3;
 /** Độ to (nhân kích thước sprite) */
 // Cỡ gốc nhân: cấp 0–2 gấp 2, cấp 3 (đảo 4, 10 con) gấp 1, cấp 4 (Cell đỏ, đảo 0) gấp 1 (giảm một nửa: GPU tô ít hơn ~4 lần điểm ảnh mỗi con)
 export const CELL_TO = [6.8, 7.4, 8.0, 4.3, 5.2];
+/** Cell đỏ gốc (không phải bản sao / con triệu hồi) to hơn để phân biệt: 3/4 cỡ cũ 10,4 */
+export const CELL_TO_GOC = 7.8;
+/** Cell hoặc chỉ cấp: Cell đỏ gốc dùng CELL_TO_GOC, bản sao / triệu hồi / cấp khác theo CELL_TO */
+type CoCell = number | { cap: number; banSao?: boolean; trieu?: number };
+/** Độ to của một Cell (hoặc của cấp) */
+export const cellTo = (c: CoCell): number =>
+  typeof c === 'number' ? CELL_TO[c]! : c.cap === SO_CAP - 1 && !c.banSao && c.trieu === undefined ? CELL_TO_GOC : CELL_TO[c.cap]!;
 /** Tỉ lệ phóng thật của sprite (độ to × 0,9) */
-export const cellK = (cap: number) => CELL_TO[cap]! * 0.9;
+export const cellK = (c: CoCell) => cellTo(c) * 0.9;
 /** Điểm khi hạ */
 export const CELL_DIEM = [40, 60, 90, 130, 300];
 export const CELL_TEN = ['Cell Junior', 'Cell dạng 1', 'Cell dạng 2', 'Cell hoàn hảo', 'Cell bạo nộ'];
@@ -220,7 +227,7 @@ export const CELL_TU = 0.75;
 /** Chỉ tụ với Cell trong tầm này */
 export const CELL_TU_TAM = 2200;
 /** Lề giữ Cell trong bản đồ theo cấp (sprite to nên lề rộng) */
-export const leCell = (cap: number) => ({ x: 20 * cellK(cap) + 60, tren: 45 * cellK(cap), duoi: 40 });
+export const leCell = (c: CoCell) => ({ x: 20 * cellK(c) + 60, tren: 45 * cellK(c), duoi: 40 });
 
 /** Sinh Cell cho mọi đảo: số con cố định `CELL_SO_DAO`, sinh thành một cụm quanh một chỗ trên cát (tụ tập), cách nhau theo độ to. `layId` cấp id duy nhất. */
 export function taoCell(layId: () => number): Cell[] {

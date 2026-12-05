@@ -1629,7 +1629,7 @@ export class VeCanvas {
 
   // Cell: sprite pixel art (không làm mịn), neo ở chân, quay mặt về phía nhân vật; cấp 4 phát sáng đỏ cam; xác mờ dần
   private veCell(ctx: CanvasRenderingContext2D, c: Game, ce: Cell): void {
-    const k = cellK(ce.cap);
+    const k = cellK(ce);
     ctx.save();
     ctx.globalAlpha = ce.chet ? Math.max(0, 1 - ce.tChet / CELL_CHET_T) : 1;
     // Cell giữ ngọc ngồi trên viên ngọc 2 sao: thân nâng lên trên viên ngọc
@@ -1860,7 +1860,7 @@ export class VeCanvas {
 
   // Thanh máu trên đầu Cell: vẽ ở lượt riêng sau mọi vật (như thanh máu gà tướng) để không bị Cell / cây / chưởng phía trước che mất
   private veMauCell(ctx: CanvasRenderingContext2D, c: Game, ce: Cell): void {
-    const k = cellK(ce.cap);
+    const k = cellK(ce);
     // Thanh máu trên đầu (kiểu như gà tướng) chỉ có ở Cell đỏ (cấp cao nhất), con đi ăn đậu thần (`vai: 'an'` hoặc đã từng là nó,
     // thanh xanh lá, chữ 🫘) và Cell còn sống cuối cùng của đảo (thanh vàng), kèm số máu
     // (và sức mạnh khi đã ăn thêm); ăn quá máu tối đa thì thanh tính theo máu hiện có
@@ -3612,7 +3612,7 @@ export class VeCanvas {
   private veQuangNen(ctx: CanvasRenderingContext2D, c: Game): void {
     for (const ce of c.cellView) {
       if (!this.coQuang(c, ce)) continue;
-      const k = cellK(ce.cap);
+      const k = cellK(ce);
       const x = ce.x, y = ce.y - (c.cellNgoiNgoc(ce) ? CELL_NGOI_NANG : 0) - 32 * k, r = QUANG_R * k;
       if (x + r > 0 && y + r > 0 && x - r < c.MAP && y - r < c.MAP) continue;
       if (trongThan(x, y, r) || trongMeCung(x, y, r) || trongHam(x, y, r)) continue;
