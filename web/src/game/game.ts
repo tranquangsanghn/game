@@ -322,6 +322,14 @@ const CELL_DO_DOI_CUA = 3;
 const CELL_DO_DOI_GAP = 5;
 /** Combo đôi của Cell con (cấp 0–3): phát thứ 2 × CELL_CON_DOI_GAP, tổng hệ số combo (kể cả combo chưởng ×3) tối đa CELL_CON_COMBO_MAX */
 const CELL_CON_DOI_GAP = 3;
+/** Tầm dịch chuyển tức thời của Cell đỏ (gốc / bản sao) gấp CELL_DO_DICH_GAP lần Cell khác (tầm nhìn TAM_NHIN + nửa thân) */
+const CELL_DO_DICH_GAP = 1.5;
+/** Vây chưởng: có từ 2 Cell đỏ còn sống thì con nào sẵn dịch chuyển + chưởng sẽ dịch chuyển tới một góc quanh mục tiêu (cách CELL_DO_VAY_R, các con chia đều góc)
+ *  rồi vận chưởng ngay, kéo theo mọi Cell đỏ khác đang sẵn sàng, để chưởng trúng cùng lúc ăn combo đôi; con tới sau trong CELL_DO_LOAT_CUA giây nhập cùng đợt.
+ *  Sắp hồi xong dịch chuyển (còn dưới CELL_DO_VAY_CHO giây) thì không bắn từ xa mà để dành cho đợt vây */
+const CELL_DO_VAY_R = 620;
+const CELL_DO_LOAT_CUA = 1.5;
+const CELL_DO_VAY_CHO = 1.2;
 const CELL_CON_COMBO_MAX = 3;
 /** Nhặt đủ ngọc rồng xong chờ chừng này giây rồi mới hiện màn chiến thắng (kiemTraThang()) */
 const THANG_CHO = 3;
@@ -1110,6 +1118,8 @@ export class Game {
   /** Cell canh đảo (mỗi đảo một cấp, 6–10 con); cellView = phần nằm trong khung nhìn và tầm nhìn */
   cell: Cell[] = [];
   cellView: Cell[] = [];
+  /** Đợt vây chưởng Cell đỏ đang diễn ra (không lưu ván): giờ mở đợt, góc gốc, chỉ số người bị vây */
+  cellDoLoat?: { t: number; g0: number; muc: number };
   /** Đội Cell từng đảo (không lưu ván): đang xuất trận, id con tách đàn, người nó đuổi, giờ đàn được dịch chuyển lần tới */
   /** an = id con đi bắn cây ăn đậu thần (-1 / thiếu = chưa có) */
   cellDoi: { chien: boolean; tach: number[]; muc: number; dichDan: number; an?: number }[] = [];
@@ -3307,6 +3317,15 @@ export class Game {
   }
 
   /** Mục tiêu (x, y) nằm trong tầm nhìn của Cell (đối xứng với tầm nhìn nhân vật: TAM_NHIN + nửa thân) và Cell đang được nhìn thấy: chỉ khi đó Cell mới bắn chưởng / dịch chuyển */
+  /** Mục tiêu trong tầm dịch chuyển tức thời: như cellThayMuc, riêng Cell đỏ tầm gấp CELL_DO_DICH_GAP (Cell đỏ phát sáng: trên camera, cùng khối đất và trong tầm đó của một nhân vật là được) */
+  private cellThayDich(c: Cell, x: number, y: number): boolean {
+    if (c.cap !== SO_CAP - 1) return this.cellThayMuc(c, x, y);
+    const k = cellK(c.cap);
+    const r = (TAM_NHIN + 20 * k) * CELL_DO_DICH_GAP;
+    const dx = x - c.x, dy = y - c.y;
+    return dx * dx + dy * dy < r * r && this.nvThay(c.x, c.y - 32 * k, 60 * k + 150, 20 * k + TAM_NHIN * (CELL_DO_DICH_GAP - 1));
+  }
+
   private cellThayMuc(c: Cell, x: number, y: number): boolean {
     const r = TAM_NHIN + 20 * cellK(c.cap);
     const dx = x - c.x, dy = y - c.y;
@@ -6984,13 +7003,18 @@ export class Game {
     const doi = this.cellDoi[this.daoCell(c)];
     // Dịch chuyển tức thời tới sát mục tiêu
     const thay = this.cellThayMuc(c, ke.x, ke.y);
-    if (thay && d > cham + CELL_DICH_XA && (c.choDich ?? 0) <= this.t && (c.vai === 'tach' || (doi?.dichDan ?? 0) <= this.t)) {
+    const thayDich = this.cellThayDich(c, ke.x, ke.y);
+    // Từ 2 Cell đỏ trở lên: dịch chuyển vây quanh mục tiêu để cùng bắn chưởng combo
+    const soDo = c.cap === SO_CAP - 1 ? this.soCellDoDanh() : 0;
+    if (soDo >= 2 && thayDich && this.cellDoVay(c, ke)) return;
+    if (thayDich && d > cham + CELL_DICH_XA && (c.choDich ?? 0) <= this.t && (c.vai === 'tach' || (doi?.dichDan ?? 0) <= this.t)) {
       if (c.vai === 'dan' && doi) doi.dichDan = this.t + CELL_DICH_DAN;
       this.cellDichChuyen(c, ke);
       return;
     }
     // Vận chưởng khi mục tiêu trong tầm (không quá sát)
-    if (thay && (c.choChuong ?? 0) <= this.t && d > cham * 0.5 && d < CELL_CHUONG_TAM && Math.random() < dt * 1.5) {
+    const doiVay = soDo >= 2 && (c.choDich ?? 0) - this.t < CELL_DO_VAY_CHO;
+    if (thay && !doiVay && (c.choChuong ?? 0) <= this.t && d > cham * 0.5 && d < CELL_CHUONG_TAM && Math.random() < dt * 1.5) {
       this.cellVanChuong(c);
       return;
     }
@@ -7058,17 +7082,52 @@ export class Game {
     }
   }
 
-  /** Dịch chuyển tức thời tới sát nhân vật (một góc trên cát cùng đảo), rồi ngay lập tức đấm đá hoặc vận chưởng sát mặt */
-  private cellDichChuyen(c: Cell, ke: { x: number; y: number }): void {
+  /** Số Cell đỏ (gốc / bản sao / triệu hồi) còn sống đang đánh được (không đi ăn hồi máu, không hoá socola) */
+  private soCellDoDanh(): number {
+    let n = 0;
+    for (const o of this.cell) if (o.cap === SO_CAP - 1 && !o.chet && o.hoi !== 'dang' && (o.socola ?? 0) <= 0) n++;
+    return n;
+  }
+
+  /**
+   * Vây chưởng Cell đỏ: con `c` sẵn dịch chuyển + chưởng thì mở (hoặc nhập) một đợt vây quanh `ke`: dịch chuyển tới góc của mình (chia đều quanh mục tiêu,
+   * cách CELL_DO_VAY_R) rồi vận chưởng ngay; mở đợt mới thì kéo theo mọi Cell đỏ khác đang sẵn sàng. Trả true nếu đã dịch chuyển.
+   */
+  private cellDoVay(c: Cell, ke: NguoiChoi): boolean {
+    const san = (o: Cell) => (o.choDich ?? 0) <= this.t && (o.choChuong ?? 0) <= this.t && (o.nap === undefined || !o.chien);
+    if (!san(c)) return false;
+    const muc = this.nguoi.indexOf(ke);
+    const ds: Cell[] = [];
+    for (const o of this.cell) if (o.cap === SO_CAP - 1 && !o.chet && o.hoi !== 'dang' && (o.socola ?? 0) <= 0) ds.push(o);
+    const n = ds.length;
+    const l = this.cellDoLoat;
+    const moi = !l || this.t - l.t > CELL_DO_LOAT_CUA || l.muc !== muc;
+    if (moi) this.cellDoLoat = { t: this.t, g0: Math.random() * Math.PI * 2, muc };
+    const g0 = this.cellDoLoat!.g0;
+    const di = (o: Cell) => this.cellDichChuyen(o, ke, { r: CELL_DO_VAY_R, g: g0 + (ds.indexOf(o) / n) * Math.PI * 2 });
+    di(c);
+    if (moi) {
+      const t = this.tamCell(c);
+      this.chuGa({ id: this.id++, x: t.x, y: t.y - 120, text: '🔥 CELL ĐỎ VÂY CHƯỞNG COMBO!', mau: '#ff6a3a', t: 0 });
+      for (const o of ds) if (o !== c && san(o) && o.muc === muc && this.cellThayDich(o, ke.x, ke.y)) di(o);
+    }
+    return true;
+  }
+
+  /** Dịch chuyển tức thời tới sát nhân vật (một góc trên cát cùng đảo), rồi ngay lập tức đấm đá hoặc vận chưởng sát mặt.
+   *  `vay` (vây chưởng Cell đỏ): tới đúng góc `g` cách `r` quanh mục tiêu (lệch dần nếu chỗ đó không đứng được) rồi luôn vận chưởng */
+  private cellDichChuyen(c: Cell, ke: { x: number; y: number }, vay?: { r: number; g: number }): void {
     const to = CELL_TO[c.cap]!;
     const k = cellK(c.cap);
     const dao = this.daoCell(c);
-    const r = CELL_CHAM * to * 0.7;
-    const g0 = Math.random() * Math.PI * 2;
+    const r = vay ? vay.r : CELL_CHAM * to * 0.7;
+    const g0 = vay ? vay.g : Math.random() * Math.PI * 2;
     let x = c.x, y = c.y, duoc = false;
     for (let i = 0; i < 10 && !duoc; i++) {
-      const g = g0 + (i / 10) * Math.PI * 2;
-      x = ke.x + Math.cos(g) * r; y = ke.y + Math.sin(g) * r * 0.6;
+      // Vây: thử góc của mình rồi lệch dần hai bên (±18°, ±36°…), vòng sau gần hơn
+      const g = vay ? g0 + Math.ceil(i / 2) * (i % 2 ? 1 : -1) * 0.31 : g0 + (i / 10) * Math.PI * 2;
+      const rr = vay && i >= 6 ? r * 0.7 : r;
+      x = ke.x + Math.cos(g) * rr; y = ke.y + Math.sin(g) * rr * 0.6;
       duoc = this.cellTruy(c) || (doSau(x, y) > 60 && !trongVuon(x, y) && daoCua(x, y) === dao && trongVongDao(x, y, dao));
     }
     c.choDich = this.t + CELL_DICH_HOI[c.cap]!;
@@ -7080,7 +7139,7 @@ export class Game {
     c.chay = false;
     this.vetGa({ id: this.id++, x: c.x, y: c.y - 25 * k, t: 0, loai: 'no' });
     this.chuGa({ id: this.id++, x: c.x, y: c.y - 55 * k, text: '⚡ DỊCH CHUYỂN!', mau: '#7fe0ff', t: 0 });
-    if ((c.choChuong ?? 0) <= this.t && Math.random() < 0.5) this.cellVanChuong(c);
+    if ((c.choChuong ?? 0) <= this.t && (vay || Math.random() < 0.5)) this.cellVanChuong(c);
     else c.choDanh = this.t + 0.3;
   }
 
