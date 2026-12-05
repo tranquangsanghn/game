@@ -12,7 +12,7 @@ import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_
 import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG } from './ginyu';
 import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, hamBo, mcO, tamO } from './ban-do';
 import { O_RA_MC, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
-import { DAO, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG } from './ban-do';
+import { DAO, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongHam, trongMeCung, trongThan } from './ban-do';
 import { RONG } from './dua-rong';
 import { VeDuaRong, MAU_NGUOI, SP_RONG, RONG_HANG_DA, RONG_KHUNG } from './ve-dua-rong';
 
@@ -75,6 +75,10 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 
 /** Sprite trang trí cắt từ gói "EPIC RPG World Pack – Grass Land" (map_co.png). Neo ở giữa đáy; k = tỉ lệ phóng */
 const MAP_CO = 'assets/game/map_co.png';
+/** Bán kính quầng sáng Cell đỏ (đơn vị sprite, nhân cellK): vẽ ở canvas nền (đảo, độ phân giải thấp) thì QUANG_R;
+ *  ở canvas chính (vườn gà, thần điện, mê cung) thì QUANG_NHO ôm sát thân cho bớt ~55% điểm ảnh GPU phải tô */
+const QUANG_R = 32;
+const QUANG_NHO = 22;
 /** Nền thần điện (pixel art cắt từ ảnh người dùng gửi, tools/tao-than-dien.py), phủ đúng khung THAN */
 const THAN_ANH = 'assets/game/than_dien_nen.png';
 /** Atlas cây cối / vật dụng thần điện (tools/tao-vat-than-dien.py): vẽ đè lên nền gạch, vật đã bị chưởng phá thì không vẽ */
@@ -180,6 +184,14 @@ export class VeCanvas {
   private nhuom = new Map<string, HTMLCanvasElement>();
   /** Bản thu nhỏ sẵn (mip) của atlas / atlas nhuộm: khoá `url|boLoc|L`, L = 2, 4, 8 lần nhỏ hơn */
   private mip = new Map<string, HTMLCanvasElement>();
+  /** Hộp bao phần có hình (alpha > 0) của từng khung atlas, đơn vị logic: 4 số mỗi khung [x, y, rộng, cao], NaN = chưa đo (hopKhung) */
+  private hop = new Map<string, Float32Array>();
+  /** Canvas nháp để đo hộp bao (đọc điểm ảnh trên CPU) */
+  private hopCv: HTMLCanvasElement | null = null;
+  /** Quầng sáng đỏ cam của Cell đỏ vẽ sẵn thành ảnh (quangCellDo) */
+  private quangDo: HTMLCanvasElement | null = null;
+  /** Cell đỏ đã vẽ quầng sáng ở canvas nền khung này (veNenRieng), canvas chính bỏ qua */
+  private quangNen = new Set<Cell>();
   /** Elip (nền + viền) vẽ sẵn đúng cỡ điểm ảnh trên màn hình: khoá `rx|ry|dày|nền|viền` (điểm ảnh thật, làm tròn 4px) */
   private elip = new Map<string, HTMLCanvasElement>();
   /** Ảnh dựng sẵn của nút chiêu trên thanh đen hai bên (anhSan), theo trạng thái + cỡ điểm ảnh */
@@ -295,6 +307,7 @@ export class VeCanvas {
     ctx.lineJoin = 'miter';
     ctx.lineCap = 'butt';
     HN.moc('ve.xoa');
+    this.quangNen.clear();
     if (ctxNen) this.veNenRieng(ctxNen, c, dprNen);
     HN.moc('ve.nenDao');
     // Canvas chính trong suốt trong map (nền cát / biển ở canvas riêng bên dưới); chỉ tô đen thanh trên và hai thanh bên
@@ -898,6 +911,7 @@ export class VeCanvas {
     ctx.translate(cam.x, cam.y);
     ctx.scale(cam.k, cam.k);
     this.veNenSa(ctx, c);
+    this.veQuangNen(ctx, c);
     ctx.restore();
   }
 
@@ -1596,13 +1610,9 @@ export class VeCanvas {
     const tcc = ce.tiec ? c.tiecCua(ce) : undefined;
     const tiec = !!tcc?.on && !ce.chet;
     // Cấp cao nhất: quầng sáng đỏ cam bằng gradient (không dùng shadowBlur: sprite phóng rất to nên làm mờ cực chậm)
-    if (ce.cap === SO_CAP - 1 && !ce.chet && !c.cellLoc(ce)) {
-      const g = ctx.createRadialGradient(0, -32, 2, 0, -32, 36);
-      g.addColorStop(0, `rgba(255,${150 + Math.round(60 * Math.sin(c.t * 6))},40,0.5)`);
-      g.addColorStop(1, 'rgba(255,120,30,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(-36, -68, 72, 72);
-    }
+    // Đứng trên đảo / núi / đường thì quầng đã vẽ ở canvas nền độ phân giải thấp (veNenRieng), ở đây bỏ qua
+    // Còn lại (vườn gà, thần điện, mê cung: nền ở canvas chính độ phân giải đầy đủ) vẽ quầng nhỏ ôm sát thân, đậm hơn chút
+    if (this.coQuang(c, ce) && !this.quangNen.has(ce)) this.veQuang(ctx, c, QUANG_NHO);
     // Hàng của mỗi cấp trong atlas: đổi khung = cấp * số cột + khung
     // Đang vận nội công / phóng chưởng vào bánh: dùng atlas riêng (gồng, hào quang, phóng); hào quang đập nhẹ, thân rung khi gồng
     const kt = c.cellTiecKhung(ce);
@@ -3453,12 +3463,115 @@ export class VeCanvas {
     }
     const sx = (khung % sp.cot) * sp.w * f;
     const sy = Math.floor(khung / sp.cot) * sp.h * f;
+    // Chỉ vẽ phần khung có hình (cắt viền trong suốt): GPU tô cả hình chữ nhật dù điểm ảnh trong suốt,
+    // sprite phóng to (Cell đỏ ×10) mà ~75% khung trong suốt thì vài con cùng lúc là tụt FPS
+    const b = this.hopKhung(sp, khung);
+    if (b && b[2]! <= 0) return;
+    const bx = b ? b[0]! : 0, by = b ? b[1]! : 0, bw = b ? b[2]! : sp.w, bh = b ? b[3]! : sp.h;
     ctx.save();
     if (lat) ctx.scale(-1, 1);
     ctx.imageSmoothingEnabled = muot;
     if (muot) ctx.imageSmoothingQuality = 'low';
-    ctx.drawImage(img, sx, sy, sp.w * f, sp.h * f, -sp.neoX, -sp.neoY, sp.w, sp.h);
+    ctx.drawImage(img, sx + bx * f, sy + by * f, bw * f, bh * f, bx - sp.neoX, by - sp.neoY, bw, bh);
     ctx.restore();
+  }
+
+  /**
+   * Hộp bao phần có hình của khung `khung` (đơn vị logic, nới 1 đơn vị cho làm mịn), đo một lần từ atlas gốc rồi giữ lại;
+   * bộ lọc màu (LOC_*) không đổi độ trong suốt nên dùng chung. Ảnh chưa nạp / không đọc được điểm ảnh thì trả null (vẽ cả khung).
+   */
+  private hopKhung(sp: KhungSprite, khung: number): Float32Array | null {
+    let bang = this.hop.get(sp.atlas);
+    if (!bang) {
+      bang = new Float32Array(sp.cot * Math.max(1, Math.round(sp.atlasH / sp.h)) * 4).fill(NaN);
+      this.hop.set(sp.atlas, bang);
+    }
+    const i = khung * 4;
+    if (i + 4 > bang.length) return null;
+    if (!Number.isNaN(bang[i]!)) return bang.subarray(i, i + 4);
+    const img = this.anh.get(sp.atlas);
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    const f = img.naturalWidth / sp.atlasW;
+    const pw = Math.max(1, Math.round(sp.w * f)), ph = Math.max(1, Math.round(sp.h * f));
+    let x0 = 0, y0 = 0, x1 = sp.w, y1 = sp.h;
+    try {
+      const cv = (this.hopCv ??= document.createElement('canvas'));
+      if (cv.width < pw) cv.width = pw;
+      if (cv.height < ph) cv.height = ph;
+      const x = cv.getContext('2d', { willReadFrequently: true })!;
+      x.clearRect(0, 0, pw, ph);
+      x.drawImage(img, (khung % sp.cot) * sp.w * f, Math.floor(khung / sp.cot) * sp.h * f, pw, ph, 0, 0, pw, ph);
+      const d = x.getImageData(0, 0, pw, ph).data;
+      let mx = pw, my = ph, Mx = -1, My = -1;
+      for (let y = 0; y < ph; y++) {
+        for (let xx = 0; xx < pw; xx++) {
+          if (d[(y * pw + xx) * 4 + 3]! === 0) continue;
+          if (xx < mx) mx = xx;
+          if (xx > Mx) Mx = xx;
+          if (y < my) my = y;
+          if (y > My) My = y;
+        }
+      }
+      if (Mx < 0) { x0 = y0 = x1 = y1 = 0; } else {
+        x0 = Math.max(0, Math.floor(mx / f) - 1); y0 = Math.max(0, Math.floor(my / f) - 1);
+        x1 = Math.min(sp.w, Math.ceil((Mx + 1) / f) + 1); y1 = Math.min(sp.h, Math.ceil((My + 1) / f) + 1);
+      }
+    } catch { /* không đọc được điểm ảnh: vẽ cả khung */ }
+    bang[i] = x0; bang[i + 1] = y0; bang[i + 2] = x1 - x0; bang[i + 3] = y1 - y0;
+    return bang.subarray(i, i + 4);
+  }
+
+  /** Cell đỏ (cấp cao nhất) còn sống, không hoá socola thì có quầng sáng đỏ cam */
+  private coQuang(c: Game, ce: Cell): boolean {
+    return ce.cap === SO_CAP - 1 && !ce.chet && !c.cellLoc(ce);
+  }
+
+  /**
+   * Quầng sáng đỏ cam quanh Cell đỏ (toạ độ đã dời về chân Cell, đã nhân cellK): ảnh vẽ sẵn (quangCellDo), chỉ độ đậm nhấp nháy;
+   * bán kính QUANG_R (trước 36, phần ngoài gần như trong suốt). Quầng phủ vùng rất to (Cell đỏ phóng ×10): mỗi con ~1,5–2ms GPU ở dpr 2.
+   */
+  private veQuang(ctx: CanvasRenderingContext2D, c: Game, r = QUANG_R): void {
+    const a = ctx.globalAlpha;
+    ctx.globalAlpha = Math.min(1, a * (0.8 + 0.2 * Math.sin(c.t * 6)) * (r < QUANG_R ? 1.3 : 1));
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(this.quangCellDo(), -r, -32 - r, 2 * r, 2 * r);
+    ctx.globalAlpha = a;
+  }
+
+  /**
+   * Quầng sáng của Cell đỏ đứng trên đảo / núi / đường / vực vẽ ở canvas nền (độ phân giải NEN_TL = 0,5 điểm ảnh CSS: ít hơn 4–16 lần điểm ảnh,
+   * quầng mềm nên không thấy khác): 5 Cell đỏ cùng đánh từ 16ms vẽ / khung còn ~8ms (đo dpr 2, 1920×1080). Quầng chạm vườn gà, thần điện,
+   * mê cung / đường hầm (nền vẽ ở canvas chính, che mất canvas nền) thì vẫn vẽ ở canvas chính trong veCell().
+   */
+  private veQuangNen(ctx: CanvasRenderingContext2D, c: Game): void {
+    for (const ce of c.cellView) {
+      if (!this.coQuang(c, ce)) continue;
+      const k = cellK(ce.cap);
+      const x = ce.x, y = ce.y - (c.cellNgoiNgoc(ce) ? CELL_NGOI_NANG : 0) - 32 * k, r = QUANG_R * k;
+      if (x + r > 0 && y + r > 0 && x - r < c.MAP && y - r < c.MAP) continue;
+      if (trongThan(x, y, r) || trongMeCung(x, y, r) || trongHam(x, y, r)) continue;
+      ctx.save();
+      ctx.globalAlpha = c.doRo(ce.x, ce.y);
+      ctx.translate(ce.x, ce.y - (c.cellNgoiNgoc(ce) ? CELL_NGOI_NANG : 0));
+      ctx.scale(k, k);
+      this.veQuang(ctx, c);
+      ctx.restore();
+      this.quangNen.add(ce);
+    }
+  }
+
+  /** Quầng sáng đỏ cam của Cell đỏ: gradient vẽ sẵn một lần thành ảnh nhỏ (tạo gradient mới mỗi khung cho mỗi con, màu đổi liên tục, rất tốn GPU) */
+  private quangCellDo(): HTMLCanvasElement {
+    if (this.quangDo) return this.quangDo;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 96;
+    const x = cv.getContext('2d')!;
+    const g = x.createRadialGradient(48, 48, 3, 48, 48, 48);
+    g.addColorStop(0, 'rgba(255,150,40,0.5)');
+    g.addColorStop(1, 'rgba(255,120,30,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 96, 96);
+    return (this.quangDo = cv);
   }
 
   /** Bản thu nhỏ L lần của ảnh nguồn (dựng một lần từ bản L/2, chất lượng cao, rồi giữ lại) */
