@@ -156,10 +156,12 @@ const DA_NUI = [
 /** Bản đồ nhỏ khi ngồi máy bay: rộng BDN_W (đơn vị khung nhìn), cách mép BDN_LE */
 const BDN_W = 220;
 const BDN_LE = 14;
-const CO_LAP = 16; // pattern 16×16 ô ngẫu nhiên rồi lặp: một fillRect, không lộ đường nối
+const CO_LAP = 16; // ảnh 16×16 ô ngẫu nhiên rồi dán lặp (drawImage từng ô ảnh trong khung nhìn)
+const CO_VIEN = 8;
 
 export class VeCanvas {
-  private mauCo: CanvasPattern | null = null;
+  /** Ảnh ô cỏ CO_LAP × CO_LAP ô ngẫu nhiên (cộng viền CO_VIEN lặp sẵn), dán lặp trong veNen() */
+  private mauCo: HTMLCanvasElement | null = null;
   /** Đảo sa mạc: đường bờ (Path2D dựng một lần từ duongBo()) và các mẫu lặp cát / vách đá / biển */
   private bo: Path2D | null = null;
   /** Ảnh bản đồ nhỏ dựng một lần */
@@ -393,12 +395,37 @@ export class VeCanvas {
             x.drawImage(img, sx, sy, 32, 32, i * 32 * TL, j * 32 * TL, 32 * TL, 32 * TL);
           }
         }
-        this.mauCo = ctx.createPattern(cv, 'repeat');
+        // Viền CO_VIEN lặp sẵn (ô kề bên) để các ô dán chồng lên nhau một chút, không lộ đường nối ở mức zoom lẻ
+        const S = cv.width;
+        const pad = document.createElement('canvas');
+        pad.width = pad.height = S + CO_VIEN;
+        const px = pad.getContext('2d')!;
+        for (const [ox, oy] of [[0, 0], [S, 0], [0, S], [S, S]] as const) px.drawImage(cv, ox, oy);
+        this.mauCo = pad;
       }
     }
-    ctx.fillStyle = this.mauCo ?? '#52c13a';
+    const cam = c.gocCamera();
+    const M = c.MAP;
+    const x0 = Math.max(0, -cam.x / cam.k), x1 = Math.min(M, (c.W - cam.x) / cam.k);
+    const y0 = Math.max(0, -cam.y / cam.k), y1 = Math.min(M, (c.H - cam.y) / cam.k);
+    if (x1 <= x0 || y1 <= y0) return;
+    const cv = this.mauCo;
+    if (!cv) {
+      ctx.fillStyle = '#52c13a';
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      return;
+    }
+    // Dán ô ảnh (drawImage) chỉ phủ phần vườn trong khung nhìn, không dùng fillRect + createPattern: tô mẫu lặp phủ cả màn hình
+    // rất tốn GPU (đo 1920×1080 dpr 2: cỏ 15ms / khung, ô ảnh ~4,7ms)
+    const S = cv.width - CO_VIEN, e = CO_VIEN / 2;
     ctx.imageSmoothingEnabled = false;
-    ctx.fillRect(0, 0, c.MAP, c.MAP);
+    for (let ty = Math.floor(y0 / S) * S; ty < y1; ty += S) {
+      for (let tx = Math.floor(x0 / S) * S; tx < x1; tx += S) {
+        const ax = Math.max(tx, x0), ay = Math.max(ty, y0);
+        const bx = Math.min(tx + S + e, x1 + e, M), by = Math.min(ty + S + e, y1 + e, M);
+        if (bx > ax && by > ay) ctx.drawImage(cv, ax - tx, ay - ty, bx - ax, by - ay, ax, ay, bx - ax, by - ay);
+      }
+    }
     ctx.imageSmoothingEnabled = true;
   }
 
