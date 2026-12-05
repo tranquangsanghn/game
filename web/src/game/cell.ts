@@ -128,8 +128,8 @@ export const CELL_PHA_GIAP = 10;
 export const CELL_SOCOLA_T = 2;
 export const CELL_SOCOLA_MAY = 0.3;
 /** Độ to (nhân kích thước sprite) */
-// Cỡ gốc nhân: cấp 0–2 gấp 2, cấp 3 (đảo 4, 10 con) gấp 1, cấp 4 (đảo 0) gấp 2 (nhỏ lại một mức cho nhẹ máy)
-export const CELL_TO = [6.8, 7.4, 8.0, 4.3, 10.4];
+// Cỡ gốc nhân: cấp 0–2 gấp 2, cấp 3 (đảo 4, 10 con) gấp 1, cấp 4 (Cell đỏ, đảo 0) gấp 1 (giảm một nửa: GPU tô ít hơn ~4 lần điểm ảnh mỗi con)
+export const CELL_TO = [6.8, 7.4, 8.0, 4.3, 5.2];
 /** Tỉ lệ phóng thật của sprite (độ to × 0,9) */
 export const cellK = (cap: number) => CELL_TO[cap]! * 0.9;
 /** Điểm khi hạ */
