@@ -2002,7 +2002,6 @@ export class Game {
     HN.moc('cn.hopThe');
     // Nhân vật đi bộ / bay không đổi vùng: đang trong vườn gà thì ở lại trong vườn, đang ở đảo thì ở lại đảo (chỉ máy bay mới ra / vào vườn)
     this.nguoi.forEach((n, p) => { if (!this.trongMb(p)) giuTrongMap(n, leNhanVat(n.nv.heSoTo * this.toNv(p)), !!n.bay, vungCua(truoc[p])); });
-    this.chanNuiMotNguoi(truoc);
     this.chanMeCung(truoc);
     this.capNhatHamSap(dt);
     if (this.trieuHoi && !this.sangMc) this.nguoi.forEach((n, p) => { if (!n.vang && !this.trongMb(p)) giamThan(n, !!n.bay); });
@@ -3385,22 +3384,6 @@ export class Game {
     return false;
   }
 
-  /** Núi đá (bóng ma Goku) chỉ vào được khi chơi 2 người: chơi 1 người thì bước vào núi bị chặn lại (đang ở trong sẵn, ví dụ rơi máy bay, thì được đi ra) */
-  private chanNuiMotNguoi(truoc: { x: number; y: number }[]): void {
-    if (!this.nguoi.some((n) => n.vang)) return;
-    this.nguoi.forEach((n, p) => {
-      if (n.vang || this.trongMb(p) || !trongNui(n.x, n.y) || trongNui(truoc[p]!.x, truoc[p]!.y)) return;
-      n.x = truoc[p]!.x;
-      n.y = truoc[p]!.y;
-      n.dich = null;
-      if (n.bay) { n.bay = null; n.nv.tiepDat(); }
-      if (this.t - this.nuiBaoLuc > 3) {
-        this.nuiBaoLuc = this.t;
-        this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: '⛰ NÚI ĐÁ CHỈ VÀO ĐƯỢC KHI CHƠI 2 NGƯỜI!', mau: '#ffd27a', t: 0 });
-      }
-    });
-  }
-
   /**
    * Cửa mê cung bom (`vungMc()`): chơi 2 người thì chỉ bước vào được khi người kia cũng đang ở đường hầm / mê cung (cùng vào; người kia đã gục
    * trong mê cung thì vẫn vào cứu được), không thì bị chặn lại. Chơi 1 người mà bước vào thì chết ngay: thua cuộc.
@@ -3522,8 +3505,6 @@ export class Game {
 
   /** Lần cuối báo "mê cung bom phải cả 2 người cùng vào" (giây `t`) */
   private mcBaoLuc = -99;
-  /** Lần cuối báo "núi đá chỉ cho 2 người" (giây `t`) */
-  private nuiBaoLuc = -99;
   /** Lần cuối báo "thần điện chỉ cho 2 người" khi máy bay chở 1 người bay tới (giây `t`) */
   private thanBaoLuc = -99;
 
