@@ -124,6 +124,12 @@ export interface NguoiChoi {
   ki: number;
   /** Giây còn bị Frieza trắng điểm huyệt (đứng yên, không đi / bay / ra đòn); không lưu ván */
   huyet?: number;
+  /** Đồng đội đánh nhau như đánh quái (không lưu ván): chuỗi combo trên người này (COMBO_HE), giây còn hoá socola
+   *  (Biến socola của đồng đội, đứng yên như điểm huyệt), đã combo socola + mây trong lần hoá này, mốc mây chạm lần sau (MAY_NHIP) */
+  cb?: ChuoiCombo;
+  socola?: number;
+  comboSoc?: boolean;
+  chamMay?: number;
 }
 type VatXep =
   | { loai: 'ga'; y: number; ga: Ga }
@@ -472,6 +478,8 @@ const SAT_SOCOLA = 150;
 const TAM_SOCOLA = 700;
 const BAN_KINH_SOCOLA = 260;
 const SOCOLA_THOI_GIAN = 5;
+/** Mabu / Zinbu dính Biến socola của đồng đội mà chưa gục: hoá socola (đứng yên) chừng này giây, như Cell (ngắn hơn hồi chiêu socola 3s nên không khoá mãi) */
+const NV_SOCOLA_T = 2;
 const SOCOLA_HOI = 3;
 // Gà ăn socola: hồi SOCOLA_GA_TI_LE (2%) máu tối đa
 // Nhân vật ăn socola: +SOCOLA_NV_MAU máu, +SOCOLA_NV_MANA mana (không giới hạn), rồi tự bắn chưởng lên trời
@@ -1460,6 +1468,7 @@ export class Game {
       this.ve.nhuomTruoc(GA_TUONG.atlas, [MAU_SANG, LOC_BAO, LOC_DEN, LOC_VANG, LOC_DO, LOC_SOCOLA, ...LOC_PHU]);
       this.ve.nhuomTruoc(SP_CELL.atlas, [LOC_SOCOLA]);
       this.ve.nhuomTruoc(SP_GINYU.atlas, [MAU_SANG, LOC_SOCOLA]);
+      for (const v of NHAN_VAT) this.ve.nhuomTruoc(v.atlas, [LOC_SOCOLA]);
       this.ve.nhuomTruoc(SP_FRIEZA.atlas, [LOC_FZ_DO]);
       this.datKhung = vua;
       vua();
@@ -2294,6 +2303,7 @@ export class Game {
       if (dung && this.biDung(p)) { n.dangDi = false; return; }
       n.hoiChieu = Math.max(0, n.hoiChieu - dt);
       if (n.huyet) n.huyet = n.het ? 0 : Math.max(0, n.huyet - dt);
+      if (n.socola) n.socola = n.het ? 0 : Math.max(0, n.socola - dt);
       this.capNhatMay(n, dt);
       n.bayKhoa = Math.max(0, n.bayKhoa - dt);
       n.hoiSoc = Math.max(0, n.hoiSoc - dt);
@@ -2862,7 +2872,7 @@ export class Game {
     });
     const fzTrung = !this.frieza.chet && this.fzGan(d.x1, d.y1, BAN_KINH_SOCOLA + FZ_BK * 0.5);
     if (fzTrung) this.trungFz(d.p, SAT_SOCOLA);
-    const dongDoi = this.danTrungDongDoi(d, d.x1, d.y1, BAN_KINH_SOCOLA, SAT_SOCOLA);
+    const dongDoi = this.danTrungDongDoi(d, d.x1, d.y1, BAN_KINH_SOCOLA, SAT_SOCOLA, true);
     if (!trung.length && !ceTrung.length && !gyTrung && !fzTrung && !dongDoi) {
       this.nguoi[d.p].combo = 0;
       this.nguoi[d.p].banTruot++;
@@ -4307,6 +4317,7 @@ export class Game {
     // Mỗi lần mây chạm một con là một đòn trong chuỗi combo của con đó
     this.donDang = DON_MOI;
     this.mayQuetDon(n, p);
+    this.mayQuetDongDoi(n, p);
     this.donDang = null;
   }
 
@@ -5012,7 +5023,13 @@ export class Game {
   biHuyet(p: number): boolean {
     const h = this.hopThe;
     const q = h && !h.solo && p === h.nhap ? h.chu : p;
-    return (this.nguoi[q]?.huyet ?? 0) > 0;
+    const n = this.nguoi[q];
+    return (n?.huyet ?? 0) > 0 || (n?.socola ?? 0) > 0;
+  }
+
+  /** Bộ lọc màu nhân vật p: đang hoá socola (đồng đội Zinbu bắn Biến socola) thì nhuộm nâu như quái */
+  nvLoc(p: number): string | null {
+    return (this.nguoi[p]?.socola ?? 0) > 0 ? LOC_SOCOLA : null;
   }
 
   /** Thứ tự đòn trong chuỗi combo của quái m nếu đòn đang xử lý (`donDang`) trúng nó; 0 = không tính combo */
@@ -5821,7 +5838,7 @@ export class Game {
   }
 
   /** Mabu / Zinbu đánh trúng nhau ở mọi nơi (đánh nhầm vẫn mất máu): đòn của p trúng người còn lại trong bán kính r quanh thân. Trả về true nếu trúng */
-  private danTrungDongDoi(d: Dan, x: number, y: number, r: number, sat = d.sat): boolean {
+  private danTrungDongDoi(d: Dan, x: number, y: number, r: number, sat = d.sat, soc = false): boolean {
     const a = this.nguoi[d.p];
     if (!a) return false;
     let trung = false;
@@ -5830,13 +5847,51 @@ export class Game {
       if (q === d.p || n.vang || this.khuat(n) || this.oMeCung(q) || d.da?.includes(-10 - q)) return;
       if (hyp(n.x - x, n.y - 80 - y) >= r) return;
       (d.da ??= []).push(-10 - q);
-      const songTruoc = !n.het;
-      this.nhanSatThuong(n, sat * (a.suc ?? 1) + (a.satDau ?? 0), false, '#ff9f43');
-      // Đối kháng: mất máu và gục như bị quái đánh (đồng đội còn sống thì cứu như thường, cả hai gục là thua)
-      if (songTruoc && n.het) this.chu.push({ id: this.id++, x: n.x, y: n.y - 320, text: `💀 ${a.ten.toUpperCase()} HẠ GỤC ${n.ten.toUpperCase()}!`, mau: '#ff4d4d', t: 0 });
+      this.nvTrungDongDoi(a, n, sat * (a.suc ?? 1) + (a.satDau ?? 0), soc);
       trung = true;
     });
     return trung;
+  }
+
+  /**
+   * Đồng đội n dính đòn của a như quái dính đòn: combo nhân sát thương trên chính n (COMBO_HE, cửa 4s, chuỗi `n.cb`),
+   * nhận qua `nhanSatThuong()` (né 25%, giảm 50%). `soc`: Biến socola chưa hạ gục thì n hoá socola NV_SOCOLA_T giây (đứng yên)
+   */
+  private nvTrungDongDoi(a: NguoiChoi, n: NguoiChoi, goc: number, soc: boolean): void {
+    const songTruoc = !n.het;
+    if (this.nhanSatThuong(n, goc * this.heCombo(n), false, '#ff9f43')) {
+      this.noiCombo(n, n.x, n.y - 200);
+      if (soc && !n.het && !(n.socola ?? 0)) {
+        n.socola = NV_SOCOLA_T;
+        n.comboSoc = false;
+        n.dich = null;
+        n.dangDi = false;
+        this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: '🍫 HOÁ SOCOLA!', mau: '#c98a4b', t: 0 });
+      }
+    }
+    // Đối kháng: mất máu và gục như bị quái đánh (đồng đội còn sống thì cứu như thường, cả hai gục là thua)
+    if (songTruoc && n.het) this.chu.push({ id: this.id++, x: n.x, y: n.y - 320, text: `💀 ${a.ten.toUpperCase()} HẠ GỤC ${n.ten.toUpperCase()}!`, mau: '#ff4d4d', t: 0 });
+  }
+
+  /** Mây của a quét qua đồng đội (như mây quét quái): SAT_MAY mỗi MAY_NHIP giây, combo; đang hoá socola thì combo socola + mây một lần: mất 30% máu tối đa */
+  private mayQuetDongDoi(a: NguoiChoi, p: number): void {
+    this.nguoi.forEach((n, q) => {
+      if (q === p || n.vang || this.khuat(n) || this.oMeCung(q) || (n.chamMay ?? 0) > this.t) return;
+      if (((n.x - a.x) / (MAY_RX + 40)) ** 2 + ((n.y - 80 - (a.y - MAY_NANG)) / (MAY_RY + 40)) ** 2 >= 1) return;
+      n.chamMay = this.t + MAY_NHIP;
+      this.vet.push({ id: this.id++, x: n.x, y: n.y - 80, t: 0, loai: 'no' });
+      if ((n.socola ?? 0) > 0 && !n.comboSoc) {
+        n.comboSoc = true;
+        this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: '💥 COMBO SOCOLA + MÂY!', mau: '#ff9f1a', t: 0 });
+        this.rungMan(0.3, 12);
+        this.dungKhung(0.12);
+        const songTruoc = !n.het;
+        this.nhanSatThuong(n, Math.round(n.hpMax * SOCOLA_MAY_MAT), true, '#ff9f43');
+        if (songTruoc && n.het) this.chu.push({ id: this.id++, x: n.x, y: n.y - 320, text: `💀 ${a.ten.toUpperCase()} HẠ GỤC ${n.ten.toUpperCase()}!`, mau: '#ff4d4d', t: 0 });
+        return;
+      }
+      this.nvTrungDongDoi(a, n, SAT_MAY * (a.suc ?? 1) + (a.satDau ?? 0), false);
+    });
   }
 
   private gyDiToi(x: number, y: number, dt: number): void {

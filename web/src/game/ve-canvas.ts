@@ -1406,7 +1406,7 @@ export class VeCanvas {
     ctx.save();
     ctx.translate(t.x, t.y);
     ctx.scale(t.k, t.k);
-    this.sprite(ctx, n.nv.sp, n.nv.khung, n.nv.lat, !!n.nv.sp.muot);
+    this.sprite(ctx, n.nv.sp, n.nv.khung, n.nv.lat, !!n.nv.sp.muot, c.nvLoc(p));
     ctx.restore();
   }
 
@@ -2808,6 +2808,7 @@ export class VeCanvas {
     if (n.het || c.vungMc(n)) return;
     const dong: string[] = [];
     if ((n.huyet ?? 0) > 0) dong.push(`💫 BỊ ĐIỂM HUYỆT ${Math.ceil(n.huyet!)}s`);
+    if ((n.socola ?? 0) > 0) dong.push(`🍫 HOÁ SOCOLA ${Math.ceil(n.socola!)}s`);
     if (n.combo >= 3) dong.push(`COMBO ${n.combo}${n.combo >= c.COMBO_GIAM_HOI ? ' ⚡' : ''}`);
     // Hợp thể: đang chờ hồi / đã sẵn sàng (đứng gần nhau)
     const goiY = (n.huyet ?? 0) > 0 ? null : c.hopTheGoiY(p);
