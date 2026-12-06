@@ -442,7 +442,7 @@ const MB_THAN_LE = 300;
 const MB_MC_LE = 300;
 const HOP_THE_GAP = 3;
 /** Chơi 1 người: bấm A và B cách nhau tối đa HOP_SOLO_CUA giây thì biến Super Bư (ngắn để đánh A rồi B bình thường không biến nhầm) */
-const HOP_SOLO_CUA = 0.3;
+const HOP_SOLO_CUA = 0.5;
 /** Sát thương mỗi đòn của Super Bư = HOP_THE_SAT_GAP × (đòn Mabu + đòn Zinbu) (máu vẫn HOP_THE_GAP × tổng máu) */
 const HOP_THE_SAT_GAP = 4.5;
 /**
