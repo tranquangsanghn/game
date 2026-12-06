@@ -90,7 +90,7 @@ export interface TrungGa {
 interface Dan { id: number; p: number; /** nhóm đòn đã ra (0 Đấm · 1 Đá · 2 Chiêu đặc biệt) */ nhom?: number; /** chưởng xuyên: id các gà đã trúng trên đường bay */ da?: number[]; x0: number; y0: number; x1: number; y1: number; t: number; T: number; phu: boolean; to: boolean; sat: number; soc?: boolean; troi?: boolean; /** đòn ăn: gà con trúng thì hoá socola (hong = socola hồng của Mabu) và bị kéo về nhân vật ăn */ an?: 'soc' | 'hong'; /** chưởng của Vegeta (vẽ bằng quả chưởng sao chổi) */ vg?: boolean; /** đòn của bản sao bóng ma Goku (p = người bị sao chép, chỉ trúng nhân vật) */ gy?: boolean; /** chưởng của Super Bư (quả cầu vàng to) */ sb?: boolean; /** chiêu Bóng ma của Super Bư (con ma bay tới rồi nổ to) */ ma?: boolean; /** đòn của con Bư (p = người mang thân Super Bư): không hồi mana, không đổi combo của người đó, không đụng máy bay / bánh / đồng đội */ con?: boolean; /** id con Bư ra đòn này (Frieza đỏ phản đòn vào đúng con đó) */ conId?: number; /** id lần ra đòn (các đạn của cùng một lần ra đòn chung một bậc combo trên quái); thiếu thì dùng id đạn */ don?: number; }
 /** Quả táo rơi từ cây đổ: đỏ = hồi máu, xanh = hồi mana */
 /** socola = gà con bị biến thành socola: nhân vật ăn +SOCOLA_NV_MAU máu +SOCOLA_NV_MANA mana, gà ăn hồi SOCOLA_GA_TI_LE máu tối đa */
-export interface VatPham { id: number; x: number; y: number; t: number; loai?: 'do' | 'xanh' | 'socola' | 'ngoc' | 'dau'; /** ngọc: số sao (thiếu = 1) */ sao?: number; /** ngọc: độ to khi vẽ (thiếu = 0,55) */ to?: number; /** socola: số máu = số mana nhân vật nhận khi ăn (thiếu thì SOCOLA_NV_MAU / SOCOLA_NV_MANA) */ luong?: number; /** socola: máu tối đa của con gà đã chết thành socola; gà ăn hồi SOCOLA_GA_TI_LE × số này */ hpGa?: number; /** socola: sức mạnh (nhân sát thương) Cell ăn được cộng thêm (thiếu thì `CELL_AN_SUC`) */ sucAn?: number; /** socola: sức mạnh Mabu / Zinbu ăn được cộng thêm (Cell: `CELL_AN_SUC_NV`, gà: `GA_AN_SUC` × sức mạnh gà; ván lưu cũ thiếu mà có `sucAn` thì `CELL_AN_SUC_NV`) */ sucNv?: number; }
+export interface VatPham { id: number; x: number; y: number; t: number; loai?: 'do' | 'xanh' | 'socola' | 'ngoc' | 'dau'; /** ngọc: số sao (thiếu = 1) */ sao?: number; /** ngọc: độ to khi vẽ (thiếu = 0,55) */ to?: number; /** socola: số máu = số mana nhân vật nhận khi ăn (thiếu thì SOCOLA_NV_MAU / SOCOLA_NV_MANA) */ luong?: number; /** socola: máu tối đa của con gà đã chết thành socola; gà ăn hồi SOCOLA_GA_TI_LE × số này */ hpGa?: number; /** socola: sức mạnh (nhân sát thương) Cell ăn được cộng thêm (thiếu thì `CELL_AN_SUC`) */ sucAn?: number; /** socola do Biến mây của Mabu tạo ra: sau SOCOLA_MAY_AN_T giây quái không thấy / không ăn được nữa, chỉ Mabu / Zinbu ăn (`quaiThaySoc()`) */ may?: boolean; /** socola: sức mạnh Mabu / Zinbu ăn được cộng thêm (Cell: `CELL_AN_SUC_NV`, gà: `GA_AN_SUC` × sức mạnh gà; ván lưu cũ thiếu mà có `sucAn` thì `CELL_AN_SUC_NV`) */ sucNv?: number; }
 interface Chu { id: number; x: number; y: number; text: string; mau: string; t: number; }
 interface Long { id: number; x: number; y: number; vx: number; vy: number; xoay: number; vxoay: number; t: number; mau: string; }
 /** chay = cháy nổ (lửa + tia lửa); co = hệ số kích thước */
@@ -486,6 +486,8 @@ const SAT_SOCOLA = 150;
 const TAM_SOCOLA = 700;
 const BAN_KINH_SOCOLA = 260;
 const SOCOLA_THOI_GIAN = 5;
+/** Socola do Biến mây của Mabu tạo ra: nằm quá số giây này thì không quái nào thấy / ăn được nữa, chỉ Mabu / Zinbu ăn (`quaiThaySoc()`) */
+const SOCOLA_MAY_AN_T = 10;
 /** Mabu / Zinbu dính Biến socola của đồng đội mà chưa gục: hoá socola (đứng yên) chừng này giây, như Cell (ngắn hơn hồi chiêu socola 3s nên không khoá mãi) */
 const NV_SOCOLA_T = 2;
 const SOCOLA_HOI = 3;
@@ -2189,7 +2191,7 @@ export class Game {
         continue;
       }
       // Cell đi qua cũng ăn socola: +CELL_AN_TI_LE máu của con đã hoá socola và +sức mạnh (không giới hạn)
-      if (v.loai === 'socola') {
+      if (v.loai === 'socola' && this.quaiThaySoc(v)) {
         const ce = this.cell.find((c) => !c.chet && !((c.socola ?? 0) > 0) && hyp(c.x - v.x, c.y - v.y) < CELL_BK * cellK(c));
         if (ce) {
           const hoi = Math.max(1, Math.round((v.hpGa ?? HP_GA) * CELL_AN_TI_LE));
@@ -2243,7 +2245,7 @@ export class Game {
       const socola = v.loai === 'socola';
       // Phút 15 (truy sát): gà mải đuổi nhân vật, không mổ táo; vua gà không ăn gì cả
       const truy = this.gaTruy;
-      const ga = dau || this.vuonNgu || (truy && !socola) ? undefined
+      const ga = dau || this.vuonNgu || (truy && !socola) || (socola && !this.quaiThaySoc(v)) ? undefined
         : this.ga.find((g) => !g.chet && !(truy && g.goc) && hyp(g.x - v.x, g.y - v.y) < (g.loai === 'boss' ? VP_GA_BAN_KINH * 2.5 : VP_GA_BAN_KINH));
       if (ga) {
         ga.mo = MO_THOI_GIAN;
@@ -3772,7 +3774,7 @@ export class Game {
     let kq: VatPham | null = null;
     let xa = khongGioiHan ? Infinity : TAM_NGUI_TAO;
     for (const v of this.vatPham) {
-      if (v.loai !== 'socola' && !(khongGioiHan && ((v.loai ?? 'do') === 'do' || v.loai === 'xanh'))) continue;
+      if (v.loai === 'socola' ? !this.quaiThaySoc(v) : !(khongGioiHan && ((v.loai ?? 'do') === 'do' || v.loai === 'xanh'))) continue;
       if (khongGioiHan && !trongVuon(v.x, v.y)) continue;
       const d = hyp(v.x - g.x, v.y - g.y);
       if (d < xa) { xa = d; kq = v; }
@@ -4310,6 +4312,18 @@ export class Game {
   }
 
   private mayQuetDon(n: NguoiChoi, p: number): void {
+    const vpTruoc = this.vatPham.length;
+    this.mayQuetDonQuai(n, p);
+    // Socola do mây tạo ra: đánh dấu để sau SOCOLA_MAY_AN_T giây chỉ Mabu / Zinbu thấy / ăn
+    for (let i = vpTruoc; i < this.vatPham.length; i++) if (this.vatPham[i]!.loai === 'socola') this.vatPham[i]!.may = true;
+  }
+
+  /** Socola quái còn thấy / ăn được: socola do Biến mây tạo ra thì quá SOCOLA_MAY_AN_T giây chỉ còn Mabu / Zinbu thấy */
+  private quaiThaySoc(v: VatPham): boolean {
+    return !(v.may && v.t >= SOCOLA_MAY_AN_T);
+  }
+
+  private mayQuetDonQuai(n: NguoiChoi, p: number): void {
     for (const g of this.ga) {
       if (g.chet) continue;
       const boss = g.loai === 'boss';
