@@ -1134,8 +1134,8 @@ export class Game {
   /** Cell canh đảo (mỗi đảo một cấp, 6–10 con); cellView = phần nằm trong khung nhìn và tầm nhìn */
   cell: Cell[] = [];
   cellView: Cell[] = [];
-  /** Đợt vây chưởng Cell đỏ đang diễn ra (không lưu ván): giờ mở đợt, góc gốc, chỉ số người bị vây */
-  cellDoLoat?: { t: number; g0: number; muc: number };
+  /** Đợt vây chưởng đang diễn ra theo nhóm (không lưu ván; 'do' = Cell đỏ, 'con' = đàn Cell con được triệu hồi): giờ mở đợt, góc gốc, chỉ số người bị vây */
+  cellLoat: { do?: { t: number; g0: number; muc: number }; con?: { t: number; g0: number; muc: number } } = {};
   /** Đội Cell từng đảo (không lưu ván): đang xuất trận, id con tách đàn, người nó đuổi, giờ đàn được dịch chuyển lần tới */
   /** an = id con đi bắn cây ăn đậu thần (-1 / thiếu = chưa có) */
   cellDoi: { chien: boolean; tach: number[]; muc: number; dichDan: number; an?: number }[] = [];
@@ -7102,9 +7102,10 @@ export class Game {
     // Dịch chuyển tức thời tới sát mục tiêu
     const thay = this.cellThayMuc(c, ke.x, ke.y);
     const thayDich = this.cellThayDich(c, ke.x, ke.y);
-    // Từ 2 Cell đỏ trở lên: dịch chuyển vây quanh mục tiêu để cùng bắn chưởng combo
-    const soDo = c.cap === SO_CAP - 1 ? this.soCellDoDanh() : 0;
-    if (soDo >= 2 && thayDich && this.cellDoVay(c, ke)) return;
+    // Từ 2 Cell đỏ (hoặc 2 Cell con được triệu hồi) trở lên: dịch chuyển vây quanh mục tiêu để cùng bắn chưởng combo
+    const nhom = this.nhomVay(c);
+    const soDo = nhom ? this.soCellVay(nhom) : 0;
+    if (nhom && soDo >= 2 && thayDich && this.cellVay(c, ke, nhom)) return;
     if (thayDich && d > cham + CELL_DICH_XA && (c.choDich ?? 0) <= this.t && (c.vai === 'tach' || (doi?.dichDan ?? 0) <= this.t)) {
       if (c.vai === 'dan' && doi) doi.dichDan = this.t + CELL_DICH_DAN;
       this.cellDichChuyen(c, ke);
@@ -7180,33 +7181,42 @@ export class Game {
     }
   }
 
-  /** Số Cell đỏ (gốc / bản sao / triệu hồi) còn sống đang đánh được (không đi ăn hồi máu, không hoá socola) */
-  private soCellDoDanh(): number {
+  /** Nhóm vây chưởng của Cell: 'do' = Cell đỏ (gốc / bản sao / triệu hồi), 'con' = Cell cấp 0–3 được triệu hồi (`cellDiCuu`), còn lại không vây */
+  private nhomVay(c: Cell): 'do' | 'con' | undefined {
+    return c.cap === SO_CAP - 1 ? 'do' : this.cellDiCuu(c) ? 'con' : undefined;
+  }
+
+  /** Cell trong nhóm vây còn sống đang đánh được (không đi ăn hồi máu, không hoá socola) */
+  private cellVayDuoc(o: Cell, nhom: 'do' | 'con'): boolean {
+    return !o.chet && this.nhomVay(o) === nhom && o.hoi !== 'dang' && (o.socola ?? 0) <= 0;
+  }
+
+  private soCellVay(nhom: 'do' | 'con'): number {
     let n = 0;
-    for (const o of this.cell) if (o.cap === SO_CAP - 1 && !o.chet && o.hoi !== 'dang' && (o.socola ?? 0) <= 0) n++;
+    for (const o of this.cell) if (this.cellVayDuoc(o, nhom)) n++;
     return n;
   }
 
   /**
-   * Vây chưởng Cell đỏ: con `c` sẵn dịch chuyển + chưởng thì mở (hoặc nhập) một đợt vây quanh `ke`: dịch chuyển tới góc của mình (chia đều quanh mục tiêu,
-   * cách CELL_DO_VAY_R) rồi vận chưởng ngay; mở đợt mới thì kéo theo mọi Cell đỏ khác đang sẵn sàng. Trả true nếu đã dịch chuyển.
+   * Vây chưởng (Cell đỏ, hoặc đàn Cell con được triệu hồi): con `c` sẵn dịch chuyển + chưởng thì mở (hoặc nhập) một đợt vây quanh `ke`: dịch chuyển tới góc của mình (chia đều quanh mục tiêu,
+   * cách CELL_DO_VAY_R) rồi vận chưởng ngay; mở đợt mới thì kéo theo mọi con cùng nhóm đang sẵn sàng. Trả true nếu đã dịch chuyển.
    */
-  private cellDoVay(c: Cell, ke: NguoiChoi): boolean {
+  private cellVay(c: Cell, ke: NguoiChoi, nhom: 'do' | 'con'): boolean {
     const san = (o: Cell) => (o.choDich ?? 0) <= this.t && (o.choChuong ?? 0) <= this.t && (o.nap === undefined || !o.chien);
     if (!san(c)) return false;
     const muc = this.nguoi.indexOf(ke);
     const ds: Cell[] = [];
-    for (const o of this.cell) if (o.cap === SO_CAP - 1 && !o.chet && o.hoi !== 'dang' && (o.socola ?? 0) <= 0) ds.push(o);
+    for (const o of this.cell) if (this.cellVayDuoc(o, nhom)) ds.push(o);
     const n = ds.length;
-    const l = this.cellDoLoat;
+    const l = this.cellLoat[nhom];
     const moi = !l || this.t - l.t > CELL_DO_LOAT_CUA || l.muc !== muc;
-    if (moi) this.cellDoLoat = { t: this.t, g0: Math.random() * Math.PI * 2, muc };
-    const g0 = this.cellDoLoat!.g0;
+    if (moi) this.cellLoat[nhom] = { t: this.t, g0: Math.random() * Math.PI * 2, muc };
+    const g0 = this.cellLoat[nhom]!.g0;
     const di = (o: Cell) => this.cellDichChuyen(o, ke, { r: CELL_DO_VAY_R, g: g0 + (ds.indexOf(o) / n) * Math.PI * 2 });
     di(c);
     if (moi) {
       const t = this.tamCell(c);
-      this.chuGa({ id: this.id++, x: t.x, y: t.y - 120, text: '🔥 CELL ĐỎ VÂY CHƯỞNG COMBO!', mau: '#ff6a3a', t: 0 });
+      this.chuGa({ id: this.id++, x: t.x, y: t.y - 120, text: nhom === 'do' ? '🔥 CELL ĐỎ VÂY CHƯỞNG COMBO!' : '⚡ ĐÀN CELL VÂY CHƯỞNG COMBO!', mau: nhom === 'do' ? '#ff6a3a' : '#7fe0ff', t: 0 });
       for (const o of ds) if (o !== c && san(o) && o.muc === muc && this.cellThayDich(o, ke.x, ke.y)) di(o);
     }
     return true;
