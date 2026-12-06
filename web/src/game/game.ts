@@ -132,6 +132,8 @@ export interface NguoiChoi {
   chamMay?: number;
   /** Bị đồng đội đánh chết: chết hẳn (không cứu, không hồi sinh), xác hoá thanh socola, từ đó coi như vắng (`vang`), ván chơi tiếp như 1 người; lưu ván */
   chetHan?: boolean;
+  /** Số lần đã được đồng đội cứu sống lại (mây / socola) sau khi bị quái hạ; tối đa HOI_SINH_TOI_DA cả ván, lưu ván */
+  hoiSinhLan?: number;
 }
 type VatXep =
   | { loai: 'ga'; y: number; ga: Ga }
@@ -746,6 +748,8 @@ const HEN_VAY = 55;
 const HEN_DAN = 700;
 // Cứu đồng đội: người còn sống phủ mây (Mabu) / socola (Zinbu) lên người ngã sau CUU_CHO giây, sống sót CUU_THOI_GIAN giây (mây / socola bám theo, nối bằng dây) thì người ngã hồi sinh với CUU_MAU máu
 const CUU_THOI_GIAN = 15;
+/** Mỗi nhân vật chỉ được cứu sống lại tối đa 2 lần cả ván (tổng 3 mạng tính cả mạng đầu); lần gục thứ 3 thì chết hẳn */
+const HOI_SINH_TOI_DA = 2;
 // Khoảng cách bám: mây / socola trôi theo người cứu tới khi còn cách chừng này (nối bằng sợi dây)
 const CUU_BAM = 170;
 const CUU_TOC_BAM = 900;
@@ -7446,6 +7450,13 @@ export class Game {
     const p = this.nguoi.indexOf(n);
     const b = this.nguoi[1 - p];
     if (b.vang || b.het || this.cuu.some((c) => c.p === p)) return;
+    // Hết lượt hồi sinh: chết hẳn, từ đó coi như vắng (ván chơi tiếp như 1 người)
+    if ((n.hoiSinhLan ?? 0) >= HOI_SINH_TOI_DA) {
+      n.chetHan = true;
+      n.vang = true;
+      this.chu.push({ id: this.id++, x: n.x, y: n.y - 320, text: `💀 ${n.ten.toUpperCase()} HẾT MẠNG: KHÔNG HỒI SINH ĐƯỢC NỮA!`, mau: '#ff4d4d', t: 0 });
+      return;
+    }
     // Người cứu là Mabu thì phủ mây, Zinbu / Vegeta thì phủ socola
     this.cuu.push({ p, kieu: b.ki === 0 ? 'may' : 'socola', x: n.x, y: n.y, cho: CUU_CHO, t: 0, tach: 0 });
   }
@@ -7489,6 +7500,7 @@ export class Game {
       }
       // Hồi sinh tại chỗ
       n.het = false;
+      n.hoiSinhLan = (n.hoiSinhLan ?? 0) + 1;
       n.hpMax = Math.max(CUU_MAU, Math.round(n.hpMax * CUU_MAU_TI_LE));
       n.hp = n.hpMax;
       n.thuongLuc = this.tGame;
@@ -7498,7 +7510,7 @@ export class Game {
       n.hoiChieu = 0.5;
       n.nv.hoiSinh();
       this.vet.push({ id: this.id++, x: c.x, y: c.y - 60, t: 0, loai: 'chay', co: 1.2 });
-      this.chu.push({ id: this.id++, x: c.x, y: c.y - 230, text: `${n.ten} HỒI SINH! +${n.hp} ❤`, mau: '#7ee787', t: 0 });
+      this.chu.push({ id: this.id++, x: c.x, y: c.y - 230, text: `${n.ten} HỒI SINH! +${n.hp} ❤ (còn ${HOI_SINH_TOI_DA - n.hoiSinhLan} lượt)`, mau: '#7ee787', t: 0 });
     }
     this.cuu = conLai;
   }
