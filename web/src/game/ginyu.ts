@@ -52,9 +52,10 @@ export const GY_NHAP_SAT = 30;
 /** Cộng thêm tối đa tới lần nhập thứ GY_NHAP_TOI_DA: từ lần 6 trở đi vẫn chỉ tính như lần 5 (+2500 máu / +150 sát thương) */
 export const GY_NHAP_TOI_DA = 5;
 export const GY_SAO_DANH: [number, number] = [0.5, 1];
-/** Tỉ lệ chọn đòn của bản sao: Đấm · Đá (phần còn lại là chưởng) */
-export const GY_TI_LE_DAM = 0.25;
-export const GY_TI_LE_DA = 0.25;
+/** Bản sao luôn ưu tiên chưởng: chưởng hồi GY_CHUONG_HOI giây (bản sao Super Bư theo SB_CHUONG_HOI); chỉ khi chưởng đang hồi mà người ở sát
+ *  (trong GY_SAT_GAN × tầm Đá) mới đấm / đá tạm (50 / 50), không thì đứng chờ chưởng hồi */
+export const GY_CHUONG_HOI = 1;
+export const GY_SAT_GAN = 0.85;
 /** Hai bản sao (1 Mabu + 1 Zinbu) cùng lúc thì có xu hướng tự hợp thể: bỏ đánh, đi về phía nhau (tốc độ × GY_HOP_TOC), cách nhau ≤ GY_HOP_GAN
  *  (hoặc đã đi về phía nhau GY_HOP_CHO giây) thì hợp thể thành bản sao Super Bư GY_HOP_T giây: máu × GY_HOP_GAP (như Super Bư thật),
  *  sát thương = HOP_THE_SAT_GAP × (đòn bản sao Mabu + đòn bản sao Zinbu); hết giờ trở lại bóng ma, máu chia lại theo GY_HOP_GAP (giữ phần trăm) */
@@ -144,7 +145,7 @@ export interface Ginyu {
   /** Máu tối đa "giả" của bản sao (theo người bị sao chép) khi đang giữ chỉ số cũ: thanh máu trên đầu chỉ để lừa, máu thật hiện trên thanh đen */
   hpGia?: number;
   /** `sb`: bản sao Super Bư (gặp Mabu + Zinbu đang hợp thể): thân, chỉ số và thời gian như Super Bư (HOP_THE_T giây) */
-  sao?: { p: number; con: number; danh: number; muc?: number; nhom: number; dich?: { x: number; y: number }; doi: number; di: boolean; sb?: boolean; tu?: boolean };
+  sao?: { p: number; con: number; danh: number; muc?: number; nhom: number; hoiChuong?: number; dich?: { x: number; y: number }; doi: number; di: boolean; sb?: boolean; tu?: boolean };
 }
 
 export function taoGinyu(): Ginyu {
