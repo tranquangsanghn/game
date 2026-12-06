@@ -8825,6 +8825,12 @@ export class Game {
         gan[p] = coMat(this.tayCamGan[p]);
       }
     } else if (ds.length) {
+      // Chơi 2 người mà một người chết hẳn (vang): tay cầm chuyển hẳn về người còn lại, giữ tay cầm vốn của người đó
+      // (nhờ vậy bấm A + B biến Super Bư như chơi 1 người, thuHopTheSolo())
+      if (this.nguoi[this.tayCam]?.vang) {
+        const song = this.nguoi.findIndex((n) => !n.vang);
+        if (song >= 0) this.tayCam = song;
+      }
       const dau = coMat(this.tayCamGan[this.tayCam]) ?? ds[0];
       this.tayCamGan = [-1, -1];
       this.tayCamGan[this.tayCam] = dau.index;
