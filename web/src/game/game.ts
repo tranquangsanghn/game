@@ -3478,16 +3478,17 @@ export class Game {
   private hamDayTruoc = false;
 
   /**
-   * Đường hầm mê cung bom là băng chuyền: chơi 2 người, người đang đứng trên đường hầm (chưa vào lưới, chưa gục, không ngồi xe) mà đồng đội
-   * cũng đã ở đường hầm hoặc map mê cung thì bị nền hầm đẩy dần về phía mê cung, tốc độ = chiều dài hầm / HAM_DAY_T (~10s đứng yên là tới ô cửa vào),
+   * Đường hầm mê cung bom là băng chuyền: người đang đứng trên đường hầm (chưa vào lưới, chưa gục, không ngồi xe) mà đồng đội
+   * cũng đã ở đường hầm hoặc map mê cung (chơi 1 người thì không cần) thì bị nền hầm đẩy dần về phía mê cung, tốc độ = chiều dài hầm / HAM_DAY_T (~10s đứng yên là tới ô cửa vào),
    * và gần cuối hầm kéo về giữa cho khớp hàng ô cửa vào. Đi về phía mê cung thì nhanh hơn, đi ngược thì chậm hẳn. Ô cửa vào đang có người / quái thì
-   * `mcDi()` giữ lại ở mép như khi tự đi. Chơi 1 người hay đồng đội còn ở ngoài thì băng chuyền đứng yên (không đẩy ai vào chỗ bị chặn / chết).
+   * `mcDi()` giữ lại ở mép như khi tự đi. Chơi 2 người mà đồng đội còn ở ngoài thì băng chuyền đứng yên (không đẩy ai vào chỗ bị chặn).
    */
   private hamDay(p: number, dt: number): void {
     const n = this.nguoi[p]!;
     if (banDoHt !== 'sa' || n.het || n.bay || this.biNhap(p) || !trongHam(n.x, n.y) || trongMeCung(n.x, n.y)) return;
     const q = this.nguoi[1 - p];
-    if (!q || q.vang || this.trongMb(1 - p) || !(this.vungMc(q) || (!q.het && trongHam(q.x, q.y, 200)))) return;
+    // Chơi 1 người (đồng đội vắng / chết hẳn): luôn đẩy. Chơi 2 người: đồng đội phải đã ở đường hầm / map mê cung
+    if (q && !q.vang && (this.trongMb(1 - p) || !(this.vungMc(q) || (!q.het && trongHam(q.x, q.y, 200))))) return;
     const v = (MC_HAM.x1 - MC.x1) / HAM_DAY_T;
     n.x = Math.max(MC.x1 - 1, n.x - v * dt);
     // Gần cuối hầm mới kéo về giữa (khớp hàng ô cửa vào); kéo sớm thì hai người đứng chồng lên nhau suốt đường hầm
