@@ -607,9 +607,9 @@ const VP_TON_TAI = 45;
 const SIDE = 75;
 const R_NV = (R_BANG * 2) / 3;
 const TOC_DO_DI = 460;
-const TOC_DO_BAY = 900;
+const TOC_DO_BAY = 1800; // tốc độ bay Mabu / Zinbu (gấp 2 bản cũ 900)
 const BAY_KHI_XA = 450;
-const BAY_TOI_DA = 1200;
+const BAY_TOI_DA = 2400; // tầm bay tối đa (gấp 2 bản cũ 1200)
 // Mana: bắt đầu MANA_BAN_DAU; MANA_TOI_DA chỉ là mốc đầy bình (bình vẽ theo max(mốc, mana hiện có)). Dùng để bay (MANA_BAY mỗi giây bay), bắn Chiêu đặc biệt (MANA_CHUONG mỗi chưởng) và Biến mây / socola (MANA_DAC_BIET).
 // Đấm / Đá trúng thì hồi MANA_DAM. Tự hồi MANA_HOI mỗi giây khi không bay (chỉ tới MANA_HOI_TOI_DA; táo xanh / socola / đòn trúng cộng không giới hạn); còn dưới MANA_TOI_THIEU thì không bay. Mỗi lần bay xong khoá BAY_KHOA giây mới bay tiếp.
 const MANA_BAN_DAU = 200;
@@ -624,8 +624,8 @@ const MANA_BAY = 15;
 const MANA_TOI_THIEU = 15;
 const BAY_KHOA = 2;
 const VUNG_BAY_CAN = 0.6; // cần trái phải gạt mạnh mới bay (tránh bay nhầm)
-const BAY_CAN = 600; // mỗi lần gạt cần trái bay một đoạn (xa hơn BAY_KHI_XA)
-const TRON_QUANG = 2 * BAY_CAN;
+const BAY_CAN = 1200; // mỗi lần gạt cần trái bay một đoạn (gấp 2 bản cũ 600)
+const TRON_QUANG = 1200; // quãng trốn chạy nhanh của vua gà (giữ như cũ, không theo BAY_CAN)
 const VUNG_CHET_CAN = 0.25; // cần analog gạt dưới mức này coi như nằm yên
 /** Tay cầm giả mã Nintendo Switch Pro (057e, ví dụ Zikway Pro Controller, chữ in kiểu Xbox: A dưới · B phải · X trái · Y trên) chạy trên Firefox:
  *  Firefox (id dạng "057e-2009-…") xếp 4 nút theo chữ Nintendo (A phải · B dưới · X trên · Y trái) thay vì theo vị trí như Chrome,

@@ -34,7 +34,7 @@ export const GY_LAO_TOC = 1500;
 export const GY_LAO_CHAM = 110;
 /** Khiêu khích (đứng yên, dùng các animation của bóng ma) trước mỗi lần lao */
 export const GY_KHIEU_T = 3;
-/** Quãng lao tối đa = 3 × quãng bay của Mabu / Zinbu (BAY_CAN = 600) */
+/** Quãng lao tối đa = 3 × quãng bay của Mabu / Zinbu (BAY_CAN cũ = 600) */
 export const GY_LAO_QUANG = 1800;
 /** Lao hụt (hết quãng / mục tiêu mất) thì nghỉ giây rồi khiêu khích lại */
 export const GY_NGHI_T = 1.2;
