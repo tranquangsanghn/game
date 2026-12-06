@@ -2931,7 +2931,7 @@ export class VeCanvas {
       ctx.fillText(sm, xt, ym - 64);
       ctx.restore();
     }
-    if (c.hopThe) {
+    if (c.hopThe && !c.hopThe.solo) {
       ctx.save();
       ctx.font = `800 14px ${FONT}`;
       ctx.textAlign = 'center';

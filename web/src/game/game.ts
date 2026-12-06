@@ -431,6 +431,8 @@ const MB_THAN_LE = 300;
 /** Lề quanh mê cung bom / đường hầm mà máy bay không bay vào được */
 const MB_MC_LE = 300;
 const HOP_THE_GAP = 3;
+/** Chơi 1 người: bấm A và B cách nhau tối đa HOP_SOLO_CUA giây thì biến Super Bư (ngắn để đánh A rồi B bình thường không biến nhầm) */
+const HOP_SOLO_CUA = 0.3;
 /** Sát thương mỗi đòn của Super Bư = HOP_THE_SAT_GAP × (đòn Mabu + đòn Zinbu) (máu vẫn HOP_THE_GAP × tổng máu) */
 const HOP_THE_SAT_GAP = 4.5;
 /**
@@ -1171,7 +1173,7 @@ export class Game {
   toMc = [1, 1];
   /** Hợp thể Super Bư (không lưu ván): chu = người điều khiển ra đòn, mang thân Super Bư (`nv` đổi sang SUPER_BU) · nhap = người bị nhập
    *  (ẩn, đi theo, chỉ điều khiển đi lại / bay của Super Bư) · con = giây còn lại · truoc = máu / mana hai người lúc hợp thể · hpMax / manaMax = của Super Bư */
-  hopThe: { chu: number; nhap: number; con: number; nvCu: NhanVat; truoc: { hp: number; mana: number }[]; hpMax: number; manaMax: number } | null = null;
+  hopThe: { chu: number; nhap: number; solo: boolean; con: number; nvCu: NhanVat; truoc: { hp: number; mana: number }[]; hpMax: number; manaMax: number } | null = null;
   /** Giây còn chờ mới hợp thể lại được (sau khi tách) */
   hopTheHoi = 0;
   /** Con của Super Bư (chỉ có lúc hợp thể, không lưu ván); conBuView = các con trong khung nhìn; conBuLan = số lần đã đẻ lần hợp thể này; conBuHoi = chờ giữa 2 lần đẻ */
@@ -1181,6 +1183,8 @@ export class Game {
   private conBuHoi = 0;
   /** Nút đánh vừa bấm của từng người (nút, lúc bấm) để nhận ra hai người cùng bấm một nút */
   private hopNut: ({ nut: number; t: number } | null)[] = [null, null];
+  /** Chơi 1 người: lúc vừa bấm A / B (bấm cả hai trong HOP_THE_CUA giây thì biến Super Bư) */
+  private hopNutSolo: [number | undefined, number | undefined] | null = null;
   /** Hẹn giờ chữ báo cổng không mở (đồng đội gục / đang trốn / đang bay) */
   private congBao = 0;
   /** Dịch chuyển xong: khung sau camera nhảy thẳng tới chỗ mới */
@@ -1519,6 +1523,7 @@ export class Game {
     this.conBuLan = 0;
     this.conBuHoi = 0;
     this.hopNut = [null, null];
+    this.hopNutSolo = null;
     // Nhân vật xuất phát ở góc vườn gà xa vua gà nhất: chốt chỗ vua gà xuất hiện trước, rồi chọn góc xa nó nhất
     this.viTriVua = { x: ngauNhien(600, MAP - 600), y: ngauNhien(600, MAP - 600) };
     const le = TUONG + 320;
@@ -4993,7 +4998,7 @@ export class Game {
   /** Nhân vật p đang bị điểm huyệt (lúc hợp thể: người lái và người ra đòn cùng theo thân Super Bư) */
   biHuyet(p: number): boolean {
     const h = this.hopThe;
-    const q = h && p === h.nhap ? h.chu : p;
+    const q = h && !h.solo && p === h.nhap ? h.chu : p;
     return (this.nguoi[q]?.huyet ?? 0) > 0;
   }
 
@@ -8168,12 +8173,18 @@ export class Game {
 
   /** p đang bị nhập vào Super Bư (ẩn, không bị đánh, không tự ra đòn) */
   biNhap(p: number): boolean {
-    return !!this.hopThe && this.hopThe.nhap === p;
+    return !!this.hopThe && !this.hopThe.solo && this.hopThe.nhap === p;
   }
 
   /** Sát thương gốc mỗi đòn của p theo nhóm đòn; Super Bư = HOP_THE_SAT_GAP × (Mabu + Zinbu) */
   private satNv(p: number, nhom: number): number {
     if (this.hopThe?.chu === p) {
+      if (this.hopThe.solo) {
+        // Chơi 1 người: HOP_THE_SAT_GAP × đòn của chính người đó (chiêu riêng: Biến mây Mabu / Biến socola Zinbu, Vegeta dùng chưởng)
+        const ki = this.nguoi[p].ki;
+        const goc1 = nhom === NHOM_MAY ? (ki === 0 ? SAT_MAY : ki === 1 ? SAT_SOCOLA : SAT_THUONG[2]![ki]!) : SAT_THUONG[nhom]![ki]!;
+        return HOP_THE_SAT_GAP * goc1;
+      }
       const goc = nhom === NHOM_MAY ? SAT_MAY + SAT_SOCOLA : SAT_THUONG[nhom]![0]! + SAT_THUONG[nhom]![1]!;
       return HOP_THE_SAT_GAP * goc;
     }
@@ -8191,6 +8202,16 @@ export class Game {
     return tot(a, 0) && tot(b, 1) && this.hopTheCho(a, b) && hyp(a.x - b.x, a.y - b.y) <= HOP_THE_GAN;
   }
 
+  /** Chơi 1 người: người đang chơi (chỉ số) nếu đứng bình thường ở chỗ được hợp thể, không thì -1 */
+  private hopTheSolo(): number {
+    if (this.soNguoi !== 1 || this.hopThe) return -1;
+    const p = this.nguoi.findIndex((n) => !n.vang);
+    const n = this.nguoi[p];
+    if (!n || n.het || n.bay || n.nv.laMay || n.may.dang || n.nv.khoa || this.trongMb(p) || this.trongCau(p) || this.quanhMc(n)) return -1;
+    // Chơi 1 người không vào được thần điện nên biến Super Bư được ở mọi nơi
+    return p;
+  }
+
   /** Chỗ được hợp thể: cả hai trên thần điện, hoặc ở bất kỳ đâu từ phút 8 / khi Frieza đã bay đi truy sát (hopTheMo()) */
   private hopTheCho(a: NguoiChoi, b: NguoiChoi): boolean {
     return this.hopTheMo() || (trongThan(a.x, a.y) && trongThan(b.x, b.y));
@@ -8199,6 +8220,12 @@ export class Game {
   /** Chữ gợi ý (chỉ trên đầu người còn đứng đầu tiên): đang chờ hồi hợp thể, hoặc đã sẵn sàng (đứng gần nhau) */
   hopTheGoiY(p: number): string | null {
     if (this.hopThe) return null;
+    if (this.soNguoi === 1) {
+      const n = this.nguoi[p];
+      if (!n || n.vang || n.het) return null;
+      if (this.hopTheHoi > 0) return `🔄 Hợp thể sau ${Math.ceil(this.hopTheHoi)}s`;
+      return this.hopTheSolo() === p ? '✨ Bấm A + B: SUPER BƯ!' : null;
+    }
     const [a, b] = this.nguoi;
     if (!a || !b || a.ki + b.ki !== 1 || a.ki === b.ki || a.vang || b.vang) return null;
     if (p !== this.nguoi.findIndex((n) => !n.het)) return null;
@@ -8209,6 +8236,7 @@ export class Game {
 
   /** Hai người vừa cùng bấm một nút đánh (cách nhau ≤ HOP_THE_CUA giây) khi đứng gần nhau: hợp thể */
   private thuHopThe(): void {
+    if (this.soNguoi === 1) { this.thuHopTheSolo(); return; }
     const [a, b] = this.hopNut;
     if (!a || !b || a.nut !== b.nut || Math.abs(a.t - b.t) > HOP_THE_CUA) return;
     this.hopNut = [null, null];
@@ -8221,45 +8249,70 @@ export class Game {
     if (this.hopTheDuoc()) this.batDauHopThe();
   }
 
+  /** Chơi 1 người: bấm A và B cùng lúc (cách nhau ≤ HOP_THE_CUA giây) thì biến Super Bư */
+  private thuHopTheSolo(): void {
+    const p = this.nguoi.findIndex((n) => !n.vang);
+    const nut = this.hopNutSolo;
+    if (p < 0 || !nut || nut[0] === undefined || nut[1] === undefined || Math.abs(nut[0] - nut[1]) > HOP_SOLO_CUA) return;
+    this.hopNutSolo = null;
+    if (this.hopThe) return;
+    const n = this.nguoi[p]!;
+    if (this.hopTheHoi > 0) {
+      this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: `⏳ CHƯA HỢP THỂ ĐƯỢC: CHỜ ${Math.ceil(this.hopTheHoi)}s`, mau: '#ffd23f', t: 0 });
+      return;
+    }
+    if (this.hopTheSolo() === p) this.batDauHopThe(p);
+    else this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: '⏳ CHƯA BIẾN SUPER BƯ ĐƯỢC LÚC NÀY', mau: '#ffd23f', t: 0 });
+  }
+
   /** Hợp thể: người nhiều máu hơn (bằng nhau thì Mabu) mang thân Super Bư và ra đòn, người kia bị nhập và lái đi lại / bay */
-  private batDauHopThe(): void {
+  private batDauHopThe(soloP = -1): void {
+    const solo = soloP >= 0;
     const [a, b] = this.nguoi as [NguoiChoi, NguoiChoi];
-    const chu = a.hp > b.hp ? 0 : b.hp > a.hp ? 1 : a.ki === 0 ? 0 : 1;
+    const chu = solo ? soloP : a.hp > b.hp ? 0 : b.hp > a.hp ? 1 : a.ki === 0 ? 0 : 1;
     const C = this.nguoi[chu]!;
     const N = this.nguoi[1 - chu]!;
-    const hpMax = Math.round(HOP_THE_GAP * (a.hp + b.hp));
-    const manaMax = Math.round(a.mana + b.mana);
+    // Chơi 1 người: hệ số như hợp thể nhưng chỉ tính máu / mana của chính người đó
+    const hpMax = Math.round(HOP_THE_GAP * (solo ? C.hp : a.hp + b.hp));
+    const manaMax = Math.round(solo ? C.mana : a.mana + b.mana);
     this.conBu = [];
     this.conBuLan = 0;
     this.conBuHoi = 0;
-    this.hopThe = { chu, nhap: 1 - chu, con: HOP_THE_T, nvCu: C.nv, truoc: this.nguoi.map((n) => ({ hp: n.hp, mana: n.mana })), hpMax, manaMax };
+    this.hopThe = { chu, nhap: 1 - chu, solo, con: HOP_THE_T, nvCu: C.nv, truoc: this.nguoi.map((n) => ({ hp: n.hp, mana: n.mana })), hpMax, manaMax };
     const nv = new NhanVat(SUPER_BU);
     nv.lat = C.nv.lat;
     C.nv = nv;
-    C.x = (a.x + b.x) / 2;
-    C.y = (a.y + b.y) / 2;
+    if (!solo) {
+      C.x = (a.x + b.x) / 2;
+      C.y = (a.y + b.y) / 2;
+    }
     giuTrongMap(C, leNhanVat(1), false, vungCua(C));
     C.hp = hpMax;
     C.mana = manaMax;
     C.hoiChieu = 0.4;
     C.hoiSoc = 0;
-    for (const n of [C, N]) {
+    for (const n of solo ? [C] : [C, N]) {
       n.dich = null;
       n.bay = null;
       n.dangDi = false;
       n.cuaCan = false;
     }
-    N.x = C.x;
-    N.y = C.y;
+    if (!solo) {
+      N.x = C.x;
+      N.y = C.y;
+    }
     this.vet.push({ id: this.id++, x: C.x, y: C.y - 120, t: 0, loai: 'chay', co: 2.4 });
     this.vet.push({ id: this.id++, x: C.x, y: C.y - 60, t: 0, loai: 'bui', co: 2 });
     this.chu.push({ id: this.id++, x: C.x, y: C.y - 780, text: '✨ HỢP THỂ: SUPER BƯ!', mau: '#ff7ac8', t: 0 });
-    this.chu.push({ id: this.id++, x: C.x, y: C.y - 720, text: `🕹 ${N.ten}: đi lại / bay · 🎯 ${C.ten}: ra đòn`, mau: '#ffffff', t: 0 });
+    if (!solo) this.chu.push({ id: this.id++, x: C.x, y: C.y - 720, text: `🕹 ${N.ten}: đi lại / bay · 🎯 ${C.ten}: ra đòn`, mau: '#ffffff', t: 0 });
     this.chu.push({ id: this.id++, x: C.x, y: C.y - 660, text: `👶 ${C.ten}: bấm X để đẻ con Bư (mỗi lần ${CON_BU_SO} con, tối đa ${CON_BU_SO * CON_BU_LAN} con)`, mau: '#ffb3e6', t: 0 });
     this.am.phat('chuong');
     this.rungMan(0.4, 12);
-    this.rungTayCam(0, 400, 0.8);
-    this.rungTayCam(1, 400, 0.8);
+    if (solo) this.rungTayCam(chu, 400, 0.8);
+    else {
+      this.rungTayCam(0, 400, 0.8);
+      this.rungTayCam(1, 400, 0.8);
+    }
   }
 
   /** Máu / mana của từng người khi tách ra: theo tỉ lệ còn lại của Super Bư (bị hạ thì mỗi người còn HOP_THE_CON_MAU máu lúc hợp thể) */
@@ -8285,6 +8338,7 @@ export class Game {
     this.conBuChetHet();
     this.hopTheHoi = HOP_THE_HOI;
     this.nguoi.forEach((n, p) => {
+      if (h.solo && p !== h.chu) return;
       n.hp = chia[p]!.hp;
       n.mana = chia[p]!.mana;
       n.het = false;
@@ -8294,14 +8348,17 @@ export class Game {
       n.thuongLuc = this.tGame;
     });
     C.hoiChieu = 0.4;
-    N.x = C.x + 90;
-    C.x -= 90;
-    N.y = C.y;
-    N.nv.lat = true;
-    C.nv.lat = false;
-    for (const n of [C, N]) giuTrongMap(n, leNhanVat(1), false, vungCua(n));
-    this.vet.push({ id: this.id++, x: (C.x + N.x) / 2, y: C.y - 100, t: 0, loai: 'chay', co: 1.8 });
-    this.chu.push({ id: this.id++, x: (C.x + N.x) / 2, y: C.y - 380, text: chet ? '💥 SUPER BƯ BỊ HẠ: TÁCH RA!' : `💨 TÁCH RA! HỢP THỂ LẠI SAU ${HOP_THE_HOI}s`, mau: chet ? '#ff4d4d' : '#9be7ff', t: 0 });
+    if (!h.solo) {
+      N.x = C.x + 90;
+      C.x -= 90;
+      N.y = C.y;
+      N.nv.lat = true;
+      C.nv.lat = false;
+      for (const n of [C, N]) giuTrongMap(n, leNhanVat(1), false, vungCua(n));
+    }
+    const xg = h.solo ? C.x : (C.x + N.x) / 2;
+    this.vet.push({ id: this.id++, x: xg, y: C.y - 100, t: 0, loai: 'chay', co: 1.8 });
+    this.chu.push({ id: this.id++, x: xg, y: C.y - 380, text: chet ? '💥 SUPER BƯ BỊ HẠ: TÁCH RA!' : `💨 TÁCH RA! HỢP THỂ LẠI SAU ${HOP_THE_HOI}s`, mau: chet ? '#ff4d4d' : '#9be7ff', t: 0 });
     this.rungMan(0.25, 8);
   }
 
@@ -8312,12 +8369,14 @@ export class Game {
     if (!h) return;
     h.con -= dt;
     const C = this.nguoi[h.chu]!;
-    const N = this.nguoi[h.nhap]!;
-    N.x = C.x;
-    N.y = C.y;
-    N.dich = null;
-    N.bay = null;
-    N.dangDi = false;
+    if (!h.solo) {
+      const N = this.nguoi[h.nhap]!;
+      N.x = C.x;
+      N.y = C.y;
+      N.dich = null;
+      N.bay = null;
+      N.dangDi = false;
+    }
     // Bước vào đường hầm / mê cung bom thì tách hợp thể ngay (cả khi mê cung đang dừng thế giới)
     if (this.quanhMc(C)) {
       this.tachHopThe(false);
@@ -8327,7 +8386,7 @@ export class Game {
     if (dung) return;
     if (h.con <= 0 || C.het) { this.tachHopThe(C.het); return; }
     // Hợp thể chỉ có trên thần điện: ra khỏi thần điện (đi qua cổng, đáp xuống ngoài) thì tự tách luôn; đang bay thì chờ hạ xuống
-    if (!this.hopTheMo() && !C.bay && !trongThan(C.x, C.y)) {
+    if (!h.solo && !this.hopTheMo() && !C.bay && !trongThan(C.x, C.y)) {
       this.tachHopThe(false);
       this.chu.push({ id: this.id++, x: C.x, y: C.y - 440, text: '🏯 RA KHỎI THẦN ĐIỆN: TÁCH HỢP THỂ!', mau: '#9be7ff', t: 0 });
     }
@@ -8698,9 +8757,16 @@ export class Game {
       // Nút đánh vừa bấm (A / B / X / Y): hai người cùng bấm một nút khi đứng gần nhau thì hợp thể Super Bư (thuHopThe)
       const nutMoi = [0, 1, 2, 3].find((i) => moi(g, i));
       if (nutMoi !== undefined) this.hopNut[p] = { nut: nutMoi, t: this.t };
+      // Chơi 1 người: nhớ lúc bấm A (0) / B (1) để bấm A + B thì biến Super Bư (thuHopTheSolo)
+      if (this.soNguoi === 1 && !this.hopThe && (moi(g, 0) || moi(g, 1))) {
+        const s2 = this.hopNutSolo ?? [undefined, undefined];
+        if (moi(g, 0)) s2[0] = this.t;
+        if (moi(g, 1)) s2[1] = this.t;
+        this.hopNutSolo = s2;
+      }
       // Đang hợp thể: người bị nhập chỉ đi lại / bay (điều khiển thân Super Bư), người mang thân chỉ ra đòn
       const h = this.hopThe;
-      const diDuoc = !h || p === h.nhap;
+      const diDuoc = !h || h.solo || p === h.nhap;
       const danhDuoc = !h || p === h.chu;
       if (diDuoc) this.dieuKhienDi(h ? h.chu : p, g);
       // Cần phải chỉ đọc ở tay cầm chuẩn (trục 2, 3), gạt mạnh mới tính (cần trôi nhẹ không tự ra chiêu); tay cầm không chuẩn
