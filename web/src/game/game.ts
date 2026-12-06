@@ -341,6 +341,10 @@ const CELL_DO_VAY_R = 620;
 const CELL_DO_LOAT_CUA = 1.5;
 const CELL_DO_VAY_CHO = 1.2;
 const CELL_CON_COMBO_MAX = 3;
+/** Đàn Cell con được triệu hồi (`cellDiCuu`) giữ khoảng cách: đứng trên vòng cách mục tiêu CELL_CON_GIU (trong tầm nhìn / tầm chưởng) thay vì co sát người,
+ *  lệch quá CELL_CON_GIU_LE thì đi tới / lùi ra; xa hơn CELL_CON_GIU + CELL_DICH_XA thì dịch chuyển tới vòng đó (không tới sát) */
+const CELL_CON_GIU = 600;
+const CELL_CON_GIU_LE = 120;
 /** Nhặt đủ ngọc rồng xong chờ chừng này giây rồi mới hiện màn chiến thắng (kiemTraThang()) */
 const THANG_CHO = 3;
 /** Đua rồng: viên ngọc thưởng cho người chơi về đích trước; bán kính đứng vào tượng thì nhập; thời gian bay lên từ tượng / bay về */
@@ -6627,7 +6631,7 @@ export class Game {
       c.cay = undefined;
       if (c.nap !== undefined) { c.nap = undefined; c.chien = false; }
       const n = ke[i++ % Math.max(1, ke.length)];
-      if (n) this.cellDichChuyen(c, n);
+      if (n) this.cellDichChuyen(c, n, { r: CELL_CON_GIU, g: c.id * 2.399 });
     }
     const n0 = ke[0];
     if (n0) this.chu.push({ id: this.id++, x: n0.x, y: n0.y - 300, text: cho ? '💀 CELL ĐỎ BỊ HẠ: CẢ ĐÀN CELL DỊCH CHUYỂN TỚI BÁO THÙ!' : '⚡ CELL ĐỎ TRỐN: CẢ ĐÀN CELL DỊCH CHUYỂN TỚI ĐÁNH!', mau: '#ff3b30', t: 0 });
@@ -7106,9 +7110,10 @@ export class Game {
     const nhom = this.nhomVay(c);
     const soDo = nhom ? this.soCellVay(nhom) : 0;
     if (nhom && soDo >= 2 && thayDich && this.cellVay(c, ke, nhom)) return;
-    if (thayDich && d > cham + CELL_DICH_XA && (c.choDich ?? 0) <= this.t && (c.vai === 'tach' || (doi?.dichDan ?? 0) <= this.t)) {
+    const giu = nhom === 'con';
+    if (thayDich && d > (giu ? CELL_CON_GIU : cham) + CELL_DICH_XA && (c.choDich ?? 0) <= this.t && (c.vai === 'tach' || (doi?.dichDan ?? 0) <= this.t)) {
       if (c.vai === 'dan' && doi) doi.dichDan = this.t + CELL_DICH_DAN;
-      this.cellDichChuyen(c, ke);
+      this.cellDichChuyen(c, ke, giu ? { r: CELL_CON_GIU, g: this.gocGiu(c, ke) } : undefined);
       return;
     }
     // Vận chưởng khi mục tiêu trong tầm (không quá sát)
@@ -7128,6 +7133,15 @@ export class Game {
       const cb = this.conBuGan(c.x, c.y, cham);
       if (cb) { c.choDanh = this.t + CELL_HOI[c.cap]!; c.danh = CELL_DANH_T; this.conBuNhan(cb, Math.round(CELL_SAT[c.cap]! * (c.suc ?? 1) + (c.satDau ?? 0))); }
     }
+    // Đàn Cell con được triệu hồi: giữ khoảng cách trên vòng CELL_CON_GIU quanh mục tiêu (đủ tầm bắn chưởng), không co sát người
+    if (giu) {
+      const g = this.gocGiu(c, ke);
+      const tx = ke.x + Math.cos(g) * CELL_CON_GIU, ty = ke.y + Math.sin(g) * CELL_CON_GIU * 0.6;
+      if (hyp(tx - c.x, ty - c.y) > CELL_CON_GIU_LE) this.cellDiToi(c, tx, ty, dt, 1);
+      else c.chay = false;
+      c.lat = ke.x < c.x;
+      return;
+    }
     // Chạy tới: con tách đàn lao thẳng, cả đàn đứng vây quanh mỗi con một góc
     const vay = c.vai === 'dan' || (doi?.tach.length ?? 0) > 1;
     const g = vay ? c.id * 2.399 : 0;
@@ -7136,6 +7150,15 @@ export class Game {
     if (hyp(tx - c.x, ty - c.y) > cham * 0.5) this.cellDiToi(c, tx, ty, dt, 1);
     else c.chay = false;
     c.lat = ke.x < c.x;
+  }
+
+  /** Góc đứng của Cell con giữ khoảng cách quanh `ke` (vòng dẹt ×0,6 theo y): từ hướng hiện tại xoay dần (tối đa 0,5 rad) về góc riêng theo `id`
+   *  để cả đàn tản đều quanh mục tiêu mà không đi xuyên qua người */
+  private gocGiu(c: Cell, ke: { x: number; y: number }): number {
+    const a = Math.atan2((c.y - ke.y) / 0.6, c.x - ke.x);
+    const g = c.id * 2.399;
+    const lech = Math.atan2(Math.sin(g - a), Math.cos(g - a));
+    return a + Math.max(-0.5, Math.min(0.5, lech));
   }
 
   /** Bắt đầu vận chưởng chiến đấu: biến hình → hào quang → phóng (cùng hoạt ảnh với tiệc), một trong 3 loại ngẫu nhiên */
