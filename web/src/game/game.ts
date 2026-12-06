@@ -8208,8 +8208,8 @@ export class Game {
     const p = this.nguoi.findIndex((n) => !n.vang);
     const n = this.nguoi[p];
     if (!n || n.het || n.bay || n.nv.laMay || n.may.dang || n.nv.khoa || this.trongMb(p) || this.trongCau(p) || this.quanhMc(n)) return -1;
-    // Chơi 1 người không vào được thần điện nên biến Super Bư được ở mọi nơi
-    return p;
+    // Như hợp thể 2 người: chỉ trên thần điện hoặc từ phút 8 (hopTheMo()); chơi 1 người không vào được thần điện nên thực tế là từ phút 8
+    return this.hopTheCho(n, n) ? p : -1;
   }
 
   /** Chỗ được hợp thể: cả hai trên thần điện, hoặc ở bất kỳ đâu từ phút 8 / khi Frieza đã bay đi truy sát (hopTheMo()) */
@@ -8222,7 +8222,7 @@ export class Game {
     if (this.hopThe) return null;
     if (this.soNguoi === 1) {
       const n = this.nguoi[p];
-      if (!n || n.vang || n.het) return null;
+      if (!n || n.vang || n.het || !this.hopTheCho(n, n)) return null;
       if (this.hopTheHoi > 0) return `🔄 Hợp thể sau ${Math.ceil(this.hopTheHoi)}s`;
       return this.hopTheSolo() === p ? '✨ Bấm A + B: SUPER BƯ!' : null;
     }
@@ -8262,7 +8262,7 @@ export class Game {
       return;
     }
     if (this.hopTheSolo() === p) this.batDauHopThe(p);
-    else this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: '⏳ CHƯA BIẾN SUPER BƯ ĐƯỢC LÚC NÀY', mau: '#ffd23f', t: 0 });
+    else if (!this.hopTheCho(n, n)) this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: `⏳ PHÚT ${HOP_THE_MO_T / 60} MỚI BIẾN SUPER BƯ ĐƯỢC`, mau: '#ffd23f', t: 0 });
   }
 
   /** Hợp thể: người nhiều máu hơn (bằng nhau thì Mabu) mang thân Super Bư và ra đòn, người kia bị nhập và lái đi lại / bay */
@@ -8386,7 +8386,7 @@ export class Game {
     if (dung) return;
     if (h.con <= 0 || C.het) { this.tachHopThe(C.het); return; }
     // Hợp thể chỉ có trên thần điện: ra khỏi thần điện (đi qua cổng, đáp xuống ngoài) thì tự tách luôn; đang bay thì chờ hạ xuống
-    if (!h.solo && !this.hopTheMo() && !C.bay && !trongThan(C.x, C.y)) {
+    if (!this.hopTheMo() && !C.bay && !trongThan(C.x, C.y)) {
       this.tachHopThe(false);
       this.chu.push({ id: this.id++, x: C.x, y: C.y - 440, text: '🏯 RA KHỎI THẦN ĐIỆN: TÁCH HỢP THỂ!', mau: '#9be7ff', t: 0 });
     }
