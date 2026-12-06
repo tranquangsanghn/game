@@ -3386,7 +3386,7 @@ export class Game {
 
   /**
    * Cửa mê cung bom (`vungMc()`): chơi 2 người thì chỉ bước vào được khi người kia cũng đang ở đường hầm / mê cung (cùng vào; người kia đã gục
-   * trong mê cung thì vẫn vào cứu được), không thì bị chặn lại. Chơi 1 người mà bước vào thì chết ngay: thua cuộc.
+   * trong mê cung thì vẫn vào cứu được), không thì bị chặn lại. Chơi 1 người thì vào tự do.
    */
   private chanMeCung(truoc: { x: number; y: number }[]): void {
     const mot = this.nguoi.some((n) => n.vang);
@@ -3423,12 +3423,8 @@ export class Game {
         }
       }
       if (n.vang || n.het || this.trongMb(p) || !this.vungMc(n) || this.vungMc(truoc[p]!)) return;
-      if (mot) {
-        this.chetNv(n);
-        this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: '💀 MÊ CUNG BOM CHỈ VÀO ĐƯỢC KHI CHƠI 2 NGƯỜI!', mau: '#ff4d4d', t: 0 });
-        this.ketThuc(false);
-        return;
-      }
+      // Chơi 1 người: vào tự do
+      if (mot) return;
       const q = this.nguoi[1 - p]!;
       if (!this.trongMb(1 - p) && (this.vungMc(q) || (!q.het && trongHam(q.x, q.y, 200)))) return;
       n.x = truoc[p]!.x;
@@ -7597,14 +7593,14 @@ export class Game {
       // Máy bay bay được khắp thế giới (qua biển, qua tường vườn), chỉ không ra khỏi bản đồ
       m.x = kep(m.x, TG.x0 + MB_LE, TG.x1 - MB_LE);
       m.y = kep(m.y, TG.y0 + MB_LE, TG.y1 - MB_LE);
-      // Thần điện (khu vực của Frieza) chỉ bay vào được khi đủ 2 người (chưa gục) cùng ngồi trên máy bay
-      if (m.ngoi.filter((p) => !this.nguoi[p]?.het).length < 2 && trongThan(m.x, m.y, MB_THAN_LE) && !trongThan(x0, y0, MB_THAN_LE)) {
+      // Thần điện (khu vực của Frieza) chỉ bay vào được khi mọi người chơi đang có mặt (chơi 1 người: 1 người; 2 người: cả hai, chưa gục) cùng ngồi trên máy bay
+      if (m.ngoi.filter((p) => !this.nguoi[p]?.het).length < Math.min(2, this.nguoi.filter((n) => !n.vang).length) && trongThan(m.x, m.y, MB_THAN_LE) && !trongThan(x0, y0, MB_THAN_LE)) {
         m.x = x0;
         m.y = y0;
         if (pl) pl.dich = null;
         if (this.t - this.thanBaoLuc > 3) {
           this.thanBaoLuc = this.t;
-          this.chu.push({ id: this.id++, x: m.x, y: m.y - 420, text: '✈ THẦN ĐIỆN CHỈ VÀO ĐƯỢC KHI ĐỦ 2 NGƯỜI!', mau: '#c9a2ff', t: 0 });
+          this.chu.push({ id: this.id++, x: m.x, y: m.y - 420, text: '✈ THẦN ĐIỆN: CHỜ ĐỦ ĐỒNG ĐỘI LÊN MÁY BAY!', mau: '#c9a2ff', t: 0 });
         }
       }
       // Mê cung bom (lưới mê cung + đường hầm ngoài đảo 1) không bay vào được: bị chặn lại ở mép (đang ở trong sẵn thì bay ra được)
@@ -7925,13 +7921,12 @@ export class Game {
     for (const c of cap) {
       const vao = dung.find(({ n, p }) => !n.het && !n.bay && !this.trongCau(p) && !this.congCho!.includes(p) && cach(n, c.a) < CONG_BK);
       if (!vao) continue;
-      // Vào thần điện (khu vực của Frieza): phải đủ 2 người chơi và cả hai cùng đứng trong cổng
+      // Vào thần điện (khu vực của Frieza): chơi 2 người thì cả hai cùng đứng trong cổng; chơi 1 người vào tự do
       if (c.a === this.cong) {
-        const hai = this.nguoi.filter((n) => !n.vang).length >= 2;
-        if (!hai || dung.some(({ n }) => cach(n, c.a) >= CONG_BK)) {
+        if (dung.some(({ n }) => cach(n, c.a) >= CONG_BK)) {
           if (this.congBao <= 0) {
             this.congBao = 2;
-            this.chu.push({ id: this.id++, x: c.a.x, y: c.a.y - 700, text: hai ? '🌀 CẢ 2 NGƯỜI CÙNG VÀO CỔNG MỚI SANG THẦN ĐIỆN!' : '🌀 THẦN ĐIỆN CHỈ VÀO ĐƯỢC KHI CHƠI 2 NGƯỜI!', mau: '#c9a2ff', t: 0 });
+            this.chu.push({ id: this.id++, x: c.a.x, y: c.a.y - 700, text: '🌀 CẢ 2 NGƯỜI CÙNG VÀO CỔNG MỚI SANG THẦN ĐIỆN!', mau: '#c9a2ff', t: 0 });
           }
           return;
         }
