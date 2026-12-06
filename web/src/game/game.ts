@@ -7834,7 +7834,7 @@ export class Game {
 
   // ─── Phi thuyền ───
 
-  // Đậu: có người lại gần thì mở cửa, đi vào là lên; đủ 2 nhân vật thì tự cất cánh bay thẳng tới bến kia (vườn gà ↔ núi đá), hạ cánh, mở cửa cho mọi người bước ra.
+  // Đậu: có người lại gần thì mở cửa, đi vào là lên; mọi người chơi đang có mặt (chơi 1 người: 1 người) đã vào thì tự cất cánh bay thẳng tới bến kia (vườn gà ↔ núi đá), hạ cánh, mở cửa cho mọi người bước ra.
   // Còn dưới đất (đậu / cất cánh) mà trúng chưởng của Mabu / Zinbu thì nổ (danTrungPt), hồi phục sau MB_HOI giây ở bến đó; Cell không bắn.
   // Người bên trong không ra đòn và không lái được.
   private capNhatPt(dt: number): void {
@@ -7849,13 +7849,14 @@ export class Game {
       }
       return;
     }
+    // Chơi 1 người cũng lên được: đủ mọi người chơi đang có mặt (không vang) ngồi vào là cất cánh
     const dung = this.nguoi.filter((n) => !n.vang);
-    const hai = dung.length >= 2;
+    const coNguoi = dung.length > 0;
     const lenDuoc = (n: NguoiChoi, p: number) => !this.trieuHoi && !n.vang && !this.hopThe && !n.het && !n.nv.laMay && !n.bay && !n.nv.khoa && !this.trongMb(p) && !this.trongCau(p) && !this.dangCuu(p);
     const cach = (n: NguoiChoi) => hyp(n.x - m.x, (n.y - m.y) / EP_GA);
     m.cho = m.cho.filter((p) => !this.nguoi[p] || cach(this.nguoi[p]) < PT_BK * 1.5);
     if (m.pha === 'dau') {
-      if (hai) {
+      if (coNguoi) {
         this.nguoi.forEach((n, p) => {
           if (!lenDuoc(n, p) || m.cho.includes(p) || cach(n) >= PT_BK) return;
           m.ngoi.push(p);
@@ -7869,9 +7870,9 @@ export class Game {
       // Người còn ở ngoài bị gục: mọi người trong phi thuyền ra để cứu
       if (m.ngoi.length && dung.some((n) => n.het)) this.ptXuong();
       const gan = this.nguoi.some((n, p) => lenDuoc(n, p) && cach(n) < PT_MO_BK);
-      const mo = m.ngoi.length > 0 || (hai && gan);
+      const mo = m.ngoi.length > 0 || (coNguoi && gan);
       m.mo = kep(m.mo + (mo ? dt : -dt) / 0.5, 0, 1);
-      if (hai && m.ngoi.length >= dung.length) {
+      if (coNguoi && m.ngoi.length >= dung.length) {
         m.pha = 'cat';
         m.t = 0;
         this.am.phat('chuong');
@@ -8052,7 +8053,7 @@ export class Game {
     if (m.pha === 'dau') {
       h.khung = cua;
       const co = this.nguoi.filter((n) => !n.vang).length;
-      h.nhan = co < 2 ? '🛸 CẦN 2 NGƯỜI' : `🛸 ${m.ngoi.length}/2`;
+      h.nhan = `🛸 ${m.ngoi.length}/${co}`;
     } else if (m.pha === 'cat') {
       h.khung = m.t < 0.5 ? cua : m.t < 1.1 ? 4 : m.t < 1.5 ? 5 : 6;
       h.rung = m.t >= 0.5 && m.t < 1.5 ? Math.sin(this.t * 50) * 3 : 0;
