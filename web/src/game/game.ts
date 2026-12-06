@@ -2,6 +2,7 @@ import { hyp, type ChuoiCombo } from './toan';
 import type { KhungSprite } from './sprite';
 import { VeCanvas } from './ve-canvas';
 import { AmThanh } from './am-thanh';
+import { GiuManHinh } from './giu-man-hinh';
 import { NhanVat } from './nhan-vat-sprite';
 import { NHAN_VAT, SUPER_BU } from './nhan-vat-du-lieu';
 import { HN } from './do-hieu-nang';
@@ -1505,8 +1506,12 @@ export class Game {
     }
   }
 
+  /** Giữ màn hình sáng (Screen Wake Lock) khi đang chơi */
+  private giuMan = new GiuManHinh();
+
   huy(): void {
     cancelAnimationFrame(this.rafId);
+    this.giuMan.nha();
     this.goLangNghe.forEach((go) => go());
   }
 
@@ -1891,6 +1896,8 @@ export class Game {
       this.camNgay = false;
       HN.moc('view');
     }
+    // Đang ở trong ván (chơi / tạm dừng / màn chọn) thì giữ màn hình sáng, không cho hệ điều hành làm tối / khoá
+    this.giuMan.capNhat(this.man === 'play' || this.man === 'pause' || this.man === 'start', now);
     this.am.nhacNen(this.man === 'play', this.trenNui || this.trenThan || this.trenMeCung ? 'ma' : this.trenDao ? 'dao' : 'thuong');
     if (this.ctx) this.ve.ve(this.ctx, this, this.dpr, this.ctxNen, NEN_TL);
     // Màn chơi chỉ vẽ canvas; phần HTML (màn bắt đầu / tạm dừng / kết thúc, nút) chỉ cập nhật khi cần
