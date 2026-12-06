@@ -2879,19 +2879,22 @@ export class Game {
     this.chu.push({ id: this.id++, x: g.x, y: this.tamGa(g).y - 60, text: '🍫 HOÁ SOCOLA!', mau: '#c98a4b', t: 0 });
   }
 
+  /** Đòn (Biến socola / mây) vừa hạ gà mẹ (máu trước đòn `truoc`): gà mẹ chết (rơi ngọc / thưởng như thường) nhưng xác hoá thành thanh socola ăn được, không giữ hình gà */
+  private xacSocolaTuong(g: Ga, truoc: number): boolean {
+    if (!g.chet || truoc <= 0) return false;
+    const v = { x: g.x, y: g.y };
+    giuTrongMap(v, LE_VP);
+    const luong = Math.max(1, Math.round(truoc * SOCOLA_AN_TI_LE));
+    this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong, hpGa: hpToiDa(g), sucNv: GA_AN_SUC * (g.suc ?? 1) });
+    g.tChet = 2;
+    return true;
+  }
+
   // Gà mẹ dính chiêu socola: nhận sát thương như đòn thường (có thể né / phản / miss theo màu); chỉ khi đòn trúng và gà mẹ còn sống mới hoá socola
   private socolaTuong(g: Ga, p: number, sat: number): void {
     const truoc = g.hp;
     this.trungGa(g, p, sat);
-    // Đòn đủ giết gà mẹ: gà mẹ chết (rơi ngọc / thưởng như thường) nhưng xác hoá thành thanh socola ăn được, không giữ hình gà
-    if (g.chet && truoc > 0) {
-      const v = { x: g.x, y: g.y };
-      giuTrongMap(v, LE_VP);
-      const luong = Math.max(1, Math.round(truoc * SOCOLA_AN_TI_LE));
-      this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong, hpGa: hpToiDa(g), sucNv: GA_AN_SUC * (g.suc ?? 1) });
-      g.tChet = 2;
-      return;
-    }
+    if (this.xacSocolaTuong(g, truoc)) return;
     if (g.chet || g.hp >= truoc || (g.socola ?? 0) > 0) return;
     g.socola = SOCOLA_THOI_GIAN;
     g.comboSoc = false;
@@ -4320,12 +4323,13 @@ export class Game {
       }
       this.vet.push({ id: this.id++, x: g.x, y: this.tamGa(g).y, t: 0, loai: 'no' });
       // Gà mẹ đang là socola (Zinbu) mà dính mây (Mabu): chỉ combo được MỘT lần mỗi lần hoá socola, mất luôn 30% máu tối đa, từ 30% trở xuống thì chết luôn; các nhịp mây sau đó tính như thường
+      // Mây hạ chết quái nào thì quái đó biến thành thanh socola (gà con: tham số soc của trungGa; gà mẹ: xacSocolaTuong)
+      const truoc = g.hp;
       if (boss && (g.socola ?? 0) > 0 && !g.comboSoc) {
         g.comboSoc = true;
         this.comboSocolaMay(g, p);
-        continue;
-      }
-      this.trungGa(g, p, SAT_MAY);
+      } else this.trungGa(g, p, SAT_MAY, undefined, !boss);
+      if (boss) this.xacSocolaTuong(g, truoc);
     }
     for (const c of this.cell) {
       if (c.chet || (c.chamMay ?? 0) > this.t) continue;
@@ -4339,10 +4343,10 @@ export class Game {
         this.chu.push({ id: this.id++, x: tam.x, y: tam.y - 160, text: '💥 COMBO SOCOLA + MÂY!', mau: '#ff9f1a', t: 0 });
         this.rungMan(0.3, 12);
         this.dungKhung(0.12);
-        this.trungCell(c, p, Math.round(cellHpMax(c) * CELL_SOCOLA_MAY), true);
+        this.trungCell(c, p, Math.round(cellHpMax(c) * CELL_SOCOLA_MAY), true, true);
         continue;
       }
-      this.trungCell(c, p, SAT_MAY);
+      this.trungCell(c, p, SAT_MAY, false, true);
     }
     this.gyMoiThan(() => {
       const gy = this.ginyu;
@@ -4359,7 +4363,16 @@ export class Game {
       const tam = this.tamFz();
       if (((tam.x - n.x) / (MAY_RX + 60)) ** 2 + ((tam.y - (n.y - MAY_NANG)) / (MAY_RY + 60)) ** 2 < 1) {
         fz.chamMay = this.t + MAY_NHIP;
+        // Frieza bị mây hạ: xác biến hẳn thành thanh socola (vẫn rơi ngọc 5 sao); Frieza triệu hồi chỉ tan đi
+        const hon = !!this.trieuFz;
         this.trungFz(p, SAT_MAY);
+        if (fz.chet && !hon) {
+          const v = { x: fz.x + 120, y: fz.y };
+          giuTrongMap(v, LE_VP);
+          this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong: Math.max(1, Math.round(FZ_HP * CELL_AN_TI_LE)), hpGa: FZ_HP, sucNv: CELL_AN_SUC_NV });
+          fz.tChet = FZ_CHET_T;
+          this.chu.push({ id: this.id++, x: tam.x, y: tam.y - 60, text: '🍫 HOÁ SOCOLA!', mau: '#c98a4b', t: 0 });
+        }
       }
     }
   }
