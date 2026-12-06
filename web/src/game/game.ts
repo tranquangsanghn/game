@@ -130,6 +130,8 @@ export interface NguoiChoi {
   socola?: number;
   comboSoc?: boolean;
   chamMay?: number;
+  /** Bị đồng đội đánh chết: chết hẳn (không cứu, không hồi sinh), xác hoá thanh socola, từ đó coi như vắng (`vang`), ván chơi tiếp như 1 người; lưu ván */
+  chetHan?: boolean;
 }
 type VatXep =
   | { loai: 'ga'; y: number; ga: Ga }
@@ -1701,7 +1703,7 @@ export class Game {
     if (d.frieza) { this.frieza.hp = d.frieza.hp; this.frieza.chet = d.frieza.chet; this.frieza.hoiLan = d.frieza.hoiLan; if (d.frieza.chet) this.frieza.tChet = FZ_CHET_T; this.frieza.doMoc = FZ_DO_MOC.reduce((b, m, k) => (this.frieza.hp / FZ_HP <= m ? b | (1 << k) : b), 0); }
     for (const [i, t, h, m] of d.cayDo ?? []) if (this.trangTri[i]) { this.trangTri[i].doLuc = t; this.trangTri[i].huongDo = h; this.trangTri[i].mat = !!m; }
     // Đội hình theo nhân vật đã lưu (ván lưu cũ thiếu ki: ô trái Mabu, ô phải Zinbu)
-    const kiLuu = d.nguoi.map((o, p) => (o.vang ? null : o.ki ?? p));
+    const kiLuu = d.nguoi.map((o, p) => (o.vang && !o.chetHan ? null : o.ki ?? p));
     this.cheNguoi = THE_CHON.find((c) => DOI_HINH[c][0] === kiLuu[0] && DOI_HINH[c][1] === kiLuu[1]) ?? 'ca2';
     this.nguoi = d.nguoi.map((o, p) => {
       const { nhom, lat, huong, ...r } = o;
@@ -5858,7 +5860,7 @@ export class Game {
    * nhận qua `nhanSatThuong()` (né 25%, giảm 50%). `soc`: Biến socola chưa hạ gục thì n hoá socola NV_SOCOLA_T giây (đứng yên)
    */
   private nvTrungDongDoi(a: NguoiChoi, n: NguoiChoi, goc: number, soc: boolean): void {
-    const songTruoc = !n.het;
+    const songTruoc = !n.het, hpTruoc = n.hp;
     if (this.nhanSatThuong(n, goc * this.heCombo(n), false, '#ff9f43')) {
       this.noiCombo(n, n.x, n.y - 200);
       if (soc && !n.het && !(n.socola ?? 0)) {
@@ -5869,8 +5871,27 @@ export class Game {
         this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: '🍫 HOÁ SOCOLA!', mau: '#c98a4b', t: 0 });
       }
     }
-    // Đối kháng: mất máu và gục như bị quái đánh (đồng đội còn sống thì cứu như thường, cả hai gục là thua)
-    if (songTruoc && n.het) this.chu.push({ id: this.id++, x: n.x, y: n.y - 320, text: `💀 ${a.ten.toUpperCase()} HẠ GỤC ${n.ten.toUpperCase()}!`, mau: '#ff4d4d', t: 0 });
+    if (songTruoc && n.het) this.nvBiHaDongDoi(a, n, hpTruoc);
+  }
+
+  /**
+   * n vừa bị đồng đội a hạ (máu trước đòn `hpTruoc`): như quái bị hạ, xác hoá thanh socola (ăn nhận SOCOLA_AN_TI_LE máu lúc trúng
+   * vào cả máu lẫn mana, +CELL_AN_SUC_NV sức mạnh) và chết hẳn: không cứu, không hồi sinh, từ đó coi như vắng (ván chơi tiếp như 1 người)
+   */
+  private nvBiHaDongDoi(a: NguoiChoi, n: NguoiChoi, hpTruoc: number): void {
+    const q = this.nguoi.indexOf(n);
+    this.cuu = this.cuu.filter((c) => c.p !== q);
+    n.chetHan = true;
+    n.vang = true;
+    n.hp = 0;
+    n.socola = 0;
+    n.huyet = 0;
+    n.bay = null;
+    const v = { x: n.x, y: n.y };
+    giuTrongMap(v, LE_VP);
+    this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong: Math.max(1, Math.round(hpTruoc * SOCOLA_AN_TI_LE)), hpGa: n.hpMax, sucNv: CELL_AN_SUC_NV });
+    this.vet.push({ id: this.id++, x: n.x, y: n.y - 80, t: 0, loai: 'chay', co: 1.2 });
+    this.chu.push({ id: this.id++, x: n.x, y: n.y - 320, text: `💀 ${a.ten.toUpperCase()} HẠ ${n.ten.toUpperCase()}: HOÁ SOCOLA, KHÔNG HỒI SINH!`, mau: '#ff4d4d', t: 0 });
   }
 
   /** Mây của a quét qua đồng đội (như mây quét quái): SAT_MAY mỗi MAY_NHIP giây, combo; đang hoá socola thì combo socola + mây một lần: mất 30% máu tối đa */
@@ -5885,9 +5906,9 @@ export class Game {
         this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: '💥 COMBO SOCOLA + MÂY!', mau: '#ff9f1a', t: 0 });
         this.rungMan(0.3, 12);
         this.dungKhung(0.12);
-        const songTruoc = !n.het;
+        const songTruoc = !n.het, hpTruoc = n.hp;
         this.nhanSatThuong(n, Math.round(n.hpMax * SOCOLA_MAY_MAT), true, '#ff9f43');
-        if (songTruoc && n.het) this.chu.push({ id: this.id++, x: n.x, y: n.y - 320, text: `💀 ${a.ten.toUpperCase()} HẠ GỤC ${n.ten.toUpperCase()}!`, mau: '#ff4d4d', t: 0 });
+        if (songTruoc && n.het) this.nvBiHaDongDoi(a, n, hpTruoc);
         return;
       }
       this.nvTrungDongDoi(a, n, SAT_MAY * (a.suc ?? 1) + (a.satDau ?? 0), false);
