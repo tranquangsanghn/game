@@ -2155,7 +2155,6 @@ export class VeCanvas {
     const k = (q.ra > 0 ? Math.max(0.15, 1 - q.ra / QUAI_RA) : 1) * dl.to;
     if (dl.bay && q.chet === undefined) ctx.translate(0, -60 + Math.sin(q.ph * 0.8) * 14);
     ctx.scale(k, k);
-    if (q.dau > 0 && Math.floor(q.dau * 20) % 2) ctx.globalAlpha *= 0.4;
     if (q.nap > 0) {
       // Vận chiêu: rung nhẹ, quầng sáng theo màu chiêu
       ctx.translate(Math.sin(c.t * 60) * 2, 0);

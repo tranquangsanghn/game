@@ -144,21 +144,22 @@ export const BAY_TAM = 2;
  *  sau đó mỗi QUAI_CACH giây, mỗi hang tối đa QUAI_TOI_DA con, loài ngẫu nhiên) hoặc nhảy ra từ ô bí ẩn.
  *  Đi từng ô; đánh hơi người trong `ngui` ô thì `duoi` phần bước đi về phía đó; đứng thẳng hàng / cột với người trong `tam` ô
  *  (đường không bị ô chắn) thì vận chiêu `nap` giây (vạch báo trên đất) rồi bắn dọc hàng / cột, hồi `hoi` giây:
- *  - so19 (Số 19, Android 19): tia đỏ từ tay, nhanh, 1 máu
- *  - khi (Khỉ đột, Oozaru): to, chậm, 2 máu, tia tím từ miệng bắn xa
+ *  Mọi loài dính 1 quả bom (một ngọn lửa / nước / nổ bất kỳ) là chết (bà phù thuỷ thì không, có máu riêng BA_HP).
+ *  - so19 (Số 19, Android 19): tia đỏ từ tay, nhanh
+ *  - khi (Khỉ đột, Oozaru): to, chậm, tia tím từ miệng bắn xa
  *  - quy (Quỷ canh cổng, Guardian): bay lơ lửng (vẫn đi theo ô như mọi quái), phun cầu lửa: ô lửa làm bốc cháy như bom lửa */
 export type LoaiQuai = 'so19' | 'khi' | 'quy';
 export const LOAI_QUAI: LoaiQuai[] = ['so19', 'khi', 'quy'];
 export interface DlQuai {
-  ten: string; toc: number; mau: number; ngui: number; duoi: number;
+  ten: string; toc: number; ngui: number; duoi: number;
   tam: number; nap: number; hoi: number;
   /** độ to khi vẽ (khung sprite 200), độ cao tia so với chân (đơn vị thế giới), bay lơ lửng */
   to: number; tiaY: number; /** vẽ lơ lửng */ bay: boolean; diem: number;
 }
 export const QUAI_DL: Record<LoaiQuai, DlQuai> = {
-  so19: { ten: 'Số 19', toc: 220, mau: 1, ngui: 6, duoi: 0.5, tam: 4, nap: 0.7, hoi: 4, to: 2.4, tiaY: 250, bay: false, diem: 40 },
-  khi: { ten: 'Khỉ đột', toc: 140, mau: 2, ngui: 6, duoi: 0.45, tam: 6, nap: 1.1, hoi: 6, to: 2.8, tiaY: 340, bay: false, diem: 60 },
-  quy: { ten: 'Quỷ canh cổng', toc: 250, mau: 1, ngui: 5, duoi: 0.4, tam: 3, nap: 0.8, hoi: 5, to: 2.3, tiaY: 260, bay: true, diem: 50 },
+  so19: { ten: 'Số 19', toc: 220, ngui: 6, duoi: 0.5, tam: 4, nap: 0.7, hoi: 4, to: 2.4, tiaY: 250, bay: false, diem: 40 },
+  khi: { ten: 'Khỉ đột', toc: 140, ngui: 6, duoi: 0.45, tam: 6, nap: 1.1, hoi: 6, to: 2.8, tiaY: 340, bay: false, diem: 60 },
+  quy: { ten: 'Quỷ canh cổng', toc: 250, ngui: 5, duoi: 0.4, tam: 3, nap: 0.8, hoi: 5, to: 2.3, tiaY: 260, bay: true, diem: 50 },
 };
 const QUAI_DAU = 15;
 export const QUAI_CACH = 30;
@@ -171,27 +172,25 @@ export const QUAI_HOI = 1;
 /** Tia của Số 19 / Khỉ đột trúng ai thì sát thương QUAI_TIA_SAT (trong mê cung 1 mạng: có mạng dự phòng thì dùng, không thì gục); tia hiện QUAI_TIA_T giây */
 export const QUAI_TIA_SAT = 300;
 export const QUAI_TIA_T = 0.4;
-/** Giây chui ra khỏi hang (chưa đi, chưa đánh, bom chưa giết được); giây xác nằm mờ dần; giây nháy khi trúng bom mà chưa chết */
+/** Giây chui ra khỏi hang (chưa đi, chưa đánh, bom chưa giết được); giây xác nằm mờ dần */
 export const QUAI_RA = 0.7;
 export const QUAI_CHET_T = 0.8;
-export const QUAI_DAU_T = 0.5;
 /** Sprite 3 quái (tools/tao-atlas-quai-mc.py): 10 cột × 4 hàng khung 200, chân ở (100, 196), quay mặt phải;
  *  hàng 0 Số 19 · 1 Khỉ đột · 2 Quỷ · 3 hiệu ứng (0–1 cầu lửa của quỷ, đầu quay xuống phải 45° · 2 đầu tia đỏ) */
 export const SP_QUAI: KhungSprite = { atlas: 'assets/game/quai_mc.png', atlasW: 2000, atlasH: 800, w: 200, h: 200, cot: 10, neoX: 100, neoY: 196 };
 export const SP_QUAI_HU: KhungSprite = { ...SP_QUAI, neoY: 100 };
 export const QUAI_HU_LUA = 30;
 export const QUAI_HU_TIA = 32;
-/** Chỉ số khung trong atlas: đi (đứng yên = khung đầu; quỷ luôn vỗ cánh), đánh khi chạm, vận chiêu, bắn, trúng đòn, gục */
-const KHUNG_QUAI: Record<LoaiQuai, { di: number[]; dam: number; nap: number; ban: number; dau: number; chet: number }> = {
-  so19: { di: [0, 1, 0, 2], dam: 3, nap: 4, ban: 4, dau: 5, chet: 6 },
-  khi: { di: [10, 11], dam: 12, nap: 16, ban: 13, dau: 15, chet: 15 },
-  quy: { di: [20, 21, 22, 23, 24, 25], dam: 29, nap: 26, ban: 26, dau: 27, chet: 28 },
+/** Chỉ số khung trong atlas: đi (đứng yên = khung đầu; quỷ luôn vỗ cánh), đánh khi chạm, vận chiêu, bắn, gục */
+const KHUNG_QUAI: Record<LoaiQuai, { di: number[]; dam: number; nap: number; ban: number; chet: number }> = {
+  so19: { di: [0, 1, 0, 2], dam: 3, nap: 4, ban: 4, chet: 6 },
+  khi: { di: [10, 11], dam: 12, nap: 16, ban: 13, chet: 15 },
+  quy: { di: [20, 21, 22, 23, 24, 25], dam: 29, nap: 26, ban: 26, chet: 28 },
 };
 /** Khung sprite đang vẽ của quái (chỉ đọc trạng thái) */
 export function khungQuai(q: QuaiMc): number {
   const k = KHUNG_QUAI[q.loai];
   if (q.chet !== undefined) return k.chet;
-  if (q.dau > 0) return k.dau;
   if (q.nap > 0) return k.nap;
   if (q.ban > 0) return k.ban;
   if (q.danh > 0) return k.dam;
@@ -222,9 +221,9 @@ export interface QuaiMc {
   /** ô đang đi tới */ ti: number; tj: number; dang: boolean; huong: number;
   /** hang sinh ra (-1 = từ ô bí ẩn) */ hang: number;
   ra: number; choCan: number; ph: number;
-  mau: number; lat: boolean;
-  /** đang vận chiêu (giây còn lại), các ô chiêu sẽ bắn qua, đang bắn (giây), hồi chiêu, động tác đánh khi chạm, nháy trúng đòn */
-  nap: number; tia: { i: number; j: number }[]; ban: number; hoiChieu: number; danh: number; dau: number;
+  lat: boolean;
+  /** đang vận chiêu (giây còn lại), các ô chiêu sẽ bắn qua, đang bắn (giây), hồi chiêu, động tác đánh khi chạm */
+  nap: number; tia: { i: number; j: number }[]; ban: number; hoiChieu: number; danh: number;
   /** bị hạ: giây từ lúc chết (xác mờ dần QUAI_CHET_T rồi mất) */
   chet?: number;
 }
