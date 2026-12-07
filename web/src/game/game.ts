@@ -8,7 +8,7 @@ import { NHAN_VAT, SUPER_BU } from './nhan-vat-du-lieu';
 import { HN } from './do-hieu-nang';
 import { CON_BU_SO, CON_BU_LAN, CON_BU_GAP, CON_BU_MAU_SAN, CON_BU_CHET_T, CON_BU_HOI_DE, CON_BU_TO, CON_BU_TOC, CON_BU_BAM, CON_BU_BAM_MIN, CON_BU_BAM_MAX, CON_BU_DOI, CON_BU_DAO, CON_BU_XA, CON_BU_DICH, CON_BU_TAM, CON_BU_TAM_DAM, CON_BU_TAM_CHUONG, CON_BU_HOI_DON, CON_BU_HOI_CHUONG, CON_BU_TI_LE_MA, type ConBu } from './con-bu';
 import { MC, MC_COT, MC_HANG, MC_HAM, MC_O, datLaiMeCung, hamBo, oCua, oTrongVao, oCung, oTuongMc, oMc, tamO, trongHam, trongMeCung, mcO } from './ban-do';
-import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, HAM_DAY_T, MC_HA_Y, MC_TO_ZINBU, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
+import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, HAM_DAY_T, MC_HA_Y, MC_TO_ZINBU, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
 import { chuanBiSaMac, daoCua, diemTrenDao, doSau, raKhoiChanThan, raKhoiMeCung, trongNui, trongThan, trongVuon, trongVongDao, veDat, DAO, NUI, SO_DAO, TG, TG_SA, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, XUAT_PHAT, type LoaiBanDo } from './ban-do';
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
@@ -9414,11 +9414,9 @@ export class Game {
     return this.mc.nv[p]?.bom[loai] ?? 0;
   }
 
-  /** Tầm nổ hiện tại (số ô mỗi hướng) của bom lửa / nước: chờ càng lâu càng dài; đang bay thì 0 */
+  /** Tầm nổ (số ô mỗi hướng) của bom lửa / nước: cố định từ lúc ném, tách riêng với giờ nổ; đang bay thì 0 */
   tamBom(b: BomMc): number {
-    if (b.tam) return b.tam;
-    const dat = b.t - bayBom(b);
-    return dat < 0 ? 0 : Math.min(ngoiBom(b), Math.max(1, Math.floor(dat)));
+    return b.t < bayBom(b) ? 0 : b.tam;
   }
 
   /** Ngọc rồng 4 sao nằm ở ô cuối mê cung (chưa nhặt mà chưa có thì đặt lại; gọi lúc tạo / tải ván) */
@@ -9592,7 +9590,7 @@ export class Game {
     if (k < 0) return;
     const i = o.i + hx * k, j = o.j + hy * k;
     const tay = this.viTriTay(p);
-    this.mc.bom.push({ id: this.id++, p, loai: nap.loai, i, j, x0: tay.x, y0: tay.y, t: 0, ngoi: ngoiNgauNhien() });
+    this.mc.bom.push({ id: this.id++, p, loai: nap.loai, i, j, x0: tay.x, y0: tay.y, t: 0, ngoi: ngoiNgauNhien(), tam: tamNgauNhien() });
     s.bom[nap.loai]--;
     if (hx) n.nv.lat = hx < 0;
     n.nv.nemBom();
@@ -9997,14 +9995,14 @@ export class Game {
     return k;
   }
 
-  /** Ô (i, j) sắp dính bom của người chơi (bom đã chạm đất: lửa / nước dọc hàng / cột tới số ô bằng giờ tự nổ, bom nổ vùng 3 × 3): bà né */
+  /** Ô (i, j) sắp dính bom của người chơi (bom đã chạm đất: lửa / nước dọc hàng / cột tới tầm tia, bom nổ vùng 3 × 3): bà né */
   private mcNguyBa(i: number, j: number): boolean {
     for (const b of this.mc.bom) {
       if (b.p < 0 || b.t < bayBom(b)) continue;
       if (b.loai === 'no') { if (Math.max(Math.abs(i - b.i), Math.abs(j - b.j)) <= BOM_NO_BK) return true; continue; }
       if (i !== b.i && j !== b.j) continue;
       const d = Math.abs(i - b.i) + Math.abs(j - b.j);
-      if (d > ngoiBom(b)) continue;
+      if (d > b.tam) continue;
       const hi = Math.sign(i - b.i), hj = Math.sign(j - b.j);
       let chan = false;
       for (let k = 1; k < d; k++) if (oCung(oMc(b.i + hi * k, b.j + hj * k))) { chan = true; break; }
@@ -10155,7 +10153,7 @@ export class Game {
           return Math.max(Math.abs(c.i - o.i), Math.abs(c.j - o.j)) <= BOM_NO_BK;
         })) ba.loai = Math.random() < 0.5 ? 'lua' : 'nuoc';
         const tay = BA_TAY[3]!;
-        this.mc.bom.push({ id: this.id++, p: -1, loai: ba.loai, i: o.i, j: o.j, x0: v.x + tay[0] * BA_TO * (ba.lat ? -1 : 1), y0: v.y - BA_BAY_CAO + tay[1] * BA_TO, t: 0, bay: BA_BOM_BAY, ngoi: ngoiNgauNhien() });
+        this.mc.bom.push({ id: this.id++, p: -1, loai: ba.loai, i: o.i, j: o.j, x0: v.x + tay[0] * BA_TO * (ba.lat ? -1 : 1), y0: v.y - BA_BAY_CAO + tay[1] * BA_TO, t: 0, bay: BA_BOM_BAY, ngoi: ngoiNgauNhien(), tam: tamNgauNhien() });
         this.am.phat('da');
       }
     }

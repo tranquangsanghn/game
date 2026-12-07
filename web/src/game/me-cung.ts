@@ -96,10 +96,14 @@ export const BOM_NAP_BUOC = 0.35;
 /** Bom bay trên không (giây) trước khi chạm đất */
 const BOM_BAY_T = 0.35;
 /** Mọi quả bom (người chơi, bà phù thuỷ, bom bẫy; mọi loại) tự nổ ngẫu nhiên sau 1 hoặc 2 giây kể từ lúc chạm đất (không kích nổ bằng tay);
- *  bom lửa / nước: chờ bao lâu thì tia nổ dài bấy nhiêu ô (bom bẫy tầm cố định BAY_TAM) */
+ *  bom lửa / nước: tầm tia tách riêng với giờ nổ, ngẫu nhiên BOM_TAM = 2 / 3 / 4 ô lúc ném (bom bẫy tầm cố định BAY_TAM) */
 const BOM_NGOI = [1, 2];
 export function ngoiNgauNhien(): number {
   return BOM_NGOI[Math.floor(Math.random() * BOM_NGOI.length)]!;
+}
+const BOM_TAM = [2, 3, 4];
+export function tamNgauNhien(): number {
+  return BOM_TAM[Math.floor(Math.random() * BOM_TAM.length)]!;
 }
 /** Số giây sau khi chạm đất thì bom tự nổ */
 export function ngoiBom(b: { ngoi: number }): number {
@@ -211,10 +215,12 @@ export interface BomMc {
   i: number; j: number; x0: number; y0: number;
   /** giây từ lúc ném (bay BOM_BAY_T giây rồi mới chạm đất) */
   t: number;
-  /** số giây sau khi chạm đất thì tự nổ (ngẫu nhiên 1 / 2, ngoiNgauNhien()); lửa / nước nổ với tầm đúng bấy nhiêu ô (trừ khi có tam) */
+  /** số giây sau khi chạm đất thì tự nổ (ngẫu nhiên 1 / 2, ngoiNgauNhien()); tầm tia lửa / nước ở `tam` */
   ngoi: number;
-  /** bom của bà phù thuỷ (p = -1) / bom bẫy ô bí ẩn (p = -3): thời gian bay, tầm tia cố định (không ghi thì dài dần như bom người chơi) */
-  bay?: number; tam?: number;
+  /** bom của bà phù thuỷ (p = -1) / bom bẫy ô bí ẩn (p = -3): thời gian bay */
+  bay?: number;
+  /** tầm tia lửa / nước (số ô mỗi hướng): ngẫu nhiên 2 / 3 / 4 lúc ném (tamNgauNhien()), bom bẫy BAY_TAM */
+  tam: number;
 }
 export interface LuaMc { i: number; j: number; loai: LoaiBom; con: number; /** id quả bom sinh ra ngọn này: một quả bom chỉ trúng bà phù thuỷ / mỗi quái một lần dù nhiều ngọn cùng chạm */ bom?: number; /** người ném (tính điểm hạ quái; -1 = bà phù thuỷ, -2 = lửa quỷ canh cổng phun: không hại quái) */ p: number; /** nhân vật đã dính (mỗi ngọn lửa trúng một người một lần) */ da: number[]; /** đã trúng bà phù thuỷ */ baDa?: boolean; /** quái đã dính (id) */ quaiDa?: number[]; }
 export interface QuaiMc {
