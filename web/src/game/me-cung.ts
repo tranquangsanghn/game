@@ -5,7 +5,7 @@
 import { MC_BO, MC_COT, MC_HANG, tamO } from './ban-do';
 import type { KhungSprite } from './sprite';
 
-/** lua = bom lửa · nuoc = bom nước (nổ chữ thập) · no = bom nổ (nổ vùng vuông); bom người chơi tự nổ sau BOM_NGOI giây ngẫu nhiên */
+/** lua = bom lửa · nuoc = bom nước (nổ chữ thập) · no = bom nổ (nổ vùng vuông); mọi bom tự nổ sau 1 / 2 giây ngẫu nhiên */
 export type LoaiBom = 'lua' | 'nuoc' | 'no';
 export const LOAI_BOM: LoaiBom[] = ['lua', 'nuoc', 'no'];
 export const MC_TEN = 'Mê cung bom';
@@ -45,9 +45,8 @@ export const BA_NEM_CACH = 8.9;
 /** Chỉ ném người trong BA_TAM ô (tính theo đường đi ngang + dọc) */
 export const BA_TAM = 8;
 /** Bom bà ném (cùng 3 loại, cùng luật nổ như bom của Mabu / Zinbu) bay BA_BOM_BAY giây; bom lửa / nước của bà
- *  chạm đất rồi tia dài dần như bom người chơi, bà kích nổ khi có người nằm trong tầm tia (sớm nhất BA_BOM_CHO giây), đủ BOM_TAM_MAX giây tự nổ */
+ *  chạm đất rồi tự nổ sau 1 hoặc 2 giây ngẫu nhiên như mọi quả bom (BOM_NGOI) */
 export const BA_BOM_BAY = 0.8;
-export const BA_BOM_CHO = 1;
 /** Viên ngọc bà ngồi phát sáng: nhân vật thấy bà xa hơn tầm nhìn thường thêm BA_SANG (ngoại lệ sương mù, như Golden Frieza) */
 export const BA_SANG = 1100;
 export const BA_DIEM = 400;
@@ -96,16 +95,17 @@ export const BOM_MUC = 4;
 export const BOM_NAP_BUOC = 0.35;
 /** Bom bay trên không (giây) trước khi chạm đất */
 const BOM_BAY_T = 0.35;
-/** Bom lửa / nước: chạm đất rồi chờ bao lâu thì tia nổ dài bấy nhiêu ô (1..BOM_TAM_MAX); đủ BOM_TAM_MAX giây thì tự nổ */
-export const BOM_TAM_MAX = 4;
-/** Bom người chơi (mọi loại) tự nổ ngẫu nhiên sau 2, 3 hoặc 4 giây kể từ lúc chạm đất (không còn kích nổ bằng tay) */
-export const BOM_NGOI = [2, 3, 4];
-/** Số giây sau khi chạm đất thì bom tự nổ */
-export function ngoiBom(b: { loai: LoaiBom; ngoi?: number }): number {
-  return b.ngoi ?? (b.loai === 'no' ? BOM_NO_T : BOM_TAM_MAX);
+/** Mọi quả bom (người chơi, bà phù thuỷ, bom bẫy; mọi loại) tự nổ ngẫu nhiên sau 1 hoặc 2 giây kể từ lúc chạm đất (không kích nổ bằng tay);
+ *  bom lửa / nước: chờ bao lâu thì tia nổ dài bấy nhiêu ô (bom bẫy tầm cố định BAY_TAM) */
+const BOM_NGOI = [1, 2];
+export function ngoiNgauNhien(): number {
+  return BOM_NGOI[Math.floor(Math.random() * BOM_NGOI.length)]!;
 }
-/** Bom nổ: tự nổ sau BOM_NO_T giây kể từ lúc chạm đất, nổ ở mọi ô quanh nó 1 ô (vùng 3 × 3, BOM_NO_BK = 1) */
-export const BOM_NO_T = 2;
+/** Số giây sau khi chạm đất thì bom tự nổ */
+export function ngoiBom(b: { ngoi: number }): number {
+  return b.ngoi;
+}
+/** Bom nổ: nổ ở mọi ô quanh nó 1 ô (vùng 3 × 3, BOM_NO_BK = 1) */
 export const BOM_NO_BK = 1;
 /** Sát thương bom nổ lên nhân vật (trước khi giảm 50%, không né được) */
 export const BOM_NO_SAT = 160;
@@ -135,9 +135,8 @@ export const MC_BOM_THEM = 2;
  *  Mỗi nhân vật vào mê cung có MC_MANG_DAU mạng dự phòng (tổng 1 + MC_MANG_DAU = 3 mạng); được đồng đội cứu không tốn mạng */
 export const MANG_TOI_DA = 3;
 const MC_MANG_DAU = 2;
-/** Bom bẫy nhảy ra từ ô bí ẩn (p = -3): bay BAY_BAY giây, tự nổ BAY_NO giây sau khi chạm đất, tia lửa / nước dài BAY_TAM ô */
+/** Bom bẫy nhảy ra từ ô bí ẩn (p = -3): bay BAY_BAY giây, tự nổ 1 / 2 giây sau khi chạm đất như mọi bom, tia lửa / nước dài BAY_TAM ô */
 export const BAY_BAY = 0.6;
-export const BAY_NO = 1.5;
 export const BAY_TAM = 2;
 
 /** 3 loài quái của mê cung (thay quái ăn thịt cũ): chui ra từ hang (lần đầu sau QUAI_DAU giây có người trong mê cung,
@@ -212,8 +211,8 @@ export interface BomMc {
   i: number; j: number; x0: number; y0: number;
   /** giây từ lúc ném (bay BOM_BAY_T giây rồi mới chạm đất) */
   t: number;
-  /** bom người chơi: số giây sau khi chạm đất thì tự nổ (ngẫu nhiên BOM_NGOI: 2 / 3 / 4); lửa / nước nổ với tầm đúng bấy nhiêu ô */
-  ngoi?: number;
+  /** số giây sau khi chạm đất thì tự nổ (ngẫu nhiên 1 / 2, ngoiNgauNhien()); lửa / nước nổ với tầm đúng bấy nhiêu ô (trừ khi có tam) */
+  ngoi: number;
   /** bom của bà phù thuỷ (p = -1) / bom bẫy ô bí ẩn (p = -3): thời gian bay, tầm tia cố định (không ghi thì dài dần như bom người chơi) */
   bay?: number; tam?: number;
 }
