@@ -15,7 +15,7 @@ import { SP_RONG } from './ve-dua-rong';
 import { SO_CAP, CELL_DO_NHANH, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
 import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
-import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_TRIEU_MOC, GY_TRIEU_T, GY_TRIEU_SUC, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
+import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_SOLO_CHO, GY_TRIEU_MOC, GY_TRIEU_T, GY_TRIEU_SUC, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
 import { GA_DEN, GA_DO, GA_TRANG, GA_TUONG, KHUNG_BAY, KHUNG_CHAY, KHUNG_CHET, KHUNG_DUNG } from './ga-du-lieu';
 
 export type ManChoi = 'start' | 'play' | 'pause' | 'over';
@@ -5515,14 +5515,18 @@ export class Game {
   private gyHopCho = 0;
 
   /** Hai bản sao Mabu + Zinbu tự hợp thể thành bản sao Super Bư GY_HOP_T giây: máu × GY_HOP_GAP, sát thương = HOP_THE_SAT_GAP × (đòn hai bản sao cộng lại).
-   *  Người mang thân như hợp thể thật: người bị sao chép nhiều máu hơn (bằng nhau thì Mabu) */
+   *  Người mang thân như hợp thể thật: người bị sao chép nhiều máu hơn (bằng nhau thì Mabu).
+   *  Chỉ có một bản sao (không có `gy2`): tự biến Super Bư giả như người chơi 1 người, sát thương = HOP_THE_SAT_GAP × đòn của chính nó */
   private gyTuHopThe(): void {
-    const a = this.ginyu, b = this.gy2!, sa = a.sao!, sb = b.sao!;
-    const na = this.nguoi[sa.p]!, nb = this.nguoi[sb.p]!;
-    const chu = na.hp > nb.hp || (na.hp === nb.hp && na.ki === 0) ? sa.p : sb.p;
-    a.x = (a.x + b.x) / 2;
-    a.y = (a.y + b.y) / 2;
-    a.sat = [0, 1, 2].map((i) => Math.round(HOP_THE_SAT_GAP * (a.sat[i]! + b.sat[i]!))) as [number, number, number];
+    const a = this.ginyu, b = this.gy2, sa = a.sao!, sb = b?.sao;
+    let chu = sa.p;
+    if (b && sb) {
+      const na = this.nguoi[sa.p]!, nb = this.nguoi[sb.p]!;
+      chu = na.hp > nb.hp || (na.hp === nb.hp && na.ki === 0) ? sa.p : sb.p;
+      a.x = (a.x + b.x) / 2;
+      a.y = (a.y + b.y) / 2;
+    }
+    a.sat = [0, 1, 2].map((i) => Math.round(HOP_THE_SAT_GAP * (a.sat[i]! + (b && sb ? b.sat[i]! : 0)))) as [number, number, number];
     a.hpMax = Math.max(1, Math.round(a.hpMax * GY_HOP_GAP));
     a.hp = Math.max(1, Math.round(a.hp * GY_HOP_GAP));
     a.hpGia = undefined;
@@ -5607,7 +5611,14 @@ export class Game {
     g.nhay = Math.max(0, g.nhay - dt);
     g.danh = Math.max(0, g.danh - dt);
     if (g.hopHoi) g.hopHoi = Math.max(0, g.hopHoi - dt);
-    if (g.sao) { this.gyCapNhatSao(dt); this.gyCapNhatPhu(dt); return; }
+    if (g.sao) {
+      this.gyCapNhatSao(dt);
+      this.gyCapNhatPhu(dt);
+      // Chỉ một bản sao (không có thân thứ hai): làm bản sao đủ GY_SOLO_CHO giây thì tự biến Super Bư giả như người chơi 1 người (A + B)
+      const s = g.sao;
+      if (s && !s.sb && !this.gy2 && !g.chet && (g.hopHoi ?? 0) <= 0 && (g.socola ?? 0) <= 0 && GY_SAO_T - s.con >= GY_SOLO_CHO) this.gyTuHopThe();
+      return;
+    }
     // ── Dạng bóng ma ──
     if (g.lao !== undefined) { this.gyLao(dt); this.gyCapNhatPhu(dt); return; }
     if (this.gy2) this.gyBoPhu();

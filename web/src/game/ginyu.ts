@@ -64,6 +64,9 @@ export const GY_HOP_GAN = 300;
 export const GY_HOP_CHO = 3;
 export const GY_HOP_TOC = 1.3;
 export const GY_HOP_GAP = 3;
+/** Chỉ có một bản sao (chơi 1 người, hoặc 2 người mà chỉ nhập được 1 người): làm bản sao GY_SOLO_CHO giây thì tự biến Super Bư giả
+ *  như người chơi 1 người bấm A + B: máu × GY_HOP_GAP, sát thương = HOP_THE_SAT_GAP × đòn của chính bản sao, tồn tại GY_HOP_T, chung hồi GY_HOP_HOI */
+export const GY_SOLO_CHO = 2;
 /** Từ lần hợp thể thứ 2: phải chờ GY_HOP_HOI giây kể từ lúc Super Bư giả trước tan ra (hai bản sao trong lúc chờ đánh như thường) */
 export const GY_HOP_HOI = 40;
 /** Super Bư giả (tự hợp thể) triệu hồi Cell đỏ + Frieza lúc còn sống GY_TRIEU_MOC giây; hai trùm sống GY_TRIEU_T giây,
