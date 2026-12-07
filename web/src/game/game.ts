@@ -3530,7 +3530,14 @@ export class Game {
     const cap: [typeof va, typeof va][] = [];
     // Cả hai ở trong mê cung bom (camera thấy cả mê cung, đi theo ô): không buộc dây
     if (!a.vang && !b.vang && !(this.oMeCung(0) && this.oMeCung(1))) cap.push([va, vb]);
-    if (coSao) this.nguoi.forEach((n, q) => { if (!n.vang && !this.trongMb(q)) cap.push([vg, q === 0 ? va : vb]); });
+    // Chỉ buộc bản sao với người đang ở cùng chỗ với nó: trên núi đá (đang truy sát thì mọi nơi) và không bị bỏ quá xa
+    // (vừa xuống phi thuyền / qua cổng ở vùng khác). Trước đây Mabu đi phi thuyền về vườn gà vẫn bị buộc với Super Bư giả trên núi:
+    // dây kéo bản sao qua vực, bóng ma kẹt ở mép đất khác, không về núi được
+    if (coSao) this.nguoi.forEach((n, q) => {
+      if (n.vang || this.trongMb(q) || !(this.gyTruy || trongNui(n.x, n.y, GY_NUI_LE))) return;
+      if (Math.abs(n.x - g.x) > MAX_DX * 2 || Math.abs(n.y - g.y) > MAX_DY * 2) return;
+      cap.push([vg, q === 0 ? va : vb]);
+    });
     // Lặp vài lần để cả tam giác cùng thoả
     for (let lan = 0; lan < (cap.length > 1 ? 3 : 1); lan++) {
       for (const [u, v] of cap) {
@@ -5742,6 +5749,8 @@ export class Game {
     const g = this.ginyu, s = g.sao!, nv = this.gyNv!;
     const cu = s.con;
     if ((s.con -= dt) <= 0) { this.gyHetSao(); return; }
+    // Không truy sát mà mọi người đã rời núi, bản sao lại đang ở ngoài núi: tan ra thành bóng ma rồi bay về núi
+    if (!this.gyTruy && !trongNui(g.x, g.y) && !this.nguoi.some((n) => !n.vang && trongNui(n.x, n.y, GY_NUI_LE))) { this.gyHetSao(); return; }
     // Super Bư giả (tự hợp thể): còn sống GY_TRIEU_MOC giây thì triệu hồi Cell đỏ + Frieza
     if (s.tu && GY_TRIEU_MOC.some((m) => cu > m && s.con <= m)) this.gyTrieuHoi();
     let dangDi = false;
@@ -5947,10 +5956,12 @@ export class Game {
     if (d < 1) { g.chay = false; return; }
     const b = Math.min(d, GY_TOC * dt);
     const nx = g.x + (dx / d) * b, ny = g.y + (dy / d) * b;
-    if (this.gyTruy || !trongNui(g.x, g.y) || trongNui(nx, ny)) { g.x = nx; g.y = ny; }
+    const ngoai = !trongNui(g.x, g.y);
+    if (this.gyTruy || ngoai || trongNui(nx, ny)) { g.x = nx; g.y = ny; }
     else if (trongNui(nx, g.y)) g.x = nx;
     else if (trongNui(g.x, ny)) g.y = ny;
-    this.gyGiu(LE_GY, this.gyTruy);
+    // Đang ở ngoài núi (bị kéo / lạc ra) thì bay thẳng về, qua vực / tường vườn (kẹp theo đất làm bóng ma kẹt ở mép đất khác)
+    this.gyGiu(LE_GY, this.gyTruy || ngoai);
     g.chay = true;
     if (Math.abs(dx) > 5) g.lat = dx > 0;
   }
