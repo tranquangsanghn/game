@@ -489,6 +489,8 @@ const BAN_KINH_SOCOLA = 260;
 const SOCOLA_THOI_GIAN = 5;
 /** Socola do Biến mây của Mabu tạo ra: chừng này giây đầu chỉ Mabu / Zinbu thấy / ăn được, quái không thấy; sau đó như socola thường (`quaiThaySoc()`) */
 const SOCOLA_MAY_AN_T = 10;
+/** Quái chết vì đòn mây chỉ có 40% cơ hội biến thành thanh socola (tung riêng từng đòn chạm), còn lại chết như thường */
+const MAY_SOCOLA_TI_LE = 0.4;
 /** Mabu / Zinbu dính Biến socola của đồng đội mà chưa gục: hoá socola (đứng yên) chừng này giây, như Cell (ngắn hơn hồi chiêu socola 3s nên không khoá mãi) */
 const NV_SOCOLA_T = 2;
 const SOCOLA_HOI = 3;
@@ -4345,11 +4347,12 @@ export class Game {
       // Gà mẹ đang là socola (Zinbu) mà dính mây (Mabu): chỉ combo được MỘT lần mỗi lần hoá socola, mất luôn 30% máu tối đa, từ 30% trở xuống thì chết luôn; các nhịp mây sau đó tính như thường
       // Mây hạ chết quái nào thì quái đó biến thành thanh socola (gà con: tham số soc của trungGa; gà mẹ: xacSocolaTuong)
       const truoc = g.hp;
+      const soc = Math.random() < MAY_SOCOLA_TI_LE;
       if (boss && (g.socola ?? 0) > 0 && !g.comboSoc) {
         g.comboSoc = true;
         this.comboSocolaMay(g, p);
-      } else this.trungGa(g, p, SAT_MAY, undefined, !boss);
-      if (boss) this.xacSocolaTuong(g, truoc);
+      } else this.trungGa(g, p, SAT_MAY, undefined, !boss && soc);
+      if (boss && soc) this.xacSocolaTuong(g, truoc);
     }
     for (const c of this.cell) {
       if (c.chet || (c.chamMay ?? 0) > this.t) continue;
@@ -4363,10 +4366,10 @@ export class Game {
         this.chu.push({ id: this.id++, x: tam.x, y: tam.y - 160, text: '💥 COMBO SOCOLA + MÂY!', mau: '#ff9f1a', t: 0 });
         this.rungMan(0.3, 12);
         this.dungKhung(0.12);
-        this.trungCell(c, p, Math.round(cellHpMax(c) * CELL_SOCOLA_MAY), true, true);
+        this.trungCell(c, p, Math.round(cellHpMax(c) * CELL_SOCOLA_MAY), true, Math.random() < MAY_SOCOLA_TI_LE);
         continue;
       }
-      this.trungCell(c, p, SAT_MAY, false, true);
+      this.trungCell(c, p, SAT_MAY, false, Math.random() < MAY_SOCOLA_TI_LE);
     }
     this.gyMoiThan(() => {
       const gy = this.ginyu;
@@ -4386,7 +4389,7 @@ export class Game {
         // Frieza bị mây hạ: xác biến hẳn thành thanh socola (vẫn rơi ngọc 5 sao); Frieza triệu hồi chỉ tan đi
         const hon = !!this.trieuFz;
         this.trungFz(p, SAT_MAY);
-        if (fz.chet && !hon) {
+        if (fz.chet && !hon && Math.random() < MAY_SOCOLA_TI_LE) {
           const v = { x: fz.x + 120, y: fz.y };
           giuTrongMap(v, LE_VP);
           this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong: Math.max(1, Math.round(FZ_HP * CELL_AN_TI_LE)), hpGa: FZ_HP, sucNv: CELL_AN_SUC_NV });
