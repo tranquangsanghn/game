@@ -164,6 +164,8 @@ export const QUAI_DL: Record<LoaiQuai, DlQuai> = {
 const QUAI_DAU = 15;
 export const QUAI_CACH = 30;
 export const QUAI_TOI_DA = 2;
+/** Tổng số quái còn sống cùng lúc trong mê cung (từ hang và ô bí ẩn): đủ thì hang không sinh, ô bí ẩn ra túi bom thay quái */
+export const QUAI_TONG_TOI_DA = 10;
 /** Đấm / cắn / húc người ở ô bên cạnh (mỗi ô chỉ một người hoặc một quái nên không bao giờ đứng chung ô): cách trong QUAI_CHAM (hơn 1 ô MC_O = 360 một chút, ô chéo 509 không tính)
  *  thì đánh QUAI_SAT mỗi QUAI_HOI giây (nhân vật vẫn né 25%, giảm 50%) */
 export const QUAI_CHAM = 400;

@@ -8,7 +8,7 @@ import { NHAN_VAT, SUPER_BU } from './nhan-vat-du-lieu';
 import { HN } from './do-hieu-nang';
 import { CON_BU_SO, CON_BU_LAN, CON_BU_GAP, CON_BU_MAU_SAN, CON_BU_CHET_T, CON_BU_HOI_DE, CON_BU_TO, CON_BU_TOC, CON_BU_BAM, CON_BU_BAM_MIN, CON_BU_BAM_MAX, CON_BU_DOI, CON_BU_DAO, CON_BU_XA, CON_BU_DICH, CON_BU_TAM, CON_BU_TAM_DAM, CON_BU_TAM_CHUONG, CON_BU_HOI_DON, CON_BU_HOI_CHUONG, CON_BU_TI_LE_MA, type ConBu } from './con-bu';
 import { MC, MC_COT, MC_HANG, MC_HAM, MC_O, datLaiMeCung, hamBo, oCua, oTrongVao, oCung, oTuongMc, oMc, tamO, trongHam, trongMeCung, mcO } from './ban-do';
-import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, HAM_DAY_T, MC_HA_Y, MC_TO_ZINBU, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, BOM_NGOI, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MANG_TOI_DA, BAY_BAY, BAY_NO, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_BOM_CHO, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
+import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, HAM_DAY_T, MC_HA_Y, MC_TO_ZINBU, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, BOM_NGOI, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MANG_TOI_DA, BAY_BAY, BAY_NO, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_BOM_CHO, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
 import { chuanBiSaMac, daoCua, diemTrenDao, doSau, raKhoiChanThan, raKhoiMeCung, trongNui, trongThan, trongVuon, trongVongDao, veDat, DAO, NUI, SO_DAO, TG, TG_SA, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, XUAT_PHAT, type LoaiBanDo } from './ban-do';
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
@@ -9652,6 +9652,8 @@ export class Game {
     let loai = TI_LE_O_BI_AN.find(([, x]) => (r -= x) < 0)?.[0] ?? 'mang';
     // Bà phù thuỷ đang bay trên ô này: quái không chui ra được, thành bom bẫy
     if (loai === 'quai' && this.oBa(i, j)) loai = 'bom';
+    // Đã đủ QUAI_TONG_TOI_DA quái còn sống (tính cả quái từ hang): thành túi bom
+    if (loai === 'quai' && this.mcSoQuai() >= QUAI_TONG_TOI_DA) loai = 'tui';
     if (loai === 'quai') {
       const q = this.mcSinhQuai(i, j, -1, QUAI_RA * 1.5);
       this.chu.push({ id: this.id++, x: t.x, y: t.y - 160, text: `👾 ${QUAI_DL[q.loai].ten.toUpperCase()} NHẢY RA!`, mau: '#b46bff', t: 0 });
@@ -9661,6 +9663,13 @@ export class Game {
       this.mc.bom.push({ id: this.id++, p: -3, loai: lb, i, j, x0: t.x, y0: t.y, t: 0, bay: BAY_BAY, tam: BAY_TAM });
       this.chu.push({ id: this.id++, x: t.x, y: t.y - 160, text: '💣 BOM BẪY!', mau: '#ff6b6b', t: 0 });
     } else this.mc.vp.push({ id: this.id++, i, j, loai });
+  }
+
+  /** Số quái mê cung còn sống (từ hang và từ ô bí ẩn) */
+  private mcSoQuai(): number {
+    let n = 0;
+    for (const q of this.mc.quai) if (q.chet === undefined) n++;
+    return n;
   }
 
   private mcSinhQuai(i: number, j: number, hang: number, ra = QUAI_RA): QuaiMc {
@@ -9892,6 +9901,7 @@ export class Game {
       if (mc.hang[k]! > 0) return;
       mc.hang[k] = QUAI_CACH;
       if (mc.quai.filter((q) => q.hang === k && q.chet === undefined).length >= QUAI_TOI_DA) return;
+      if (this.mcSoQuai() >= QUAI_TONG_TOI_DA) return;
       // Quái chui ra ô trống cạnh hang (ô đó không có người / quái / bom)
       const ra = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).map(([x, y]) => ({ i: h.i + x, j: h.j + y }))
         .filter((o) => !oCung(oMc(o.i, o.j)) && !oTrongVao(o.i, o.j) && !this.oBa(o.i, o.j) && !this.mcChiem(o.i, o.j) && !mc.bom.some((b) => b.i === o.i && b.j === o.j));
@@ -10052,7 +10062,7 @@ export class Game {
     if (!this.nguoi[f.p]!.vang) this.congDiem(f.p, BA_DIEM, v.x, v.y - 800, `🧙 +${BA_DIEM}`);
     const con = BA_HOI_SINH - ba.hoiSinh;
     if (con > 0) {
-      // Còn lượt: nằm chờ hồi sinh tại chỗ (vẫn giữ ngọc)
+      // Còn lượt: nằm chờ tại chỗ (vẫn giữ ngọc), hết giờ thì bay lên lại ở góc dưới trái
       ba.hoi = BA_HOI_T;
       this.chu.push({ id: this.id++, x: v.x, y: v.y - 700, text: `💥 BÀ PHÙ THUỶ NGÃ! CÒN ${con} LẦN HỒI SINH`, mau: '#ffd23f', t: 0 });
       return;
@@ -10083,6 +10093,20 @@ export class Game {
       ba.hoiSinh++;
       ba.hp = BA_HP;
       ba.nem = 1;
+      ba.pha = -1;
+      // Hồi sinh ở góc dưới trái (ô lối ra); ô đó đang có người / quái thì ô bay được gần nhất
+      const cu = this.viTriBa();
+      this.vetGa({ id: this.id++, x: cu.x, y: cu.y - 200, t: 0, loai: 'bui', co: 1.6 });
+      let o = O_RA_MC;
+      if (!this.baDiDuoc(o.i, o.j)) {
+        let gan = Infinity;
+        for (let j = 0; j < MC_HANG; j++) for (let i = 0; i < MC_COT; i++) {
+          const d = Math.abs(i - O_RA_MC.i) + Math.abs(j - O_RA_MC.j);
+          if (d < gan && this.baDiDuoc(i, j)) { gan = d; o = { i, j }; }
+        }
+      }
+      const t = tamO(o.i, o.j);
+      ba.x = t.x; ba.y = t.y; ba.ti = o.i; ba.tj = o.j; ba.dang = false;
       const v = this.viTriBa();
       this.vet.push({ id: this.id++, x: v.x, y: v.y - 300, t: 0, loai: 'chay', co: 1.8 });
       this.rungMan(0.3, 10);
