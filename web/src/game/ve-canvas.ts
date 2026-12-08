@@ -1065,9 +1065,12 @@ export class VeCanvas {
         };
         if (o.phu) c.gyPhu(ve); else ve();
       } else if (o.loai === 'fz') {
-        ctx.globalAlpha = c.doRo(c.frieza.x, c.frieza.y);
-        this.veFrieza(ctx, c);
-        ctx.globalAlpha = 1;
+        const ve = () => {
+          ctx.globalAlpha = c.doRo(c.frieza.x, c.frieza.y);
+          this.veFrieza(ctx, c);
+          ctx.globalAlpha = 1;
+        };
+        if (o.phu) c.fzPhu(ve); else ve();
       } else if (o.loai === 'banh') {
         ctx.globalAlpha = c.doRo(o.tc.x, o.tc.y);
         // Tiệc có ngọc rồng (chưa nhặt): giữa vòng là viên ngọc thay cho bánh
@@ -1119,7 +1122,9 @@ export class VeCanvas {
       this.veThanhNv(ctx, t.x, t.y, t.mau);
     }
     // Thanh máu Frieza (lượt riêng sau mọi vật): thanh xanh không số; Frieza đỏ thì chữ "BẤT TỬ - VÔ ĐỊCH"
-    if (c.fzView && !c.frieza.chet) this.veMauFrieza(ctx, c);
+    const veMauFz = () => { if (c.fzView && !c.frieza.chet) this.veMauFrieza(ctx, c); };
+    veMauFz();
+    c.fzPhu(veMauFz);
     // Thanh máu bóng ma Goku (lượt riêng sau mọi vật để không bị che)
     const veMauGy = () => {
       if (!c.gyView || c.ginyu.chet) return;
