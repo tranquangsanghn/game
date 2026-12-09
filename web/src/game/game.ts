@@ -1034,8 +1034,12 @@ const neGa = (g: Ga) => (g.loai === 'boss' ? ((g.the ?? 0) > 0 && (g.soHo ?? 0) 
 const duocLao = (g: Ga) => !g.goc && (g.kieuPhu === undefined || g.kieuPhu === 0);
 const duocBay = (g: Ga) => !g.goc && (g.kieuPhu === undefined || g.kieuPhu === 1);
 const dsMauCua = (g: Ga): MauTuong[] => (g.goc ? MAU_TUONG : g.kieuPhu === undefined ? MAU_TUONG : g.kieuPhu >= 2 ? [MAU_TUONG[g.kieuPhu - 2]] : []);
-const hoiLaoCua = (g: Ga) => (g.kieuPhu === 0 ? LAO_HOI_CHUYEN : LAO_HOI);
-const hoiBayCua = (g: Ga) => (g.kieuPhu === 1 ? BAY_HOI_CHUYEN : BAY_HOI);
+// Tướng gà (gà mẹ phụ) dùng chiêu dày gấp TUONG_CHIEU_GAP: mọi thời gian hồi / chu kỳ chiêu (Lao, Bay, đổi màu, thế phòng thủ, nghỉ giữa 2 chiêu) chia cho hệ số này; vua gà giữ nguyên
+const TUONG_CHIEU_GAP = 2;
+const hoiChieu = (g: Ga, t: number) => (laMePhu(g) ? t / TUONG_CHIEU_GAP : t);
+const hoiLaoCua = (g: Ga) => hoiChieu(g, g.kieuPhu === 0 ? LAO_HOI_CHUYEN : LAO_HOI);
+const hoiBayCua = (g: Ga) => hoiChieu(g, g.kieuPhu === 1 ? BAY_HOI_CHUYEN : BAY_HOI);
+const chuKyMau = (g: Ga, ds: unknown[]) => hoiChieu(g, ds.length === 1 ? MAU_CHU_KY_CHUYEN : MAU_CHU_KY);
 // Kẹp vật vào trong bản đồ; trả về cờ chạm mép theo từng trục để vật tự bật lại
 // Đảo sa mạc: vườn gà (map cỏ, 0..MAP) giữa biển, vòng đảo cát quanh. vung = 'vuon' (gà, trứng, gà mẹ: luôn trong tường vườn)
 // hoặc 'dao' (chỉ trên cát, biển bị đẩy lên bờ gần nhất); nhân vật không ghi, theo vị trí (đang trong vườn thì ở lại trong vườn). quaNuoc = đang bay nên được ở trên biển.
@@ -4088,7 +4092,7 @@ export class Game {
       g.conMau = (g.conMau ?? 0) - dt;
       if (g.conMau <= 0) {
         g.mau = null;
-        g.nghiChung = CHIEU_NGHI_CHUNG;
+        g.nghiChung = hoiChieu(g, CHIEU_NGHI_CHUNG);
       }
     }
     // Thế phòng thủ: cứ THE_CHU_KY giây vào thế THE_KEO_DAI giây (không vào khi đang sơ hở, đang Lao / Bay hoặc đổi màu)
@@ -4096,14 +4100,14 @@ export class Game {
     g.hoiThe = (g.hoiThe ?? THE_CHU_KY) - dt;
     if ((g.soHo ?? 0) > 0) g.the = 0;
     else if (g.hoiThe <= 0 && !g.chieu && !g.mau) {
-      g.hoiThe = THE_CHU_KY;
+      g.hoiThe = hoiChieu(g, THE_CHU_KY);
       g.the = THE_KEO_DAI;
     }
     g.hoiMau = Math.max(0, (g.hoiMau ?? MAU_CHU_KY) - dt);
     // Màu chỉ bật khi đến lượt, không đang Lao / Bay, không đang đổi màu khác và đã nghỉ đủ; chưa bật được thì chờ. Gà mẹ phụ chuyên Lao / Bay không có màu.
     const dsMau = dsMauCua(g);
     if (dsMau.length && g.hoiMau <= 0 && !g.mau && !g.chieu && g.daDe && (g.choChieu ?? 0) <= 0 && (g.nghiChung ?? 0) <= 0) {
-      g.hoiMau = dsMau.length === 1 ? MAU_CHU_KY_CHUYEN : MAU_CHU_KY;
+      g.hoiMau = chuKyMau(g, dsMau);
       g.mau = dsMau[(g.luotMau ?? 0) % dsMau.length];
       g.luotMau = (g.luotMau ?? 0) + 1;
       g.conMau = MAU_KEO_DAI;
@@ -4195,7 +4199,7 @@ export class Game {
     g.vx = g.vy = 0;
     if (c.t >= CHIEU_NGHI) {
       g.chieu = null;
-      g.nghiChung = CHIEU_NGHI_CHUNG;
+      g.nghiChung = hoiChieu(g, CHIEU_NGHI_CHUNG);
     }
   }
 
@@ -9307,7 +9311,7 @@ export class Game {
           co = ds.includes(m);
           dung = g.mau === m;
           if (dung) tien = (g.conMau ?? 0) / MAU_KEO_DAI;
-          else if (co && ds[(g.luotMau ?? 0) % ds.length] === m) tien = 1 - (g.hoiMau ?? 0) / (ds.length === 1 ? MAU_CHU_KY_CHUYEN : MAU_CHU_KY);
+          else if (co && ds[(g.luotMau ?? 0) % ds.length] === m) tien = 1 - (g.hoiMau ?? 0) / chuKyMau(g, ds);
           san = dung || tien > 0;
         }
       }

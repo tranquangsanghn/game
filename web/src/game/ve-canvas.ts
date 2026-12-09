@@ -201,6 +201,11 @@ export class VeCanvas {
   private binh: { khoa: string; cv: HTMLCanvasElement }[] = [];
   /** Ảnh dựng sẵn từng loại ô mê cung bom (veOMc) ở tỉ lệ oMcTl */
   private oMcAnh = new Map<string, HTMLCanvasElement>();
+  /** Hình nhỏ vẽ sẵn dùng lại (sanHop): chữ bay, emoji, thanh máu gà mẹ, ngọc phát sáng */
+  private hopSan = new Map<string, HTMLCanvasElement>();
+  /** Bề rộng chữ đã đo (chuSan) và context dùng để đo */
+  private rongChu = new Map<string, number>();
+  private doChu: CanvasRenderingContext2D | null = null;
   private oMcTl = 0;
   /** Đường viền thần điện (dựng một lần) */
   private thanVien: Path2D | null = null;
@@ -372,7 +377,7 @@ export class VeCanvas {
 
   /** Cỡ các bộ nhớ đệm ảnh (cho bộ đo hiệu năng) */
   thongKe(): Record<string, number> {
-    return { dmAnh: this.anh.size, dmNhuom: this.nhuom.size, dmMip: this.mip.size, dmSan: this.san.size, dmONen: this.oNen.size, dmONenCu: this.oNenCu?.o.size ?? 0, dmONenKho: this.oNenKho.length };
+    return { dmAnh: this.anh.size, dmNhuom: this.nhuom.size, dmMip: this.mip.size, dmSan: this.san.size, dmHopSan: this.hopSan.size, dmONen: this.oNen.size, dmONenCu: this.oNenCu?.o.size ?? 0, dmONenKho: this.oNenKho.length };
   }
 
   // ─── Thế giới (trong nhóm camera) ───
@@ -1242,21 +1247,12 @@ export class VeCanvas {
       ctx.restore();
     }
 
-    // Chữ bay
-    ctx.font = `800 28px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 4;
+    // Chữ bay (vẽ sẵn thành ảnh, dùng lại: chuSan)
     for (const t of c.chuView) {
       ctx.globalAlpha = dongHe(1 - t.t);
-      ctx.strokeStyle = '#fff';
-      ctx.strokeText(t.text, t.x, t.y);
-      ctx.fillStyle = t.mau;
-      ctx.fillText(t.text, t.x, t.y);
+      this.chuSan(ctx, t.text, 28, t.mau, '#fff', 4, t.x, t.y);
     }
     ctx.globalAlpha = 1;
-    ctx.textAlign = 'start';
-    ctx.lineJoin = 'miter';
   }
 
   // Cháy nổ: quầng lửa (trắng vàng → cam → đỏ sẫm) nở ra, tia lửa bắn toả ra và khói đen mờ dần. Gốc toạ độ đã ở tâm vụ nổ; k = 0..1 tiến độ
@@ -2735,22 +2731,14 @@ export class VeCanvas {
     ctx.restore();
     // Gà đỏ khựng lại thở dốc (nhận thêm sát thương) · gà con bị Đá làm choáng
     if (!g.chet && ((g.kiet ?? 0) > 0 || (g.choang ?? 0) > 0)) {
-      ctx.save();
       ctx.globalAlpha = 1;
-      ctx.font = `800 40px ${FONT}`;
-      ctx.textAlign = 'center';
-      ctx.fillText((g.choang ?? 0) > 0 ? '💫' : '💦', h.x, h.y - 115 * (g.to ?? 1) - g.h * c.EP_GA);
-      ctx.restore();
+      this.chuSan(ctx, (g.choang ?? 0) > 0 ? '💫' : '💦', 40, '#fff', null, 0, h.x, h.y - 115 * (g.to ?? 1) - g.h * c.EP_GA);
     }
     // Gà mẹ gốc đánh dấu bằng vương miện vàng trên đầu
     if (g.goc && !g.chet) {
       const t = c.thanhTuong(g);
-      ctx.save();
       ctx.globalAlpha = 1;
-      ctx.font = `800 40px ${FONT}`;
-      ctx.textAlign = 'center';
-      ctx.fillText('👑', t.x, t.y - 20);
-      ctx.restore();
+      this.chuSan(ctx, '👑', 40, '#fff', null, 0, t.x, t.y - 20);
       // Ngọc rồng 1 sao đính trên vương miện
       this.veNgoc(ctx, c.SP_NGOC, t.x, t.y - 62, c.tGame, 0.16);
     }
@@ -2761,8 +2749,14 @@ export class VeCanvas {
     ctx.save();
     ctx.translate(x, y - (k > 0.25 ? (40 * (k - 0.25)) / 0.3 : 0) + 4 * Math.sin(t * 3));
     ctx.scale(k, k);
-    this.sang(ctx, '#ffb347');
-    this.sprite(ctx, sp, Math.max(0, Math.min(6, sao - 1)), false, true);
+    // Ngọc phát sáng vẽ sẵn thành ảnh (shadowBlur mỗi khung rất tốn), chưa nạp xong ảnh thì chờ, không lưu ảnh trống
+    if (this.lay(sp.atlas)) {
+      const khung = Math.max(0, Math.min(6, sao - 1));
+      this.sanHop(ctx, `ngoc|${sp.atlas}|${khung}`, -sp.neoX - 30, -sp.neoY - 30, sp.w + 60, sp.h + 60, (x) => {
+        this.sang(x, '#ffb347');
+        this.sprite(x, sp, khung, false, true);
+      });
+    }
     ctx.restore();
   }
 
@@ -2847,12 +2841,19 @@ export class VeCanvas {
     ctx.save();
     ctx.translate(t.x, t.y);
     ctx.scale(3, 3);
-    tronCD(ctx, -34, -6, 68, 12, 6);
-    ctx.fillStyle = 'rgba(13,27,18,0.75)';
-    ctx.fill();
-    tronCD(ctx, -31, -3, Math.min(62, Math.max(0, (62 * g.hp) / c.maxHpTuong(g))), 6, 3);
-    ctx.fillStyle = c.mauThanh(g);
-    ctx.fill();
+    // Vẽ sẵn theo màu + mức máu (62 nấc), dùng lại giữa các khung / các con
+    const q = Math.round(Math.min(62, Math.max(0, (62 * g.hp) / c.maxHpTuong(g))));
+    const mau = c.mauThanh(g);
+    this.sanHop(ctx, `mt|${mau}|${q}`, -35, -7, 70, 14, (x) => {
+      tronCD(x, -34, -6, 68, 12, 6);
+      x.fillStyle = 'rgba(13,27,18,0.75)';
+      x.fill();
+      if (q > 0) {
+        tronCD(x, -31, -3, q, 6, 3);
+        x.fillStyle = mau;
+        x.fill();
+      }
+    });
     ctx.restore();
   }
 
@@ -3419,6 +3420,61 @@ export class VeCanvas {
     ctx.setTransform(1, 0, 0, 1, Math.round(m.e), Math.round(m.f));
     ctx.drawImage(cv, -S, -S);
     ctx.restore();
+  }
+
+  /**
+   * Hình nhỏ vẽ sẵn thành ảnh rồi dùng lại (chữ bay, emoji, thanh máu gà mẹ, ngọc phát sáng): hộp cục bộ [x0, y0, w, h] theo toạ độ hiện tại,
+   * dựng một lần ở tỉ lệ điểm ảnh hiện tại làm tròn theo bậc 2^(1/8) (zoom camera đổi dần không dựng lại mỗi khung), sau đó mỗi khung chỉ một drawImage.
+   * Trước đây strokeText / fillText / shadowBlur chạy lại mỗi khung cho từng chữ / từng con gà.
+   */
+  private sanHop(ctx: CanvasRenderingContext2D, khoa: string, x0: number, y0: number, w: number, h: number, ve: (x: CanvasRenderingContext2D) => void): void {
+    const m = ctx.getTransform();
+    const k = hyp(m.a, m.b);
+    if (!(k > 0)) return;
+    const bac = Math.round(Math.log2(k) * 8);
+    const kb = 2 ** (bac / 8);
+    const ma = `${khoa}|${bac}`;
+    let cv = this.hopSan.get(ma);
+    if (!cv) {
+      if (this.hopSan.size > 400) this.hopSan.clear();
+      cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.ceil(w * kb) + 2);
+      cv.height = Math.max(1, Math.ceil(h * kb) + 2);
+      const x = cv.getContext('2d')!;
+      x.setTransform(kb, 0, 0, kb, 1 - x0 * kb, 1 - y0 * kb);
+      ve(x);
+      this.hopSan.set(ma, cv);
+    }
+    ctx.drawImage(cv, x0 - 1 / kb, y0 - 1 / kb, cv.width / kb, cv.height / kb);
+  }
+
+  /** Chữ (hoặc emoji) căn giữa tại (x, y) (đường chân chữ), cỡ `co`, viền `vien` dày `day`; vẽ sẵn thành ảnh qua sanHop() */
+  private chuSan(ctx: CanvasRenderingContext2D, text: string, co: number, mau: string, vien: string | null, day: number, x: number, y: number): void {
+    const font = `800 ${co}px ${FONT}`;
+    const kw = `${font}|${text}`;
+    let w = this.rongChu.get(kw);
+    if (w === undefined) {
+      if (this.rongChu.size > 600) this.rongChu.clear();
+      const d = (this.doChu ??= document.createElement('canvas').getContext('2d')!);
+      d.font = font;
+      w = d.measureText(text).width;
+      this.rongChu.set(kw, w);
+    }
+    const pad = day + 2;
+    ctx.translate(x, y);
+    this.sanHop(ctx, `c|${kw}|${mau}|${vien}|${day}`, -w / 2 - pad, -co - pad, w + 2 * pad, co * 1.35 + 2 * pad, (c) => {
+      c.font = font;
+      c.textAlign = 'center';
+      c.lineJoin = 'round';
+      if (vien) {
+        c.lineWidth = day;
+        c.strokeStyle = vien;
+        c.strokeText(text, 0, 0);
+      }
+      c.fillStyle = mau;
+      c.fillText(text, 0, 0);
+    });
+    ctx.translate(-x, -y);
   }
 
   private sang(ctx: CanvasRenderingContext2D, mau: string): void {
