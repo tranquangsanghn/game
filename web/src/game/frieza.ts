@@ -95,7 +95,7 @@ export const FZ_TOC_DANH = 260;
 export const FZ_HOI = 0.9;
 export const FZ_CHUONG_HOI = 2;
 export const FZ_HOI_MAU = 10;
-/** Ra khỏi thần điện mà máu dưới FZ_HOI_DUOI (tỉ lệ máu tối đa) thì Frieza bỏ đánh đi kiếm táo / đậu thần ăn, tới khi máu đạt FZ_HOI_TREN (150% máu tối đa) thì quay lại đánh.
+/** Máu dưới FZ_HOI_DUOI (cả trên thần điện lẫn lúc truy sát) (tỉ lệ máu tối đa) thì Frieza bỏ đánh đi kiếm táo / đậu thần ăn, tới khi máu đạt FZ_HOI_TREN (150% máu tối đa) thì quay lại đánh.
  *  Mỗi lần ăn hồi một phần máu tối đa: đậu thần FZ_AN_DAU, táo FZ_AN_TAO (không giới hạn). Như Cell đỏ: không có táo / đậu thì bay tới cây, vận chưởng bắn đổ cây cho rơi đậu, nhân vật lại gần thì dịch chuyển sang cây khác */
 export const FZ_HOI_DUOI = 0.2;
 export const FZ_HOI_TREN = 1.5;
@@ -340,6 +340,15 @@ export function fzVeDuong(f: Frieza): void {
   f.chien = false;
   f.nap = undefined;
   f.i = f.dich = iMin;
+  f.nghi = 0;
+}
+
+/** Ăn hồi máu xong ở ngoài thần điện (không truy sát): dịch chuyển về một điểm ngẫu nhiên trên chuỗi đi tuần của thần điện rồi đánh tiếp */
+export function fzVeThan(f: Frieza): void {
+  const i = Math.floor(Math.random() * FZ_DUONG.length);
+  const p = FZ_DUONG[i]!;
+  f.x = p.x; f.y = p.y;
+  f.i = f.dich = i;
   f.nghi = 0;
 }
 

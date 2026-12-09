@@ -14,7 +14,7 @@ import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
 import { SO_CAP, CELL_DO_NHANH, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
-import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
+import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
 import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_SOLO_CHO, GY_TRIEU_MOC, GY_TRIEU_T, GY_TRIEU_SUC, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
 import { GA_DEN, GA_DO, GA_TRANG, GA_TUONG, KHUNG_BAY, KHUNG_CHAY, KHUNG_CHET, KHUNG_DUNG } from './ga-du-lieu';
 
@@ -5114,21 +5114,28 @@ export class Game {
   }
 
   /**
-   * Frieza ra khỏi thần điện (truy sát) mà máu dưới FZ_HOI_DUOI thì làm như Cell đỏ / con Cell đi ăn đậu: bỏ đánh, thấy táo / đậu thần thì bay tới ăn
+   * Frieza (trên thần điện hay đang truy sát) mà máu dưới FZ_HOI_DUOI thì làm như Cell đỏ / con Cell đi ăn đậu: bỏ đánh, thấy táo / đậu thần thì bay tới ăn
    * (`capNhatVatPham()`), không thì bay tới cây khô, vận chưởng bắn đổ cây cho rơi đậu / táo rồi ăn. Nhân vật lại gần (CELL_AN_GAP) thì dịch chuyển sang
-   * cây khác xa nhân vật nhất. Máu đạt FZ_HOI_TREN × máu tối đa thì quay lại tìm Mabu / Zinbu. Cả ván chỉ trốn tối đa FZ_HOI_LAN lần. Trả về true khi đang đi ăn (bỏ qua phần đánh).
+   * cây khác xa nhân vật nhất (đang ở thần điện thì dịch chuyển xuống cây trên đảo / vườn gà). Máu đạt FZ_HOI_TREN × máu tối đa thì quay lại tìm
+   * Mabu / Zinbu (không truy sát mà đang ở ngoài thần điện thì dịch chuyển về thần điện). Cả ván chỉ trốn tối đa FZ_HOI_LAN lần. Trả về true khi đang đi ăn (bỏ qua phần đánh).
    */
   private fzHoiPhuc(dt: number): boolean {
     const f = this.frieza;
     if (f.chet || this.trieuHoi || this.trieuFz || f.bien >= 0 || (f.nap && f.cayI === undefined)) { f.hoi = false; f.cayI = undefined; return false; }
     const max = fzHpMax(f);
     if (!f.hoi) {
-      if (f.hp >= max * FZ_HOI_DUOI || trongThan(f.x, f.y) || (f.hoiLan ?? 0) >= FZ_HOI_LAN) return false;
+      if (f.hp >= max * FZ_HOI_DUOI || (f.hoiLan ?? 0) >= FZ_HOI_LAN) return false;
       f.hoi = true;
       f.hoiLan = (f.hoiLan ?? 0) + 1;
       f.choDich = 0;
     } else if (f.hp >= max * FZ_HOI_TREN) {
       f.hoi = false; f.cayI = undefined; f.nap = undefined;
+      // Không truy sát mà đang ở ngoài thần điện (trốn từ thần điện xuống ăn): dịch chuyển về thần điện đánh tiếp
+      if (!this.fzTruyHt && !trongThan(f.x, f.y)) {
+        this.vetGa({ id: this.id++, x: f.x, y: f.y - 100, t: 0, loai: 'no' });
+        fzVeThan(f);
+        this.vetGa({ id: this.id++, x: f.x, y: f.y - 100, t: 0, loai: 'no' });
+      }
       return false;
     }
     f.chien = true;
@@ -5266,8 +5273,8 @@ export class Game {
     if (f.chien && (f.bien < 0 || fzDo(f)) && !an) this.fzChien(muc, thay, dt);
     // Truy sát: ra khỏi thần điện thì bay lơ lửng (qua vực, qua tường vườn). Chỉ kẹp trong tường vườn khi cả Frieza lẫn mục tiêu
     // đều ở trong vườn; không thì kẹp theo TG (trước kẹp theo vị trí nên vào vườn rồi là kẹt luôn, không bay ra đảo được)
-    f.bay = this.fzTruyHt && !trongThan(f.x, f.y);
-    if (this.fzTruyHt) giuTrongMap(f, LE_FZ, f.bay, trongVuon(f.x, f.y) && muc && trongVuon(muc.x, muc.y) ? 'vuon' : 'dao');
+    f.bay = (this.fzTruyHt || an) && !trongThan(f.x, f.y);
+    if (this.fzTruyHt || an) giuTrongMap(f, LE_FZ, f.bay, trongVuon(f.x, f.y) && muc && trongVuon(muc.x, muc.y) ? 'vuon' : 'dao');
     else giuTrongMap(f, LE_FZ, false, 'dao');
     if (!su) return;
     const tamY = f.y - 768 * FZ_VANG_TO * 0.4;
