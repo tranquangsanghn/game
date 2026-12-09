@@ -88,6 +88,8 @@ export const CELL_HOI_DAU_GAP = 4;
 export const CELL_HOI_DICH = 3;
 /** Cell đỏ tung chưởng (hào quang → phóng, chùm bay) nhanh hơn 30% */
 export const CELL_DO_NHANH = 1.3;
+/** Vận chưởng chiến đấu (biến hình + hào quang, trước lúc phóng) của mọi Cell nhanh gấp n: thời gian vận còn 1/n */
+export const CELL_NAP_GAP = 2;
 /** Số giây giữa 2 đòn đấm / đá */
 export const CELL_HOI = [0.9, 0.9, 0.9, 0.9, 0.9];
 /** Chưởng chiến đấu (3 loại như tiệc): sát thương gốc, hồi chiêu (giây), tầm xa nhất, bề rộng chùm (× độ to sprite) */
