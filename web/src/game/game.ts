@@ -3821,6 +3821,12 @@ export class Game {
       return false;
     }
     if (g.tron) {
+      // Hướng chạy chưa có (bằng 0: vận tốc 0 thì quãng chạy không bao giờ giảm, kẹt mãi trong lúc bất tử) thì tính lại
+      if (!(g.tronX || g.tronY)) {
+        const h = this.huongTron(g);
+        g.tronX = h.x;
+        g.tronY = h.y;
+      }
       g.vx = (g.tronX ?? 0) * TOC_TRON * TRON_TOC;
       g.vy = (g.tronY ?? 0) * TOC_TRON * TRON_TOC;
       g.lat = g.vx < 0;
@@ -3836,7 +3842,8 @@ export class Game {
     if (!muc) return false;
     // Hướng chạy: tránh tường / góc vườn (huongTron()), giữ hướng cũ tới nhịp đổi tiếp cho khỏi giật
     g.doiHuong -= dt;
-    if (g.doiHuong <= 0 || !(g.vx || g.vy)) {
+    // Mới vào chạy trốn (hướng chưa có, ví dụ đang đi vòng canh trứng đỏ) thì tính hướng ngay, không chờ nhịp đổi hướng
+    if (g.doiHuong <= 0 || !(g.vx || g.vy) || !(g.tronX || g.tronY)) {
       g.doiHuong = 0.3;
       const h = this.huongTron(g);
       g.tronX = h.x;
@@ -3849,13 +3856,14 @@ export class Game {
       // Trốn chạy nhanh (tối đa TRON_LAN lần): khoá hướng ra xa nhân vật gần nhất, bất tử trong lúc chạy
       g.daTron = (g.daTron ?? 0) + 1;
       g.tron = TRON_QUANG;
-      g.tronX = ux;
-      g.tronY = uy;
+      const h = this.huongTron(g);
+      g.tronX = h.x;
+      g.tronY = h.y;
       toc *= TRON_TOC;
       this.chuGa({ id: this.id++, x: g.x, y: g.y - 380, text: '🏃 VUA GÀ TRỐN CHẠY!', mau: '#ffd23c', t: 0 });
     }
-    g.vx = ux * toc;
-    g.vy = uy * toc;
+    g.vx = (g.tronX ?? ux) * toc;
+    g.vy = (g.tronY ?? uy) * toc;
     g.lat = g.vx < 0;
     return true;
   }
