@@ -158,8 +158,6 @@ const BDN_W = 220;
 const BDN_LE = 14;
 const CO_LAP = 16; // ảnh 16×16 ô ngẫu nhiên rồi dán lặp (drawImage từng ô ảnh trong khung nhìn)
 const CO_VIEN = 8;
-/** Số dải ngang tối đa khi cắt ảnh elip vẽ sẵn thành mảnh (elipSan) */
-const ELIP_DAI = 14;
 
 export class VeCanvas {
   /** Ảnh ô cỏ CO_LAP × CO_LAP ô ngẫu nhiên (cộng viền CO_VIEN lặp sẵn), dán lặp trong veNen() */
@@ -197,7 +195,6 @@ export class VeCanvas {
   /** Cell đỏ đã vẽ quầng sáng ở canvas nền khung này (veNenRieng), canvas chính bỏ qua */
   private quangNen = new Set<Cell>();
   /** Elip (nền + viền) vẽ sẵn đúng cỡ điểm ảnh trên màn hình: khoá `rx|ry|dày|nền|viền` (điểm ảnh thật, làm tròn 4px) */
-  private elip = new Map<string, { cv: HTMLCanvasElement; manh: Int16Array }>();
   /** Ảnh dựng sẵn của nút chiêu trên thanh đen hai bên (anhSan), theo trạng thái + cỡ điểm ảnh */
   private san = new Map<string, HTMLCanvasElement>();
   /** Bình máu / mana trên thanh đen hai bên (binhSan): mỗi ô một canvas dùng lại */
@@ -375,7 +372,7 @@ export class VeCanvas {
 
   /** Cỡ các bộ nhớ đệm ảnh (cho bộ đo hiệu năng) */
   thongKe(): Record<string, number> {
-    return { dmAnh: this.anh.size, dmNhuom: this.nhuom.size, dmMip: this.mip.size, dmElip: this.elip.size, dmSan: this.san.size, dmONen: this.oNen.size, dmONenCu: this.oNenCu?.o.size ?? 0, dmONenKho: this.oNenKho.length };
+    return { dmAnh: this.anh.size, dmNhuom: this.nhuom.size, dmMip: this.mip.size, dmSan: this.san.size, dmONen: this.oNen.size, dmONenCu: this.oNenCu?.o.size ?? 0, dmONenKho: this.oNenKho.length };
   }
 
   // ─── Thế giới (trong nhóm camera) ───
@@ -2729,22 +2726,8 @@ export class VeCanvas {
     const h = c.gaHinh(g);
     ctx.save();
     ctx.globalAlpha = dongHe(g.chet ? 1 - g.tChet / (g.loai === 'boss' ? 2 : 1) : 1);
-    // Vòng đốt cháy của gà tướng màu đỏ: vẽ trong không gian thế giới (bán kính DOT_BAN_KINH, dẹt theo EP_GA)
-    if (g.loai === 'boss' && g.mau === 'do' && !g.chet) {
-      ctx.save();
-      ctx.translate(h.x, h.y);
-      this.elipSan(ctx, c.R_DOT_THE_GIOI, c.R_DOT_THE_GIOI * c.EP_GA, 'rgba(255,74,28,0.42)', 'rgba(255,122,60,0.7)', 3 / c.camZ, 1, 0.2);
-      ctx.restore();
-    }
     ctx.translate(h.x, h.y);
     ctx.scale(h.kx, h.ky);
-    // Thế phòng thủ của gà mẹ: khiên xanh nhấp nháy bao quanh thân (đang né mọi đòn)
-    if (!g.chet && (g.the ?? 0) > 0) {
-      ctx.save();
-      ctx.translate(0, h.dy);
-      this.elipSan(ctx, 78, 88, 'rgba(90,200,255,0.5)', 'rgba(170,230,255,0.9)', 5, 0.6 + 0.4 * Math.abs(Math.sin(c.t * 8)), 0.32);
-      ctx.restore();
-    }
     ctx.translate(0, h.dy);
     ctx.rotate(rad(h.xoay));
     ctx.translate(0, 40);
@@ -2764,12 +2747,12 @@ export class VeCanvas {
       const t = c.thanhTuong(g);
       ctx.save();
       ctx.globalAlpha = 1;
-      ctx.font = `800 64px ${FONT}`;
+      ctx.font = `800 40px ${FONT}`;
       ctx.textAlign = 'center';
-      ctx.fillText('👑', t.x, t.y - 28);
+      ctx.fillText('👑', t.x, t.y - 20);
       ctx.restore();
       // Ngọc rồng 1 sao đính trên vương miện
-      this.veNgoc(ctx, c.SP_NGOC, t.x, t.y - 94, c.tGame, 0.24);
+      this.veNgoc(ctx, c.SP_NGOC, t.x, t.y - 62, c.tGame, 0.16);
     }
   }
 
@@ -3441,76 +3424,6 @@ export class VeCanvas {
   private sang(ctx: CanvasRenderingContext2D, mau: string): void {
     ctx.shadowColor = mau;
     ctx.shadowBlur = 10 * ctx.getTransform().a;
-  }
-
-  /** Elip có vành sáng + viền (khiên thế phòng thủ, vòng lửa gà mẹ đỏ) tâm ở gốc toạ độ hiện tại (rx, ry, day theo toạ độ hiện tại).
-   *  Hiệu năng: vẽ sẵn thành ảnh đúng cỡ điểm ảnh trên màn hình (làm tròn 4px) một lần rồi dán 1:1, không phóng / thu (dán 1:1 rẻ hơn ~5 lần
-   *  fill + stroke đường cong mỗi khung). Lòng elip trong suốt: chỉ có vành `vanh` (tỉ lệ bán kính) sáng dần ra mép + viền, và chỉ dán các mảnh
-   *  có hình (`manh`: chia ELIP_DAI dải ngang, dải giữa chỉ 2 mảnh hai bên), không dán cả hình chữ nhật bao. Trước đây lòng elip tô kín màu mờ
-   *  và dán cả hình chữ nhật: 10 tướng gà + 5 Cell đỏ trong vườn gà, khiên chiếm ~0,5 màn hình điểm ảnh mỗi khung (gấp đôi chính thân tướng gà).
-   *  nen = màu vành ở mép (rgba), a = độ đậm (nhấp nháy). */
-  private elipSan(ctx: CanvasRenderingContext2D, rx: number, ry: number, nen: string, vien: string, day: number, a: number, vanh: number): void {
-    const m = ctx.getTransform();
-    const sx = hyp(m.a, m.b);
-    const sy = hyp(m.c, m.d);
-    const RX = Math.max(4, Math.round((rx * sx) / 4) * 4);
-    const RY = Math.max(4, Math.round((ry * sy) / 4) * 4);
-    const D = Math.max(1, Math.round(day * (sx + sy) / 2));
-    const khoa = `${RX}|${RY}|${D}|${nen}|${vien}|${vanh}`;
-    let e = this.elip.get(khoa);
-    if (!e) {
-      if (this.elip.size > 80) this.elip.clear();
-      const cv = document.createElement('canvas');
-      const W = 2 * (RX + D + 2), H = 2 * (RY + D + 2), cx = W / 2, cy = H / 2;
-      cv.width = W;
-      cv.height = H;
-      const x = cv.getContext('2d')!;
-      // Vành: trong suốt ở (1 − vanh) bán kính, đậm dần tới mép (gradient tròn ép theo RY / RX)
-      const trong = 1 - vanh;
-      x.save();
-      x.translate(cx, cy);
-      x.scale(1, RY / RX);
-      const g = x.createRadialGradient(0, 0, RX * trong, 0, 0, RX);
-      g.addColorStop(0, nen.replace(/[\d.]+\)$/, '0)'));
-      g.addColorStop(1, nen);
-      x.fillStyle = g;
-      x.beginPath();
-      x.arc(0, 0, RX, 0, Math.PI * 2);
-      x.fill();
-      x.restore();
-      duongElip(x, RX, RY, cx, cy);
-      x.strokeStyle = vien;
-      x.lineWidth = D;
-      x.stroke();
-      // Mảnh có hình: dải ngang, mỗi dải bỏ phần lòng trong suốt (elip trong lùi thêm 2 điểm ảnh cho chắc)
-      const ox = RX + D / 2 + 2, oy = RY + D / 2 + 2;
-      const ix = Math.min(RX * trong, RX - D / 2) - 2, iy = Math.min(RY * trong, RY - D / 2) - 2;
-      const n = Math.max(4, Math.min(ELIP_DAI, Math.round(H / 40)));
-      const manh: number[] = [];
-      for (let i = 0; i < n; i++) {
-        const r0 = Math.floor((H * i) / n), r1 = Math.floor((H * (i + 1)) / n);
-        const y0 = r0 - cy, y1 = r1 - cy;
-        const gan = y0 <= 0 && y1 >= 0 ? 0 : Math.min(Math.abs(y0), Math.abs(y1));
-        const xa = Math.max(Math.abs(y0), Math.abs(y1));
-        if (gan >= oy) continue;
-        const xo = Math.min(cx, Math.ceil(ox * Math.sqrt(1 - (gan / oy) ** 2)) + 1);
-        const xi = ix > 0 && iy > 0 && xa < iy ? Math.floor(ix * Math.sqrt(1 - (xa / iy) ** 2)) : 0;
-        if (xi > 2) manh.push(cx - xo, r0, xo - xi, r1 - r0, cx + xi, r0, xo - xi, r1 - r0);
-        else manh.push(cx - xo, r0, 2 * xo, r1 - r0);
-      }
-      e = { cv, manh: Int16Array.from(manh) };
-      this.elip.set(khoa, e);
-    }
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, Math.round(m.e), Math.round(m.f));
-    ctx.globalAlpha *= a;
-    const { cv, manh } = e;
-    const cx = cv.width / 2, cy = cv.height / 2;
-    for (let i = 0; i < manh.length; i += 4) {
-      const x = manh[i]!, y = manh[i + 1]!, w = manh[i + 2]!, h = manh[i + 3]!;
-      ctx.drawImage(cv, x, y, w, h, x - cx, y - cy, w, h);
-    }
-    ctx.restore();
   }
 
   /** Vẽ một khung atlas, gốc toạ độ = điểm neo dưới chân; lật ngang quanh điểm neo. boLoc: bộ lọc màu CSS (đã nhuộm sẵn cả atlas). Chưa nạp xong ảnh thì bỏ qua. */

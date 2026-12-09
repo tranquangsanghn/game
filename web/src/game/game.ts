@@ -522,7 +522,7 @@ const TROI_CAO = 700;
 const TROI_THOI_GIAN = 0.8;
 // Quái chạm nhân vật thì đánh: sát thương gốc, bán kính chạm (chân với chân), thời gian chờ giữa 2 lần đánh (tốc độ đánh)
 const SAT_GA: Record<string, number> = { hen: 32, rooster: 48, flyer: 60, boss: 80 };
-const CHAM_GA: Record<string, number> = { hen: 70, rooster: 70, flyer: 70, boss: 220 };
+const CHAM_GA: Record<string, number> = { hen: 70, rooster: 70, flyer: 70, boss: 120 };
 const HOI_DANH_GA: Record<string, number> = { hen: 1.2, rooster: 0.8, flyer: 1.5, boss: 2 };
 // Vua gà không hồi sinh (TUONG_HOI_SINH = 0, chỉ 1 mạng)
 const TUONG_HOI_SINH = 0;
@@ -566,8 +566,13 @@ const GOI_HIEN = 1.2;
 // Gà mẹ phụ chuyên một kiểu (xoay vòng theo thứ tự sinh), mỗi kiểu một màu riêng (nhuộm cả thân trên atlas, nhuộm sẵn) và màu thanh máu
 const KIEU_PHU = 5;
 const MAU_PHU = ['#3fa7ff', '#ffd23f', '#b46bff', '#ff6bd6', '#ff3b30'];
-// Nhuộm cả thân theo màu của con đó, chỉ giữ đầu trắng, mỏ và chân (tiền tố "tint:" được ve-canvas.ts nhận ra)
-const LOC_PHU = MAU_PHU.map((m) => `tint:${m}`);
+// Gà mẹ (vua gà / tướng gà) không còn hiệu ứng vẽ riêng (khiên, vòng lửa, vệt báo hiệu): đang dùng chiêu nào thì thân đổi màu theo chiêu đó
+// (nhuộm cả thân, giữ đầu trắng, mỏ và chân; tiền tố "tint:" được ve-canvas.ts nhận ra), không dùng chiêu thì màu gà bình thường
+const LOC_THE = 'tint:#3fa7ff';
+const LOC_LAO = 'tint:#ff8a1f';
+const LOC_BAY = 'tint:#2fd36a';
+const LOC_TRON = 'tint:#ff6bd6';
+const LOC_SO_HO = 'tint:#9a9a9a';
 // Hồi chiêu riêng của kiểu chuyên: kiểu Lao hồi 6s, kiểu Bay hồi 9s, kiểu một màu chu kỳ 12s (gà mẹ khác theo LAO_HOI / BAY_HOI / MAU_CHU_KY)
 const LAO_HOI_CHUYEN = 6;
 const BAY_HOI_CHUYEN = 9;
@@ -597,7 +602,7 @@ const MAU_TUONG: MauTuong[] = ['den', 'vang', 'do'];
 const MAU_CHU_KY = 20;
 const MAU_KEO_DAI = 5;
 // Màu đỏ: nhân vật đứng trong DOT_BAN_KINH quanh gà tướng bị đốt, DOT_SAT sát thương gốc mỗi giây (trừ theo nhịp DOT_NHIP), không né được
-const DOT_BAN_KINH = 320;
+const DOT_BAN_KINH = 160;
 const DOT_SAT = 20;
 const DOT_NHIP = 0.5;
 // Thời gian hiệu ứng mổ / đá (giây)
@@ -785,7 +790,7 @@ const KHOA_KY_LUC = 'chicken-shooting-game.ky-luc';
 
 const DIEM: Record<LoaiGa, number> = { hen: 10, rooster: 20, flyer: 30, boss: 500 };
 // Cỡ gà so với gà thường (gà tướng gấp 5 lần)
-const TL_GA: Record<LoaiGa, number> = { hen: 1, rooster: 1.1, flyer: 1, boss: 5 };
+const TL_GA: Record<LoaiGa, number> = { hen: 1, rooster: 1.1, flyer: 1, boss: 2.5 };
 // Bán kính trúng đòn của gà cỡ 1; nhân với TL_GA
 const BAN_KINH_GA = 44;
 // Từ chân tới tâm thân gà (đơn vị sprite, trước khi nhân TL_GA)
@@ -995,7 +1000,7 @@ const LE_FZ: Le = { x: 100, tren: 260, duoi: 20 };
 // Trứng thường (cao ~45) và trứng đỏ (to gấp TRUNG_DB_TO, có vầng sáng)
 const LE_TRUNG: Le = { x: 30, tren: 50, duoi: 10 };
 const LE_TRUNG_DB: Le = { x: 200, tren: 300, duoi: 40 };
-const LE_TUONG: Le = { x: 220, tren: 330, duoi: 20 };
+const LE_TUONG: Le = { x: 110, tren: 165, duoi: 20 };
 // Mabu dạng mây to gấp 2 nên lề rộng hơn; k = hệ số phóng to (1 → 2) để lề đổi mượt lúc biến hình
 const LE_MAY: Le = { x: 380, tren: 200, duoi: 45 };
 const leNhanVat = (k: number): Le => ({
@@ -1129,8 +1134,6 @@ export class Game {
   readonly R_CUNG = R_CUNG;
   // Chu vi vòng tiến độ quanh nút chiêu của gà tướng
   readonly CHU_VI_NUT = 2 * Math.PI * (R_NUT + 6);
-  // Bán kính vòng đốt cháy quanh gà tướng (đơn vị bản đồ); vòng dẹt theo EP_GA
-  readonly R_DOT_THE_GIOI = DOT_BAN_KINH;
   readonly EP_GA = EP_GA;
 
   man: ManChoi = 'start';
@@ -1480,7 +1483,7 @@ export class Game {
       this.ctxNen = this.canvasNen.getContext('2d');
       this.ve.napTruoc(...NHAN_VAT.map((v) => v.atlas), SP_VG_CHUONG.atlas, 'assets/game/map_co.png', 'assets/game/tuong_gach.png', SP_CAU.atlas, SP_NGOC.atlas, SP_MB.atlas, SP_PT.atlas, SP_CELL.atlas, SP_CELL_TIEC.atlas, SP_CONG.atlas, SP_GINYU.atlas, SP_FRIEZA.atlas, SP_FRIEZA_VANG.atlas, SP_BOM.atlas, SP_BA.atlas, SP_QUAI.atlas, SP_RONG.atlas, ...CHUONG_LOAI.map((l) => l.atlas));
       for (const sp of [GA_TRANG, GA_DO, GA_DEN]) this.ve.nhuomTruoc(sp.atlas, [MAU_SANG, LOC_SOCOLA, LOC_SOCOLA_HONG]);
-      this.ve.nhuomTruoc(GA_TUONG.atlas, [MAU_SANG, LOC_BAO, LOC_DEN, LOC_VANG, LOC_DO, LOC_SOCOLA, ...LOC_PHU]);
+      this.ve.nhuomTruoc(GA_TUONG.atlas, [MAU_SANG, LOC_BAO, LOC_DEN, LOC_VANG, LOC_DO, LOC_SOCOLA, LOC_THE, LOC_LAO, LOC_BAY, LOC_TRON, LOC_SO_HO]);
       this.ve.nhuomTruoc(SP_CELL.atlas, [LOC_SOCOLA]);
       this.ve.nhuomTruoc(SP_GINYU.atlas, [MAU_SANG, LOC_SOCOLA]);
       for (const v of NHAN_VAT) this.ve.nhuomTruoc(v.atlas, [LOC_SOCOLA]);
@@ -2483,7 +2486,6 @@ export class Game {
           if (g.hp > 0 && g.hp < hpToiDa(g)) g.hp = Math.min(hpToiDa(g), g.hp + HOI_MAU_VUA * dt);
           // Đẻ đủ số lượng, không đẻ nữa: tự tăng máu và sát thương, không giới hạn
           if (g.hp > 0 && this.dayCon && this.dayPhu) {
-            if (!g.satThem) this.chuGa({ id: this.id++, x: g.x, y: g.y - 400, text: '👑 VUA GÀ ĐẺ ĐỦ: TĂNG SỨC!', mau: '#ffd23f', t: 0 });
             g.hp += VUA_DU_MAU * dt;
             g.satThem = (g.satThem ?? 0) + VUA_DU_SAT * dt;
           }
@@ -2492,7 +2494,6 @@ export class Game {
           if (!g.gd2 && g.hp < hpToiDa(g) * GD2_MAU) {
             g.gd2 = true;
             g.de = Math.min(g.de ?? 0, 1.5);
-            this.chuGa({ id: this.id++, x: g.x, y: g.y - 400, text: '🔥 GIAI ĐOẠN 2!', mau: '#ff6a3c', t: 0 });
           }
           if ((g.de ?? 0) <= 0 && !g.truyBay) {
             g.de = choDeTrung(this.soMePhu) * (g.gd2 ? GD2_DE : 1);
@@ -3273,16 +3274,8 @@ export class Game {
     }
     this.tuongBang = tuongGan ?? this.tuongSong;
     this.trumBang = this.timTrumGan();
+    // Gà mẹ báo hiệu Lao / Bay không còn vệt đỏ (chỉ nháy màu thân, locGa())
     this.vachView = [];
-    for (const t of cacTuong) {
-      if (t.chieu?.pha !== 'bao' || !this.thay(t.x, t.y)) continue;
-      const c = t.chieu;
-      const x2 = t.x + c.ux * c.quang;
-      const y2 = t.y + c.uy * c.quang;
-      if ([0, 0.25, 0.5, 0.75, 1].some((k) => trong(t.x + (x2 - t.x) * k, t.y + (y2 - t.y) * k, 450))) {
-        this.vachView.push({ x1: t.x, y1: t.y, x2, y2, a: 0.25 + 0.2 * Math.abs(Math.sin(c.t * 10)) });
-      }
-    }
     // Gà đen báo hiệu nhào xuống: vệt đỏ mảnh hơn của gà mẹ
     for (const g of this.ga) {
       if (g.chet || g.nhao?.pha !== 'bao' || !this.thay(g.x, g.y)) continue;
@@ -3755,7 +3748,6 @@ export class Game {
       this.ga.push(c);
       this.vetGa({ id: this.id++, x: c.x, y: c.y, t: 0, loai: 'chay', co: 0.6 });
     });
-    this.chuGa({ id: this.id++, x: g.x, y: g.y - 360, text: '📣 GỌI GÀ CON!', mau: '#ffd23f', t: 0 });
     this.rung = Math.max(this.rung, 0.2);
   }
 
@@ -3768,7 +3760,6 @@ export class Game {
     giuTrongMap(v, LE_TRUNG_DB, false, this.vungTrung(v));
     const { x, y } = v;
     this.trungDe.push({ id: this.id++, loai: 'hen', t: 0, x, y, db: true, no: 0, me: boss.id, ap: apTrungDb(this.soMePhu) });
-    this.chuGa({ id: this.id++, x: boss.x, y: boss.y - 360, text: '🥚 TRỨNG ĐỎ!', mau: '#ff4d4d', t: 0 });
   }
 
   // Trứng đỏ nở gà con ở nhịp k (0 → gà con thường, 1 → x2 to gấp đôi, 2 → x3, 3 → x4)
@@ -3796,8 +3787,6 @@ export class Game {
     const g = this.taoTuong(e.x, e.y, Math.random() < 0.5, false, this.demPhu++ % KIEU_PHU);
     giuTrongMap(g, LE_TUONG, false, this.vungTrung(e));
     this.ga.push(g);
-    this.vetGa({ id: this.id++, x: g.x, y: g.y, t: 0, loai: 'chay', co: 2 });
-    this.chuGa({ id: this.id++, x: g.x, y: g.y - 360, text: '🐔 GÀ MẸ MỚI RA ĐỜI!', mau: '#ff9f1a', t: 0 });
     this.rung = Math.max(this.rung, 0.3);
   }
 
@@ -3860,7 +3849,6 @@ export class Game {
       g.tronX = h.x;
       g.tronY = h.y;
       toc *= TRON_TOC;
-      this.chuGa({ id: this.id++, x: g.x, y: g.y - 380, text: '🏃 VUA GÀ TRỐN CHẠY!', mau: '#ffd23c', t: 0 });
     }
     g.vx = (g.tronX ?? ux) * toc;
     g.vy = (g.tronY ?? uy) * toc;
@@ -4104,7 +4092,6 @@ export class Game {
     else if (g.hoiThe <= 0 && !g.chieu && !g.mau) {
       g.hoiThe = THE_CHU_KY;
       g.the = THE_KEO_DAI;
-      this.chuGa({ id: this.id++, x: g.x, y: g.y - 360, text: '🛡 THẾ PHÒNG THỦ!', mau: '#7fd4ff', t: 0 });
     }
     g.hoiMau = Math.max(0, (g.hoiMau ?? MAU_CHU_KY) - dt);
     // Màu chỉ bật khi đến lượt, không đang Lao / Bay, không đang đổi màu khác và đã nghỉ đủ; chưa bật được thì chờ. Gà mẹ phụ chuyên Lao / Bay không có màu.
@@ -4115,11 +4102,6 @@ export class Game {
       g.luotMau = (g.luotMau ?? 0) + 1;
       g.conMau = MAU_KEO_DAI;
       g.dot = 0;
-      this.chuGa({
-        id: this.id++, x: g.x, y: g.y - 360, t: 0,
-        text: g.mau === 'den' ? '⚫ PHẢN ĐÒN!' : g.mau === 'vang' ? '🟡 MIỄN ĐÒN!' : '🔥 ĐỐT CHÁY!',
-        mau: g.mau === 'den' ? '#c77dff' : g.mau === 'vang' ? '#ffd23f' : '#ff6a3c',
-      });
     }
     if (g.mau !== 'do') return;
     g.dot = (g.dot ?? 0) - dt;
@@ -4147,7 +4129,6 @@ export class Game {
     g.vx = g.vy = 0;
     // Mệt sau khi lao / bay: lộ sơ hở, không né được đòn nào trong SO_HO giây
     g.soHo = SO_HO;
-    this.chuGa({ id: this.id++, x: g.x, y: g.y - 360, t: 0, text: '😵 SƠ HỞ!', mau: '#7ee787' });
   }
 
   // Chọn chiêu lao / bay khi thấy mục tiêu đủ xa; bắt đầu từ pha báo hiệu. Trả về true nếu đã bắt đầu.
@@ -9252,7 +9233,7 @@ export class Game {
   // Thanh máu trên đầu gà tướng (to hơn của nhân vật vì gà tướng cao gấp nhiều lần)
   thanhTuong(g: Ga): { x: number; y: number } {
     // Gà mẹ đang bay (g.h) thì thanh máu nâng theo, vẫn nằm trên đầu
-    return { x: g.x, y: g.y - (310 * (g.to ?? 1) - 0) - g.h * EP_GA };
+    return { x: g.x, y: g.y - 155 * (g.to ?? 1) - g.h * EP_GA };
   }
 
   hpNv(p: number): number {
@@ -9332,14 +9313,23 @@ export class Game {
   locGa(g: Ga): string | null {
     if (g.loai === 'boss') {
       if ((g.socola ?? 0) > 0) return LOC_SOCOLA;
-      if (g.chieu?.pha === 'bao' && Math.floor(g.chieu.t * 14) % 2 === 0) return LOC_BAO;
+      if (g.chet) return null;
+      const c = g.chieu;
+      if (c && c.pha !== 'nghi') {
+        // Báo hiệu: nháy trắng xen màu chiêu sắp dùng · đang Lao cam · đang Bay xanh lá
+        if (c.pha === 'bao' && Math.floor(c.t * 14) % 2 === 0) return LOC_BAO;
+        return c.loai === 'bay' ? LOC_BAY : LOC_LAO;
+      }
       if (g.mau === 'den') return LOC_DEN;
       if (g.mau === 'vang') return LOC_VANG;
       if (g.mau === 'do') return LOC_DO;
+      if ((g.the ?? 0) > 0) return LOC_THE;
+      if ((g.tron ?? 0) > 0) return LOC_TRON;
+      if ((g.soHo ?? 0) > 0) return LOC_SO_HO;
+      return g.nhay > 0 ? MAU_SANG : null;
     }
     if ((g.socola ?? 0) > 0) return g.hong ? LOC_SOCOLA_HONG : LOC_SOCOLA;
-    if (g.nhay > 0) return MAU_SANG;
-    return laMePhu(g) && g.kieuPhu !== undefined ? LOC_PHU[g.kieuPhu] : null;
+    return g.nhay > 0 ? MAU_SANG : null;
   }
 
   /** Màu thanh máu: gà mẹ gốc vàng, gà mẹ phụ theo màu riêng của kiểu, còn lại đỏ */
