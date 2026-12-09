@@ -100,7 +100,7 @@ export const FZ_HOI_MAU = 10;
 export const FZ_HOI_DUOI = 0.2;
 export const FZ_HOI_TREN = 1.5;
 /** Cả ván Frieza chỉ trốn đi ăn hồi máu tối đa FZ_HOI_LAN lần (`Frieza.hoiLan`, lưu ván) */
-export const FZ_HOI_LAN = 2;
+export const FZ_HOI_LAN = 1;
 export const FZ_AN_DAU = 0.2;
 export const FZ_AN_TAO = 0.1;
 /** Đang trốn đi ăn hồi máu thì mỗi táo / đậu thần hồi gấp FZ_AN_GAP lần (như Cell đỏ được gấp khi trốn đi ăn) */
