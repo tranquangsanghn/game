@@ -718,8 +718,12 @@ const TAM_NGUI_NV = 800;
 const TAM_NGUI_TAO = 500;
 // Giới hạn số gà (hiệu năng): đủ ME_PHU_TOI_DA tướng gà thì trứng đỏ không nở thêm tướng gà; đủ GA_CON_TOI_DA gà con thì không nở / gọi thêm gà con.
 // Khi đã đủ, loại gà đó bỏ giới hạn tầm ngửi: đi ăn táo đỏ / socola và tìm Mabu / Zinbu (đang ở trong vườn gà) khắp vườn (dayCon / dayPhu).
-const ME_PHU_TOI_DA = 10;
-const GA_CON_TOI_DA = 30;
+const ME_PHU_TOI_DA = 5;
+const GA_CON_TOI_DA = 15;
+// Bù cho ít gà hơn: gà con và tướng gà (không tính vua gà) sát thương ×GA_MANH_SAT, tốc độ di chuyển ×GA_MANH_TOC, ra đòn nhanh ×GA_MANH_DANH
+const GA_MANH_SAT = 2;
+const GA_MANH_TOC = 2;
+const GA_MANH_DANH = 2;
 // Tốc độ gà lao vào nhân vật (gà bay giữ nguyên tốc độ bay, chỉ đổi hướng)
 // Hệ số nhân tốc độ di chuyển thật của mọi loại gà (kể cả gà tướng): 3/4 tốc độ gốc ghi trong các hằng số (trước 0,25, tăng ×3)
 const HE_SO_TOC_GA = 0.75;
@@ -1021,7 +1025,9 @@ const laMePhu = (g: Ga) => g.loai === 'boss' && !g.goc;
 // Máu tối đa: vua gà (gà mẹ gốc) mỗi lần hồi sinh thêm HP_GA (100 → 200 → 300), gà khác HP_GA (gà nở từ trứng đỏ × suc)
 const hpToiDa = (g: Ga) => (g.goc ? HP_VUA : HP_GA * (g.db ? g.suc ?? 1 : 1));
 // Hệ số sát thương của gà tướng theo lần hồi sinh; sát thương gốc của mọi con gà
-const satGa = (g: Ga) => SAT_GA[g.loai] * (g.suc ?? 1) + (g.satThem ?? 0);
+const satGa = (g: Ga) => (SAT_GA[g.loai] * (g.suc ?? 1) + (g.satThem ?? 0)) * (g.goc ? 1 : GA_MANH_SAT);
+// Thời gian giữa 2 đòn của gà (gà con / tướng gà nhanh gấp GA_MANH_DANH)
+const hoiDanhGa = (g: Ga) => HOI_DANH_GA[g.loai]! / (g.goc ? 1 : GA_MANH_DANH);
 // Tỉ lệ né của gà: gà mẹ né 100% khi đang trong thế phòng thủ (trừ lúc sơ hở / hoá socola), ngoài thế 0%; gà con theo NE_GA
 const neGa = (g: Ga) => (g.loai === 'boss' ? ((g.the ?? 0) > 0 && (g.soHo ?? 0) <= 0 && (g.socola ?? 0) <= 0 ? 1 : 0) : NE_GA[g.loai]);
 // Chiêu nào gà mẹ dùng được: gà mẹ gốc chỉ có ba màu; gà mẹ phụ theo kiểu chuyên (0 Lao · 1 Bay · 2-4 một màu cố định)
@@ -2543,7 +2549,7 @@ export class Game {
         }
       }
       if (g.vx) g.lat = g.vx < 0;
-      const toc = HE_SO_TOC_GA * this.tocGaTheoPhut();
+      const toc = HE_SO_TOC_GA * this.tocGaTheoPhut() * (g.goc ? 1 : GA_MANH_TOC);
       g.x += g.vx * dt * toc;
       g.y += g.vy * dt * toc;
       const cham = g.truyBay ? giuTrongMap(g, leCuaGa(g), true, 'dao') : giuTrongMap(g, leCuaGa(g), false, this.vungGa(g));
@@ -4111,7 +4117,7 @@ export class Game {
       if (this.khuat(n) || n.nv.khoa) continue;
       const dx = (n.x - g.x) / DOT_BAN_KINH;
       const dy = (n.y - g.y) / (DOT_BAN_KINH * EP_GA);
-      if (dx * dx + dy * dy < 1) this.nhanSatThuong(n, (DOT_SAT + (g.satThem ?? 0)) * DOT_NHIP, true, '#ff8a3c');
+      if (dx * dx + dy * dy < 1) this.nhanSatThuong(n, (DOT_SAT + (g.satThem ?? 0)) * (g.goc ? 1 : GA_MANH_SAT) * DOT_NHIP, true, '#ff8a3c');
     }
   }
 
@@ -7497,7 +7503,7 @@ export class Game {
       for (const n of muc) {
         if (n.het) continue;
         if (hyp(n.x - g.x, n.y - g.y) >= CHAM_GA[g.loai] * (g.to ?? 1)) continue;
-        g.choDanh = this.t + HOI_DANH_GA[g.loai];
+        g.choDanh = this.t + hoiDanhGa(g);
         g.mo = MO_THOI_GIAN;
         if (g.loai === 'boss') g.kieuMo = ((g.kieuMo ?? 0) + 1) % 2;
         g.lat = n.x < g.x;
@@ -8690,7 +8696,7 @@ export class Game {
   private conBuBiGaDanh(g: Ga): boolean {
     const cb = this.conBuGan(g.x, g.y, CHAM_GA[g.loai] * (g.to ?? 1));
     if (!cb) return false;
-    g.choDanh = this.t + HOI_DANH_GA[g.loai];
+    g.choDanh = this.t + hoiDanhGa(g);
     g.mo = MO_THOI_GIAN;
     if (g.loai === 'boss') g.kieuMo = ((g.kieuMo ?? 0) + 1) % 2;
     g.lat = cb.x < g.x;
