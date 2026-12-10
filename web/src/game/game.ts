@@ -14,7 +14,7 @@ import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
 import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
-import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_TRON_DUOI, FZ_TRON_T, FZ_TRON_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
+import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_TRON_DUOI, FZ_TRON_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
 import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_SOLO_CHO, GY_TRIEU_MOC, GY_TRIEU_T, GY_TRIEU_TOI_DA, GY_TRIEU_MAU, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
 import { GA_DEN, GA_DO, GA_TRANG, GA_TUONG, KHUNG_BAY, KHUNG_CHAY, KHUNG_CHET, KHUNG_DUNG } from './ga-du-lieu';
 
@@ -5248,19 +5248,25 @@ export class Game {
   }
 
   /**
-   * Frieza trắng (không vàng / đỏ / đang biến hình) máu dưới FZ_TRON_DUOI thì bỏ chạy FZ_TRON_T giây thay vì đuổi đánh: cứ 0,3s thử 16 hướng,
-   * chọn điểm xa người gần nhất nhất (trên thần điện chỉ ô đi được, đi vòng vật cản bằng `fzDuongToi()`; truy sát ngoài thần điện thì bay thẳng).
-   * Cả ván chỉ FZ_TRON_LAN lần. Hoá vàng / đỏ, bị hạ hoặc xuống dưới mốc đi ăn hồi máu thì thôi chạy. Trả về true khi đang chạy (bỏ qua phần đánh).
+   * Frieza trắng (không vàng / đỏ / đang biến hình) máu dưới FZ_TRON_DUOI mà biến hình còn đang hồi (`hoiVang` > 0) thì bỏ chạy câu giờ thay vì
+   * đuổi đánh, không đi ăn đậu thần / táo: cứ 0,3s thử 16 hướng, chọn điểm xa người gần nhất nhất (trên thần điện chỉ ô đi được, đi vòng vật cản
+   * bằng `fzDuongToi()`; truy sát ngoài thần điện thì bay thẳng). Hồi xong biến hình (Game cho biến Golden Frieza ngay) hoặc hoá đỏ / bị hạ thì thôi chạy.
+   * Cả ván chỉ FZ_TRON_LAN lần. Trả về true khi đang chạy (bỏ qua phần đánh).
    */
   private fzBoChay(dt: number): boolean {
     const f = this.frieza;
     if (f.tron === undefined) {
-      if (f.chet || this.trieuFz || f.hoi || !fzTrang(f) || f.nap || (f.tronLan ?? 0) >= FZ_TRON_LAN || f.hp >= fzHpMax(f) * FZ_TRON_DUOI) return false;
+      if (f.chet || this.trieuFz || f.hoi || !fzTrang(f) || f.hoiVang <= 0 || f.nap || (f.tronLan ?? 0) >= FZ_TRON_LAN || f.hp >= fzHpMax(f) * FZ_TRON_DUOI) return false;
       f.tronLan = (f.tronLan ?? 0) + 1;
-      f.tron = FZ_TRON_T;
+      f.tron = 0;
       f.tronDoi = 0;
+      f.hoi = false;
+      f.cayI = undefined;
+      // Đã bỏ chạy câu giờ thì không trốn đi ăn đậu thần / táo nữa (chạy chỉ để chờ biến hình)
+      f.hoiLan = FZ_HOI_LAN;
     }
-    if (f.chet || !fzTrang(f) || (f.tron -= dt) <= 0) { f.tron = undefined; return false; }
+    if (f.chet || !fzTrang(f) || f.hoiVang <= 0) { f.tron = undefined; return false; }
+    f.tron += dt;
     f.chien = true;
     f.nghi = 0;
     f.nap = undefined;
@@ -5306,10 +5312,11 @@ export class Game {
     if (f.hp < max && f.bien < 0) f.hp = Math.min(max, f.hp + FZ_HOI_MAU * fzGap(f) * dt);
     this.fzKiemTraDo(max);
     const cao = fzVang(f) ? 768 * FZ_VANG_TO * 0.4 : 120;
-    const anHoi = this.fzHoiPhuc(dt);
-    if (anHoi) f.tron = undefined;
-    const an = anHoi || this.fzBoChay(dt);
-    const thay = !an && (this.nvThay(f.x, f.y - cao, 300, 60) || this.fzVangThay());
+    // Bỏ chạy câu giờ ưu tiên hơn đi ăn hồi máu; chạy xong vì đã hồi biến hình thì biến Golden Frieza ngay (dù không ai nhìn thấy)
+    const dangChay = f.tron !== undefined;
+    const an = this.fzBoChay(dt) || this.fzHoiPhuc(dt);
+    const bienNgay = dangChay && f.tron === undefined && fzTrang(f) && f.hoiVang <= 0;
+    const thay = bienNgay || (!an && (this.nvThay(f.x, f.y - cao, 300, 60) || this.fzVangThay()));
     // Nhận ra nhân vật ở bất kỳ đâu trên thần điện và đuổi đánh (chống câu giờ); chưởng / biến hình chỉ khi nhân vật nhìn thấy Frieza
     const muc = an ? null : this.fzMuc();
     if (muc && !f.chien) f.chien = true;

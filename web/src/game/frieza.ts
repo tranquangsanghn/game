@@ -103,10 +103,9 @@ export const FZ_HOI_DUOI = 0.2;
 export const FZ_HOI_TREN = 1.5;
 /** Cả ván Frieza chỉ trốn đi ăn hồi máu tối đa FZ_HOI_LAN lần (`Frieza.hoiLan`, lưu ván) */
 export const FZ_HOI_LAN = 1;
-/** Frieza trắng máu dưới FZ_TRON_DUOI (tỉ lệ máu tối đa) thì bỏ chạy FZ_TRON_T giây thay vì đuổi đánh (chạy ra xa người gần nhất);
- *  cả ván chỉ FZ_TRON_LAN lần (`Frieza.tronLan`, lưu ván) */
+/** Frieza trắng máu dưới FZ_TRON_DUOI (tỉ lệ máu tối đa) mà chưa hồi xong biến hình thì bỏ chạy câu giờ (chạy ra xa người gần nhất, không đi ăn)
+ *  tới khi hồi xong thì biến Golden Frieza ngay, hoặc tới khi hoá Frieza đỏ; cả ván chỉ FZ_TRON_LAN lần (`Frieza.tronLan`, lưu ván) */
 export const FZ_TRON_DUOI = 0.3;
-export const FZ_TRON_T = 8;
 export const FZ_TRON_LAN = 1;
 export const FZ_AN_DAU = 0.2;
 export const FZ_AN_TAO = 0.1;
@@ -183,7 +182,7 @@ export interface Frieza {
   hoi?: boolean;
   /** Số lần đã trốn đi ăn hồi máu (tối đa FZ_HOI_LAN, lưu ván) */
   hoiLan?: number;
-  /** Đang bỏ chạy: giây còn lại (không lưu ván); số lần đã bỏ chạy (tối đa FZ_TRON_LAN, lưu ván); điểm đang chạy tới, giờ chọn lại điểm */
+  /** Đang bỏ chạy: giây đã chạy (không lưu ván); số lần đã bỏ chạy (tối đa FZ_TRON_LAN, lưu ván); điểm đang chạy tới, giờ chọn lại điểm */
   tron?: number;
   tronLan?: number;
   tronX?: number; tronY?: number; tronDoi?: number;
