@@ -3193,6 +3193,7 @@ export class VeCanvas {
       const mau = `❤ ${Math.max(0, Math.ceil(f.hp))} / ${Math.round(Math.max(fzHpMax(f), f.hp))} · ⚔ ${c.sucFz}`;
       if (!f.chet) so = fzDo(f) ? `${mau} · 🔴 Phản 100% đòn · ${Math.ceil(f.doT ?? 0)}s / ${FZ_DO_T}s`
         : f.vang > 0 ? `${mau} · ✨ ${Math.ceil(f.vang)}s / ${FZ_VANG_T}s · thủ x${String(fzGap(f)).replace('.', ',')}`
+        : f.tron !== undefined ? `${mau} · 🏃 Bỏ chạy ${Math.ceil(f.tron)}s`
         : f.bien >= 0 ? `${mau} · ✨ đang biến hình` : `${mau} · ${c.hopThe ? '⚔ Super Bư mạnh gấp bội!' : '⚔ Hợp thể Super Bư đánh mạnh hơn'}`;
     }
     else if (c.trumBang === 'gy') {

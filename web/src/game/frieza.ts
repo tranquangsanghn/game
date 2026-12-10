@@ -103,6 +103,11 @@ export const FZ_HOI_DUOI = 0.2;
 export const FZ_HOI_TREN = 1.5;
 /** Cả ván Frieza chỉ trốn đi ăn hồi máu tối đa FZ_HOI_LAN lần (`Frieza.hoiLan`, lưu ván) */
 export const FZ_HOI_LAN = 1;
+/** Frieza trắng máu dưới FZ_TRON_DUOI (tỉ lệ máu tối đa) thì bỏ chạy FZ_TRON_T giây thay vì đuổi đánh (chạy ra xa người gần nhất);
+ *  cả ván chỉ FZ_TRON_LAN lần (`Frieza.tronLan`, lưu ván) */
+export const FZ_TRON_DUOI = 0.3;
+export const FZ_TRON_T = 8;
+export const FZ_TRON_LAN = 1;
 export const FZ_AN_DAU = 0.2;
 export const FZ_AN_TAO = 0.1;
 /** Đang trốn đi ăn hồi máu thì mỗi táo / đậu thần hồi gấp FZ_AN_GAP lần (như Cell đỏ được gấp khi trốn đi ăn) */
@@ -178,6 +183,10 @@ export interface Frieza {
   hoi?: boolean;
   /** Số lần đã trốn đi ăn hồi máu (tối đa FZ_HOI_LAN, lưu ván) */
   hoiLan?: number;
+  /** Đang bỏ chạy: giây còn lại (không lưu ván); số lần đã bỏ chạy (tối đa FZ_TRON_LAN, lưu ván); điểm đang chạy tới, giờ chọn lại điểm */
+  tron?: number;
+  tronLan?: number;
+  tronX?: number; tronY?: number; tronDoi?: number;
   /** Đang đi ăn: cây đang nhắm (chỉ số `trangTri`), giờ được dịch chuyển lần kế (`t` của Game) */
   cayI?: number; choDich?: number;
   /** Mây của Mabu chạm lần kế tiếp sau thời điểm này */
