@@ -5262,8 +5262,6 @@ export class Game {
       f.tronDoi = 0;
       f.hoi = false;
       f.cayI = undefined;
-      // Đã bỏ chạy câu giờ thì không trốn đi ăn đậu thần / táo nữa (chạy chỉ để chờ biến hình)
-      f.hoiLan = FZ_HOI_LAN;
     }
     if (f.chet || !fzTrang(f) || f.hoiVang <= 0) { f.tron = undefined; return false; }
     f.tron += dt;
