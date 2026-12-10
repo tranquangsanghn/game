@@ -560,6 +560,9 @@ const TRON_HUONG = 16;
 const TRON_NHIN = 900;
 // Vua gà còn khoẻ (máu từ TRON_MAU trở lên) đuổi nhân vật với tốc độ TOC_DO_TUONG × VUA_DUOI_TOC
 const VUA_DUOI_TOC = 9;
+// Vua gà chưa đẻ đủ tướng gà (dayPhu sai) thì thấy nhân vật là lánh đi (đi bộ tốc độ đuổi, hướng huongTron()), chỉ đuổi đánh khi
+// nhân vật gần nhất trong VUA_NE_GAN; phút 15 (truy sát) thì vẫn đuổi như cũ
+const VUA_NE_GAN = 600;
 const GOI_HOI = 30;
 const GOI_DAN: ('hen' | 'rooster' | 'flyer')[] = ['hen', 'hen', 'rooster', 'rooster', 'flyer'];
 const GOI_HIEN = 1.2;
@@ -3898,6 +3901,18 @@ export class Game {
       if (n.vang || this.khuat(n)) continue;
       const d = hyp(n.x - g.x, n.y - g.y);
       if (d < gan) { gan = d; muc = n; }
+    }
+    if (muc && !this.dayPhu && !this.gaTruy && gan > VUA_NE_GAN) {
+      // Chưa đẻ đủ tướng gà: lánh xa nhân vật để còn đẻ, không đuổi đánh (gần trong VUA_NE_GAN mới quay lại đánh)
+      g.doiHuong -= dt;
+      if (g.doiHuong <= 0 || !(g.vx || g.vy)) {
+        g.doiHuong = 0.3;
+        const h = this.huongTron(g);
+        g.vx = h.x * TOC_DO_TUONG * VUA_DUOI_TOC;
+        g.vy = h.y * TOC_DO_TUONG * VUA_DUOI_TOC;
+      }
+      g.lat = g.vx < 0;
+      return;
     }
     if (muc) {
       const d = gan || 1;
