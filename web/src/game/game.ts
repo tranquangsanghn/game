@@ -15,7 +15,7 @@ import { SP_RONG } from './ve-dua-rong';
 import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
 import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
-import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_SOLO_CHO, GY_TRIEU_MOC, GY_TRIEU_T, GY_TRIEU_SUC, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
+import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_SOLO_CHO, GY_TRIEU_MOC, GY_TRIEU_T, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
 import { GA_DEN, GA_DO, GA_TRANG, GA_TUONG, KHUNG_BAY, KHUNG_CHAY, KHUNG_CHET, KHUNG_DUNG } from './ga-du-lieu';
 
 export type ManChoi = 'start' | 'play' | 'pause' | 'over';
@@ -5510,8 +5510,7 @@ export class Game {
   }
 
   /** Super Bư giả triệu hồi Cell đỏ và Frieza đứng hai bên, đánh Mabu / Zinbu GY_TRIEU_T giây. Trùm đã chết thì gọi hồn trùm đó (Cell đỏ sức như lúc
-   *  vừa chết, Frieza đầy máu); trùm còn sống thì tạo một bản sao của nó (Cell đỏ sức như con gốc lúc này). Cell đỏ triệu hồi chỉ còn GY_TRIEU_SUC sức
-   *  tấn công; Frieza triệu hồi đánh đủ sức */
+   *  vừa chết, Frieza đầy máu); trùm còn sống thì tạo một bản sao của nó (Cell đỏ sức như con gốc lúc này). Cả hai đánh đủ 100% sức mạnh */
   private gyTrieuHoi(): void {
     const g = this.ginyu;
     const cho = (dx: number) => {
@@ -5532,13 +5531,13 @@ export class Game {
     this.rungMan(0.4, 12);
   }
 
-  /** Cell đỏ triệu hồi (sức `sm` × GY_TRIEU_SUC, đầy máu theo hpThem) ở chỗ v */
+  /** Cell đỏ triệu hồi (đủ sức `sm`, đầy máu theo hpThem) ở chỗ v */
   private trieuCell(v: { x: number; y: number }, gx: number, sm: { suc?: number; satDau?: number; hpThem?: number }): void {
     for (const c of this.cell) if (c.trieu !== undefined && !c.chet) this.cellTrieuHet(c);
     this.cell.push({
       id: this.id++, cap: SO_CAP - 1, dao: CELL_NGOI_DAO, x: v.x, y: v.y, hx: v.x, hy: v.y, hp: CELL_HP[SO_CAP - 1]! + (sm.hpThem ?? 0),
       lat: v.x > gx, phase: 0, chay: false, dx: v.x, dy: v.y, doi: 0, choDanh: 0, danh: 0, nhay: 0, chet: false, tChet: 0,
-      suc: (sm.suc ?? 1) * GY_TRIEU_SUC, satDau: (sm.satDau ?? 0) * GY_TRIEU_SUC, hpThem: sm.hpThem, hoi: 'xong', trieu: GY_TRIEU_T,
+      suc: sm.suc ?? 1, satDau: sm.satDau ?? 0, hpThem: sm.hpThem, hoi: 'xong', trieu: GY_TRIEU_T,
     });
     this.vetGa({ id: this.id++, x: v.x, y: v.y - 150, t: 0, loai: 'chay', co: 1.6 });
   }

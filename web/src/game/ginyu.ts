@@ -73,8 +73,6 @@ export const GY_HOP_HOI = 40;
  *  sức mạnh như lúc chúng vừa chết (còn sống thì như hiện tại), đầy máu, đuổi đánh Mabu / Zinbu ở bất kỳ đâu */
 export const GY_TRIEU_MOC = [25, 5];
 export const GY_TRIEU_T = 10;
-/** Trùm được triệu hồi đầy máu như lúc chết nhưng sức tấn công chỉ GY_TRIEU_SUC (50%) */
-export const GY_TRIEU_SUC = 0.5;
 /** Tâm thân bản sao cao hơn chân (trúng đòn) */
 export const GY_SAO_TAM = 80;
 /** Xác bản sao mờ dần (giây) */
