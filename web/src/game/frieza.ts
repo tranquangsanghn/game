@@ -58,6 +58,8 @@ const FZ_VANG_MAU = 1.75;
 const FZ_VANG_THEM = 4500;
 /** Dạng vàng: tốc độ (đi / chạy, đánh, hồi chưởng) chỉ gấp FZ_VANG_TOC (thấp hơn FZ_VANG_GAP để Super Bư còn trụ được) */
 const FZ_VANG_TOC = 1.3;
+/** Frieza trắng (dạng thường): tốc độ đi / chạy / bay gấp FZ_TRANG_TOC lần bản cũ (tốc độ đánh không đổi) */
+const FZ_TRANG_TOC = 2;
 /** Độ to (nhân khung 80 điểm ảnh; thân cao ~70 → ~245, nhỉnh hơn Mabu / Zinbu) */
 export const FZ_TO = 3.5;
 /** Tốc độ đi bộ thật (px/s; nhân vật đi bộ 460) */
@@ -279,9 +281,9 @@ export function fzSatChuong(f: Frieza): number {
   return fzDo(f) ? FZ_CHUONG_SAT_VANG * FZ_DO_SAT : f.vang > 0 ? FZ_CHUONG_SAT_VANG : FZ_CHUONG_SAT;
 }
 
-/** Hệ số tốc độ (đi / chạy, đánh, hồi chưởng): dạng vàng gấp FZ_VANG_TOC, Frieza đỏ chạy gấp FZ_DO_TOC_CHAY lần dạng vàng (đánh theo `fzTocDanh()`) */
+/** Hệ số tốc độ đi / chạy: Frieza trắng FZ_TRANG_TOC, dạng vàng FZ_VANG_TOC, Frieza đỏ chạy gấp FZ_DO_TOC_CHAY lần dạng vàng (đánh theo `fzTocDanh()`) */
 export function fzToc(f: Frieza): number {
-  return fzDo(f) ? FZ_VANG_TOC * FZ_DO_TOC_CHAY : fzVangChien(f) ? FZ_VANG_TOC : 1;
+  return fzDo(f) ? FZ_VANG_TOC * FZ_DO_TOC_CHAY : fzVangChien(f) ? FZ_VANG_TOC : FZ_TRANG_TOC;
 }
 
 export function fzGap(f: Frieza): number {
@@ -290,7 +292,7 @@ export function fzGap(f: Frieza): number {
 
 /** Hệ số tốc độ tấn công (chia thời gian hồi đấm / chưởng): dạng vàng FZ_VANG_TOC, Frieza đỏ gấp FZ_DO_TOC_DANH lần dạng vàng */
 export function fzTocDanh(f: Frieza): number {
-  return fzDo(f) ? FZ_VANG_TOC * FZ_DO_TOC_DANH : fzToc(f);
+  return fzDo(f) ? FZ_VANG_TOC * FZ_DO_TOC_DANH : fzVangChien(f) ? FZ_VANG_TOC : 1;
 }
 
 /** Thời gian vận chưởng: Frieza đỏ nhanh gấp FZ_DO_TOC_DANH (Golden Frieza vận như dạng thường) */
