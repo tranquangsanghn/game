@@ -73,6 +73,10 @@ export const GY_HOP_HOI = 40;
  *  sức mạnh như lúc chúng vừa chết (còn sống thì như hiện tại), đầy máu, đuổi đánh Mabu / Zinbu ở bất kỳ đâu */
 export const GY_TRIEU_MOC = [25, 5];
 export const GY_TRIEU_T = 10;
+/** Mỗi lần Super Bư giả triệu hồi tối đa GY_TRIEU_TOI_DA lần. Đã triệu hồi 1 lần mà máu dưới GY_TRIEU_MAU (30%) máu tối đa thì triệu hồi
+ *  thêm lần nữa ngay (không chờ mốc GY_TRIEU_MOC kế tiếp); cả ván chỉ dùng được một lần (`Ginyu.trieuMau`) */
+export const GY_TRIEU_TOI_DA = 2;
+export const GY_TRIEU_MAU = 0.3;
 /** Tâm thân bản sao cao hơn chân (trúng đòn) */
 export const GY_SAO_TAM = 80;
 /** Xác bản sao mờ dần (giây) */
@@ -142,11 +146,13 @@ export interface Ginyu {
   toi?: boolean;
   /** Giây còn phải chờ mới tự hợp thể Super Bư giả lại được (GY_HOP_HOI, đặt khi Super Bư giả tan ra) */
   hopHoi?: number;
+  /** Đã dùng lượt triệu hồi thêm khi máu dưới GY_TRIEU_MAU (một lần cả ván, lưu ván) */
+  trieuMau?: boolean;
   truoc?: { hpMax: number; sat: [number, number, number]; heSo: number };
   /** Máu tối đa "giả" của bản sao (theo người bị sao chép) khi đang giữ chỉ số cũ: thanh máu trên đầu chỉ để lừa, máu thật hiện trên thanh đen */
   hpGia?: number;
   /** `sb`: bản sao Super Bư (gặp Mabu + Zinbu đang hợp thể): thân, chỉ số và thời gian như Super Bư (HOP_THE_T giây) */
-  sao?: { p: number; con: number; danh: number; muc?: number; nhom: number; hoiChuong?: number; dich?: { x: number; y: number }; doi: number; di: boolean; sb?: boolean; tu?: boolean };
+  sao?: { p: number; con: number; danh: number; muc?: number; nhom: number; hoiChuong?: number; dich?: { x: number; y: number }; doi: number; di: boolean; sb?: boolean; tu?: boolean; trieu?: number };
 }
 
 export function taoGinyu(): Ginyu {
