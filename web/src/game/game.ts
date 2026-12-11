@@ -8464,7 +8464,8 @@ export class Game {
     n.y = TUONG_RONG[i]!.y + 200;
   }
 
-  /** Cuộc đua: bay lên từ tượng → đua (tới khi một người chơi về đích) → bay về thần điện, người về đích trước nhận ngọc 6 sao */
+  /** Cuộc đua: bay lên từ tượng → đua (tới khi một rồng bất kỳ về đích, hoặc cả 2 rồng người chơi cùng chết) → bay về đảo; rồng người chơi về đích đầu tiên thì người đó nhận ngọc 6 sao,
+   *  rồng máy về trước thì thua (không ngọc, đua lại được), cả 2 cùng chết thì thua cả ván */
   private capNhatDua(dt: number): void {
     const du = this.dua!;
     du.t += dt;
@@ -8477,12 +8478,13 @@ export class Game {
       this.duaNhap = [null, null];
       for (const r of du.d.rung) this.rungTayCam(r.p, r.ms, r.manh);
       du.d.rung.length = 0;
-      if (du.d.nguoiVe >= 0) { du.pha = 'ra'; du.t = 0; }
+      if (du.d.ketQua !== 'chua') { du.pha = 'ra'; du.t = 0; }
       return;
     }
     if (du.t < DUA_RA_T) return;
     // Bay về đúng chỗ tượng đã nhập, đứng trước tượng; người về đích trước nhận ngọc 6 sao (đường đua đóng lại)
     const thang = du.d.nguoiVe;
+    const ketQua = du.d.ketQua;
     this.dua = null;
     this.nguoi.forEach((n, p) => {
       const i = this.nhapRong[p]!;
@@ -8494,8 +8496,17 @@ export class Game {
       this.choTuong[p] = true;
     });
     this.camNgay = true;
-    const m = this.nguoi[thang];
-    if (m && !this.duaDong) this.nhatNgoc(m, m.x, m.y - 120, DUA_NGOC_SAO);
+    if (ketQua === 'thang') {
+      const m = this.nguoi[thang];
+      if (m && !this.duaDong) this.nhatNgoc(m, m.x, m.y - 120, DUA_NGOC_SAO);
+    } else if (ketQua === 'thua') {
+      // Rồng máy về đích trước: thua cuộc, không có ngọc 6 sao, vẫn nhập tượng đua lại được
+      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '🐉 RỒNG MÁY VỀ ĐÍCH TRƯỚC: THUA CUỘC, KHÔNG CÓ NGỌC! ĐUA LẠI ĐƯỢC');
+    } else if (ketQua === 'chet') {
+      // Cả hai cùng chết trong đua rồng: thua cả ván
+      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '💀 CẢ 2 CÙNG CHẾT TRONG ĐUA RỒNG: THUA CUỘC!');
+      this.ketThuc(false);
+    }
   }
 
   /** Độ trắng màn hình lúc bay sang / bay về map đua (0..1) */

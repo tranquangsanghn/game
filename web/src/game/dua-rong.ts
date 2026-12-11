@@ -264,8 +264,11 @@ export class DuaRong {
   ret: RetDa;
   /** Gió Cổ Long thở: hệ số tốc độ hiện tại (1 = lặng) */
   gio = 1;
-  /** Người chơi về đích trước (0 / 1), -1 = chưa ai */
+  /** Người chơi về đích đầu tiên (0 / 1), -1 = chưa ai / rồng máy về trước */
   nguoiVe = -1;
+  /** Kết quả cuộc đua: 'chua' = đang đua · 'thang' = rồng người chơi về đích đầu tiên · 'thua' = rồng máy về đích đầu tiên
+   *  (người chơi thua, không có ngọc, được đua lại) · 'chet' = mọi rồng người chơi (từ 2 người) cùng đang chết (thua cả ván) */
+  ketQua: 'chua' | 'thang' | 'thua' | 'chet' = 'chua';
   /** Rung tay cầm cần phát (Game lấy ra rồi xoá): người chơi, thời gian ms, độ mạnh */
   rung: { p: number; ms: number; manh: number }[] = [];
   private id = 1;
@@ -465,6 +468,12 @@ export class DuaRong {
     this.capNhatDan(dt);
     this.capNhatRet(dt);
     this.xepHang();
+    // Chơi 2 người: cả hai rồng người chơi cùng đang chết (chờ hồi sinh) thì thua cuộc
+    if (this.ketQua === 'chua') {
+      let so = 0, chet = 0;
+      for (const r of this.rong) if (r.nguoi >= 0) { so++; if (r.chet > 0) chet++; }
+      if (so >= 2 && chet === so) this.ketQua = 'chet';
+    }
   }
 
   private xepHang(): void {
@@ -589,7 +598,10 @@ export class DuaRong {
       r.s = DUONG_DAI;
       r.xong = this.t;
       this.hieu.push({ loai: 'no', s: r.s, u: r.u, t: 0, dai: 0.8, mau: '#ffd23f' });
-      if (r.nguoi >= 0 && this.nguoiVe < 0) this.nguoiVe = r.nguoi;
+      if (this.ketQua === 'chua') {
+        this.ketQua = r.nguoi >= 0 ? 'thang' : 'thua';
+        if (r.nguoi >= 0) this.nguoiVe = r.nguoi;
+      }
     }
   }
 
