@@ -285,7 +285,7 @@ export class DuaRong {
         chet: 0, roi: -1, roiHuong: 0, xong: -1, cham: 0, chamHe: 1,
         dongBang: 0, bong: 0, mu: 0, quan: 0, khien: 0, giap: 0, longKhi: 0, cuoiGio: 0, hoaThan: 0, namCham: 0, huc: 0,
         va: new Map(), daQua: 0, ctlCu: 0, ctlLap: 0, huongCuoi: l < 3 ? 1 : -1, trung: 0,
-        aiToc: 0.86 + this.rnd() * 0.09, aiNghi: 0, aiLuong: l, aiVp: 0, aiSkill: this.rnd(), hang: i + 1,
+        aiToc: 0.43 + this.rnd() * 0.045, aiNghi: 0, aiLuong: l, aiVp: 0, aiSkill: this.rnd(), hang: i + 1,
       });
     });
   }
@@ -1112,7 +1112,7 @@ export class DuaRong {
     for (const c of this.cn) {
       if (!cung(c) || !this.trongCn(r, c)) continue;
       const kc = c.s - r.s;
-      if (kc > 0 && kc < v * Math.max(0, r.toc - 0.45) / phanhToc(r.dl) + 160) { muon = 0.32; break; }
+      if (kc > 0 && kc < v * Math.max(0, r.toc - 0.45) / phanhToc(r.dl) + 160) { muon = 0.16; break; }
     }
     // Vật phẩm: dùng sau một chút
     if (r.vp && this.t >= r.aiVp) {
