@@ -368,10 +368,10 @@ export const THU_DUA_MOT: boolean = (() => {
 })();
 /**
  * Bàn phím laptop (chỉ ở link test đua rồng): giả làm một tay cầm kiểu Xbox cho docTayCam() (taoTayCamPhim()).
- * Mũi tên = chữ thập (giữ Shift = cần trái gạt mạnh: bay) · phím A / B / X / Y = nút A / B / X / Y · Enter / Esc = Menu · Tab = View
+ * Mũi tên = chữ thập (giữ Shift = cần trái gạt mạnh: bay) · phím A / B / X / Y = nút A / B / X / Y · Q / W / E = nút X / Y / B (skill 1 / 2 / 3 khi đua rồng) · Enter / Esc = Menu · Tab = View
  */
 const PHIM_NUT: Record<string, number> = {
-  KeyA: 0, KeyB: 1, KeyX: 2, KeyY: 3, Tab: 8, Enter: 9, Escape: 9, ArrowUp: 12, ArrowDown: 13, ArrowLeft: 14, ArrowRight: 15,
+  KeyA: 0, KeyB: 1, KeyX: 2, KeyY: 3, KeyQ: 2, KeyW: 3, KeyE: 1, Tab: 8, Enter: 9, Escape: 9, ArrowUp: 12, ArrowDown: 13, ArrowLeft: 14, ArrowRight: 15,
 };
 const DUA_VAO_T = 1.4;
 const DUA_RA_T = 1.2;
