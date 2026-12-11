@@ -30,7 +30,7 @@ const BOM_NO_TO = 2.2;
 const KHI_KHUNG = { di: [10, 11], dam: 12, nap: 16 };
 const KHI_TO = 0.85;
 /** Bề rộng dải đen giữa hai nửa (bản đồ nhỏ) */
-const GIUA_W = 260;
+const GIUA_W = 220;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 /** Màu người chơi: P1 xanh, P2 đỏ */
 export const MAU_NGUOI = ['#4da3ff', '#ff5a5a'];
@@ -101,14 +101,22 @@ export class VeDuaRong {
       this.veNua(ctx, d, r, x0!, w!, H, t, veNgoc);
       ctx.restore();
     });
-    this.veBanDo(ctx, d, xem.length > 1 ? W / 2 : W - GIUA_W / 2, H);
+    // Dải giữa (bản đồ nhỏ) cũng là biển mây trắng như nền hai nửa
+    const xg = xem.length > 1 ? W / 2 : W - GIUA_W / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(xg - GIUA_W / 2, 0, GIUA_W, H);
+    ctx.clip();
+    this.veTroi(ctx, xg - GIUA_W / 2, GIUA_W, H, H * 0.78);
+    ctx.restore();
+    this.veBanDo(ctx, d, xg, H);
   }
 
   // ─── Một nửa màn hình ───
 
   private veNua(ctx: CanvasRenderingContext2D, d: DuaRong, r: Rong, x0: number, w: number, H: number, t: number, veNgoc: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => void): void {
     const yP = H * 0.78;
-    this.k = Math.min(0.62, w / 1400);
+    this.k = Math.min(0.62, w / 1450);
     this.camS = r.s;
     this.camX = tamDuong(r.s);
     this.sMin = this.camS - (H - yP) / this.k - 300;
@@ -173,9 +181,27 @@ export class VeDuaRong {
     });
   }
 
+  /** Ảnh bản đồ nhỏ nhuộm nét sẫm (ảnh gốc nét màu kem, nằm trên nền mây trắng thì không thấy), nhuộm một lần rồi giữ */
+  private banDoToiAnh: HTMLCanvasElement | null = null;
+  private banDoToi(): HTMLCanvasElement | null {
+    if (this.banDoToiAnh) return this.banDoToiAnh;
+    const anh = this.layAnh(ANH_BAN_DO);
+    if (!anh) return null;
+    const c = document.createElement('canvas');
+    c.width = BAN_DO_W;
+    c.height = BAN_DO_H;
+    const g = c.getContext('2d')!;
+    g.drawImage(anh, 0, 0, BAN_DO_W, BAN_DO_H);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = '#3a3226';
+    g.fillRect(0, 0, BAN_DO_W, BAN_DO_H);
+    this.banDoToiAnh = c;
+    return c;
+  }
+
   /** Bản đồ nhỏ duy nhất giữa hai nửa (ảnh rồng nét vẽ người dùng gửi): 6 chấm màu của 6 con rồng chạy theo thân rồng */
   private veBanDo(ctx: CanvasRenderingContext2D, d: DuaRong, xg: number, H: number): void {
-    const anh = this.layAnh(ANH_BAN_DO);
+    const anh = this.banDoToi();
     if (!anh) return;
     const k = Math.min((GIUA_W - 2 * BD_LE) / BAN_DO_W, (H - BD_TREN - BD_DUOI) / BAN_DO_H);
     const bw = BAN_DO_W * k, bh = BAN_DO_H * k;
