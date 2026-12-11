@@ -27,6 +27,9 @@ export type VeAnhMc = (ctx: CanvasRenderingContext2D, loai: 'quai' | 'bom', khun
 const BOM_KHUNG = 1;
 const BOM_NO = [10, 11, 12, 13];
 const BOM_TO = 1.05;
+/** Rồng canh đích: sprite rồng đá phóng DAU_TO, tâm thân cách vạch đích DAU_Y về phía trước */
+const DAU_TO = 7;
+const DAU_Y = 600;
 const BOM_NO_TO = 2.2;
 /** Quái hai bên loại 'ran' vẽ bằng Khỉ đột của mê cung bom: khung atlas SP_QUAI (hàng 1) và độ phóng */
 const KHI_KHUNG = { di: [10, 11], dam: 12, nap: 16 };
@@ -389,55 +392,26 @@ export class VeDuaRong {
   /** Đầu Cổ Long ở cuối đường: hai sừng, mắt đỏ, miệng há giữ viên ngọc 6 sao (đích) */
   private veDau(ctx: CanvasRenderingContext2D, t: number, veNgoc: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => void): void {
     const L = DUONG_DAI;
-    if (this.sMax < L - 600 || this.sMin > L + 2200) return;
+    if (this.sMax < L - 600 || this.sMin > L + DAU_Y + 900) return;
     const xc = tamDuong(L) - this.camX, y = this.py(L);
+    // Hào quang vàng sau rồng canh đích
+    const hq = ctx.createRadialGradient(xc, y - DAU_Y, 100, xc, y - DAU_Y, 1500);
+    hq.addColorStop(0, 'rgba(255,214,90,0.75)');
+    hq.addColorStop(0.55, 'rgba(255,190,60,0.3)');
+    hq.addColorStop(1, 'rgba(255,190,60,0)');
+    ctx.fillStyle = hq;
+    ctx.beginPath();
+    ctx.arc(xc, y - DAU_Y, 1500, 0, TAU);
+    ctx.fill();
+    // Rồng đá Long Mạch khổng lồ dang cánh canh viên ngọc (sprite rồng, hàng đá), vỗ cánh chậm
     ctx.save();
-    ctx.translate(xc, y);
-    // Hàm dưới / trên
-    ctx.fillStyle = '#7a3434';
-    ctx.beginPath();
-    ctx.moveTo(-520, 200);
-    ctx.quadraticCurveTo(-620, -500, -260, -1150);
-    ctx.lineTo(0, -1500);
-    ctx.lineTo(260, -1150);
-    ctx.quadraticCurveTo(620, -500, 520, 200);
-    ctx.closePath();
-    ctx.fill();
-    // Sừng
-    ctx.fillStyle = '#efe2c4';
-    for (const b of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(b * 300, -900);
-      ctx.quadraticCurveTo(b * 900, -1200, b * 820, -1900);
-      ctx.quadraticCurveTo(b * 700, -1300, b * 200, -1050);
-      ctx.closePath();
-      ctx.fill();
-    }
-    // Mắt
-    for (const b of [-1, 1]) {
-      ctx.fillStyle = '#ffe14d';
-      ctx.beginPath();
-      ctx.ellipse(b * 330, -720, 90, 60, b * 0.4, 0, TAU);
-      ctx.fill();
-      ctx.fillStyle = '#c40000';
-      ctx.beginPath();
-      ctx.ellipse(b * 330, -720, 26, 52, 0, 0, TAU);
-      ctx.fill();
-    }
-    // Miệng há (đích)
-    ctx.fillStyle = '#2a0b0b';
-    ctx.beginPath();
-    ctx.ellipse(0, -60, 380, 230, 0, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = '#fff6e0';
-    for (let i = -4; i <= 4; i++) {
-      ctx.beginPath();
-      ctx.moveTo(i * 80 - 28, -270 + Math.abs(i) * 14);
-      ctx.lineTo(i * 80 + 28, -270 + Math.abs(i) * 14);
-      ctx.lineTo(i * 80, -190 + Math.abs(i) * 14);
-      ctx.closePath();
-      ctx.fill();
-    }
+    ctx.translate(xc, y - DAU_Y);
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 40 * ctx.getTransform().a;
+    ctx.shadowOffsetY = 30 * ctx.getTransform().a;
+    ctx.scale(DAU_TO, DAU_TO);
+    const vo = RONG_KHUNG.vo;
+    this.veAnh(ctx, RONG_HANG_DA, vo[Math.floor(t * 3) % vo.length]!);
     ctx.restore();
     // Vạch đích + viên ngọc 6 sao phát sáng
     ctx.strokeStyle = '#ffd23f';
@@ -462,17 +436,27 @@ export class VeDuaRong {
   // ─── Vật phẩm, vảy vàng ───
 
   private veVatPham(ctx: CanvasRenderingContext2D, d: DuaRong, t: number): void {
-    ctx.fillStyle = '#ffd23f';
+    // Vảy vàng: hình thoi vàng sẫm viền, lõi sáng
     for (const v of d.vay) {
       if (v.an || v.s < this.sMin) continue;
       if (v.s > this.sMax) break;
       const x = this.px(v.s, v.l), y = this.py(v.s);
-      ctx.beginPath();
-      ctx.moveTo(x, y - 22);
-      ctx.lineTo(x + 15, y);
-      ctx.lineTo(x, y + 22);
-      ctx.lineTo(x - 15, y);
-      ctx.closePath();
+      const thoi = (a: number, b: number) => {
+        ctx.beginPath();
+        ctx.moveTo(x, y - a);
+        ctx.lineTo(x + b, y);
+        ctx.lineTo(x, y + a);
+        ctx.lineTo(x - b, y);
+        ctx.closePath();
+      };
+      ctx.fillStyle = '#c98a12';
+      thoi(24, 17);
+      ctx.fill();
+      ctx.fillStyle = '#ffd23f';
+      thoi(17, 11);
+      ctx.fill();
+      ctx.fillStyle = '#fff6c8';
+      thoi(7, 4);
       ctx.fill();
     }
     ctx.textAlign = 'center';
@@ -484,27 +468,62 @@ export class VeDuaRong {
         const vp = h.o[l];
         const x = this.px(h.s, l);
         if (!vp) {
-          ctx.strokeStyle = 'rgba(160,160,160,0.6)';
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.arc(x, y, 38, 0, TAU);
-          ctx.moveTo(x - 22, y - 22); ctx.lineTo(x + 22, y + 22);
-          ctx.moveTo(x + 22, y - 22); ctx.lineTo(x - 22, y + 22);
-          ctx.stroke();
+          // Hộp đã vỡ: vài mảnh vụn mờ
+          ctx.fillStyle = 'rgba(150,160,175,0.45)';
+          for (const [dx, dy, a] of [[-26, -18, 0.4], [20, -22, -0.6], [-18, 20, 1.1], [24, 16, 0.2]] as const) {
+            ctx.save();
+            ctx.translate(x + dx, y + dy);
+            ctx.rotate(a);
+            ctx.fillRect(-10, -6, 20, 12);
+            ctx.restore();
+          }
           continue;
         }
+        const mau = MAU_VP[vp];
         const nhay = 1 + 0.08 * Math.sin(t * 5 + l);
-        const g = ctx.createRadialGradient(x, y, 6, x, y, 52 * nhay);
-        g.addColorStop(0, '#ffffff');
-        g.addColorStop(0.45, MAU_VP[vp]);
+        const yb = y + 6 * Math.sin(t * 3 + l);
+        // Quầng sáng màu vật phẩm
+        const g = ctx.createRadialGradient(x, yb, 10, x, yb, 78 * nhay);
+        g.addColorStop(0, mau);
         g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(x, y, 52 * nhay, 0, TAU);
+        ctx.arc(x, yb, 78 * nhay, 0, TAU);
         ctx.fill();
-        ctx.font = `44px ${FONT}`;
+        // Hộp pha lê bo góc: sáng trên trái, viền trắng
+        const a = 42;
+        const gh = ctx.createLinearGradient(x - a, yb - a, x + a, yb + a);
+        gh.addColorStop(0, '#ffffff');
+        gh.addColorStop(0.35, mau);
+        gh.addColorStop(1, '#141a26');
+        ctx.fillStyle = gh;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x - a + 14, yb - a);
+        ctx.arcTo(x + a, yb - a, x + a, yb + a, 14);
+        ctx.arcTo(x + a, yb + a, x - a, yb + a, 14);
+        ctx.arcTo(x - a, yb + a, x - a, yb - a, 14);
+        ctx.arcTo(x - a, yb - a, x + a, yb - a, 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Vệt sáng lướt chéo
+        const lu = ((t * 0.7 + l * 0.37) % 1) * 2 - 1;
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath();
+        ctx.moveTo(x + lu * 90 - 20, yb - a);
+        ctx.lineTo(x + lu * 90 + 4, yb - a);
+        ctx.lineTo(x + lu * 90 - 40, yb + a);
+        ctx.lineTo(x + lu * 90 - 64, yb + a);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        ctx.font = `46px ${FONT}`;
         ctx.fillStyle = '#000';
-        ctx.fillText(VP_ICON[vp], x, y + 2);
+        ctx.fillText(VP_ICON[vp], x, yb + 3);
       }
     }
   }
@@ -608,38 +627,113 @@ export class VeDuaRong {
     }
   }
 
+  /** Tảng đá: bóng đổ, thân đổ bóng theo khối (sáng trên trái, tối dưới phải), viền sẫm, vài vết nứt */
   private veDa(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, mau: string, hat: number): void {
+    const hinh = () => {
+      ctx.beginPath();
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * TAU;
+        const rr = r * (0.8 + 0.28 * bam(hat * 9 + i));
+        ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8);
+      }
+      ctx.closePath();
+    };
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(x + r * 0.15, y + r * 0.55, r * 0.95, r * 0.4, 0, 0, TAU);
+    ctx.fill();
+    const g = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.12, mau);
+    g.addColorStop(1, '#1c1a18');
     ctx.fillStyle = mau;
-    ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * TAU;
-      const rr = r * (0.78 + 0.3 * bam(hat * 9 + i));
-      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8);
-    }
-    ctx.closePath();
+    hinh();
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.beginPath();
-    ctx.ellipse(x - r * 0.25, y - r * 0.25, r * 0.35, r * 0.2, -0.5, 0, TAU);
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = g;
     ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(20,16,12,0.85)';
+    ctx.lineWidth = Math.max(3, r * 0.08);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(20,16,12,0.5)';
+    ctx.lineWidth = Math.max(2, r * 0.05);
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.1, y - r * 0.5);
+    ctx.lineTo(x + r * 0.05, y - r * 0.1);
+    ctx.lineTo(x + r * 0.35, y + r * 0.05);
+    ctx.stroke();
   }
 
-  /** Vật chắn luồng: nhũ đá (Bụng) / gai xương (chỗ khác), mũi nhọn chĩa về phía rồng bay tới */
+  /** Vật chắn luồng: nhũ đá (Bụng) / gai xương (chỗ khác): khối nổi có bóng đổ, 3 mũi nhọn đổ bóng hai mặt chĩa về phía rồng bay tới */
   private veChan(ctx: CanvasRenderingContext2D, c: ChuongNgai, x: number, y: number, nhu: boolean): void {
-    const w = LW * 0.95;
-    ctx.fillStyle = nhu ? '#7f94b8' : '#efe4cc';
-    ctx.strokeStyle = nhu ? '#4b5a78' : '#a89878';
-    ctx.lineWidth = 5;
+    const w = LW * 0.95, h = c.dai;
+    const [sang, giua, toi, vien] = nhu ? ['#c9d6ee', '#7f94b8', '#3f4c68', '#26304a'] : ['#fffaf0', '#e3d5b4', '#9b8763', '#4a3d28'];
+    const x0 = x - w / 2, y0 = y - h / 2, day = y + h / 2;
+    // Bóng đổ
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
     ctx.beginPath();
-    ctx.rect(x - w / 2, y - c.dai / 2, w, c.dai);
-    for (let i = 0; i < 3; i++) {
-      const xi = x - w / 2 + (w / 3) * (i + 0.5);
-      ctx.moveTo(xi - w / 6, y + c.dai / 2);
-      ctx.lineTo(xi, y + c.dai / 2 + 60);
-      ctx.lineTo(xi + w / 6, y + c.dai / 2);
-    }
+    ctx.ellipse(x + 12, day + 40, w * 0.55, 40, 0, 0, TAU);
+    ctx.fill();
+    // Khối đế bo góc, sáng phía trên
+    const g = ctx.createLinearGradient(0, y0, 0, day);
+    g.addColorStop(0, sang);
+    g.addColorStop(0.45, giua);
+    g.addColorStop(1, toi);
+    ctx.fillStyle = g;
+    ctx.strokeStyle = vien;
+    ctx.lineWidth = 6;
+    const bo = Math.min(22, h / 3);
+    ctx.beginPath();
+    ctx.moveTo(x0 + bo, y0);
+    ctx.lineTo(x0 + w - bo, y0);
+    ctx.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + bo);
+    ctx.lineTo(x0 + w, day);
+    ctx.lineTo(x0, day);
+    ctx.lineTo(x0, y0 + bo);
+    ctx.quadraticCurveTo(x0, y0, x0 + bo, y0);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    // Gờ / đốt xương ngang
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+    ctx.lineWidth = 4;
+    for (const f of [0.35, 0.7]) {
+      ctx.beginPath();
+      ctx.moveTo(x0 + 10, y0 + h * f);
+      ctx.lineTo(x0 + w - 10, y0 + h * f);
+      ctx.stroke();
+    }
+    // Mũi nhọn: nửa trái sáng, nửa phải tối
+    const dai = 70;
+    for (let i = 0; i < 3; i++) {
+      const xi = x0 + (w / 3) * (i + 0.5), nua = w / 6 - 4;
+      ctx.fillStyle = giua;
+      ctx.beginPath();
+      ctx.moveTo(xi - nua, day - 2);
+      ctx.lineTo(xi, day + dai);
+      ctx.lineTo(xi, day - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = toi;
+      ctx.beginPath();
+      ctx.moveTo(xi + nua, day - 2);
+      ctx.lineTo(xi, day + dai);
+      ctx.lineTo(xi, day - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = vien;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(xi - nua, day - 2);
+      ctx.lineTo(xi, day + dai);
+      ctx.lineTo(xi + nua, day - 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.beginPath();
+      ctx.arc(xi - 3, day + dai - 16, 4, 0, TAU);
+      ctx.fill();
+    }
   }
 
   private veLua(ctx: CanvasRenderingContext2D, c: ChuongNgai, x: number, y: number, t: number): void {
@@ -773,42 +867,112 @@ export class VeDuaRong {
   }
 
   /** Rết Đá khổng lồ bò theo sau ở chặng Cổ: thân đốt chắn ngang cả 6 luồng */
+  /**
+   * Rết Đá bò theo sau: đầu to có hàm kìm + mắt đỏ phát sáng, thân là các đốt giáp đá thon dần về đuôi, mỗi đốt 2 cặp chân
+   * co duỗi. Đốt thân hẹp hơn mặt đường, cách nhau và hơi trong để vẫn thấy vật chắn / vảy bên dưới.
+   */
   private veRet(ctx: CanvasRenderingContext2D, d: DuaRong, t: number): void {
     const re = d.ret;
     if (!re.chay || re.xong || re.s < this.sMin - 2200 || re.s - 2200 > this.sMax) return;
-    for (let i = 14; i >= 0; i--) {
-      const s = re.s - i * 140;
-      if (s < this.sMin || s > this.sMax) continue;
+    const SO = 14, CACH = 140;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = SO; i >= 1; i--) {
+      const s = re.s - i * CACH;
+      if (s < this.sMin - 200 || s > this.sMax + 200) continue;
       const x = tamDuong(s) - this.camX, y = this.py(s);
-      const w = (SO_LUONG / 2) * LW + 40;
-      ctx.strokeStyle = '#3d2a1a';
-      ctx.lineWidth = 12;
-      for (const b of [-1, 1]) {
+      const rx = 300 - (i / SO) * 140, ry = 44;
+      // Chân: 2 cặp mỗi bên, gập khớp, co duỗi so le
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = '#2b1d12';
+      ctx.lineWidth = 11;
+      for (const b of [-1, 1]) for (const k of [-0.5, 0.5]) {
+        const pha = Math.sin(t * 13 + i * 0.9 + k * 3 + (b > 0 ? 1.5 : 0));
+        const x1 = x + b * rx * 0.9, y1 = y + k * ry;
+        const x2 = x1 + b * 70, y2 = y1 - 40 + pha * 18;
+        const x3 = x2 + b * 30, y3 = y2 + 60 + pha * 22;
         ctx.beginPath();
-        ctx.moveTo(x + b * w * 0.85, y);
-        ctx.lineTo(x + b * (w + 60), y + 30 * Math.sin(t * 14 + i));
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineTo(x3, y3);
         ctx.stroke();
       }
-      ctx.fillStyle = i === 0 ? '#5b3a1f' : i % 2 ? '#7a5230' : '#6b4628';
+      // Đốt giáp: vỏ đá nâu, sống lưng sáng ở giữa
+      ctx.globalAlpha = 0.82;
+      const g = ctx.createLinearGradient(x - rx, 0, x + rx, 0);
+      g.addColorStop(0, '#3b2614');
+      g.addColorStop(0.5, i % 2 ? '#9a6a3c' : '#8a5c33');
+      g.addColorStop(1, '#3b2614');
+      ctx.fillStyle = g;
+      ctx.strokeStyle = '#1e140b';
+      ctx.lineWidth = 7;
       ctx.beginPath();
-      ctx.ellipse(x, y, w, i === 0 ? 110 : 70, 0, 0, TAU);
+      ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
       ctx.fill();
-      if (i === 0) {
-        ctx.fillStyle = '#ff3b1f';
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,225,180,0.35)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.ellipse(x, y - ry * 0.25, rx * 0.6, ry * 0.45, 0, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+    }
+    // Đầu
+    const s = re.s;
+    if (s >= this.sMin - 300 && s <= this.sMax + 300) {
+      const x = tamDuong(s) - this.camX, y = this.py(s);
+      ctx.globalAlpha = 1;
+      // Hàm kìm khép mở
+      const mo = 0.25 + 0.2 * Math.sin(t * 7);
+      for (const b of [-1, 1]) {
+        ctx.save();
+        ctx.translate(x + b * 150, y - 70);
+        ctx.rotate(b * mo);
+        ctx.fillStyle = '#e9dcc0';
+        ctx.strokeStyle = '#3a2a18';
+        ctx.lineWidth = 7;
         ctx.beginPath();
-        ctx.arc(x - 120, y - 40, 22, 0, TAU);
-        ctx.arc(x + 120, y - 40, 22, 0, TAU);
+        ctx.moveTo(-b * 30, 0);
+        ctx.quadraticCurveTo(b * 110, -120, -b * 40, -250);
+        ctx.quadraticCurveTo(b * 40, -130, b * 40, 10);
+        ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = '#efe2c4';
-        ctx.lineWidth = 18;
-        for (const b of [-1, 1]) {
-          ctx.beginPath();
-          ctx.moveTo(x + b * 60, y - 90);
-          ctx.quadraticCurveTo(x + b * 120, y - 200, x + b * (30 + 30 * Math.sin(t * 9)), y - 230);
-          ctx.stroke();
-        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Râu
+      ctx.strokeStyle = '#2b1d12';
+      ctx.lineWidth = 8;
+      for (const b of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(x + b * 90, y - 90);
+        ctx.quadraticCurveTo(x + b * 260, y - 260 + 20 * Math.sin(t * 5 + b), x + b * 420, y - 300);
+        ctx.stroke();
+      }
+      const g = ctx.createRadialGradient(x, y - 30, 20, x, y, 360);
+      g.addColorStop(0, '#a8763f');
+      g.addColorStop(0.7, '#5b3a1f');
+      g.addColorStop(1, '#2e1d0f');
+      ctx.fillStyle = g;
+      ctx.strokeStyle = '#1e140b';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 340, 105, 0, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      // Mắt đỏ phát sáng
+      for (const b of [-1, 1]) {
+        const gm = ctx.createRadialGradient(x + b * 120, y - 35, 4, x + b * 120, y - 35, 60);
+        gm.addColorStop(0, '#fff2a8');
+        gm.addColorStop(0.35, '#ff3b1f');
+        gm.addColorStop(1, 'rgba(255,40,20,0)');
+        ctx.fillStyle = gm;
+        ctx.beginPath();
+        ctx.arc(x + b * 120, y - 35, 60, 0, TAU);
+        ctx.fill();
       }
     }
+    ctx.restore();
   }
 
   // ─── Rồng ───
@@ -1047,6 +1211,13 @@ export class VeDuaRong {
     }
   }
 
+  /** Chữ có viền đen, thu nhỏ cho vừa bề rộng tối đa */
+  private chuVua(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, co: number, mau: string, rong: number): void {
+    ctx.font = `bold ${co}px ${FONT}`;
+    const w = ctx.measureText(text).width;
+    this.chu(ctx, text, x, y, w > rong ? Math.max(14, Math.floor((co * rong) / w)) : co, mau);
+  }
+
   /** Chữ có viền đen cho dễ đọc */
   private chu(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, co: number, mau: string, canh: CanvasTextAlign = 'center'): void {
     ctx.font = `bold ${co}px ${FONT}`;
@@ -1095,6 +1266,7 @@ export class VeDuaRong {
       ctx.fillRect(x0, 0, w, H);
       this.chu(ctx, 'HỒI SINH', x0 + w / 2, H * 0.4, 44, '#ffffff');
       this.chu(ctx, String(Math.ceil(r.chet)), x0 + w / 2, H * 0.52, 130, '#ffd23f');
+      if (r.chetVi) this.chuVua(ctx, `💀 ${r.chetVi}`, x0 + w / 2, H * 0.66, 30, '#ff9a8a', w - 40);
     }
     // Đếm ngược xuất phát
     if (d.dem > 0) this.chu(ctx, String(Math.ceil(d.dem)), x0 + w / 2, H * 0.45, 160, '#ffd23f');
@@ -1168,7 +1340,8 @@ export class VeDuaRong {
       this.veTim(ctx, 0, 0, i < r.tim);
       ctx.restore();
     }
-    this.chu(ctx, `${r.hang}/${d.rong.length}`, x, yDuoi - TIM_MAX * 34 - 10, 28, r.hang === 1 ? '#ffd23f' : '#ffffff');
+    // Chưa xuất phát thì chưa có hạng
+    if (d.dem <= 0) this.chu(ctx, `${r.hang}/${d.rong.length}`, x, yDuoi - TIM_MAX * 34 - 10, 28, r.hang === 1 ? '#ffd23f' : '#ffffff');
   }
 
   private veTim(ctx: CanvasRenderingContext2D, x: number, y: number, day: boolean): void {

@@ -21,6 +21,9 @@ export const DEM_NGUOC = 3;
 export const HOI_SINH = 5;
 /** Tim tối đa */
 export const TIM_MAX = 3;
+/** Rồng máy bay đều 86–94% tốc độ tối đa (mô phỏng: về đích ~170–240s, người chơi bay hết sức ~185s; trước 43–47,5% thì bị bỏ xa nửa đường) */
+const AI_TOC = 0.86;
+const AI_TOC_LECH = 0.08;
 /** Tốc độ khi thả cần (phần của tốc độ tối đa) */
 const TOC_THA = 0.3;
 /** Tốc độ chậm nhất khi đẩy ngược */
@@ -96,17 +99,17 @@ export interface RongDl {
 }
 
 export const RONG: RongDl[] = [
-  { ten: 'Xích Viêm', loai: 'Hỏa Long', mau: '#e8412c', mau2: '#ffb347', toc: 3, tang: 3, phanh: 3, dk: 3, tc: 5, tim: 1,
+  { ten: 'Xích Viêm', loai: 'Hỏa Long', mau: '#e8412c', mau2: '#ffb347', toc: 3, tang: 3, phanh: 3, dk: 3, tc: 5, tim: 2,
     skill: [{ ten: 'Phun Lửa', icon: '🔥', hoi: 6 }, { ten: 'Trứng Nổ', icon: '🥚', hoi: 12 }, { ten: 'Hỏa Thân', icon: '☄️', hoi: 20 }] },
-  { ten: 'Thanh Phong', loai: 'Phong Long', mau: '#22c3a0', mau2: '#c8fff0', toc: 5, tang: 4, phanh: 1, dk: 2, tc: 2, tim: 1,
+  { ten: 'Thanh Phong', loai: 'Phong Long', mau: '#22c3a0', mau2: '#c8fff0', toc: 5, tang: 4, phanh: 1, dk: 2, tc: 2, tim: 2,
     skill: [{ ten: 'Lướt Gió', icon: '💨', hoi: 5 }, { ten: 'Lốc Xoáy', icon: '🌪️', hoi: 14 }, { ten: 'Cưỡi Gió', icon: '🍃', hoi: 18 }] },
-  { ten: 'Hàn Tuyết', loai: 'Băng Long', mau: '#a8e4ff', mau2: '#ffffff', toc: 3, tang: 2, phanh: 4, dk: 4, tc: 3, tim: 1,
+  { ten: 'Hàn Tuyết', loai: 'Băng Long', mau: '#a8e4ff', mau2: '#ffffff', toc: 3, tang: 2, phanh: 4, dk: 4, tc: 3, tim: 2,
     skill: [{ ten: 'Băng Tiễn', icon: '🏹', hoi: 7 }, { ten: 'Đóng Băng', icon: '❄️', hoi: 16 }, { ten: 'Tường Băng', icon: '🧊', hoi: 20 }] },
-  { ten: 'Thiên Lôi', loai: 'Lôi Long', mau: '#9b5cff', mau2: '#fff27a', toc: 4, tang: 5, phanh: 3, dk: 3, tc: 3, tim: 1,
+  { ten: 'Thiên Lôi', loai: 'Lôi Long', mau: '#9b5cff', mau2: '#fff27a', toc: 4, tang: 5, phanh: 3, dk: 3, tc: 3, tim: 2,
     skill: [{ ten: 'Chớp Giật', icon: '⚡', hoi: 8 }, { ten: 'Nam Châm Điện', icon: '🧲', hoi: 15 }, { ten: 'Lôi Cầu', icon: '🔮', hoi: 15 }] },
-  { ten: 'Thạch Giáp', loai: 'Nham Long', mau: '#a0703f', mau2: '#e0c090', toc: 2, tang: 2, phanh: 4, dk: 2, tc: 4, tim: 2,
+  { ten: 'Thạch Giáp', loai: 'Nham Long', mau: '#a0703f', mau2: '#e0c090', toc: 2, tang: 2, phanh: 4, dk: 2, tc: 4, tim: 3,
     skill: [{ ten: 'Húc Đá', icon: '🐏', hoi: 6 }, { ten: 'Giáp Đá', icon: '🛡️', hoi: 15 }, { ten: 'Mưa Đá', icon: '🪨', hoi: 20 }] },
-  { ten: 'Lam Hải', loai: 'Thủy Long', mau: '#2b7bff', mau2: '#9fe8ff', toc: 3, tang: 3, phanh: 4, dk: 5, tc: 2, tim: 1,
+  { ten: 'Lam Hải', loai: 'Thủy Long', mau: '#2b7bff', mau2: '#9fe8ff', toc: 3, tang: 3, phanh: 4, dk: 5, tc: 2, tim: 2,
     skill: [{ ten: 'Bọt Nước', icon: '🫧', hoi: 8 }, { ten: 'Hồi Thủy', icon: '💧', hoi: 25 }, { ten: 'Bom Mây', icon: '☁️', hoi: 18 }] },
 ];
 
@@ -177,6 +180,8 @@ export interface Rong {
   hoi: [number, number, number];
   /** Đếm ngược hồi sinh (> 0 = đang chết), đang rơi xuống vực (giây đã rơi, -1 = không) */
   chet: number; roi: number; roiHuong: number;
+  /** Vì sao chết lần gần nhất (hiện dưới đếm ngược hồi sinh) */
+  chetVi: string;
   /** Giờ về đích (giây của trận), -1 = chưa */
   xong: number;
   /** Chậm: còn bao lâu, trần tốc độ */
@@ -283,10 +288,10 @@ export class DuaRong {
       this.rong.push({
         id: this.id++, dl, ki: x.ki, nguoi: x.p, ten: x.p >= 0 ? ten[x.p] ?? dl.ten : dl.ten,
         s: 0, u: l, luong: l, toc: 0, tim: dl.tim, vp: null, vay: 0, hoi: [DEM_NGUOC, DEM_NGUOC, DEM_NGUOC],
-        chet: 0, roi: -1, roiHuong: 0, xong: -1, cham: 0, chamHe: 1,
+        chet: 0, chetVi: '', roi: -1, roiHuong: 0, xong: -1, cham: 0, chamHe: 1,
         dongBang: 0, bong: 0, mu: 0, quan: 0, khien: 0, giap: 0, longKhi: 0, cuoiGio: 0, hoaThan: 0, namCham: 0, huc: 0,
         va: new Map(), daQua: 0, ctlCu: 0, ctlLap: 0, huongCuoi: l < 3 ? 1 : -1, trung: 0,
-        aiToc: 0.43 + this.rnd() * 0.045, aiNghi: 0, aiLuong: l, aiVp: 0, aiSkill: this.rnd(), hang: i + 1,
+        aiToc: AI_TOC + this.rnd() * AI_TOC_LECH, aiNghi: 0, aiLuong: l, aiVp: 0, aiSkill: this.rnd(), hang: i + 1,
       });
     });
   }
@@ -484,7 +489,7 @@ export class DuaRong {
     if (r.roi >= 0) {
       r.roi += dt;
       r.u += r.roiHuong * dt * 1.2;
-      if (r.roi > 0.8) this.chet(r);
+      if (r.roi > 0.8) this.chet(r, 'Rơi xuống vực (biên hở, không có vách)');
       return;
     }
     for (let k = 0; k < 3; k++) r.hoi[k] = Math.max(0, r.hoi[k]! - dt);
@@ -641,10 +646,11 @@ export class DuaRong {
   private dam(r: Rong, c: ChuongNgai): void {
     const nhanh = r.toc > TOC_CHET && c.loai !== 'tuongBang';
     const moi = !this.khoa(r, c.id, 0.8);
+    const ten = c.loai === 'vach' ? 'vách đá' : vungCua(c.s) === 1 ? 'nhũ đá' : 'gai xương';
     if (nhanh && r.giap <= 0 && r.khien <= 0) {
       this.hieu.push({ loai: 'no', s: r.s, u: r.u, t: 0, dai: 0.6, mau: '#ff8a3d' });
-      this.noiChu(r, '💥 ĐÂM VÀO VẬT CHẮN!', '#ff6b6b');
-      this.chet(r);
+      this.noiChu(r, `💥 ĐÂM VÀO ${ten.toUpperCase()}!`, '#ff6b6b');
+      this.chet(r, `Đâm vào ${ten} khi bay quá nhanh (trên ${Math.round(TOC_CHET * 100)}% tốc độ)`);
       return;
     }
     if (nhanh && r.giap <= 0 && r.khien > 0) {
@@ -654,7 +660,7 @@ export class DuaRong {
     // Bay chậm (dưới TOC_CHET) mà đâm vật chắn thật (không phải tường băng) thì mất 1 tim, mỗi vật chắn một lần
     const matTim = moi && !nhanh && c.loai !== 'tuongBang';
     if (matTim) {
-      this.truTim(r, 'Đâm vật chắn');
+      this.truTim(r, `Đâm vào ${ten}`);
       if (!this.dangBay(r)) return;
     }
     r.toc = Math.min(r.toc, 0.3);
@@ -757,12 +763,13 @@ export class DuaRong {
     if (r.tim <= 0) {
       this.noiChu(r, `💀 ${nguon.toUpperCase()}!`, '#ff6b6b');
       this.hieu.push({ loai: 'no', s: r.s, u: r.u, t: 0, dai: 0.7, mau: '#ff8a3d' });
-      this.chet(r);
+      this.chet(r, `Hết tim: ${nguon}`);
     } else this.noiChu(r, `-1 ❤ ${nguon}`, '#ff6b6b');
   }
 
-  private chet(r: Rong): void {
+  private chet(r: Rong, vi: string): void {
     r.chet = HOI_SINH;
+    r.chetVi = vi;
     r.roi = -1;
     r.vp = null;
     r.vay = Math.floor(r.vay / 2);

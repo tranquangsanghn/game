@@ -1,0 +1,468 @@
+{
+ "cuoi": {
+  "ngoc": [
+   2,
+   6
+  ],
+  "man": "play"
+ },
+ "thongKe": [
+  {
+   "t": 0.9,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=0 h=1 tim=2",
+    "Zinbu[P2] s=0 h=2 tim=3",
+    "Xích Viêm s=0 h=3 tim=2",
+    "Hàn Tuyết s=0 h=4 tim=2",
+    "Thiên Lôi s=0 h=5 tim=2",
+    "Lam Hải s=0 h=6 tim=2"
+   ]
+  },
+  {
+   "t": 6,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=2432 h=1 tim=2",
+    "Zinbu[P2] s=1635 h=6 tim=3",
+    "Xích Viêm s=1863 h=4 tim=2",
+    "Hàn Tuyết s=1660 h=5 tim=2",
+    "Thiên Lôi s=2228 h=2 tim=2",
+    "Lam Hải s=1882 h=3 tim=2"
+   ]
+  },
+  {
+   "t": 11,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=8549 h=1 tim=2",
+    "Zinbu[P2] s=3265 h=6 tim=2",
+    "Xích Viêm s=5854 h=3 tim=2",
+    "Hàn Tuyết s=5711 h=4 tim=2",
+    "Thiên Lôi s=3539 h=5 tim=2",
+    "Lam Hải s=5948 h=2 tim=2"
+   ]
+  },
+  {
+   "t": 16.1,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=14138 h=1 tim=2",
+    "Zinbu[P2] s=7379 h=6 tim=2",
+    "Xích Viêm s=9200 h=3 tim=2",
+    "Hàn Tuyết s=7429 h=5 tim=0 CHET",
+    "Thiên Lôi s=8078 h=4 tim=2",
+    "Lam Hải s=10366 h=2 tim=2"
+   ]
+  },
+  {
+   "t": 21.2,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=19309 h=1 tim=1",
+    "Zinbu[P2] s=12005 h=5 tim=2",
+    "Xích Viêm s=12831 h=4 tim=3",
+    "Hàn Tuyết s=6681 h=6 tim=2",
+    "Thiên Lôi s=12850 h=3 tim=2",
+    "Lam Hải s=14456 h=2 tim=2"
+   ]
+  },
+  {
+   "t": 26.3,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=25228 h=1 tim=1",
+    "Zinbu[P2] s=16808 h=5 tim=2",
+    "Xích Viêm s=17235 h=4 tim=3",
+    "Hàn Tuyết s=11111 h=6 tim=2",
+    "Thiên Lôi s=17493 h=3 tim=2",
+    "Lam Hải s=18902 h=2 tim=2"
+   ]
+  },
+  {
+   "t": 31.4,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=26749 h=1 tim=0 CHET",
+    "Zinbu[P2] s=21416 h=4 tim=2",
+    "Xích Viêm s=21283 h=5 tim=3",
+    "Hàn Tuyết s=16821 h=6 tim=2",
+    "Thiên Lôi s=22225 h=3 tim=2",
+    "Lam Hải s=22954 h=2 tim=2"
+   ]
+  },
+  {
+   "t": 36.5,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=27839 h=1 tim=2",
+    "Zinbu[P2] s=26513 h=4 tim=2",
+    "Xích Viêm s=24947 h=5 tim=3",
+    "Hàn Tuyết s=23452 h=6 tim=2",
+    "Thiên Lôi s=26897 h=3 tim=2",
+    "Lam Hải s=27427 h=2 tim=2"
+   ]
+  },
+  {
+   "t": 41.6,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=29676 h=4 tim=2",
+    "Zinbu[P2] s=32364 h=1 tim=2",
+    "Xích Viêm s=26478 h=6 tim=3",
+    "Hàn Tuyết s=27679 h=5 tim=2",
+    "Thiên Lôi s=31209 h=3 tim=3",
+    "Lam Hải s=31535 h=2 tim=2"
+   ]
+  },
+  {
+   "t": 46.7,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=34122 h=4 tim=1",
+    "Zinbu[P2] s=38623 h=1 tim=2",
+    "Xích Viêm s=30729 h=6 tim=3",
+    "Hàn Tuyết s=32120 h=5 tim=1",
+    "Thiên Lôi s=35910 h=3 tim=3",
+    "Lam Hải s=35991 h=2 tim=2"
+   ]
+  },
+  {
+   "t": 51.8,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=40188 h=3 tim=1",
+    "Zinbu[P2] s=43340 h=1 tim=2",
+    "Xích Viêm s=34751 h=6 tim=3",
+    "Hàn Tuyết s=36122 h=5 tim=1",
+    "Thiên Lôi s=40647 h=2 tim=3",
+    "Lam Hải s=40020 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 56.9,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=42689 h=4 tim=0 CHET",
+    "Zinbu[P2] s=48451 h=1 tim=2",
+    "Xích Viêm s=39253 h=6 tim=3",
+    "Hàn Tuyết s=40601 h=5 tim=1",
+    "Thiên Lôi s=45014 h=2 tim=3",
+    "Lam Hải s=44548 h=3 tim=2"
+   ]
+  },
+  {
+   "t": 62,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=40574 h=6 tim=2",
+    "Zinbu[P2] s=52980 h=1 tim=2",
+    "Xích Viêm s=43327 h=5 tim=3",
+    "Hàn Tuyết s=44655 h=4 tim=1",
+    "Thiên Lôi s=51745 h=2 tim=2",
+    "Lam Hải s=48178 h=3 tim=2"
+   ]
+  },
+  {
+   "t": 67.1,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=46208 h=6 tim=2",
+    "Zinbu[P2] s=57893 h=2 tim=2",
+    "Xích Viêm s=47295 h=5 tim=3",
+    "Hàn Tuyết s=49188 h=4 tim=1",
+    "Thiên Lôi s=58959 h=1 tim=2",
+    "Lam Hải s=52693 h=3 tim=2"
+   ]
+  },
+  {
+   "t": 72.1,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=51395 h=6 tim=2",
+    "Zinbu[P2] s=62429 h=2 tim=3",
+    "Xích Viêm s=51690 h=5 tim=3",
+    "Hàn Tuyết s=53754 h=4 tim=1",
+    "Thiên Lôi s=63326 h=1 tim=2",
+    "Lam Hải s=56466 h=3 tim=2"
+   ]
+  },
+  {
+   "t": 76.8,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=57378 h=5 tim=2",
+    "Zinbu[P2] s=67163 h=2 tim=3",
+    "Xích Viêm s=56078 h=6 tim=3",
+    "Hàn Tuyết s=57917 h=3 tim=1",
+    "Thiên Lôi s=68319 h=1 tim=2",
+    "Lam Hải s=57662 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 82.2,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=59170 h=6 tim=0 CHET",
+    "Zinbu[P2] s=72020 h=2 tim=3",
+    "Xích Viêm s=60388 h=5 tim=3",
+    "Hàn Tuyết s=61425 h=4 tim=0 CHET",
+    "Thiên Lôi s=73494 h=1 tim=2",
+    "Lam Hải s=61692 h=3 tim=2"
+   ]
+  },
+  {
+   "t": 87.4,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=58055 h=5 tim=2",
+    "Zinbu[P2] s=76942 h=2 tim=3",
+    "Xích Viêm s=66890 h=3 tim=3",
+    "Hàn Tuyết s=57608 h=6 tim=2",
+    "Thiên Lôi s=78468 h=1 tim=2",
+    "Lam Hải s=66294 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 92.5,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=61033 h=6 tim=2 CHET",
+    "Zinbu[P2] s=81553 h=2 tim=3",
+    "Xích Viêm s=73020 h=3 tim=3",
+    "Hàn Tuyết s=61632 h=5 tim=2",
+    "Thiên Lôi s=83456 h=1 tim=3",
+    "Lam Hải s=70389 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 97.6,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=58908 h=6 tim=2",
+    "Zinbu[P2] s=86637 h=2 tim=3",
+    "Xích Viêm s=77693 h=3 tim=3",
+    "Hàn Tuyết s=66087 h=5 tim=2",
+    "Thiên Lôi s=88406 h=1 tim=3",
+    "Lam Hải s=74904 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 102.6,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=64844 h=6 tim=2",
+    "Zinbu[P2] s=91185 h=2 tim=3",
+    "Xích Viêm s=81726 h=3 tim=3",
+    "Hàn Tuyết s=70099 h=5 tim=2",
+    "Thiên Lôi s=93399 h=1 tim=3",
+    "Lam Hải s=78971 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 107.7,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=70735 h=6 tim=2",
+    "Zinbu[P2] s=96030 h=2 tim=3",
+    "Xích Viêm s=86217 h=3 tim=2",
+    "Hàn Tuyết s=74568 h=5 tim=2",
+    "Thiên Lôi s=98413 h=1 tim=3",
+    "Lam Hải s=83532 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 112.8,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=75812 h=6 tim=2",
+    "Zinbu[P2] s=100602 h=2 tim=3",
+    "Xích Viêm s=90250 h=3 tim=2",
+    "Hàn Tuyết s=78582 h=5 tim=2",
+    "Thiên Lôi s=103479 h=1 tim=3",
+    "Lam Hải s=87641 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 118.1,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=81725 h=6 tim=2",
+    "Zinbu[P2] s=105924 h=2 tim=3",
+    "Xích Viêm s=94981 h=3 tim=2",
+    "Hàn Tuyết s=84208 h=5 tim=1",
+    "Thiên Lôi s=108821 h=1 tim=3",
+    "Lam Hải s=92427 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 123.2,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=87915 h=6 tim=1",
+    "Zinbu[P2] s=110477 h=2 tim=3",
+    "Xích Viêm s=99056 h=3 tim=2",
+    "Hàn Tuyết s=90183 h=5 tim=1",
+    "Thiên Lôi s=113927 h=1 tim=3",
+    "Lam Hải s=96538 h=4 tim=3"
+   ]
+  },
+  {
+   "t": 128.3,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=93509 h=6 tim=1",
+    "Zinbu[P2] s=115493 h=2 tim=3",
+    "Xích Viêm s=103545 h=3 tim=2",
+    "Hàn Tuyết s=95660 h=5 tim=1",
+    "Thiên Lôi s=119527 h=1 tim=3",
+    "Lam Hải s=101066 h=4 tim=3"
+   ]
+  },
+  {
+   "t": 133.3,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=93597 h=6 tim=0 CHET",
+    "Zinbu[P2] s=119808 h=2 tim=2",
+    "Xích Viêm s=107585 h=3 tim=1",
+    "Hàn Tuyết s=99641 h=5 tim=1",
+    "Thiên Lôi s=124116 h=1 tim=2",
+    "Lam Hải s=105141 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 138.3,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=95244 h=6 tim=2",
+    "Zinbu[P2] s=124836 h=2 tim=2",
+    "Xích Viêm s=112054 h=3 tim=1",
+    "Hàn Tuyết s=101208 h=5 tim=0 CHET",
+    "Thiên Lôi s=129694 h=1 tim=2",
+    "Lam Hải s=109649 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 143.4,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=100605 h=6 tim=2",
+    "Zinbu[P2] s=129437 h=2 tim=2",
+    "Xích Viêm s=116174 h=3 tim=2",
+    "Hàn Tuyết s=102077 h=5 tim=2",
+    "Thiên Lôi s=134376 h=1 tim=2",
+    "Lam Hải s=113806 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 148.4,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=105555 h=6 tim=2",
+    "Zinbu[P2] s=134183 h=2 tim=2",
+    "Xích Viêm s=120617 h=3 tim=1",
+    "Hàn Tuyết s=106455 h=5 tim=2",
+    "Thiên Lôi s=139923 h=1 tim=2",
+    "Lam Hải s=118287 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 153.4,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=107592 h=6 tim=2",
+    "Zinbu[P2] s=138694 h=2 tim=2",
+    "Xích Viêm s=124654 h=3 tim=1",
+    "Hàn Tuyết s=110432 h=5 tim=2",
+    "Thiên Lôi s=145010 h=1 tim=2",
+    "Lam Hải s=122359 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 158.5,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=113163 h=6 tim=2",
+    "Zinbu[P2] s=143470 h=2 tim=2",
+    "Xích Viêm s=129167 h=3 tim=1",
+    "Hàn Tuyết s=114837 h=5 tim=2",
+    "Thiên Lôi s=150089 h=1 tim=2",
+    "Lam Hải s=126868 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 163.5,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=118802 h=6 tim=2",
+    "Zinbu[P2] s=148058 h=2 tim=2",
+    "Xích Viêm s=133295 h=3 tim=2",
+    "Hàn Tuyết s=118866 h=5 tim=2",
+    "Thiên Lôi s=155234 h=1 tim=2",
+    "Lam Hải s=130992 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 168.6,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=120269 h=6 tim=2",
+    "Zinbu[P2] s=153127 h=2 tim=2",
+    "Xích Viêm s=137857 h=3 tim=2",
+    "Hàn Tuyết s=123335 h=5 tim=2",
+    "Thiên Lôi s=160367 h=1 tim=2",
+    "Lam Hải s=135550 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 173.7,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=123286 h=6 tim=1",
+    "Zinbu[P2] s=157751 h=2 tim=2",
+    "Xích Viêm s=142031 h=3 tim=2",
+    "Hàn Tuyết s=127449 h=5 tim=2",
+    "Thiên Lôi s=165564 h=1 tim=2",
+    "Lam Hải s=139739 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 178.8,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=128860 h=6 tim=1",
+    "Zinbu[P2] s=162749 h=2 tim=2",
+    "Xích Viêm s=146546 h=3 tim=2",
+    "Hàn Tuyết s=132701 h=5 tim=2",
+    "Thiên Lôi s=170644 h=1 tim=2",
+    "Lam Hải s=144313 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 183.9,
+   "pha": "dua",
+   "rong": [
+    "Mabu[P1] s=130979 h=6 tim=0 CHET",
+    "Zinbu[P2] s=167147 h=2 tim=1",
+    "Xích Viêm s=150703 h=3 tim=2",
+    "Hàn Tuyết s=138797 h=5 tim=1",
+    "Thiên Lôi s=171000 h=1 tim=2 xong@179.2",
+    "Lam Hải s=148547 h=4 tim=2"
+   ]
+  },
+  {
+   "t": 187.7,
+   "pha": "ra",
+   "rong": [
+    "Mabu[P1] s=129910 h=6 tim=2",
+    "Zinbu[P2] s=171000 h=2 tim=1 xong@187.7",
+    "Xích Viêm s=154130 h=3 tim=1",
+    "Hàn Tuyết s=143387 h=5 tim=1",
+    "Thiên Lôi s=171000 h=1 tim=2 xong@179.2",
+    "Lam Hải s=152038 h=4 tim=2"
+   ]
+  }
+ ],
+ "log": []
+}
