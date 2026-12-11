@@ -19,8 +19,13 @@ export const RONG_HANG_DA = 6;
 export const RONG_KHUNG = { thang: [0, 1], vo: [2, 4, 3, 4], trai: [5, 6, 7, 8, 9], phai: [10, 11, 12, 13, 14] };
 /** Vẽ một khung atlas rồng tại gốc toạ độ hiện tại (sprite của bộ vẽ chính) */
 export type VeAnhRong = (ctx: CanvasRenderingContext2D, hang: number, khung: number) => void;
-/** Vẽ một khung atlas quái mê cung bom (SP_QUAI, chân ở gốc toạ độ, quay mặt phải; lat = quay trái) */
-export type VeAnhQuai = (ctx: CanvasRenderingContext2D, khung: number, lat: boolean) => void;
+/** Vẽ một khung atlas của mê cung bom tại gốc toạ độ: 'quai' = SP_QUAI (chân ở gốc, quay mặt phải; lat = quay trái) · 'bom' = SP_BOM (tâm ở gốc) */
+export type VeAnhMc = (ctx: CanvasRenderingContext2D, loai: 'quai' | 'bom', khung: number, lat: boolean) => void;
+/** Bom giữa đường: khung quả bom nổ (đen) và các khung vụ nổ trong SP_BOM, độ phóng */
+const BOM_KHUNG = 2;
+const BOM_NO = [16, 17, 18, 15];
+const BOM_TO = 1.05;
+const BOM_NO_TO = 2.2;
 /** Quái hai bên loại 'ran' vẽ bằng Khỉ đột của mê cung bom: khung atlas SP_QUAI (hàng 1) và độ phóng */
 const KHI_KHUNG = { di: [10, 11], dam: 12, nap: 16 };
 const KHI_TO = 1.7;
@@ -69,16 +74,16 @@ export class VeDuaRong {
   private sMin = 0;
   private sMax = 0;
   private veAnh: VeAnhRong = () => {};
-  private veQuai: VeAnhQuai = () => {};
+  private veMc: VeAnhMc = () => {};
   private layAnh: LayAnh = () => null;
   private veNguoi: VeNguoi = () => {};
 
   /**
    * Vẽ cả màn đua vào khung 0..W × 0..H. veNgoc(ctx, x, y, k) vẽ viên ngọc 6 sao (sprite của bộ vẽ chính) tại toạ độ hiện tại.
    */
-  ve(ctx: CanvasRenderingContext2D, d: DuaRong, W: number, H: number, t: number, veNgoc: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => void, veAnh: VeAnhRong, layAnh: LayAnh, veNguoi: VeNguoi, veQuai: VeAnhQuai): void {
+  ve(ctx: CanvasRenderingContext2D, d: DuaRong, W: number, H: number, t: number, veNgoc: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => void, veAnh: VeAnhRong, layAnh: LayAnh, veNguoi: VeNguoi, veMc: VeAnhMc): void {
     this.veAnh = veAnh;
-    this.veQuai = veQuai;
+    this.veMc = veMc;
     this.layAnh = layAnh;
     this.veNguoi = veNguoi;
     const xem = d.rong.filter((r) => r.nguoi >= 0).sort((a, b) => a.nguoi - b.nguoi);
@@ -496,6 +501,16 @@ export class VeDuaRong {
       const x = this.px(sm, u), y = this.py(sm);
       switch (c.loai) {
         case 'da': this.veDa(ctx, x, y, 38, '#8d857a', c.id); break;
+        case 'bom': {
+          // Quả bom mê cung bom nằm giữa luồng, nhấp nhô nhẹ, ngòi cháy
+          ctx.save();
+          ctx.translate(x, y);
+          const nhun = 1 + 0.06 * Math.sin(t * 9 + c.id);
+          ctx.scale(BOM_TO * nhun, BOM_TO * nhun);
+          this.veMc(ctx, 'bom', BOM_KHUNG, false);
+          ctx.restore();
+          break;
+        }
         case 'thach':
           ctx.save();
           ctx.shadowColor = '#ff7a1f';
@@ -657,7 +672,7 @@ export class VeDuaRong {
       ctx.save();
       ctx.translate(xDau + rung, y + KHI_TO * 90);
       ctx.scale(KHI_TO, KHI_TO);
-      this.veQuai(ctx, khung, c.ben > 0);
+      this.veMc(ctx, 'quai', khung, c.ben > 0);
       ctx.restore();
     } else {
       ctx.strokeStyle = '#4e7a2a';
@@ -934,6 +949,12 @@ export class VeDuaRong {
       ctx.save();
       ctx.globalAlpha = 1 - k;
       switch (h.loai) {
+        case 'bomNo':
+          ctx.globalAlpha = 1;
+          ctx.translate(x, y);
+          ctx.scale(BOM_NO_TO, BOM_NO_TO);
+          this.veMc(ctx, 'bom', BOM_NO[Math.min(BOM_NO.length - 1, Math.floor(k * BOM_NO.length))]!, false);
+          break;
         case 'no': case 'khien': case 'hoiSinh':
           ctx.strokeStyle = h.loai === 'khien' ? (h.mau ?? '#9fe8ff') : h.mau ?? '#ffb347';
           ctx.fillStyle = h.loai === 'no' ? h.mau ?? '#ffb347' : 'rgba(0,0,0,0)';

@@ -129,7 +129,8 @@ export interface HangVp { s: number; o: (LoaiVp | null)[] }
 // ─── Chướng ngại vật ───
 
 export type LoaiCn =
-  | 'da' // đá vụn: chậm 1 giây
+  | 'da' // đá vụn (chỉ do skill Mưa Đá tạo ra): chậm 1 giây
+  | 'bom' // bom của mê cung bom nằm giữa đường: đâm vào là nổ, mất 1 tim
   | 'thach' // thiên thạch (2 luồng): mất 1 tim
   | 'chan' // vật chắn luồng (nhũ đá / gai xương): đâm nhanh thì chết, chậm thì khựng
   | 'vach' // vách dài chắn luồng mép (Cổ Rồng co lại)
@@ -159,7 +160,7 @@ export interface ChuongNgai {
 export type LoaiDan = 'hoaCau' | 'bangTien' | 'loiCau' | 'botNuoc' | 'cauToi';
 export interface Dan { id: number; loai: LoaiDan; s: number; u: number; v: number; chu: number; muc: number; con: number }
 
-export type LoaiHieu = 'no' | 'set' | 'phun' | 'bang' | 'luot' | 'chop' | 'khien' | 'roi' | 'hoiSinh' | 'tim' | 'vay';
+export type LoaiHieu = 'no' | 'bomNo' | 'set' | 'phun' | 'bang' | 'luot' | 'chop' | 'khien' | 'roi' | 'hoiSinh' | 'tim' | 'vay';
 export interface HieuUng { loai: LoaiHieu; s: number; u: number; t: number; dai: number; mau?: string; u2?: number; s2?: number }
 export interface ChuBay { s: number; u: number; text: string; mau: string; t: number; p: number }
 
@@ -322,9 +323,9 @@ export class DuaRong {
       this.nhanh.some((n) => Math.abs(n.s0 - s) < 450) || s > L - 1800;
     const khoangCach = [[1300, 1900], [900, 1400], [800, 1200], [850, 1300], [800, 1150]];
     const loaiChang: [LoaiCn, number][][] = [
-      [['da', 45], ['thach', 25], ['doi', 15], ['ran', 15]],
-      [['chan', 35], ['da', 20], ['xuctu', 15], ['thach', 15], ['doi', 15]],
-      [['chan', 35], ['lua', 25], ['ran', 8], ['gai', 7], ['ung', 10], ['da', 15]],
+      [['bom', 45], ['thach', 25], ['doi', 15], ['ran', 15]],
+      [['chan', 35], ['bom', 20], ['xuctu', 15], ['thach', 15], ['doi', 15]],
+      [['chan', 35], ['lua', 25], ['ran', 8], ['gai', 7], ['ung', 10], ['bom', 15]],
       [['chan', 25], ['thach', 20], ['ung', 15], ['ma', 10], ['lua', 15], ['doi', 15]],
       [['chan', 30], ['lua', 20], ['ma', 10], ['ung', 15], ['thach', 15], ['gai', 10]],
     ];
@@ -366,9 +367,9 @@ export class DuaRong {
         cn.ben = ben;
         cn.pha = r() * BEN_CHU_KY;
       } else {
-        const cn = this.themCn(loai, s, loai === 'lua' ? 110 : loai === 'da' ? 60 : 90, chonLuong(), 1);
+        const cn = this.themCn(loai, s, loai === 'lua' ? 110 : loai === 'bom' ? 70 : 90, chonLuong(), 1);
         cn.pha = r() * LUA_CHU_KY;
-        if (loai === 'da' && r() < 0.5) this.themCn('da', s + 120 + r() * 200, 60, chonLuong(), 1);
+        if (loai === 'bom' && r() < 0.5) this.themCn('bom', s + 120 + r() * 200, 70, chonLuong(), 1);
       }
     }
     // Vảy vàng: hàng 6 vảy dọc một luồng, rải đều
@@ -672,6 +673,15 @@ export class DuaRong {
         if (r.ki === 4 || this.khoa(r, c.id, 2)) return; // Nham Long: va đá vụn không bị chậm
         this.lamCham(r, 1, 0.5);
         this.hieu.push({ loai: 'no', s: c.s, u: r.u, t: 0, dai: 0.3, mau: '#a89f91' });
+        return;
+      case 'bom':
+        // Bom mê cung bom: đâm vào là nổ, mất 1 tim (khiên / Giáp Đá đỡ như mọi đòn); Hỏa Thân / Húc Đá thì nổ mà không sao
+        if (!c.song) return;
+        c.song = false;
+        this.hieu.push({ loai: 'bomNo', s: c.s + c.dai / 2, u: c.l, t: 0, dai: 0.6 });
+        if (r.hoaThan > 0 || r.huc > 0) return;
+        this.truTim(r, 'Bom nổ');
+        if (r.nguoi >= 0) this.rung.push({ p: r.nguoi, ms: 300, manh: 0.8 });
         return;
       case 'thach':
         if (this.khoa(r, c.id, 3)) return;
@@ -1096,6 +1106,7 @@ export class DuaRong {
           const gan = 1 - Math.max(0, c.s - r.s) / xa;
           if (cung(c)) d += 1000 * gan + 600;
           else if (c.loai === 'da') d += r.ki === 4 ? 0 : 80;
+          else if (c.loai === 'bom') d += 600 * gan + 250;
           else if (c.chu !== r.id) d += 300 * gan + 120;
         }
         const h = this.hangToi(r.s);
