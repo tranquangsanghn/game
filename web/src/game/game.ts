@@ -355,8 +355,7 @@ const THANG_CHO = 3;
 const DUA_NGOC_SAO = 6;
 const TUONG_BK = 150;
 /**
- * Link test đua rồng (`?duaRong`, `?duaRong=ngay`): chỉ link này có tượng rồng / map đua rồng; link chính không có (người dùng duyệt xong
- * mới bật cho link chính). Vào thẳng ván 2 người, đã có ngọc 2 sao (Cell đỏ đảo 0 bỏ đi cho khỏi quấy), đứng trước 6 tượng; `=ngay` thì
+ * Link test đua rồng (`?duaRong`, `?duaRong=ngay`): tượng rồng / map đua rồng có ở cả link chính; link test chỉ để thử nhanh: vào thẳng ván 2 người, đã có ngọc 2 sao (Cell đỏ đảo 0 bỏ đi cho khỏi quấy), đứng trước 6 tượng; `=ngay` thì
  * nhập tượng luôn, bay thẳng sang map đua.
  */
 export const THU_DUA_RONG: '' | 'tuong' | 'ngay' = (() => {
@@ -1328,9 +1327,9 @@ export class Game {
   get duaDong(): boolean {
     return this.ngocNhat.includes(DUA_NGOC_SAO);
   }
-  /** 6 tượng rồng trên đảo Cell đỏ: chỉ ở link test, hiện ra sau khi lấy ngọc 2 sao của Cell */
+  /** 6 tượng rồng trên đảo Cell đỏ: hiện ra sau khi lấy ngọc 2 sao của Cell (link chính và link test) */
   get tuongRongHien(): boolean {
-    return !!THU_DUA_RONG && this.ngocNhat.includes(NGOC_TIEC_SAO);
+    return this.ngocNhat.includes(NGOC_TIEC_SAO);
   }
 
   /** Link test đua rồng: ván 2 người, đã có ngọc 2 sao, Cell đỏ bỏ đi, hai người đứng trước tượng (ngay = nhập tượng luôn) */
