@@ -48,6 +48,8 @@ const MAY_LOP = [0.45, 0.8];
 const BD_LE = 10;
 const BD_TREN = 95;
 const BD_DUOI = 20;
+/** Bản đồ nhỏ kéo dài theo chiều dọc gấp chừng này (chỉ để nhìn đẹp) */
+const BD_KEO = 1.4;
 /** Nạp ảnh (bộ nạp của VeCanvas): null khi chưa nạp xong */
 export type LayAnh = (url: string) => HTMLImageElement | null;
 /** Vẽ nhân vật của người chơi p (Mabu / Zinbu…) đứng, chân ở gốc toạ độ, cao khoảng NV_CAO đơn vị (bộ vẽ chính cung cấp) */
@@ -206,14 +208,16 @@ export class VeDuaRong {
   private veBanDo(ctx: CanvasRenderingContext2D, d: DuaRong, xg: number, H: number): void {
     const anh = this.banDoToi();
     if (!anh) return;
+    // Kéo dài theo chiều dọc BD_KEO lần (chỉ hình vẽ, đường đua thật không đổi), không quá chiều cao dải giữa
     const k = Math.min((GIUA_W - 2 * BD_LE) / BAN_DO_W, (H - BD_TREN - BD_DUOI) / BAN_DO_H);
-    const bw = BAN_DO_W * k, bh = BAN_DO_H * k;
+    const ky = Math.max(k, Math.min(k * BD_KEO, (H - BD_TREN - BD_DUOI) / BAN_DO_H));
+    const bw = BAN_DO_W * k, bh = BAN_DO_H * ky;
     const x = xg - bw / 2, y = BD_TREN + (H - BD_TREN - BD_DUOI - bh) / 2;
     ctx.drawImage(anh, x, y, bw, bh);
     // Rồng máy lái: chấm màu của con rồng; rồng người chơi: hình Mabu / Zinbu trong vòng tròn to hơn (viền màu người chơi), vẽ sau cùng cho nằm trên
     for (const o of [...d.rong].sort((a, b) => (a.nguoi >= 0 ? 1 : 0) - (b.nguoi >= 0 ? 1 : 0))) {
       const p = viTriBanDo(o.s);
-      const cx = x + p.x * k, cy = y + p.y * k;
+      const cx = x + p.x * k, cy = y + p.y * ky;
       if (o.nguoi < 0) {
         ctx.fillStyle = o.dl.mau;
         ctx.strokeStyle = '#000000';
