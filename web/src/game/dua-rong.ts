@@ -636,7 +636,7 @@ export class DuaRong {
     else { r.cham = giay; r.chamHe = he; }
   }
 
-  /** Đâm vật chắn luồng: nhanh hơn TOC_CHET thì chết (khiên / Giáp Đá đỡ), chậm thì khựng lại; tường băng chỉ khựng */
+  /** Đâm vật chắn luồng: nhanh hơn TOC_CHET thì chết (khiên / Giáp Đá đỡ), chậm thì mất 1 tim và khựng lại; tường băng chỉ khựng */
   private dam(r: Rong, c: ChuongNgai): void {
     const nhanh = r.toc > TOC_CHET && c.loai !== 'tuongBang';
     const moi = !this.khoa(r, c.id, 0.8);
@@ -650,11 +650,17 @@ export class DuaRong {
       r.khien = 0;
       this.hieu.push({ loai: 'khien', s: r.s, u: r.u, t: 0, dai: 0.5 });
     }
+    // Bay chậm (dưới TOC_CHET) mà đâm vật chắn thật (không phải tường băng) thì mất 1 tim, mỗi vật chắn một lần
+    const matTim = moi && !nhanh && c.loai !== 'tuongBang';
+    if (matTim) {
+      this.truTim(r, 'Đâm vật chắn');
+      if (!this.dangBay(r)) return;
+    }
     r.toc = Math.min(r.toc, 0.3);
     this.lamCham(r, 2, 0.5);
     if (moi) {
       this.hieu.push({ loai: 'no', s: r.s + R_RONG, u: r.u, t: 0, dai: 0.35, mau: '#d8d0c0' });
-      if (r.nguoi >= 0) { this.rung.push({ p: r.nguoi, ms: 200, manh: 0.5 }); this.noiChu(r, 'KHỰNG LẠI!', '#ffd23f'); }
+      if (r.nguoi >= 0) { this.rung.push({ p: r.nguoi, ms: 200, manh: 0.5 }); if (!matTim) this.noiChu(r, 'KHỰNG LẠI!', '#ffd23f'); }
     }
   }
 
