@@ -2892,6 +2892,8 @@ export class VeCanvas {
         this.veDua.veNutSkill(ctx, r, [0, 1, 2].map((i) => ({ x: xt, y: c.H - 50 - i * 70 })), c.R_NUT * 0.8, p === 1);
         // Vật phẩm đang giữ (A) ngay trên 3 skill
         this.veDua.veNutVp(ctx, r, xt, c.H - 50 - 3 * 70, c.R_NUT * 0.8, p === 1);
+        // Tim và hạng (n/6) trên nút vật phẩm
+        this.veDua.veHangTim(ctx, c.dua.d, r, xt, c.H - 50 - 3 * 70 - 62);
       }
       return;
     }

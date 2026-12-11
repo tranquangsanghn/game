@@ -1068,11 +1068,9 @@ export class VeDuaRong {
       ctx.fillStyle = `rgba(245,248,255,${0.82 * Math.min(1, r.mu)})`;
       ctx.fillRect(x0, 0, w, H);
     }
-    // Hạng, tim, vảy
-    this.chu(ctx, `${r.hang}/${d.rong.length}`, x0 + 22, 46, 46, r.hang === 1 ? '#ffd23f' : '#ffffff', 'left');
-    for (let i = 0; i < TIM_MAX; i++) this.veTim(ctx, x0 + 34 + i * 40, 98, i < r.tim);
+    // Vảy (hạng và tim nằm ở thanh đen bên, veHangTim())
     const phan = Math.min(10, Math.floor(r.vay / VAY_MOI));
-    this.chu(ctx, `✦ ${r.vay}${phan ? ` (+${phan}%)` : ''}`, x0 + 18, 138, 24, '#ffd23f', 'left');
+    this.chu(ctx, `✦ ${r.vay}${phan ? ` (+${phan}%)` : ''}`, x0 + 18, 40, 24, '#ffd23f', 'left');
     // Trạng thái đang có
     const tt: string[] = [];
     if (r.khien > 0) tt.push(`🛡️${Math.ceil(r.khien)}`);
@@ -1084,8 +1082,7 @@ export class VeDuaRong {
     if (r.dongBang > 0) tt.push(`❄️${Math.ceil(r.dongBang)}`);
     if (r.bong > 0) tt.push(`🫧${Math.ceil(r.bong)}`);
     if (r.cham > 0) tt.push(`🐢${Math.ceil(r.cham)}`);
-    if (tt.length) this.chu(ctx, tt.join(' '), x0 + 18, 172, 22, '#ffffff', 'left');
-    this.chu(ctx, `${r.dl.ten} · ${r.dl.loai}`, x0 + w / 2, H - 30, 22, r.dl.mau2);
+    if (tt.length) this.chu(ctx, tt.join(' '), x0 + 18, 74, 22, '#ffffff', 'left');
     // Biển chặng khi vừa vào chặng mới
     const c = changCua(r.s);
     const vao = r.s - CHANG[c]!.s0;
@@ -1168,6 +1165,18 @@ export class VeDuaRong {
       ctx.fillText(VP_ICON[r.vp], cx, cy + 2);
     }
     this.chu(ctx, 'A', cx + (nutTrai ? -1 : 1) * rr * 0.85, cy - rr * 0.8, 15, '#7dff7d');
+  }
+
+  /** Hạng (n/6) và tim trên thanh đen bên, xếp dọc từ yDuoi trở lên: tim dưới, hạng trên cùng */
+  veHangTim(ctx: CanvasRenderingContext2D, d: DuaRong, r: Rong, x: number, yDuoi: number): void {
+    for (let i = 0; i < TIM_MAX; i++) {
+      ctx.save();
+      ctx.translate(x, yDuoi - i * 34);
+      ctx.scale(0.75, 0.75);
+      this.veTim(ctx, 0, 0, i < r.tim);
+      ctx.restore();
+    }
+    this.chu(ctx, `${r.hang}/${d.rong.length}`, x, yDuoi - TIM_MAX * 34 - 10, 28, r.hang === 1 ? '#ffd23f' : '#ffffff');
   }
 
   private veTim(ctx: CanvasRenderingContext2D, x: number, y: number, day: boolean): void {
