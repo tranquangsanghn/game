@@ -362,6 +362,17 @@ export const THU_DUA_RONG: '' | 'tuong' | 'ngay' = (() => {
     return v === null ? '' : v === 'ngay' ? 'ngay' : 'tuong';
   } catch { return ''; }
 })();
+/** Link test đua rồng chơi 1 người (`?duaRong&nguoi=1`): chỉ Mabu, đứng trước tượng rồng trên đảo Cell đỏ */
+export const THU_DUA_MOT: boolean = (() => {
+  try { return !!THU_DUA_RONG && new URLSearchParams(location.search).get('nguoi') === '1'; } catch { return false; }
+})();
+/**
+ * Bàn phím laptop (chỉ ở link test đua rồng): giả làm một tay cầm kiểu Xbox cho docTayCam() (taoTayCamPhim()).
+ * Mũi tên = chữ thập (giữ Shift = cần trái gạt mạnh: bay) · phím A / B / X / Y = nút A / B / X / Y · Enter / Esc = Menu · Tab = View
+ */
+const PHIM_NUT: Record<string, number> = {
+  KeyA: 0, KeyB: 1, KeyX: 2, KeyY: 3, Tab: 8, Enter: 9, Escape: 9, ArrowUp: 12, ArrowDown: 13, ArrowLeft: 14, ArrowRight: 15,
+};
 const DUA_VAO_T = 1.4;
 const DUA_RA_T = 1.2;
 /** Số viên ngọc rồng (1 sao → n sao) phải nhặt đủ để thắng (kiemTraThang(), duNgoc()) */
@@ -1321,7 +1332,7 @@ export class Game {
 
   /** Link test đua rồng: ván 2 người, đã có ngọc 2 sao, Cell đỏ bỏ đi, hai người đứng trước tượng (ngay = nhập tượng luôn) */
   batDauThuDua(): void {
-    this.batDau('ca2');
+    this.batDau(THU_DUA_MOT ? 'mabu' : 'ca2');
     this.cell = this.cell.filter((c) => this.daoCell(c) !== CELL_NGOI_DAO);
     this.vatPham = this.vatPham.filter((v) => !(v.loai === 'ngoc' && v.sao === NGOC_TIEC_SAO));
     this.ngocNhat.push(NGOC_TIEC_SAO);
@@ -1516,6 +1527,21 @@ export class Game {
       // Luôn chặn menu chuột phải của trình duyệt (kể cả chế độ tay cầm mặc định): hiện menu sẽ cướp focus, mất điều khiển
       nghe(window, 'contextmenu', (e: Event) => e.preventDefault(), true);
       nghe(window, 'keydown', (e: KeyboardEvent) => this.phimXuong(e), true);
+      // Link test đua rồng: bàn phím laptop giả làm tay cầm (taoTayCamPhim())
+      if (THU_DUA_RONG) {
+        const ghi = (e: KeyboardEvent, bam: boolean) => {
+          const t = e.target as HTMLElement | null;
+          if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') || e.ctrlKey || e.altKey || e.metaKey) return;
+          if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { this.phimShift = bam; return; }
+          const i = PHIM_NUT[e.code];
+          if (i === undefined) return;
+          e.preventDefault();
+          this.phimBam[i] = bam;
+        };
+        nghe(window, 'keydown', (e: KeyboardEvent) => ghi(e, true), true);
+        nghe(window, 'keyup', (e: KeyboardEvent) => ghi(e, false), true);
+        nghe(window, 'blur', () => { this.phimBam.fill(false); this.phimShift = false; });
+      }
       // Trình duyệt ngừng đọc tay cầm khi tab mất focus: tạm dừng ván để không bị đánh trong lúc không điều khiển được
       nghe(window, 'blur', () => { if (this.man === 'play') this.tamDung('cửa sổ game mất focus'); });
 
@@ -8340,7 +8366,28 @@ export class Game {
     return { s, ox: (this.cssW - s * (this.W + 2 * SIDE)) / 2 + SIDE * s, oy: (this.cssH - s * (H + BAR)) / 2 + BAR * s };
   }
 
+  /** Bàn phím (link test đua rồng): nút đang giữ theo chỉ số nút tay cầm, Shift đang giữ */
+  private phimBam: boolean[] = new Array(16).fill(false);
+  private phimShift = false;
+  /** Tay cầm giả từ bàn phím (link test đua rồng): mũi tên = chữ thập, Shift + mũi tên = cần trái gạt mạnh (bay) */
+  private taoTayCamPhim(): Gamepad {
+    const b = this.phimBam;
+    const x = (b[15] ? 1 : 0) - (b[14] ? 1 : 0);
+    const y = (b[13] ? 1 : 0) - (b[12] ? 1 : 0);
+    const bay = this.phimShift && (x || y);
+    const k = x && y ? Math.SQRT1_2 : 1;
+    const nut = b.map((v) => ({ pressed: v, touched: v, value: v ? 1 : 0 }));
+    // Shift: mũi tên thành cần trái (bay), thả chữ thập để khỏi chạy bộ cùng lúc
+    if (bay) for (const i of [12, 13, 14, 15]) nut[i] = { pressed: false, touched: false, value: 0 };
+    return {
+      id: 'Bàn phím laptop', index: 99, connected: true, mapping: 'standard', timestamp: performance.now(),
+      axes: bay ? [x * k, y * k, 0, 0] : [0, 0, 0, 0], buttons: nut, hapticActuators: [], vibrationActuator: null,
+    } as unknown as Gamepad;
+  }
+
   private phimXuong(e: KeyboardEvent): void {
+    // Link test đua rồng: phím Y đã là nút Y của tay cầm giả (thoát game ở màn kết thúc)
+    if (THU_DUA_RONG) return;
     if (this.man === 'over' && (e.key === 'y' || e.key === 'Y') && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) {
       const t = e.target as HTMLElement | null;
       if (!t || (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA')) { this.onDong(); return; }
@@ -8948,6 +8995,8 @@ export class Game {
     if (typeof navigator !== 'undefined' && navigator.getGamepads) {
       for (const g of navigator.getGamepads()) if (g && g.connected) ds.push(g);
     }
+    // Link test đua rồng: bàn phím laptop là tay cầm đầu tiên
+    if (THU_DUA_RONG) ds.unshift(this.taoTayCamPhim());
     const ten = ds.map((g) => g.id.replace(/\s*\(.*$/, '').slice(0, 40) + (g.mapping === 'standard' ? '' : ' [không chuẩn]') + (laNintendo(g) ? ' [đã chỉnh nút]' : ''));
     if (ten.join('|') !== this.tayCamTen.join('|')) this.tayCamTen = ten;
     const cu = (g: Gamepad) => this.nutCu.get(g.index) ?? [];
