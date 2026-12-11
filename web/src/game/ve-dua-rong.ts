@@ -38,6 +38,12 @@ const BD_TREN = 95;
 const BD_DUOI = 20;
 /** Nạp ảnh (bộ nạp của VeCanvas): null khi chưa nạp xong */
 export type LayAnh = (url: string) => HTMLImageElement | null;
+/** Vẽ nhân vật của người chơi p (Mabu / Zinbu…) đứng, chân ở gốc toạ độ, cao khoảng NV_CAO đơn vị (bộ vẽ chính cung cấp) */
+export type VeNguoi = (ctx: CanvasRenderingContext2D, p: number) => void;
+/** Chiều cao gần đúng của hình nhân vật do VeNguoi vẽ (để thu vừa vòng tròn trên bản đồ nhỏ) */
+const NV_CAO = 64;
+/** Bán kính vòng tròn hình nhân vật của người chơi trên bản đồ nhỏ (chấm rồng máy lái: 7) */
+const BD_NV_R = 28;
 /** Nút tay cầm của 3 skill và màu viền */
 const NUT_SKILL = ['X', 'Y', 'B'];
 const MAU_NUT = ['#4da3ff', '#ffd23f', '#ff5a5a'];
@@ -59,13 +65,15 @@ export class VeDuaRong {
   private sMax = 0;
   private veAnh: VeAnhRong = () => {};
   private layAnh: LayAnh = () => null;
+  private veNguoi: VeNguoi = () => {};
 
   /**
    * Vẽ cả màn đua vào khung 0..W × 0..H. veNgoc(ctx, x, y, k) vẽ viên ngọc 6 sao (sprite của bộ vẽ chính) tại toạ độ hiện tại.
    */
-  ve(ctx: CanvasRenderingContext2D, d: DuaRong, W: number, H: number, t: number, veNgoc: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => void, veAnh: VeAnhRong, layAnh: LayAnh): void {
+  ve(ctx: CanvasRenderingContext2D, d: DuaRong, W: number, H: number, t: number, veNgoc: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => void, veAnh: VeAnhRong, layAnh: LayAnh, veNguoi: VeNguoi): void {
     this.veAnh = veAnh;
     this.layAnh = layAnh;
+    this.veNguoi = veNguoi;
     const xem = d.rong.filter((r) => r.nguoi >= 0).sort((a, b) => a.nguoi - b.nguoi);
     if (!xem.length) xem.push(d.rong[0]!);
     // Hai người: nửa trái / phải, giữa là dải đen GIUA_W chứa bản đồ nhỏ; một người: cả khung, bản đồ nhỏ sát mép phải
@@ -161,16 +169,39 @@ export class VeDuaRong {
     const bw = BAN_DO_W * k, bh = BAN_DO_H * k;
     const x = xg - bw / 2, y = BD_TREN + (H - BD_TREN - BD_DUOI - bh) / 2;
     ctx.drawImage(anh, x, y, bw, bh);
-    // 6 chấm màu của 6 con rồng, cùng cỡ; rồng người chơi vẽ sau cùng cho nằm trên
+    // Rồng máy lái: chấm màu của con rồng; rồng người chơi: hình Mabu / Zinbu trong vòng tròn to hơn (viền màu người chơi), vẽ sau cùng cho nằm trên
     for (const o of [...d.rong].sort((a, b) => (a.nguoi >= 0 ? 1 : 0) - (b.nguoi >= 0 ? 1 : 0))) {
       const p = viTriBanDo(o.s);
-      ctx.fillStyle = o.dl.mau;
-      ctx.strokeStyle = '#000000';
-      ctx.lineWidth = 2;
+      const cx = x + p.x * k, cy = y + p.y * k;
+      if (o.nguoi < 0) {
+        ctx.fillStyle = o.dl.mau;
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        continue;
+      }
+      const R = BD_NV_R;
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(x + p.x * k, y + p.y * k, 7, 0, TAU);
+      ctx.arc(cx, cy, R, 0, TAU);
+      ctx.fillStyle = 'rgba(10,10,20,0.85)';
       ctx.fill();
+      ctx.save();
+      ctx.clip();
+      ctx.translate(cx, cy + R * 0.92);
+      const tl = (R * 2.1) / NV_CAO;
+      ctx.scale(tl, tl);
+      this.veNguoi(ctx, o.nguoi);
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, TAU);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = MAU_NGUOI[o.nguoi] ?? '#ffffff';
       ctx.stroke();
+      ctx.restore();
     }
   }
 
@@ -1034,25 +1065,6 @@ export class VeDuaRong {
       ctx.fillText(VP_ICON[r.vp], bx + 44, by + 46);
     }
     this.chu(ctx, 'A', bx + 80, by + 80, 22, '#7dff7d');
-    // Sơ đồ 6 luồng + hàng vật phẩm sắp tới
-    const h = d.hangToi(r.s);
-    const ow = Math.min(40, (w - 260) / SO_LUONG);
-    const mx = x0 + w / 2 - (ow * SO_LUONG) / 2, my = 18;
-    for (let l = 0; l < SO_LUONG; l++) {
-      const x = mx + l * ow;
-      ctx.fillStyle = Math.round(r.u) === l ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.45)';
-      ctx.fillRect(x + 1, my, ow - 2, ow);
-      if (Math.round(r.u) === l) { ctx.strokeStyle = mauP; ctx.lineWidth = 3; ctx.strokeRect(x + 1, my, ow - 2, ow); }
-      if (h && h.s - r.s < 5000) {
-        const vp = h.o[l];
-        ctx.font = `${Math.round(ow * 0.62)}px ${FONT}`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#fff';
-        ctx.fillText(vp ? VP_ICON[vp] : '✖', x + ow / 2, my + ow / 2 + 1);
-      }
-    }
-    if (h && h.s - r.s < 5000) this.chu(ctx, `${Math.round((h.s - r.s) / 10)}m`, x0 + w / 2, my + ow + 16, 18, '#ffffff');
     // Đồng hồ tốc độ dọc (vạch 50%)
     const gx = x0 + w - 34, gy0 = 140, gh = Math.min(300, H * 0.36);
     ctx.fillStyle = 'rgba(0,0,0,0.5)';

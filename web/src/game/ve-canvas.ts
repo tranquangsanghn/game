@@ -331,7 +331,15 @@ export class VeCanvas {
       ctx.beginPath();
       ctx.rect(0, 0, W, H);
       ctx.clip();
-      this.veDua.ve(ctx, c.dua!.d, W, H, c.t, (cx, x, y, k) => this.veNgoc(cx, c.SP_NGOC, x, y, c.t, k, 6), (cx, hang, k) => this.sprite(cx, SP_RONG, hang * SP_RONG.cot + k, false, true), (url) => this.lay(url));
+      this.veDua.ve(ctx, c.dua!.d, W, H, c.t, (cx, x, y, k) => this.veNgoc(cx, c.SP_NGOC, x, y, c.t, k, 6), (cx, hang, k) => this.sprite(cx, SP_RONG, hang * SP_RONG.cot + k, false, true), (url) => this.lay(url), (cx, p) => {
+        // Bản đồ nhỏ đua rồng: hình nhân vật của người chơi p đứng (thu về cỡ thật nếu sprite phóng to)
+        const sp = c.nguoi[p]?.nv.sp;
+        if (!sp) return;
+        // Zinbu sprite nhỏ hơn Mabu: phóng thêm cho vừa vòng tròn
+        const to = (c.nguoi[p]!.ki === 1 ? 1.4 : 1) / (sp.to ?? 1);
+        cx.scale(to, to);
+        this.sprite(cx, sp, sp.anim['idle']!.f[0]!, false, false);
+      });
       ctx.restore();
       HN.moc('ve.duaRong');
     } else {
