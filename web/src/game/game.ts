@@ -177,6 +177,9 @@ const FPS_TOI_DA = 60;
 const DPR_MAT = 1;
 const MAT_BAT_FPS = 30;
 const MAT_BAT_DEM = 2;
+/** Vừa vào ván / tiếp tục sau tạm dừng: bỏ qua đo FPS chừng này ms (nạp ảnh, dựng ô nền, nhuộm sprite làm vài khung đầu rất chậm,
+ *  trước đây vừa vào ván đã tự bật mát máy 40s và hạ độ phân giải dù sau đó máy chạy đủ 60) */
+const FPS_KHOI_MS = 4000;
 const MAT_THOI_GIAN = 40;
 /** Độ phân giải canvas nền so với điểm ảnh CSS (thấp để nhẹ, nền vốn mịn) */
 const NEN_TL = 0.5;
@@ -1663,11 +1666,12 @@ export class Game {
     this.kyLucMoi = false;
     this.capNhatView(0, true);
     this.man = 'play';
+    this.fpsCho = performance.now() + FPS_KHOI_MS;
   }
 
   tamDung(lyDo = ''): void {
     if (this.man === 'play') { this.man = 'pause'; this.menuTamDung = 0; this.lyDoDung = lyDo; }
-    else if (this.man === 'pause') this.man = 'play';
+    else if (this.man === 'pause') { this.man = 'play'; this.fpsCho = performance.now() + FPS_KHOI_MS; }
   }
 
 
@@ -1859,7 +1863,7 @@ export class Game {
   private chinhDoPhanGiai(now: number): void {
     this.tuMatMay();
     const mucTieu = this.matMay ? FPS_MAT : 60;
-    if (this.man !== 'play' || document.hidden) { this.fpsThap = this.fpsCao = 0; return; }
+    if (this.man !== 'play' || document.hidden || now < this.fpsCho) { this.fpsThap = this.fpsCao = 0; return; }
     if (this.fps < (FPS_THAP * mucTieu) / 60 && this.dpr > DPR_SAN) {
       this.fpsCao = 0;
       if (++this.fpsThap >= 3) {
@@ -1884,8 +1888,11 @@ export class Game {
   }
 
   /** Tự bật / tắt mát máy (gọi mỗi 0,5s): chỉ đo khi đang chơi; đang bật thì không xét FPS (FPS bị giới hạn 30), hết giờ thì tắt */
+  /** Mốc (ms) bắt đầu đo FPS lại sau khi vào ván / tiếp tục (FPS_KHOI_MS) */
+  private fpsCho = 0;
   private tuMatMay(): void {
     if (this.man !== 'play' || document.hidden) { this.matDem = 0; return; }
+    if (!this.matMay && performance.now() < this.fpsCho) { this.matDem = 0; return; }
     if (this.matMay) {
       this.matMayCon -= 0.5;
       if (this.matMayCon > 0) return;
