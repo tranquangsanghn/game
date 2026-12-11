@@ -43,7 +43,7 @@ export type VeNguoi = (ctx: CanvasRenderingContext2D, p: number) => void;
 /** Chiều cao gần đúng của hình nhân vật do VeNguoi vẽ (để thu vừa vòng tròn trên bản đồ nhỏ) */
 const NV_CAO = 64;
 /** Bán kính vòng tròn hình nhân vật của người chơi trên bản đồ nhỏ (chấm rồng máy lái: 7) */
-const BD_NV_R = 28;
+const BD_NV_R = 14;
 /** Nút tay cầm của 3 skill và màu viền */
 const NUT_SKILL = ['X', 'Y', 'B'];
 const MAU_NUT = ['#4da3ff', '#ffd23f', '#ff5a5a'];
