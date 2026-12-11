@@ -108,7 +108,7 @@ export class VeDuaRong {
 
   private veNua(ctx: CanvasRenderingContext2D, d: DuaRong, r: Rong, x0: number, w: number, H: number, t: number, veNgoc: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => void): void {
     const yP = H * 0.78;
-    this.k = Math.min(0.62, w / 1250);
+    this.k = Math.min(0.62, w / 1400);
     this.camS = r.s;
     this.camX = tamDuong(r.s);
     this.sMin = this.camS - (H - yP) / this.k - 300;
@@ -260,7 +260,7 @@ export class VeDuaRong {
       }
       ctx.stroke();
     }
-    // Biên hai bên: vách = sống gai xương, hở = mép vực tối
+    // Biên hai bên: vách = mép vảy, hở = mép vực tối
     for (const b of d.bien) {
       const a = Math.max(b.s0, s0, 0), e = Math.min(b.s1, s1, DUONG_DAI);
       if (e <= a) continue;
@@ -273,30 +273,13 @@ export class VeDuaRong {
           if (s >= e) break;
         }
         if (loai === 'vach') {
-          // Mép thân vảy xám + vây lửa đỏ cam (như tranh)
+          // Mép thân vảy xám + viền lửa đỏ cam (không gai)
           ctx.strokeStyle = '#8d8f96';
           ctx.lineWidth = 34;
           ctx.stroke();
           ctx.strokeStyle = '#ff7a3a';
           ctx.lineWidth = 5;
           ctx.stroke();
-          for (let s = Math.ceil(a / 130) * 130; s < e; s += 130) {
-            const x = this.px(s, u) + ben * 66, y = this.py(s);
-            ctx.fillStyle = '#d8321f';
-            ctx.beginPath();
-            ctx.moveTo(x, y + 30);
-            ctx.lineTo(x + ben * 78, y - 44);
-            ctx.lineTo(x, y - 22);
-            ctx.closePath();
-            ctx.fill();
-            ctx.fillStyle = '#ffb347';
-            ctx.beginPath();
-            ctx.moveTo(x, y + 12);
-            ctx.lineTo(x + ben * 44, y - 26);
-            ctx.lineTo(x, y - 14);
-            ctx.closePath();
-            ctx.fill();
-          }
         } else {
           ctx.strokeStyle = 'rgba(10,10,25,0.55)';
           ctx.lineWidth = 22;

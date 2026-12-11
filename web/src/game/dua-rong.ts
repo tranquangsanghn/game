@@ -8,7 +8,7 @@ import { BAN_DO_W, DUONG_ANH } from './dua-rong-duong';
 /** Số luồng bay */
 export const SO_LUONG = 6;
 /** Bề rộng một luồng (đơn vị đường đua) */
-export const LW = 120;
+export const LW = 170;
 /** Tốc độ tối đa của rồng chỉ số Tốc độ 3 (đơn vị / giây) */
 export const V_CHUAN = 950;
 /** Chiều dài đường đua: rồng tốc độ 3 bay tối đa suốt trận mất 180 giây */
