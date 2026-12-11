@@ -2890,6 +2890,8 @@ export class VeCanvas {
         ctx.restore();
         // 3 skill của rồng (X · Y · B) ở chỗ nút chiêu của Mabu / Zinbu, từ dưới lên
         this.veDua.veNutSkill(ctx, r, [0, 1, 2].map((i) => ({ x: xt, y: c.H - 50 - i * 70 })), c.R_NUT * 0.8, p === 1);
+        // Vật phẩm đang giữ (A) ngay trên 3 skill
+        this.veDua.veNutVp(ctx, r, xt, c.H - 50 - 3 * 70, c.R_NUT * 0.8, p === 1);
       }
       return;
     }

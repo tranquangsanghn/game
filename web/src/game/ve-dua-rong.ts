@@ -1063,7 +1063,6 @@ export class VeDuaRong {
   // ─── HUD mỗi nửa ───
 
   private veHud(ctx: CanvasRenderingContext2D, d: DuaRong, r: Rong, x0: number, w: number, H: number, t: number): void {
-    const mauP = MAU_NGUOI[r.nguoi] ?? '#ffffff';
     // Bom Mây: màn hình mờ trắng
     if (r.mu > 0) {
       ctx.fillStyle = `rgba(245,248,255,${0.82 * Math.min(1, r.mu)})`;
@@ -1086,22 +1085,6 @@ export class VeDuaRong {
     if (r.bong > 0) tt.push(`🫧${Math.ceil(r.bong)}`);
     if (r.cham > 0) tt.push(`🐢${Math.ceil(r.cham)}`);
     if (tt.length) this.chu(ctx, tt.join(' '), x0 + 18, 172, 22, '#ffffff', 'left');
-    // Ô vật phẩm (nút A)
-    const bx = x0 + w - 108, by = 18;
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    ctx.strokeStyle = mauP;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.roundRect(bx, by, 88, 88, 14);
-    ctx.fill();
-    ctx.stroke();
-    if (r.vp) {
-      ctx.font = `52px ${FONT}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(VP_ICON[r.vp], bx + 44, by + 46);
-    }
-    this.chu(ctx, 'A', bx + 80, by + 80, 22, '#7dff7d');
     this.chu(ctx, `${r.dl.ten} · ${r.dl.loai}`, x0 + w / 2, H - 30, 22, r.dl.mau2);
     // Biển chặng khi vừa vào chặng mới
     const c = changCua(r.s);
@@ -1161,6 +1144,30 @@ export class VeDuaRong {
       }
       this.chu(ctx, NUT_SKILL[k]!, cx + (nutTrai ? -1 : 1) * rr * 0.85, cy - rr * 0.8, 15, MAU_NUT[k]!);
     }
+  }
+
+  /** Nút vật phẩm đang giữ (A) trên thanh đen bên, ngay trên 3 nút skill; trống thì mờ */
+  veNutVp(ctx: CanvasRenderingContext2D, r: Rong, cx: number, cy: number, rr: number, nutTrai: boolean): void {
+    const mauP = MAU_NGUOI[r.nguoi] ?? '#ffffff';
+    ctx.save();
+    if (r.vp) { ctx.shadowColor = mauP; ctx.shadowBlur = 12; }
+    ctx.globalAlpha = r.vp ? 1 : 0.45;
+    ctx.fillStyle = '#0d1420';
+    ctx.strokeStyle = mauP;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    if (r.vp) {
+      ctx.font = `${Math.round(rr * 1.05)}px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff';
+      ctx.fillText(VP_ICON[r.vp], cx, cy + 2);
+    }
+    this.chu(ctx, 'A', cx + (nutTrai ? -1 : 1) * rr * 0.85, cy - rr * 0.8, 15, '#7dff7d');
   }
 
   private veTim(ctx: CanvasRenderingContext2D, x: number, y: number, day: boolean): void {
