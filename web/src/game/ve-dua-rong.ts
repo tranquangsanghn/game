@@ -31,6 +31,8 @@ const KHI_KHUNG = { di: [10, 11], dam: 12, nap: 16 };
 const KHI_TO = 0.85;
 /** Bề rộng dải đen giữa hai nửa (bản đồ nhỏ) */
 const GIUA_W = 220;
+/** Bề rộng (điểm ảnh màn hình) mỗi cột mây của nền biển mây: mỗi cột một cụm mỗi hàng */
+const MAY_COT = 250;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 /** Màu người chơi: P1 xanh, P2 đỏ */
 export const MAU_NGUOI = ['#4da3ff', '#ff5a5a'];
@@ -159,9 +161,10 @@ export class VeDuaRong {
       const sp = this.camS * ts, o = MAY_O * (l ? 1.4 : 1);
       const j0 = Math.floor((sp - (H - yP) / this.k) / o) - 2, j1 = Math.ceil((sp + yP / this.k) / o) + 2;
       for (let j = j0; j <= j1; j++) {
-        for (let q = 0; q < 3; q++) {
+        // Mây rải theo cột cố định trên màn hình (cùng mật độ ở mọi bề rộng: dải giữa hẹp cũng cùng tông với hai nửa)
+        for (let q = Math.floor(x0 / MAY_COT); q * MAY_COT < x0 + w; q++) {
           const n = j * 7 + q * 131 + l * 977;
-          const x = x0 + bam(n) * w;
+          const x = (q + bam(n)) * MAY_COT;
           const y = yP - (j * o + q * (o / 3) - sp) * this.k;
           const rx = (140 + bam(n * 13 + 5) * 200) * this.k * (l ? 2.2 : 1.6);
           // Cụm mây = vài bầu dục chồng nhau: bóng xám nhạt phía dưới, thân trắng mờ
