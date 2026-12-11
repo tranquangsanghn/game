@@ -22,9 +22,9 @@ export const HOI_SINH = 5;
 /** Tim tối đa */
 export const TIM_MAX = 3;
 /** Tốc độ khi thả cần (phần của tốc độ tối đa) */
-const TOC_THA = 0.6;
+const TOC_THA = 0.3;
 /** Tốc độ chậm nhất khi đẩy ngược */
-const TOC_MIN = 0.3;
+const TOC_MIN = 0.15;
 /** Trên mức này mà đâm vật chắn luồng thì chết, dưới thì chỉ khựng lại */
 export const TOC_CHET = 0.5;
 /** Long Khí: vượt tốc độ tối đa thêm 30% trong 10 giây */

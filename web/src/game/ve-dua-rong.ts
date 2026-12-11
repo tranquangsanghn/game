@@ -2,7 +2,7 @@
 // giữa là thanh tiến trình hình con rồng. Chỉ đọc dữ liệu của DuaRong, không đổi trạng thái. Chỉ vẽ những gì nằm trong khung nhìn
 // của từng nửa (lọc theo s). Gọi từ VeCanvas.ve() thay cho thế giới khi đang đua (xem mục "Nguyên tắc đua rồng" trong CLAUDE.md).
 import {
-  CHANG, DUONG_DAI, LW, SO_LUONG, TIM_MAX, TOC_CHET, VP_ICON, VAY_MOI, DEM_NGUOC, BEN_BAO, BEN_DANH, LUA_BAO, LUA_PHUN,
+  CHANG, DUONG_DAI, LW, SO_LUONG, TIM_MAX, VP_ICON, VAY_MOI, DEM_NGUOC, BEN_BAO, BEN_DANH, LUA_BAO, LUA_PHUN,
   changCua, vungCua, viTriBanDo, nhipBen, nhipLua, tamDuong, xLuong, type ChuongNgai, type DuaRong, type Rong, type LoaiVp,
 } from './dua-rong';
 import { BAN_DO_W, BAN_DO_H } from './dua-rong-duong';
@@ -1065,18 +1065,6 @@ export class VeDuaRong {
       ctx.fillText(VP_ICON[r.vp], bx + 44, by + 46);
     }
     this.chu(ctx, 'A', bx + 80, by + 80, 22, '#7dff7d');
-    // Đồng hồ tốc độ dọc (vạch 50%)
-    const gx = x0 + w - 34, gy0 = 140, gh = Math.min(300, H * 0.36);
-    ctx.fillStyle = 'rgba(0,0,0,0.5)';
-    ctx.fillRect(gx - 12, gy0, 24, gh);
-    const tl = Math.min(1.3, r.toc) / 1.3;
-    ctx.fillStyle = r.toc > 1 ? '#ffb02e' : r.toc > TOC_CHET ? '#ff6a5a' : '#6fe08a';
-    ctx.fillRect(gx - 9, gy0 + gh * (1 - tl), 18, gh * tl);
-    const y50 = gy0 + gh * (1 - TOC_CHET / 1.3), y100 = gy0 + gh * (1 - 1 / 1.3);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(gx - 16, y50 - 2, 32, 4);
-    ctx.fillRect(gx - 14, y100 - 1, 28, 2);
-    this.chu(ctx, '50%', gx - 20, y50, 16, '#ffffff', 'right');
     this.chu(ctx, `${r.dl.ten} · ${r.dl.loai}`, x0 + w / 2, H - 30, 22, r.dl.mau2);
     // Biển chặng khi vừa vào chặng mới
     const c = changCua(r.s);
