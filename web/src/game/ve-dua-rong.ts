@@ -3,12 +3,14 @@
 // của từng nửa (lọc theo s). Gọi từ VeCanvas.ve() thay cho thế giới khi đang đua (xem mục "Nguyên tắc đua rồng" trong CLAUDE.md).
 import {
   CHANG, DUONG_DAI, LW, SO_LUONG, TIM_MAX, VP_ICON, VAY_MOI, DEM_NGUOC, BEN_BAO, BEN_DANH, LUA_BAO, LUA_PHUN,
-  changCua, vungCua, viTriBanDo, nhipBen, nhipLua, tamDuong, xLuong, type ChuongNgai, type DuaRong, type Rong, type LoaiVp,
+  vungCua, viTriBanDo, nhipBen, nhipLua, tamDuong, xLuong, type ChuongNgai, type DuaRong, type Rong, type LoaiVp,
 } from './dua-rong';
 import { BAN_DO_W, BAN_DO_H } from './dua-rong-duong';
 import type { KhungSprite } from './sprite';
 
 const TAU = Math.PI * 2;
+/** Rồng người chơi theo thứ tự tượng từ trái sang phải (ki = chỉ số tượng): tượng bên trái điều khiển nửa màn hình / thanh đen bên trái */
+export const rongTheoBen = (d: DuaRong): Rong[] => d.rong.filter((r) => r.nguoi >= 0).sort((a, b) => a.ki - b.ki);
 /**
  * Atlas rồng (tools/tao-atlas-rong.py từ ảnh người dùng gửi): 7 hàng = 6 rồng theo thứ tự RONG + đá xám (RONG_HANG_DA),
  * 15 khung nhìn từ trên xuống, đầu hướng lên, neo ở tâm thân: RONG_KHUNG.
@@ -90,7 +92,7 @@ export class VeDuaRong {
     this.veMc = veMc;
     this.layAnh = layAnh;
     this.veNguoi = veNguoi;
-    const xem = d.rong.filter((r) => r.nguoi >= 0).sort((a, b) => a.nguoi - b.nguoi);
+    const xem = rongTheoBen(d);
     if (!xem.length) xem.push(d.rong[0]!);
     // Hai người: nửa trái / phải, giữa là dải đen GIUA_W chứa bản đồ nhỏ; một người: cả khung, bản đồ nhỏ sát mép phải
     const khung = xem.length > 1 ? [[0, W / 2 - GIUA_W / 2], [W / 2 + GIUA_W / 2, W / 2 - GIUA_W / 2]] : [[0, W - GIUA_W]];
@@ -897,7 +899,6 @@ export class VeDuaRong {
     }
     ctx.restore();
     // Tên trên đầu (người chơi)
-    if (r.nguoi >= 0 && r.roi < 0) this.chu(ctx, r.ten, x, y - 120, 40, MAU_NGUOI[r.nguoi]!);
   }
 
   private vong(ctx: CanvasRenderingContext2D, rr: number, vien: string, nen: string): void {
@@ -1083,15 +1084,6 @@ export class VeDuaRong {
     if (r.bong > 0) tt.push(`🫧${Math.ceil(r.bong)}`);
     if (r.cham > 0) tt.push(`🐢${Math.ceil(r.cham)}`);
     if (tt.length) this.chu(ctx, tt.join(' '), x0 + 18, 74, 22, '#ffffff', 'left');
-    // Biển chặng khi vừa vào chặng mới
-    const c = changCua(r.s);
-    const vao = r.s - CHANG[c]!.s0;
-    if (d.dem <= 0 && vao < 2500) {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, (2500 - vao) / 800);
-      this.chu(ctx, `CHẶNG ${c + 1}: ${CHANG[c]!.ten.toUpperCase()}`, x0 + w / 2, H * 0.26, 40, '#ffffff');
-      ctx.restore();
-    }
     // Cảnh báo Rết Đá sau lưng, gió
     const re = d.ret;
     if (re.chay && !re.xong && r.s > re.s - 200 && r.s - re.s < 1600 && !re.daDop.has(r.id) && Math.sin(t * 12) > -0.3)
