@@ -134,7 +134,7 @@ export type LoaiCn =
   | 'chan' // vật chắn luồng (nhũ đá / gai xương): đâm nhanh thì chết, chậm thì khựng
   | 'vach' // vách dài chắn luồng mép (Cổ Rồng co lại)
   | 'lua' // cột lửa phun từ vảy theo nhịp
-  | 'ran' | 'gai' // quái hai bên: rắn vảy / cây gai, đánh 2 luồng mép theo nhịp
+  | 'ran' | 'gai' // quái hai bên: khỉ đột (quái mê cung bom) / cây gai, đánh 2 luồng mép theo nhịp
   | 'xuctu' // xúc tu mây: quấn, chậm 2 giây
   | 'doi' | 'ung' | 'ma' // quái bay ngược: dơi lửa / chim ưng đá / ma rồng (bắn cầu tối)
   | 'trung' | 'loc' | 'tuongBang'; // do skill tạo ra: trứng nổ / lốc xoáy / tường băng
@@ -686,7 +686,7 @@ export class DuaRong {
       case 'ran': case 'gai': {
         const k = nhipBen(c, this.t);
         if (k < BEN_DANH || !this.trongCn(r, c) || this.khoa(r, c.id, 1)) return;
-        this.truTim(r, c.loai === 'ran' ? 'Rắn Vảy' : 'Cây Gai');
+        this.truTim(r, c.loai === 'ran' ? 'Khỉ Đột' : 'Cây Gai');
         return;
       }
       case 'xuctu':

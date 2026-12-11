@@ -339,7 +339,7 @@ export class VeCanvas {
         const to = (c.nguoi[p]!.ki === 1 ? 1.4 : 1) / (sp.to ?? 1);
         cx.scale(to, to);
         this.sprite(cx, sp, sp.anim['idle']!.f[0]!, false, false);
-      });
+      }, (cx, k, lat) => this.sprite(cx, SP_QUAI, k, lat, false));
       ctx.restore();
       HN.moc('ve.duaRong');
     } else {

@@ -19,6 +19,11 @@ export const RONG_HANG_DA = 6;
 export const RONG_KHUNG = { thang: [0, 1], vo: [2, 4, 3, 4], trai: [5, 6, 7, 8, 9], phai: [10, 11, 12, 13, 14] };
 /** Vẽ một khung atlas rồng tại gốc toạ độ hiện tại (sprite của bộ vẽ chính) */
 export type VeAnhRong = (ctx: CanvasRenderingContext2D, hang: number, khung: number) => void;
+/** Vẽ một khung atlas quái mê cung bom (SP_QUAI, chân ở gốc toạ độ, quay mặt phải; lat = quay trái) */
+export type VeAnhQuai = (ctx: CanvasRenderingContext2D, khung: number, lat: boolean) => void;
+/** Quái hai bên loại 'ran' vẽ bằng Khỉ đột của mê cung bom: khung atlas SP_QUAI (hàng 1) và độ phóng */
+const KHI_KHUNG = { di: [10, 11], dam: 12, nap: 16 };
+const KHI_TO = 1.7;
 /** Bề rộng dải đen giữa hai nửa (bản đồ nhỏ) */
 const GIUA_W = 260;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -64,14 +69,16 @@ export class VeDuaRong {
   private sMin = 0;
   private sMax = 0;
   private veAnh: VeAnhRong = () => {};
+  private veQuai: VeAnhQuai = () => {};
   private layAnh: LayAnh = () => null;
   private veNguoi: VeNguoi = () => {};
 
   /**
    * Vẽ cả màn đua vào khung 0..W × 0..H. veNgoc(ctx, x, y, k) vẽ viên ngọc 6 sao (sprite của bộ vẽ chính) tại toạ độ hiện tại.
    */
-  ve(ctx: CanvasRenderingContext2D, d: DuaRong, W: number, H: number, t: number, veNgoc: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => void, veAnh: VeAnhRong, layAnh: LayAnh, veNguoi: VeNguoi): void {
+  ve(ctx: CanvasRenderingContext2D, d: DuaRong, W: number, H: number, t: number, veNgoc: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => void, veAnh: VeAnhRong, layAnh: LayAnh, veNguoi: VeNguoi, veQuai: VeAnhQuai): void {
     this.veAnh = veAnh;
+    this.veQuai = veQuai;
     this.layAnh = layAnh;
     this.veNguoi = veNguoi;
     const xem = d.rong.filter((r) => r.nguoi >= 0).sort((a, b) => a.nguoi - b.nguoi);
@@ -628,7 +635,7 @@ export class VeDuaRong {
     }
   }
 
-  /** Quái hai bên: rắn vảy / cây gai thò ra từ mép thân rồng, báo hiệu đỏ trên 2 luồng rồi quất ngang */
+  /** Quái hai bên: khỉ đột (quái mê cung bom) / cây gai thò ra từ mép thân rồng, báo hiệu đỏ trên 2 luồng rồi quất ngang */
   private veBen(ctx: CanvasRenderingContext2D, c: ChuongNgai, t: number): void {
     const k = nhipBen(c, t);
     const sm = c.s + c.dai / 2;
@@ -644,21 +651,14 @@ export class VeDuaRong {
     const xDau = xMep - c.ben * (60 + vuon * (c.w * LW + 40));
     ctx.lineCap = 'round';
     if (c.loai === 'ran') {
-      ctx.strokeStyle = '#3f8f3a';
-      ctx.lineWidth = 34;
-      ctx.beginPath();
-      ctx.moveTo(xMep, y);
-      ctx.quadraticCurveTo((xMep + xDau) / 2, y - 40 * Math.sin(t * 8), xDau, y);
-      ctx.stroke();
-      ctx.fillStyle = '#2f6f2a';
-      ctx.beginPath();
-      ctx.ellipse(xDau, y, 40, 30, 0, 0, TAU);
-      ctx.fill();
-      ctx.fillStyle = '#ffe14d';
-      ctx.beginPath();
-      ctx.arc(xDau - c.ben * 10, y - 12, 7, 0, TAU);
-      ctx.arc(xDau - c.ben * 10, y + 12, 7, 0, TAU);
-      ctx.fill();
+      // Khỉ đột (quái mê cung bom, sprite SP_QUAI) nấp ở mép thân rồng: báo hiệu thì gồng rung, tới nhịp đánh thì phi ngang ra 2 luồng mép
+      const khung = k >= BEN_DANH ? KHI_KHUNG.dam : k >= BEN_BAO ? KHI_KHUNG.nap : KHI_KHUNG.di[Math.floor(t * 3) % KHI_KHUNG.di.length]!;
+      const rung = k >= BEN_BAO && k < BEN_DANH ? Math.sin(t * 60) * 6 : 0;
+      ctx.save();
+      ctx.translate(xDau + rung, y + KHI_TO * 90);
+      ctx.scale(KHI_TO, KHI_TO);
+      this.veQuai(ctx, khung, c.ben > 0);
+      ctx.restore();
     } else {
       ctx.strokeStyle = '#4e7a2a';
       ctx.lineWidth = 20;
