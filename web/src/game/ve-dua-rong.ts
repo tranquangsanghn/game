@@ -21,14 +21,14 @@ export const RONG_KHUNG = { thang: [0, 1], vo: [2, 4, 3, 4], trai: [5, 6, 7, 8, 
 export type VeAnhRong = (ctx: CanvasRenderingContext2D, hang: number, khung: number) => void;
 /** Vẽ một khung atlas của mê cung bom tại gốc toạ độ: 'quai' = SP_QUAI (chân ở gốc, quay mặt phải; lat = quay trái) · 'bom' = SP_BOM (tâm ở gốc) */
 export type VeAnhMc = (ctx: CanvasRenderingContext2D, loai: 'quai' | 'bom', khung: number, lat: boolean) => void;
-/** Bom giữa đường: khung quả bom nổ (đen) và các khung vụ nổ trong SP_BOM, độ phóng */
-const BOM_KHUNG = 2;
-const BOM_NO = [16, 17, 18, 15];
+/** Bom giữa đường: khung quả bom nước (xanh, khác màu mặt đường tối) và các khung vụ nổ nước trong SP_BOM, độ phóng */
+const BOM_KHUNG = 1;
+const BOM_NO = [10, 11, 12, 13];
 const BOM_TO = 1.05;
 const BOM_NO_TO = 2.2;
 /** Quái hai bên loại 'ran' vẽ bằng Khỉ đột của mê cung bom: khung atlas SP_QUAI (hàng 1) và độ phóng */
 const KHI_KHUNG = { di: [10, 11], dam: 12, nap: 16 };
-const KHI_TO = 1.7;
+const KHI_TO = 0.85;
 /** Bề rộng dải đen giữa hai nửa (bản đồ nhỏ) */
 const GIUA_W = 260;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
