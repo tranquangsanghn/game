@@ -54,8 +54,8 @@ const FZ_VANG_HOI = 15;
 export const FZ_VANG_GAP = 2.5;
 /** Dạng vàng: máu (tối đa và hiện có theo tỉ lệ) gấp FZ_VANG_MAU (= 2,5 giảm 30%) */
 const FZ_VANG_MAU = 1.75;
-/** Dạng vàng: cộng thêm FZ_VANG_THEM máu (tối đa và hiện có) sau khi nhân FZ_VANG_MAU (6000 × 1,75 + 4500 = 15000 máu tối đa) */
-const FZ_VANG_THEM = 4500;
+/** Dạng vàng: cộng thêm FZ_VANG_THEM máu (tối đa và hiện có) sau khi nhân FZ_VANG_MAU (7000 × 1,75 + 4750 = 17000 máu tối đa) */
+const FZ_VANG_THEM = 4750;
 /** Dạng vàng: tốc độ (đi / chạy, đánh, hồi chưởng) chỉ gấp FZ_VANG_TOC (thấp hơn FZ_VANG_GAP để Super Bư còn trụ được) */
 const FZ_VANG_TOC = 1.3;
 /** Frieza trắng (dạng thường): tốc độ đi / chạy / bay gấp FZ_TRANG_TOC lần bản cũ (tốc độ đánh không đổi) */
@@ -73,12 +73,12 @@ const FZ_FPS_DUNG = 1.5;
 /**
  * Chỉ số chiến đấu của Frieza (dạng thường; dạng vàng nhân FZ_VANG_GAP qua `fzGap()`).
  * Mabu / Zinbu (kể cả chưa hợp thể) và Super Bư đánh Frieza đều mất máu (Game `trungFz()`), qua giáp FZ_GIAP. Máu / mana mang vào thần điện giữ nguyên (không đặt lại), trung bình mỗi người ~3000 máu ⇒ Super Bư ~18000 máu (3 × tổng).
- * Đấm 450 (Super Bư ×4,5) mỗi 0,4s qua giáp 50% ≈ 560 sát thương / giây: dạng thường 6000 máu mất ~11s đánh liên tục (trừ hồi 10 / s);
- * Mabu / Zinbu chưa hợp thể đấm 50 qua giáp ≈ 62 / giây ⇒ ~110s. Dạng vàng (30s): máu tối đa 15000, phòng thủ / hồi máu ×2,5 (đấm thường chỉ ngang hồi 25 / s,
+ * Đấm 450 (Super Bư ×4,5) mỗi 0,4s qua giáp 50% ≈ 560 sát thương / giây: dạng thường 7000 máu mất ~13s đánh liên tục (trừ hồi 10 / s);
+ * Mabu / Zinbu chưa hợp thể đấm 50 qua giáp ≈ 62 / giây ⇒ ~110s. Dạng vàng (30s): máu tối đa 17000, phòng thủ / hồi máu ×2,5 (đấm thường chỉ ngang hồi 25 / s,
  * Super Bư vẫn ~225 / s), tốc độ ×1,3 để Super Bư còn né được.
  * Frieza đánh Mabu / Zinbu: dạng thường Đấm 300 (nhận 150), chưởng 1100 (nhận 550); Golden Frieza Đấm 700 (nhận 350), chưởng 2500 (nhận 1250).
  */
-export const FZ_HP = 6000;
+export const FZ_HP = 7000;
 /** Tỉ lệ máu tối đa dạng vàng / dạng thường (= (FZ_HP × FZ_VANG_MAU + FZ_VANG_THEM) / FZ_HP) */
 const FZ_VANG_TL = FZ_VANG_MAU + FZ_VANG_THEM / FZ_HP;
 const FZ_SAT = 300;
