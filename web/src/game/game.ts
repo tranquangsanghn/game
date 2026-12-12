@@ -5159,10 +5159,13 @@ export class Game {
    */
   private fzHoiPhuc(dt: number): boolean {
     const f = this.frieza;
-    if (f.chet || this.trieuHoi || this.trieuFz || f.bien >= 0 || (f.nap && f.cayI === undefined)) { f.hoi = false; f.cayI = undefined; return false; }
+    if (f.chet || this.trieuFz) { f.hoi = false; f.cayI = undefined; return false; }
     const max = fzHpMax(f);
     if (!f.hoi) {
       if (f.hp >= max * FZ_HOI_DUOI || (f.hoiLan ?? 0) >= FZ_HOI_LAN) return false;
+      // Đang biến hình Golden hay đang vận chưởng vào người mà máu tụt dưới 20%: bỏ dở để đi ăn (trước đây chờ biến xong thì máu nhảy lên trên 20%, không bao giờ đi ăn)
+      if (f.bien >= 0) f.bien = -1;
+      f.nap = undefined;
       f.hoi = true;
       f.hoiLan = (f.hoiLan ?? 0) + 1;
       f.choDich = 0;
@@ -5279,6 +5282,12 @@ export class Game {
     if (this.nvThay(f.x, f.y - 120, 300, 60)) this.rungMan(0.35, 10);
   }
 
+  /** Frieza máu dưới FZ_HOI_DUOI và còn lượt trốn đi ăn hồi máu */
+  private fzCanAn(): boolean {
+    const f = this.frieza;
+    return !this.trieuFz && (f.hoiLan ?? 0) < FZ_HOI_LAN && f.hp < fzHpMax(f) * FZ_HOI_DUOI;
+  }
+
   /**
    * Frieza trắng (không vàng / đỏ / đang biến hình) máu dưới FZ_TRON_DUOI mà biến hình còn đang hồi (`hoiVang` > 0) thì bỏ chạy câu giờ thay vì
    * đuổi đánh, không đi ăn đậu thần / táo: cứ 0,3s thử 16 hướng, chọn điểm xa người gần nhất nhất (trên thần điện chỉ ô đi được, đi vòng vật cản
@@ -5288,14 +5297,15 @@ export class Game {
   private fzBoChay(dt: number): boolean {
     const f = this.frieza;
     if (f.tron === undefined) {
-      if (f.chet || this.trieuFz || f.hoi || !fzTrang(f) || f.hoiVang <= 0 || f.nap || (f.tronLan ?? 0) >= FZ_TRON_LAN || f.hp >= fzHpMax(f) * FZ_TRON_DUOI) return false;
+      if (f.chet || this.trieuFz || f.hoi || !fzTrang(f) || f.hoiVang <= 0 || f.nap || (f.tronLan ?? 0) >= FZ_TRON_LAN || f.hp >= fzHpMax(f) * FZ_TRON_DUOI || this.fzCanAn()) return false;
       f.tronLan = (f.tronLan ?? 0) + 1;
       f.tron = 0;
       f.tronDoi = 0;
       f.hoi = false;
       f.cayI = undefined;
     }
-    if (f.chet || !fzTrang(f) || f.hoiVang <= 0) { f.tron = undefined; return false; }
+    // Máu tụt dưới FZ_HOI_DUOI mà còn lượt đi ăn thì thôi chạy, đi ăn hồi máu (chạy xong biến Golden thì máu nhảy lên trên 20%, mất lượt ăn)
+    if (f.chet || !fzTrang(f) || f.hoiVang <= 0 || this.fzCanAn()) { f.tron = undefined; return false; }
     f.tron += dt;
     f.chien = true;
     f.nghi = 0;
@@ -6691,7 +6701,7 @@ export class Game {
    * Trả về true khi đang hồi (capNhatCell() bỏ qua phần đánh).
    */
   private cellHoiPhuc(c: Cell, dt: number): boolean {
-    if (c.cap !== SO_CAP - 1 || c.banSao || c.hoi === 'xong' || c.trieu !== undefined || this.trieuHoi) return false;
+    if (c.cap !== SO_CAP - 1 || c.banSao || c.hoi === 'xong' || c.trieu !== undefined) return false;
     const max = cellHpMax(c);
     const k = cellK(c);
     if (c.hoi === undefined) {
@@ -6983,7 +6993,7 @@ export class Game {
       giamThan(o, false);
       this.vet.push({ id: this.id++, x: o.x, y: o.y - 150, t: 0, loai: 'chay', co: 2 });
     };
-    for (const c of this.cell) if (c.cap === SO_CAP - 1 && !c.chet && !c.banSao) { dat(c, 0.25, 0.55); c.hoi = 'xong'; c.cay = undefined; }
+    for (const c of this.cell) if (c.cap === SO_CAP - 1 && !c.chet && !c.banSao) { dat(c, 0.25, 0.55); c.cay = undefined; c.choDich = 0; }
     if (!this.frieza.chet) dat(this.frieza, 0.5, 0.5);
     this.gyBoPhu();
     if (!this.ginyu.chet) dat(this.ginyu, 0.75, 0.55);
@@ -7133,10 +7143,11 @@ export class Game {
   /** Đã triệu hồi: mọi quái còn sống (Cell, Frieza, bóng ma Goku, gà, trứng) không ra khỏi thần điện (dịch chuyển / bay ra thì bị kéo lại) */
   private giamTrumThan(): void {
     if (!this.trieuHoi) return;
-    for (const c of this.cell) if (!c.chet) giamThan(c, false);
+    // Cell đỏ / Frieza đang trốn đi ăn hồi máu (một lần cả ván) được rời thần điện, ăn xong bị giam lại
+    for (const c of this.cell) if (!c.chet && c.hoi !== 'dang') giamThan(c, false);
     for (const g of this.ga) if (!g.chet) giamThan(g, !!g.truyBay);
     for (const tr of this.trungDe) giamThan(tr, false);
-    if (!this.frieza.chet) giamThan(this.frieza, false);
+    if (!this.frieza.chet && !this.frieza.hoi) giamThan(this.frieza, false);
     if (!this.ginyu.chet) giamThan(this.ginyu, true);
   }
 

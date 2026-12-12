@@ -100,17 +100,17 @@ export interface RongDl {
 
 export const RONG: RongDl[] = [
   { ten: 'Xích Viêm', loai: 'Hỏa Long', mau: '#e8412c', mau2: '#ffb347', toc: 3, tang: 3, phanh: 3, dk: 3, tc: 5, tim: 2,
-    skill: [{ ten: 'Phun Lửa', icon: '🔥', hoi: 6 }, { ten: 'Trứng Nổ', icon: '🥚', hoi: 12 }, { ten: 'Hỏa Thân', icon: '☄️', hoi: 20 }] },
+    skill: [{ ten: 'Phun Lửa', icon: '🔥', hoi: 3 }, { ten: 'Trứng Nổ', icon: '🥚', hoi: 6 }, { ten: 'Hỏa Thân', icon: '☄️', hoi: 10 }] },
   { ten: 'Thanh Phong', loai: 'Phong Long', mau: '#22c3a0', mau2: '#c8fff0', toc: 5, tang: 4, phanh: 1, dk: 2, tc: 2, tim: 2,
-    skill: [{ ten: 'Lướt Gió', icon: '💨', hoi: 5 }, { ten: 'Lốc Xoáy', icon: '🌪️', hoi: 14 }, { ten: 'Cưỡi Gió', icon: '🍃', hoi: 18 }] },
+    skill: [{ ten: 'Lướt Gió', icon: '💨', hoi: 2.5 }, { ten: 'Lốc Xoáy', icon: '🌪️', hoi: 7 }, { ten: 'Cưỡi Gió', icon: '🍃', hoi: 9 }] },
   { ten: 'Hàn Tuyết', loai: 'Băng Long', mau: '#a8e4ff', mau2: '#ffffff', toc: 3, tang: 2, phanh: 4, dk: 4, tc: 3, tim: 2,
-    skill: [{ ten: 'Băng Tiễn', icon: '🏹', hoi: 7 }, { ten: 'Đóng Băng', icon: '❄️', hoi: 16 }, { ten: 'Tường Băng', icon: '🧊', hoi: 20 }] },
+    skill: [{ ten: 'Băng Tiễn', icon: '🏹', hoi: 3.5 }, { ten: 'Đóng Băng', icon: '❄️', hoi: 8 }, { ten: 'Tường Băng', icon: '🧊', hoi: 10 }] },
   { ten: 'Thiên Lôi', loai: 'Lôi Long', mau: '#9b5cff', mau2: '#fff27a', toc: 4, tang: 5, phanh: 3, dk: 3, tc: 3, tim: 2,
-    skill: [{ ten: 'Chớp Giật', icon: '⚡', hoi: 8 }, { ten: 'Nam Châm Điện', icon: '🧲', hoi: 15 }, { ten: 'Lôi Cầu', icon: '🔮', hoi: 15 }] },
+    skill: [{ ten: 'Chớp Giật', icon: '⚡', hoi: 4 }, { ten: 'Nam Châm Điện', icon: '🧲', hoi: 7.5 }, { ten: 'Lôi Cầu', icon: '🔮', hoi: 7.5 }] },
   { ten: 'Thạch Giáp', loai: 'Nham Long', mau: '#a0703f', mau2: '#e0c090', toc: 2, tang: 2, phanh: 4, dk: 2, tc: 4, tim: 3,
-    skill: [{ ten: 'Húc Đá', icon: '🐏', hoi: 6 }, { ten: 'Giáp Đá', icon: '🛡️', hoi: 15 }, { ten: 'Mưa Đá', icon: '🪨', hoi: 20 }] },
+    skill: [{ ten: 'Húc Đá', icon: '🐏', hoi: 3 }, { ten: 'Giáp Đá', icon: '🛡️', hoi: 7.5 }, { ten: 'Mưa Đá', icon: '🪨', hoi: 10 }] },
   { ten: 'Lam Hải', loai: 'Thủy Long', mau: '#2b7bff', mau2: '#9fe8ff', toc: 3, tang: 3, phanh: 4, dk: 5, tc: 2, tim: 2,
-    skill: [{ ten: 'Bọt Nước', icon: '🫧', hoi: 8 }, { ten: 'Hồi Thủy', icon: '💧', hoi: 25 }, { ten: 'Bom Mây', icon: '☁️', hoi: 18 }] },
+    skill: [{ ten: 'Bọt Nước', icon: '🫧', hoi: 4 }, { ten: 'Hồi Thủy', icon: '💧', hoi: 12.5 }, { ten: 'Bom Mây', icon: '☁️', hoi: 9 }] },
 ];
 
 /** Tốc độ tối đa (đơn vị / giây) theo chỉ số */
