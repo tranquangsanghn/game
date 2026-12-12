@@ -22,9 +22,9 @@ export const FZ_TEN_DO = 'Frieza đỏ';
 export const FZ_DO_MOC = [0.7, 0.4, 0.1];
 export const FZ_DO_T = 5;
 const FZ_DO_SAT = 3;
-/** Frieza đỏ: tốc độ tấn công (hồi đấm / chưởng, vận chưởng nhanh hơn) gấp FZ_DO_TOC_DANH lần Golden Frieza, tầm chưởng gấp FZ_DO_TAM lần Golden Frieza */
+/** Frieza đỏ: tốc độ tấn công (hồi đấm / chưởng, vận chưởng nhanh hơn) gấp FZ_DO_TOC_DANH lần Golden Frieza, tầm chưởng gấp FZ_DO_TAM lần dạng thường (2000, giữ nguyên khi nâng Golden Frieza) */
 const FZ_DO_TOC_DANH = 2;
-const FZ_DO_TAM = 2;
+const FZ_DO_TAM = 4;
 /** Frieza đỏ: tốc độ chạy / đi gấp FZ_DO_TOC_CHAY lần Golden Frieza */
 const FZ_DO_TOC_CHAY = 1.5;
 export const FZ_DO_LAI = 0.1;
@@ -123,10 +123,10 @@ export const FZ_CHAM = 150;
 export const FZ_CHUONG_XA = 350;
 const FZ_CHUONG_TAM = 500;
 export const FZ_CHUONG_NAP = 0.8;
-/** Golden Frieza vận chưởng nhanh hơn: thời gian vận = FZ_CHUONG_NAP × FZ_VANG_NAP (0,4s) */
-export const FZ_VANG_NAP = 0.5;
+/** Golden Frieza vận chưởng nhanh hơn: thời gian vận = FZ_CHUONG_NAP × FZ_VANG_NAP (0,2s) */
+export const FZ_VANG_NAP = 0.25;
 /** Golden Frieza: tầm chưởng gấp FZ_VANG_TAM_GAP, hồi chưởng như dạng thường ÷ FZ_VANG_TOC, bắn liên tục bất kể gần / xa (không cần xa hơn FZ_CHUONG_XA) */
-const FZ_VANG_TAM_GAP = 2;
+const FZ_VANG_TAM_GAP = 4;
 /** Bán kính thân (trúng đòn), tâm thân cao (dạng thường / vàng) */
 export const FZ_BK = 110;
 export const FZ_TAM_CAO = 120;
@@ -308,9 +308,9 @@ export function fzNap(f: Frieza): number {
   return fzDo(f) ? FZ_CHUONG_NAP / FZ_DO_TOC_DANH : fzVangChien(f) ? FZ_CHUONG_NAP * FZ_VANG_NAP : FZ_CHUONG_NAP;
 }
 
-/** Tầm chưởng: dạng thường FZ_CHUONG_TAM, Golden Frieza gấp FZ_VANG_TAM_GAP, Frieza đỏ gấp FZ_DO_TAM lần Golden Frieza */
+/** Tầm chưởng: dạng thường FZ_CHUONG_TAM, Golden Frieza gấp FZ_VANG_TAM_GAP, Frieza đỏ gấp FZ_DO_TAM lần dạng thường */
 export function fzTamChuong(f: Frieza): number {
-  return FZ_CHUONG_TAM * (fzDo(f) ? FZ_VANG_TAM_GAP * FZ_DO_TAM : fzVangChien(f) ? FZ_VANG_TAM_GAP : 1);
+  return FZ_CHUONG_TAM * (fzDo(f) ? FZ_DO_TAM : fzVangChien(f) ? FZ_VANG_TAM_GAP : 1);
 }
 
 /** Đang ở dạng Frieza đỏ */
