@@ -1233,8 +1233,9 @@ export class Game {
   conBuView: ConBu[] = [];
   conBuLan = 0;
   private conBuHoi = 0;
-  /** Nút đánh vừa bấm của từng người (nút, lúc bấm) để nhận ra hai người cùng bấm A (hợp thể) / Y (tách hợp thể) */
-  private hopNut: ({ nut: number; t: number } | null)[] = [null, null];
+  /** Lúc bấm gần nhất của từng nút A / B / X / Y (chỉ số 0..3) của từng người, để nhận ra hai người cùng bấm A (hợp thể) / Y (tách hợp thể).
+   *  Nhớ riêng từng nút (không chỉ nút cuối): người ra đòn lúc hợp thể bấm liên tục A / X / B nên nút cuối hiếm khi là Y */
+  private hopNut: number[][] = [[-1e9, -1e9, -1e9, -1e9], [-1e9, -1e9, -1e9, -1e9]];
   /** Chơi 1 người: lúc vừa bấm A / B (bấm cả hai trong HOP_THE_CUA giây thì biến Super Bư) */
   private hopNutSolo: [number | undefined, number | undefined] | null = null;
   /** Hẹn giờ chữ báo cổng không mở (đồng đội gục / đang trốn / đang bay) */
@@ -1597,7 +1598,7 @@ export class Game {
     this.conBu = [];
     this.conBuLan = 0;
     this.conBuHoi = 0;
-    this.hopNut = [null, null];
+    this.xoaHopNut();
     this.hopNutSolo = null;
     // Nhân vật xuất phát ở góc vườn gà xa vua gà nhất: chốt chỗ vua gà xuất hiện trước, rồi chọn góc xa nó nhất
     this.viTriVua = { x: ngauNhien(600, MAP - 600), y: ngauNhien(600, MAP - 600) };
@@ -8604,22 +8605,29 @@ export class Game {
     return this.hopTheDuoc() ? '✨ Cùng bấm A: HỢP THỂ!' : null;
   }
 
+  private xoaHopNut(): void {
+    for (const ds of this.hopNut) ds.fill(-1e9);
+  }
+
   /** Chơi 2 người: cùng bấm A (cách nhau ≤ HOP_THE_CUA giây) khi đứng gần nhau thì hợp thể; đang hợp thể mà cùng bấm Y thì tách ra */
   private thuHopThe(): void {
     if (this.soNguoi === 1) { this.thuHopTheSolo(); return; }
-    const [a, b] = this.hopNut;
-    if (!a || !b || a.nut !== b.nut || Math.abs(a.t - b.t) > HOP_THE_CUA) return;
+    // Cả hai cùng bấm nút `nut` trong HOP_THE_CUA giây (và lần bấm còn mới)
+    const cung = (nut: number) => {
+      const a = this.hopNut[0]![nut]!, b = this.hopNut[1]![nut]!;
+      return Math.abs(a - b) <= HOP_THE_CUA && this.t - Math.min(a, b) <= HOP_THE_CUA;
+    };
     const h = this.hopThe;
     if (h) {
-      if (a.nut !== 3 || h.solo) return;
-      this.hopNut = [null, null];
+      if (h.solo || !cung(3)) return;
+      this.xoaHopNut();
       const C = this.nguoi[h.chu]!;
       this.tachHopThe(false);
       this.chu.push({ id: this.id++, x: C.x, y: C.y - 440, text: '🤝 CÙNG BẤM Y: TÁCH HỢP THỂ!', mau: '#9be7ff', t: 0 });
       return;
     }
-    if (a.nut !== 0) return;
-    this.hopNut = [null, null];
+    if (!cung(0)) return;
+    this.xoaHopNut();
     if (this.hopTheHoi > 0) {
       const [m, n] = this.nguoi;
       if (m && n && this.hopTheCho(m, n) && hyp(m.x - n.x, m.y - n.y) <= HOP_THE_GAN) this.chu.push({ id: this.id++, x: (m.x + n.x) / 2, y: (m.y + n.y) / 2 - 300, text: `⏳ CHƯA HỢP THỂ ĐƯỢC: CHỜ ${Math.ceil(this.hopTheHoi)}s`, mau: '#ffd23f', t: 0 });
@@ -9150,8 +9158,7 @@ export class Game {
         continue;
       }
       // Nút đánh vừa bấm (A / B / X / Y): hai người cùng bấm A khi đứng gần nhau thì hợp thể Super Bư, đang hợp thể cùng bấm Y thì tách (thuHopThe)
-      const nutMoi = [0, 1, 2, 3].find((i) => moi(g, i));
-      if (nutMoi !== undefined) this.hopNut[p] = { nut: nutMoi, t: this.t };
+      for (let i = 0; i < 4; i++) if (moi(g, i)) this.hopNut[p]![i] = this.t;
       // Chơi 1 người: nhớ lúc bấm A (0) / B (1) để bấm A + B thì biến Super Bư (thuHopTheSolo)
       if (this.soNguoi === 1 && !this.hopThe && (moi(g, 0) || moi(g, 1))) {
         const s2 = this.hopNutSolo ?? [undefined, undefined];
