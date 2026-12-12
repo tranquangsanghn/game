@@ -89,7 +89,8 @@ export const xLuong = (s: number, u: number): number => tamDuong(s) + (u - (SO_L
 
 // ─── Dữ liệu 6 con rồng ───
 
-export interface SkillDl { ten: string; icon: string; hoi: number }
+/** mo = mô tả ngắn hiện ở màn hướng dẫn trước khi đua */
+export interface SkillDl { ten: string; icon: string; hoi: number; mo: string }
 export interface RongDl {
   ten: string; loai: string; mau: string; mau2: string;
   /** Chỉ số 1–5: tốc độ tối đa · tăng tốc · phanh · điều khiển (đổi luồng) · tấn công */
@@ -100,17 +101,17 @@ export interface RongDl {
 
 export const RONG: RongDl[] = [
   { ten: 'Xích Viêm', loai: 'Hỏa Long', mau: '#e8412c', mau2: '#ffb347', toc: 3, tang: 3, phanh: 3, dk: 3, tc: 5, tim: 2,
-    skill: [{ ten: 'Phun Lửa', icon: '🔥', hoi: 3 }, { ten: 'Trứng Nổ', icon: '🥚', hoi: 6 }, { ten: 'Hỏa Thân', icon: '☄️', hoi: 10 }] },
+    skill: [{ ten: 'Phun Lửa', icon: '🔥', hoi: 3, mo: 'Phun lửa phía trước: rồng ở gần mất 1 tim, đốt quái bay' }, { ten: 'Trứng Nổ', icon: '🥚', hoi: 6, mo: 'Thả trứng nổ phía sau, rồng đuổi theo đâm vào là dính' }, { ten: 'Hỏa Thân', icon: '☄️', hoi: 10, mo: 'Hoá cầu lửa 3s: húc rồng khác mất tim, phá đá / bom' }] },
   { ten: 'Thanh Phong', loai: 'Phong Long', mau: '#22c3a0', mau2: '#c8fff0', toc: 5, tang: 4, phanh: 1, dk: 2, tc: 2, tim: 2,
-    skill: [{ ten: 'Lướt Gió', icon: '💨', hoi: 2.5 }, { ten: 'Lốc Xoáy', icon: '🌪️', hoi: 7 }, { ten: 'Cưỡi Gió', icon: '🍃', hoi: 9 }] },
+    skill: [{ ten: 'Lướt Gió', icon: '💨', hoi: 2.5, mo: 'Lướt ngang ngay 2 luồng theo hướng đang gạt' }, { ten: 'Lốc Xoáy', icon: '🌪️', hoi: 7, mo: 'Thả lốc xoáy phía sau chặn rồng đuổi theo' }, { ten: 'Cưỡi Gió', icon: '🍃', hoi: 9, mo: 'Cưỡi gió 4s: bay nhanh hơn 20%' }] },
   { ten: 'Hàn Tuyết', loai: 'Băng Long', mau: '#a8e4ff', mau2: '#ffffff', toc: 3, tang: 2, phanh: 4, dk: 4, tc: 3, tim: 2,
-    skill: [{ ten: 'Băng Tiễn', icon: '🏹', hoi: 3.5 }, { ten: 'Đóng Băng', icon: '❄️', hoi: 8 }, { ten: 'Tường Băng', icon: '🧊', hoi: 10 }] },
+    skill: [{ ten: 'Băng Tiễn', icon: '🏹', hoi: 3.5, mo: 'Bắn mũi tên băng: rồng trúng bị chậm 40% trong 5s' }, { ten: 'Đóng Băng', icon: '❄️', hoi: 8, mo: 'Đóng băng rồng ngay phía trước 5s' }, { ten: 'Tường Băng', icon: '🧊', hoi: 10, mo: 'Dựng tường băng 2 luồng phía sau' }] },
   { ten: 'Thiên Lôi', loai: 'Lôi Long', mau: '#9b5cff', mau2: '#fff27a', toc: 4, tang: 5, phanh: 3, dk: 3, tc: 3, tim: 2,
-    skill: [{ ten: 'Chớp Giật', icon: '⚡', hoi: 4 }, { ten: 'Nam Châm Điện', icon: '🧲', hoi: 7.5 }, { ten: 'Lôi Cầu', icon: '🔮', hoi: 7.5 }] },
+    skill: [{ ten: 'Chớp Giật', icon: '⚡', hoi: 4, mo: 'Dịch chuyển tới trước 500 (phía trước có vật chắn thì không được)' }, { ten: 'Nam Châm Điện', icon: '🧲', hoi: 7.5, mo: '6s hút vật phẩm, vảy vàng ở luồng bên cạnh' }, { ten: 'Lôi Cầu', icon: '🔮', hoi: 7.5, mo: 'Bắn cầu sét: rồng trúng mất 1 tim' }] },
   { ten: 'Thạch Giáp', loai: 'Nham Long', mau: '#a0703f', mau2: '#e0c090', toc: 2, tang: 2, phanh: 4, dk: 2, tc: 4, tim: 3,
-    skill: [{ ten: 'Húc Đá', icon: '🐏', hoi: 3 }, { ten: 'Giáp Đá', icon: '🛡️', hoi: 7.5 }, { ten: 'Mưa Đá', icon: '🪨', hoi: 10 }] },
+    skill: [{ ten: 'Húc Đá', icon: '🐏', hoi: 3, mo: 'Lao húc thật nhanh: rồng phía trước mất tim, phá đá / bom' }, { ten: 'Giáp Đá', icon: '🛡️', hoi: 7.5, mo: 'Giáp đá 3s: đỡ mọi đòn và va chạm' }, { ten: 'Mưa Đá', icon: '🪨', hoi: 10, mo: 'Rải đá vụn 3 luồng phía sau làm chậm rồng đuổi theo' }] },
   { ten: 'Lam Hải', loai: 'Thủy Long', mau: '#2b7bff', mau2: '#9fe8ff', toc: 3, tang: 3, phanh: 4, dk: 5, tc: 2, tim: 2,
-    skill: [{ ten: 'Bọt Nước', icon: '🫧', hoi: 4 }, { ten: 'Hồi Thủy', icon: '💧', hoi: 12.5 }, { ten: 'Bom Mây', icon: '☁️', hoi: 9 }] },
+    skill: [{ ten: 'Bọt Nước', icon: '🫧', hoi: 4, mo: 'Bắn bọt nước: rồng trúng bị nhốt, chậm 80% trong 5s' }, { ten: 'Hồi Thủy', icon: '💧', hoi: 12.5, mo: 'Hồi 1 tim' }, { ten: 'Bom Mây', icon: '☁️', hoi: 9, mo: 'Nổ mây phía sau: rồng đuổi theo bị trắng màn hình 3s' }] },
 ];
 
 /** Tốc độ tối đa (đơn vị / giây) theo chỉ số */
@@ -125,6 +126,11 @@ const doiLuongToc = (d: RongDl): number => 2.5 + d.dk;
 
 export type LoaiVp = 'khien' | 'longKhi' | 'hoaCau' | 'tim' | 'thienLoi';
 export const VP_TEN: Record<LoaiVp, string> = { khien: 'Khiên Vảy', longKhi: 'Long Khí', hoaCau: 'Hỏa Cầu', tim: 'Tim Rồng', thienLoi: 'Thiên Lôi' };
+/** Mô tả vật phẩm (màn hướng dẫn trước khi đua) */
+export const VP_MO: Record<LoaiVp, string> = {
+  khien: 'đỡ 1 đòn / 1 va chạm trong 8s', longKhi: 'tăng tốc vượt tối đa 30% trong 10s', hoaCau: 'bắn đuổi rồng phía trước: mất 1 tim',
+  tim: '+1 tim', thienLoi: 'sét đánh mọi rồng khác mất 1 tim',
+};
 export const VP_ICON: Record<LoaiVp, string> = { khien: '🛡️', longKhi: '💨', hoaCau: '🔥', tim: '❤️', thienLoi: '⚡' };
 /** Hàng 6 ô vật phẩm ngang đường, mỗi luồng một ô; null = ô đã bị lấy (vỡ) */
 export interface HangVp { s: number; o: (LoaiVp | null)[] }

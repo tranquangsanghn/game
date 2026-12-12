@@ -2,7 +2,7 @@
 // giữa là thanh tiến trình hình con rồng. Chỉ đọc dữ liệu của DuaRong, không đổi trạng thái. Chỉ vẽ những gì nằm trong khung nhìn
 // của từng nửa (lọc theo s). Gọi từ VeCanvas.ve() thay cho thế giới khi đang đua (xem mục "Nguyên tắc đua rồng" trong CLAUDE.md).
 import {
-  CHANG, DUONG_DAI, LW, SO_LUONG, TIM_MAX, VP_ICON, VAY_MOI, DEM_NGUOC, BEN_BAO, BEN_DANH, LUA_BAO, LUA_PHUN,
+  CHANG, DUONG_DAI, LW, SO_LUONG, TIM_MAX, VP_ICON, VP_TEN, VP_MO, TOC_CHET, VAY_MOI, DEM_NGUOC, BEN_BAO, BEN_DANH, LUA_BAO, LUA_PHUN,
   vungCua, viTriBanDo, nhipBen, nhipLua, tamDuong, xLuong, type ChuongNgai, type DuaRong, type Rong, type LoaiVp,
 } from './dua-rong';
 import { BAN_DO_W, BAN_DO_H } from './dua-rong-duong';
@@ -119,6 +119,82 @@ export class VeDuaRong {
     this.veTroi(ctx, xg - GIUA_W / 2, GIUA_W, H, H * 0.78);
     ctx.restore();
     this.veBanDo(ctx, d, xg, H);
+  }
+
+  /**
+   * Màn hướng dẫn trước khi đua (Game.dua.pha = 'huongDan'): mỗi nửa màn hình một bảng nút bấm + 3 chưởng của con rồng người đó đã chọn,
+   * vẽ đè lên map đua đang đứng yên; san[p] = người p đã bấm A (sẵn sàng)
+   */
+  veHuongDan(ctx: CanvasRenderingContext2D, d: DuaRong, W: number, H: number, t: number, san: boolean[]): void {
+    const xem = rongTheoBen(d);
+    if (!xem.length) return;
+    const khung = xem.length > 1 ? [[0, W / 2 - GIUA_W / 2], [W / 2 + GIUA_W / 2, W / 2 - GIUA_W / 2]] : [[0, W - GIUA_W]];
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(0, 0, W, H);
+    xem.forEach((r, i) => {
+      const [x0, w] = khung[i] as [number, number];
+      const dl = r.dl;
+      const le = Math.max(18, w * 0.05);
+      const bx = x0 + le, bw = w - 2 * le, by = 40, bh = H - 80;
+      // Khung bảng: nền tối, viền màu con rồng
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 26);
+      ctx.fillStyle = 'rgba(14,18,32,0.94)';
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = dl.mau;
+      ctx.stroke();
+      ctx.restore();
+      const cx = bx + bw / 2, tx = bx + 28, rong = bw - 56;
+      let y = by + 50;
+      this.chuVua(ctx, `🐉 ${dl.ten} · ${dl.loai}`, cx, y, 44, dl.mau2, rong);
+      y += 42;
+      this.chuVua(ctx, `${r.ten} cưỡi rồng · ❤️ ${r.tim} tim`, cx, y, 24, '#dfe6ff', rong);
+      y += 44;
+      const dong = (text: string, co: number, mau: string, cach: number) => {
+        ctx.font = `bold ${co}px ${FONT}`;
+        const wt = ctx.measureText(text).width;
+        this.chu(ctx, text, tx, y, wt > rong ? Math.max(13, Math.floor((co * rong) / wt)) : co, mau, 'left');
+        y += cach;
+      };
+      dong('🎮 ĐIỀU KHIỂN', 28, '#ffd23f', 36);
+      dong('⬆ Cần trái / chữ thập lên: tăng tốc (đẩy càng mạnh càng nhanh)', 22, '#ffffff', 28);
+      dong('⬇ Xuống: giảm tốc · thả tay: bay đều 30%', 22, '#ffffff', 28);
+      dong('⬅ ➡ Trái / phải: đổi luồng (giữ thì đổi liên tục)', 22, '#ffffff', 28);
+      dong('🅰 A: dùng vật phẩm đang giữ', 22, '#ffffff', 38);
+      dong('✨ CHƯỞNG CỦA RỒNG', 28, '#ffd23f', 38);
+      const nut = ['X', 'Y', 'B'];
+      const mauNut = ['#4aa8ff', '#ffd23f', '#ff5a5a'];
+      dl.skill.forEach((sk, k) => {
+        // Nút tròn màu như tay cầm Xbox
+        ctx.beginPath();
+        ctx.arc(tx + 20, y + 4, 20, 0, TAU);
+        ctx.fillStyle = mauNut[k]!;
+        ctx.fill();
+        this.chu(ctx, nut[k]!, tx + 20, y + 5, 24, '#101010');
+        const tx2 = tx + 52, rong2 = rong - 52;
+        const ten = `${sk.icon} ${sk.ten} (hồi ${sk.hoi}s)`;
+        ctx.font = `bold 25px ${FONT}`;
+        const w1 = ctx.measureText(ten).width;
+        this.chu(ctx, ten, tx2, y, w1 > rong2 ? Math.max(13, Math.floor((25 * rong2) / w1)) : 25, dl.mau2, 'left');
+        ctx.font = `bold 20px ${FONT}`;
+        const w2 = ctx.measureText(sk.mo).width;
+        this.chu(ctx, sk.mo, tx2, y + 30, w2 > rong2 ? Math.max(12, Math.floor((20 * rong2) / w2)) : 20, '#c9d3ea', 'left');
+        y += 64;
+      });
+      y += 2;
+      dong('🎁 VẬT PHẨM (nhặt ở hàng ô trên đường, bấm A để dùng)', 22, '#ffd23f', 28);
+      const vps: LoaiVp[] = ['khien', 'longKhi', 'hoaCau', 'tim', 'thienLoi'];
+      for (const vp of vps) dong(`${VP_ICON[vp]} ${VP_TEN[vp]}: ${VP_MO[vp]}`, 19, '#c9d3ea', 24);
+      y += 4;
+      dong(`⚠ Đâm vật chắn khi bay nhanh hơn ${Math.round(TOC_CHET * 100)}% tốc độ là chết, đâm bom mất 1 tim`, 19, '#ff9a7a', 28);
+      dong('🏆 Về đích đầu tiên nhận ngọc rồng 6 sao', 19, '#7dff7d', 28);
+      // Chân bảng: bấm A để bắt đầu / đã sẵn sàng chờ đồng đội
+      const yA = by + bh - 44;
+      if (san[r.nguoi]) this.chuVua(ctx, xem.length > 1 ? '✔ ĐÃ SẴN SÀNG · CHỜ ĐỒNG ĐỘI' : '✔ ĐÃ SẴN SÀNG', cx, yA, 30, '#7dff7d', rong);
+      else this.chuVua(ctx, '🅰 Nhấn A để bắt đầu đua', cx, yA, 32 + 3 * Math.sin(t * 5), '#ffffff', rong);
+    });
   }
 
   // ─── Một nửa màn hình ───

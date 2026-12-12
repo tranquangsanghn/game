@@ -1315,8 +1315,11 @@ export class Game {
   mcCuoi = false;
   ngocBay: { x: number; y: number; t: number; slot: number; sao: number }[] = [];
   readonly NGOC_BAY_T = 1.1;
-  /** Đang đua rồng (map Long Mạch, dừng cả thế giới): pha 'vao' = rồng bay lên từ tượng · 'dua' · 'ra' = bay về thần điện; null = không đua (không lưu ván) */
-  dua: { d: DuaRong; pha: 'vao' | 'dua' | 'ra'; t: number } | null = null;
+  /** Đang đua rồng (map Long Mạch, dừng cả thế giới): pha 'vao' = rồng bay lên từ tượng · 'huongDan' = bảng hướng dẫn nút bấm / chưởng của rồng đã chọn,
+   *  chờ mọi người bấm A · 'dua' · 'ra' = bay về đảo; null = không đua (không lưu ván) */
+  dua: { d: DuaRong; pha: 'vao' | 'huongDan' | 'dua' | 'ra'; t: number } | null = null;
+  /** Màn hướng dẫn đua rồng: người p đã bấm A (sẵn sàng) */
+  duaSan: boolean[] = [false, false];
   /** Người chơi p đang nhập vào tượng rồng i (chỉ số TUONG_RONG / RONG), -1 = không (không lưu ván) */
   nhapRong: number[] = [-1, -1];
   /** Người phải bước ra khỏi vùng tượng mới nhập được (vừa thoát / vừa bay về / vừa tải ván) */
@@ -8461,6 +8464,7 @@ export class Game {
       const ten = this.nguoi.map((n) => NHAN_VAT[n.ki]?.ten ?? '');
       this.dua = { d: new DuaRong(chon, ten), pha: 'vao', t: 0 };
       this.duaNhap = [null, null];
+      this.duaSan = [false, false];
     }
   }
 
@@ -8481,7 +8485,13 @@ export class Game {
     const du = this.dua!;
     du.t += dt;
     if (du.pha === 'vao') {
-      if (du.t >= DUA_VAO_T) { du.pha = 'dua'; du.t = 0; }
+      if (du.t >= DUA_VAO_T) { du.pha = 'huongDan'; du.t = 0; }
+      return;
+    }
+    // Bảng hướng dẫn: đứng yên tới khi mọi người có mặt (có tay cầm) đã bấm A; người không có tay cầm (rồng máy lái) coi như sẵn sàng
+    if (du.pha === 'huongDan') {
+      if (this.nguoi.every((n, p) => n.vang || this.duaSan[p] || (this.dangGan[p] ?? -1) < 0)) { du.pha = 'dua'; du.t = 0; }
+      this.duaNhap = [null, null];
       return;
     }
     if (du.pha === 'dua') {
@@ -9110,6 +9120,13 @@ export class Game {
       }
       // Đua rồng: chữ thập / cần trái lái (lên tăng tốc, xuống giảm tốc, trái / phải đổi luồng), A vật phẩm, X / Y / B skill 1 / 2 / 3
       if (this.dua) {
+        // Bảng hướng dẫn trước khi đua: chỉ đọc nút A (sẵn sàng)
+        if (this.dua.pha === 'huongDan') {
+          if (moi(g, 0)) this.duaSan[p] = true;
+          n.dich = null;
+          n.cuaCan = false;
+          continue;
+        }
         const can = this.canGat(g, 0, 1);
         this.duaNhap[p] = {
           x: can.x, y: can.y, dx: (duoc(g, 15) ? 1 : 0) - (duoc(g, 14) ? 1 : 0), dy: (duoc(g, 13) ? 1 : 0) - (duoc(g, 12) ? 1 : 0),

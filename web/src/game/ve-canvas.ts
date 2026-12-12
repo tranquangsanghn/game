@@ -346,6 +346,7 @@ export class VeCanvas {
         cx.scale(to, to);
         this.sprite(cx, sp, sp.anim['idle']!.f[0]!, false, false);
       }, (cx, loai, k, lat) => this.sprite(cx, loai === 'quai' ? SP_QUAI : SP_BOM, k, lat, false));
+      if (c.dua!.pha === 'huongDan') this.veDua.veHuongDan(ctx, c.dua!.d, W, H, c.t, c.duaSan);
       ctx.restore();
       HN.moc('ve.duaRong');
     } else {
