@@ -186,6 +186,12 @@ export class VeCanvas {
   private nhuom = new Map<string, HTMLCanvasElement>();
   /** Bản thu nhỏ sẵn (mip) của atlas / atlas nhuộm: khoá `url|boLoc|L`, L = 2, 4, 8 lần nhỏ hơn */
   private mip = new Map<string, HTMLCanvasElement>();
+  /**
+   * Khung atlas cắt sẵn thành ảnh nhỏ (catAnh()), theo ảnh nguồn rồi theo vùng cắt. Chrome tính dung lượng ảnh của mỗi khung theo
+   * CẢ ảnh nguồn của mỗi drawImage; quá ~32MB ảnh khác nhau trong một khung thì bị ép vẽ đồng bộ giữa khung (vườn gà 39–62MB ⇒ tụt FPS).
+   */
+  private cat = new WeakMap<CanvasImageSource, Map<string, HTMLCanvasElement>>();
+  private soCat = 0;
   /** Hộp bao phần có hình (alpha > 0) của từng khung atlas, đơn vị logic: 4 số mỗi khung [x, y, rộng, cao], NaN = chưa đo (hopKhung) */
   private hop = new Map<string, Float32Array>();
   /** Canvas nháp để đo hộp bao (đọc điểm ảnh trên CPU) */
@@ -385,7 +391,7 @@ export class VeCanvas {
 
   /** Cỡ các bộ nhớ đệm ảnh (cho bộ đo hiệu năng) */
   thongKe(): Record<string, number> {
-    return { dmAnh: this.anh.size, dmNhuom: this.nhuom.size, dmMip: this.mip.size, dmSan: this.san.size, dmHopSan: this.hopSan.size, dmONen: this.oNen.size, dmONenCu: this.oNenCu?.o.size ?? 0, dmONenKho: this.oNenKho.length };
+    return { dmAnh: this.anh.size, dmNhuom: this.nhuom.size, dmMip: this.mip.size, dmSan: this.san.size, dmHopSan: this.hopSan.size, dmCat: this.soCat, dmONen: this.oNen.size, dmONenCu: this.oNenCu?.o.size ?? 0, dmONenKho: this.oNenKho.length };
   }
 
   // ─── Thế giới (trong nhóm camera) ───
@@ -575,14 +581,12 @@ export class VeCanvas {
       ctx.rotate((t.huongDo ?? 1) * (Math.PI / 2) * k * k);
     }
     if (t.lat) ctx.scale(-1, 1);
-    if (spSa) {
-      // Ảnh vẽ tay nên phóng mượt
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(img, spSa.sx, spSa.sy, spSa.w, spSa.h, -w / 2, -h, w, h);
-    } else {
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, sp!.sx, sp!.sy, sp!.w, sp!.h, -w / 2, -h, w, h);
-    }
+    // Cây vẽ từ ảnh nhỏ cắt sẵn (catAnh()), không từ cả atlas
+    const o = (spSa ?? sp)!;
+    const c = this.catAnh(img, o.sx, o.sy, o.w, o.h);
+    // Ảnh vẽ tay (sa mạc) nên phóng mượt, ô map cỏ giữ nét pixel
+    ctx.imageSmoothingEnabled = !!spSa;
+    ctx.drawImage(c.cv, c.x, c.y, o.w, o.h, -w / 2, -h, w, h);
     ctx.restore();
   }
 
@@ -3523,12 +3527,38 @@ export class VeCanvas {
     const b = this.hopKhung(sp, khung);
     if (b && b[2]! <= 0) return;
     const bx = b ? b[0]! : 0, by = b ? b[1]! : 0, bw = b ? b[2]! : sp.w, bh = b ? b[3]! : sp.h;
+    // Vẽ từ ảnh nhỏ cắt sẵn (catAnh()), không từ cả atlas: giữ dung lượng ảnh mỗi khung dưới ngưỡng của Chrome
+    const c = this.catAnh(img, sx + bx * f, sy + by * f, bw * f, bh * f, sx, sy, sp.w * f, sp.h * f);
     ctx.save();
     if (lat) ctx.scale(-1, 1);
     ctx.imageSmoothingEnabled = muot;
     if (muot) ctx.imageSmoothingQuality = 'low';
-    ctx.drawImage(img, sx + bx * f, sy + by * f, bw * f, bh * f, bx - sp.neoX, by - sp.neoY, bw, bh);
+    ctx.drawImage(c.cv, c.x, c.y, bw * f, bh * f, bx - sp.neoX, by - sp.neoY, bw, bh);
     ctx.restore();
+  }
+
+  /**
+   * Cắt vùng (sx, sy, sw, sh) của ảnh nguồn thành canvas nhỏ (một lần rồi giữ), trả canvas + toạ độ vùng đó trong canvas.
+   * Vùng cắt làm tròn ra ngoài và nới 1 điểm ảnh (cho làm mịn), không vượt khung (kx, ky, kw, kh) để không lấn sang khung bên cạnh.
+   * Mỗi khung hình Chrome chỉ tính dung lượng ảnh nhỏ này thay vì cả atlas (Mabu 12MB, Zinbu 10MB, máy bay 6MB, mỗi bản nhuộm gà 2,5MB…).
+   */
+  private catAnh(img: CanvasImageSource, sx: number, sy: number, sw: number, sh: number, kx = sx, ky = sy, kw = sw, kh = sh): { cv: CanvasImageSource; x: number; y: number } {
+    const x0 = Math.max(Math.floor(kx), Math.floor(sx) - 1), y0 = Math.max(Math.floor(ky), Math.floor(sy) - 1);
+    const x1 = Math.min(Math.ceil(kx + kw), Math.ceil(sx + sw) + 1), y1 = Math.min(Math.ceil(ky + kh), Math.ceil(sy + sh) + 1);
+    if (x1 <= x0 || y1 <= y0) return { cv: img, x: sx, y: sy };
+    let bang = this.cat.get(img);
+    if (!bang) this.cat.set(img, (bang = new Map()));
+    const khoa = `${x0},${y0},${x1},${y1}`;
+    let cv = bang.get(khoa);
+    if (!cv) {
+      cv = document.createElement('canvas');
+      cv.width = x1 - x0;
+      cv.height = y1 - y0;
+      cv.getContext('2d')!.drawImage(img, x0, y0, cv.width, cv.height, 0, 0, cv.width, cv.height);
+      bang.set(khoa, cv);
+      this.soCat++;
+    }
+    return { cv, x: sx - x0, y: sy - y0 };
   }
 
   /**
