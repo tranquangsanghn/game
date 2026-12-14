@@ -2,7 +2,7 @@
 // giữa là thanh tiến trình hình con rồng. Chỉ đọc dữ liệu của DuaRong, không đổi trạng thái. Chỉ vẽ những gì nằm trong khung nhìn
 // của từng nửa (lọc theo s). Gọi từ VeCanvas.ve() thay cho thế giới khi đang đua (xem mục "Nguyên tắc đua rồng" trong CLAUDE.md).
 import {
-  CHANG, DUONG_DAI, LW, SO_LUONG, TIM_MAX, HOI_SINH_LAN, VP_ICON, VP_TEN, VP_MO, TOC_CHET, VAY_MOI, DEM_NGUOC, BEN_BAO, BEN_DANH, LUA_BAO, LUA_PHUN,
+  CHANG, DUONG_DAI, LW, SO_LUONG, HOI_SINH_LAN, VP_ICON, VP_TEN, VP_MO, TOC_CHET, VAY_MOI, DEM_NGUOC, BEN_BAO, BEN_DANH, LUA_BAO, LUA_PHUN,
   vungCua, viTriBanDo, nhipBen, nhipLua, tamDuong, xLuong, type ChuongNgai, type DuaRong, type Rong, type LoaiVp,
 } from './dua-rong';
 import { BAN_DO_W, BAN_DO_H } from './dua-rong-duong';
@@ -150,7 +150,7 @@ export class VeDuaRong {
       let y = by + 50;
       this.chuVua(ctx, `🐉 ${dl.ten} · ${dl.loai}`, cx, y, 44, dl.mau2, rong);
       y += 42;
-      this.chuVua(ctx, `${r.ten} cưỡi rồng · ❤️ ${r.tim} tim`, cx, y, 24, '#dfe6ff', rong);
+      this.chuVua(ctx, `${r.ten} cưỡi rồng · 🔁 ${HOI_SINH_LAN} lượt hồi sinh`, cx, y, 24, '#dfe6ff', rong);
       y += 44;
       const dong = (text: string, co: number, mau: string, cach: number) => {
         ctx.font = `bold ${co}px ${FONT}`;
@@ -188,7 +188,7 @@ export class VeDuaRong {
       const vps: LoaiVp[] = ['khien', 'longKhi', 'hoaCau', 'tim', 'thienLoi'];
       for (const vp of vps) dong(`${VP_ICON[vp]} ${VP_TEN[vp]}: ${VP_MO[vp]}`, 19, '#c9d3ea', 24);
       y += 4;
-      dong(`⚠ Đâm vật chắn khi bay nhanh hơn ${Math.round(TOC_CHET * 100)}% tốc độ là chết, đâm bom mất 1 tim`, 19, '#ff9a7a', 28);
+      dong(`⚠ Đâm vật chắn khi bay nhanh hơn ${Math.round(TOC_CHET * 100)}% tốc độ là chết, đâm bom cũng chết`, 19, '#ff9a7a', 28);
       dong(`🔁 Hồi sinh được ${HOI_SINH_LAN} lần, chết lần thứ ${HOI_SINH_LAN + 1} là bị loại`, 19, '#9fe8ff', 28);
       dong('🏆 Về đích đầu tiên nhận ngọc rồng 6 sao', 19, '#7dff7d', 28);
       // Chân bảng: bấm A để bắt đầu / đã sẵn sàng chờ đồng đội
@@ -1317,7 +1317,7 @@ export class VeDuaRong {
       ctx.fillStyle = `rgba(245,248,255,${0.82 * Math.min(1, r.mu)})`;
       ctx.fillRect(x0, 0, w, H);
     }
-    // Vảy (hạng và tim nằm ở thanh đen bên, veHangTim())
+    // Vảy (hạng và lượt hồi sinh nằm ở thanh đen bên, veHangTim())
     const phan = Math.min(10, Math.floor(r.vay / VAY_MOI));
     this.chu(ctx, `✦ ${r.vay}${phan ? ` (+${phan}%)` : ''}`, x0 + 18, 40, 24, '#ffd23f', 'left');
     // Trạng thái đang có
@@ -1411,35 +1411,11 @@ export class VeDuaRong {
     this.chu(ctx, 'A', cx + (nutTrai ? -1 : 1) * rr * 0.85, cy - rr * 0.8, 15, '#7dff7d');
   }
 
-  /** Hạng (n/6) và tim trên thanh đen bên, xếp dọc từ yDuoi trở lên: tim dưới, hạng trên cùng */
+  /** Hạng (n/6) và lượt hồi sinh còn lại trên thanh đen bên, xếp dọc từ yDuoi trở lên (không hiện tim) */
   veHangTim(ctx: CanvasRenderingContext2D, d: DuaRong, r: Rong, x: number, yDuoi: number): void {
-    for (let i = 0; i < TIM_MAX; i++) {
-      ctx.save();
-      ctx.translate(x, yDuoi - i * 34);
-      ctx.scale(0.75, 0.75);
-      this.veTim(ctx, 0, 0, i < r.tim);
-      ctx.restore();
-    }
-    // Lượt hồi sinh còn lại, trên tim
     const con = Math.max(0, HOI_SINH_LAN - r.lanChet);
-    this.chu(ctx, `🔁 ${con}`, x, yDuoi - TIM_MAX * 34 - 8, 24, con > 0 ? '#9fe8ff' : '#ff6b6b');
+    this.chu(ctx, `🔁 ${con}`, x, yDuoi - 4, 28, con > 0 ? '#9fe8ff' : '#ff6b6b');
     // Chưa xuất phát thì chưa có hạng
-    if (d.dem <= 0) this.chu(ctx, `${r.hang}/${d.rong.length}`, x, yDuoi - TIM_MAX * 34 - 44, 28, r.hang === 1 ? '#ffd23f' : '#ffffff');
+    if (d.dem <= 0) this.chu(ctx, `${r.hang}/${d.rong.length}`, x, yDuoi - 44, 28, r.hang === 1 ? '#ffd23f' : '#ffffff');
   }
-
-  private veTim(ctx: CanvasRenderingContext2D, x: number, y: number, day: boolean): void {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.beginPath();
-    ctx.moveTo(0, 12);
-    ctx.bezierCurveTo(-24, -4, -14, -22, 0, -10);
-    ctx.bezierCurveTo(14, -22, 24, -4, 0, 12);
-    ctx.fillStyle = day ? '#ff3b5c' : 'rgba(0,0,0,0.5)';
-    ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.restore();
-  }
-
 }
