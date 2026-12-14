@@ -790,8 +790,12 @@ export class DuaRong {
 
   private chet(r: Rong, vi: string, hetTim = false): void {
     r.chet = HOI_SINH;
-    // Rồng người chơi hết tim thì bị loại hẳn, không hồi sinh (rồng máy vẫn hồi sinh)
-    if (hetTim && r.nguoi >= 0) r.loai = true;
+    // Rồng người chơi: chết vì lý do khác (rơi vực, đâm nhanh) cũng mất 1 tim; hết tim thì bị loại hẳn, không hồi sinh (rồng máy vẫn hồi sinh)
+    if (r.nguoi >= 0) {
+      if (!hetTim) r.tim = Math.max(0, r.tim - 1);
+      if (r.tim <= 0) r.loai = true;
+      if (!r.loai) vi += ` (mất 1 tim, còn ${r.tim})`;
+    }
     r.chetVi = vi;
     r.roi = -1;
     r.vp = null;
@@ -801,7 +805,7 @@ export class DuaRong {
     if (r.nguoi >= 0) this.rung.push({ p: r.nguoi, ms: 500, manh: 1 });
   }
 
-  /** Hồi sinh ở điểm hồi sinh gần nhất phía sau, luồng trống; tim về mức khởi đầu (không hồi đầy) */
+  /** Hồi sinh ở điểm hồi sinh gần nhất phía sau, luồng trống; rồng máy tim về mức khởi đầu, rồng người chơi giữ số tim còn lại */
   private hoiSinh(r: Rong): void {
     let moc = 0;
     for (const m of this.moc) if (m <= r.s) moc = m;
@@ -816,7 +820,8 @@ export class DuaRong {
     r.luong = tot;
     r.u = tot;
     r.toc = TOC_THA;
-    r.tim = r.dl.tim;
+    // Rồng máy hồi đủ tim khởi đầu; rồng người chơi giữ số tim còn lại (không hồi tim)
+    if (r.nguoi < 0) r.tim = r.dl.tim;
     r.chet = 0;
     r.roi = -1;
     r.va.clear();
