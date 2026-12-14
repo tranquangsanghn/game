@@ -1340,8 +1340,11 @@ export class VeDuaRong {
     if (r.chet > 0) {
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
       ctx.fillRect(x0, 0, w, H);
-      this.chu(ctx, 'HỒI SINH', x0 + w / 2, H * 0.4, 44, '#ffffff');
-      this.chu(ctx, String(Math.ceil(r.chet)), x0 + w / 2, H * 0.52, 130, '#ffd23f');
+      if (r.loai) this.chu(ctx, '💀 HẾT TIM: BỊ LOẠI', x0 + w / 2, H * 0.46, 44, '#ff6b6b');
+      else {
+        this.chu(ctx, 'HỒI SINH', x0 + w / 2, H * 0.4, 44, '#ffffff');
+        this.chu(ctx, String(Math.ceil(r.chet)), x0 + w / 2, H * 0.52, 130, '#ffd23f');
+      }
       if (r.chetVi) this.chuVua(ctx, `💀 ${r.chetVi}`, x0 + w / 2, H * 0.66, 30, '#ff9a8a', w - 40);
     }
     // Đếm ngược xuất phát

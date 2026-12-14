@@ -311,7 +311,7 @@ export interface TrangThaiLuu {
   /** Sức mạnh Cell đỏ lúc vừa chết (Super Bư giả triệu hồi lại với sức này) */
   cellDoChet?: { suc?: number; satDau?: number; hpThem?: number };
   /** Đã có người ra khỏi vườn gà / ở lì vườn gà 5 phút (on: máy bay thôi hồi máu) / Cell đỏ, Frieza, bóng ma Goku đang truy sát (thiếu = ván lưu cũ: coi như đã ra vườn) */
-  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean; cs?: number; csT?: number };
+  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean; cs?: number; csT?: number; dl?: number };
   nguoi: (Omit<NguoiChoi, 'nv' | 'cuaCan' | 'dich' | 'bay'> & { nhom: number; lat: boolean; huong: 'ngang' | 'len' | 'xuong' })[];
 }
 
@@ -377,6 +377,8 @@ const PHIM_NUT: Record<string, number> = {
 };
 const DUA_VAO_T = 1.4;
 const DUA_RA_T = 1.2;
+/** Mỗi ván chỉ vào map đua rồng tối đa từng này lần */
+const DUA_TOI_DA = 2;
 /** Số viên ngọc rồng (1 sao → n sao) phải nhặt đủ để thắng (kiemTraThang(), duNgoc()) */
 const NGOC_THANG = 5;
 /** Chơi tới chừng này giây thì Frieza (còn sống) rời thần điện bay đi truy sát mọi nơi (kiemTraFzTruy()) */
@@ -1327,9 +1329,11 @@ export class Game {
   private choTuong: boolean[] = [true, true];
   /** Điều khiển của từng người trong map đua (docTayCam() ghi, capNhatDua() dùng) */
   private duaNhap: (NhapDua | null)[] = [null, null];
-  /** Đường đua rồng đã đóng (đã lấy ngọc 6 sao) */
+  /** Số lần đã vào map đua rồng trong ván (tối đa DUA_TOI_DA, lưu ván `truyVuon.dl`) */
+  duaLan = 0;
+  /** Đường đua rồng đã đóng (đã lấy ngọc 6 sao hoặc đã đua đủ DUA_TOI_DA lần) */
   get duaDong(): boolean {
-    return this.ngocNhat.includes(DUA_NGOC_SAO);
+    return this.ngocNhat.includes(DUA_NGOC_SAO) || this.duaLan >= DUA_TOI_DA;
   }
   /** 6 tượng rồng trên đảo Cell đỏ: hiện ra sau khi lấy ngọc 2 sao của Cell (link chính và link test) */
   get tuongRongHien(): boolean {
@@ -1655,6 +1659,7 @@ export class Game {
     this.ngocBay = [];
     this.cuu = [];
     this.dua = null;
+    this.duaLan = 0;
     this.nhapRong = [-1, -1];
     this.choTuong = [true, true];
     // Quả cầu trốn nằm trong vườn gà (giữa thế giới mở)
@@ -1692,7 +1697,7 @@ export class Game {
       cayDo: this.trangTri.flatMap((c, i) => (c.doLuc === undefined ? [] : [[i, c.doLuc, c.huongDo ?? 1, c.mat ? 1 : 0]])),
       thanVo: thanVo.flatMap((v, i) => (v ? [i] : [])),
       frieza: { hp: Math.min(FZ_HP, Math.max(1, this.frieza.hp / fzMauGap(this.frieza))), chet: this.frieza.chet, hoiLan: this.frieza.hoiLan, tronLan: this.frieza.tronLan },
-      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, csT: this.cellSaoMoc },
+      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, csT: this.cellSaoMoc, dl: this.duaLan },
       nguoi: this.nguoi.map((n, p) => {
         const { nv, cuaCan, dich, bay, ...r } = n;
         void cuaCan; void dich;
@@ -1762,6 +1767,7 @@ export class Game {
     this.trieuMc = d.truyVuon?.tmc ?? false;
     this.mcCuoi = this.trieuMc && (d.truyVuon?.mcc ?? false);
     this.cellCuuDo = d.truyVuon?.cdo ?? false;
+    this.duaLan = d.truyVuon?.dl ?? 0;
     // Ván lưu cũ chỉ có `cs` (số mốc đã xét, nhịp cũ 3 phút) thì quy ra mốc thời gian
     this.cellSaoMoc = d.truyVuon?.csT ?? Math.max(CELL_SAO_T + (d.truyVuon?.cs ?? 0) * 180, (d.truyVuon?.cs ?? 0) > 0 ? this.tGame : 0);
     if (this.trieuHoi) thanVo.fill(true);
@@ -8450,7 +8456,8 @@ export class Game {
       if (gan < 0) { this.choTuong[p] = false; continue; }
       if (this.choTuong[p]) continue;
       this.choTuong[p] = true;
-      if (this.duaDong) { this.baoTuong(n, '🐉 ĐÃ LẤY NGỌC 6 SAO: ĐƯỜNG ĐUA RỒNG ĐÃ ĐÓNG!'); continue; }
+      if (this.ngocNhat.includes(DUA_NGOC_SAO)) { this.baoTuong(n, '🐉 ĐÃ LẤY NGỌC 6 SAO: ĐƯỜNG ĐUA RỒNG ĐÃ ĐÓNG!'); continue; }
+      if (this.duaDong) { this.baoTuong(n, `🐉 ĐÃ ĐUA ĐỦ ${DUA_TOI_DA} LẦN: ĐƯỜNG ĐUA RỒNG ĐÃ ĐÓNG!`); continue; }
       if (this.hopThe) { this.baoTuong(n, '🐉 TÁCH HỢP THỂ MỚI NHẬP RỒNG ĐƯỢC!'); continue; }
       if (n.het || n.bay || n.nv.laMay || this.trongMb(p) || this.trongCau(p)) continue;
       if (this.nhapRong.includes(gan)) { this.baoTuong(n, '🐉 ĐỒNG ĐỘI ĐÃ NHẬP TƯỢNG NÀY!'); continue; }
@@ -8464,6 +8471,7 @@ export class Game {
       const chon = this.nguoi.map((n, p) => (n.vang ? -1 : this.nhapRong[p]!));
       const ten = this.nguoi.map((n) => NHAN_VAT[n.ki]?.ten ?? '');
       this.dua = { d: new DuaRong(chon, ten), pha: 'vao', t: 0 };
+      this.duaLan++;
       this.duaNhap = [null, null];
       this.duaSan = [false, false];
     }
@@ -8520,13 +8528,14 @@ export class Game {
     this.camNgay = true;
     if (ketQua === 'thang') {
       const m = this.nguoi[thang];
-      if (m && !this.duaDong) this.nhatNgoc(m, m.x, m.y - 120, DUA_NGOC_SAO);
+      if (m && !this.ngocNhat.includes(DUA_NGOC_SAO)) this.nhatNgoc(m, m.x, m.y - 120, DUA_NGOC_SAO);
     } else if (ketQua === 'thua') {
       // Rồng máy về đích trước: thua cuộc, không có ngọc 6 sao, vẫn nhập tượng đua lại được
-      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '🐉 RỒNG MÁY VỀ ĐÍCH TRƯỚC: THUA CUỘC, KHÔNG CÓ NGỌC! ĐUA LẠI ĐƯỢC');
+      const con = DUA_TOI_DA - this.duaLan;
+      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, con > 0 ? `🐉 RỒNG MÁY VỀ ĐÍCH TRƯỚC: THUA CUỘC, KHÔNG CÓ NGỌC! CÒN ${con} LƯỢT ĐUA` : '🐉 RỒNG MÁY VỀ ĐÍCH TRƯỚC: THUA CUỘC! HẾT LƯỢT ĐUA RỒNG');
     } else if (ketQua === 'chet') {
-      // Cả hai cùng chết trong đua rồng: thua cả ván
-      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '💀 CẢ 2 CÙNG CHẾT TRONG ĐUA RỒNG: THUA CUỘC!');
+      // Rồng người chơi hết tim (bị loại) / cả hai cùng chết trong đua rồng: thua cả ván
+      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '💀 RỒNG HẾT TIM / CÙNG CHẾT TRONG ĐUA RỒNG: THUA CUỘC!');
       this.ketThuc(false);
     }
   }

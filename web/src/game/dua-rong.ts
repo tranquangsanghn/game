@@ -188,6 +188,8 @@ export interface Rong {
   chet: number; roi: number; roiHuong: number;
   /** Vì sao chết lần gần nhất (hiện dưới đếm ngược hồi sinh) */
   chetVi: string;
+  /** Rồng người chơi hết tim: bị loại hẳn, không hồi sinh (chơi 1 người / cả 2 người đều chết thì thua) */
+  loai: boolean;
   /** Giờ về đích (giây của trận), -1 = chưa */
   xong: number;
   /** Chậm: còn bao lâu, trần tốc độ */
@@ -297,7 +299,7 @@ export class DuaRong {
       this.rong.push({
         id: this.id++, dl, ki: x.ki, nguoi: x.p, ten: x.p >= 0 ? ten[x.p] ?? dl.ten : dl.ten,
         s: 0, u: l, luong: l, toc: 0, tim: dl.tim, vp: null, vay: 0, hoi: [DEM_NGUOC, DEM_NGUOC, DEM_NGUOC],
-        chet: 0, chetVi: '', roi: -1, roiHuong: 0, xong: -1, cham: 0, chamHe: 1,
+        chet: 0, chetVi: '', loai: false, roi: -1, roiHuong: 0, xong: -1, cham: 0, chamHe: 1,
         dongBang: 0, bong: 0, mu: 0, quan: 0, khien: 0, giap: 0, longKhi: 0, cuoiGio: 0, hoaThan: 0, namCham: 0, huc: 0,
         va: new Map(), daQua: 0, ctlCu: 0, ctlLap: 0, huongCuoi: l < 3 ? 1 : -1, trung: 0,
         aiToc: AI_TOC + this.rnd() * AI_TOC_LECH, aiNghi: 0, aiLuong: l, aiVp: 0, aiSkill: this.rnd(), hang: i + 1,
@@ -474,11 +476,11 @@ export class DuaRong {
     this.capNhatDan(dt);
     this.capNhatRet(dt);
     this.xepHang();
-    // Chơi 2 người: cả hai rồng người chơi cùng đang chết (chờ hồi sinh) thì thua cuộc
+    // Mọi rồng người chơi cùng đang chết thì thua: chơi 2 người (cả hai cùng chết / bị loại), chơi 1 người khi rồng hết tim (bị loại)
     if (this.ketQua === 'chua') {
-      let so = 0, chet = 0;
-      for (const r of this.rong) if (r.nguoi >= 0) { so++; if (r.chet > 0) chet++; }
-      if (so >= 2 && chet === so) this.ketQua = 'chet';
+      let so = 0, chet = 0, loai = 0;
+      for (const r of this.rong) if (r.nguoi >= 0) { so++; if (r.chet > 0) chet++; if (r.loai) loai++; }
+      if (so > 0 && chet === so && (so >= 2 || loai === so)) this.ketQua = 'chet';
     }
   }
 
@@ -497,6 +499,7 @@ export class DuaRong {
       return;
     }
     if (r.chet > 0) {
+      if (r.loai) return;
       r.chet -= dt;
       if (r.chet <= 0) this.hoiSinh(r);
       return;
@@ -781,12 +784,14 @@ export class DuaRong {
     if (r.tim <= 0) {
       this.noiChu(r, `💀 ${nguon.toUpperCase()}!`, '#ff6b6b');
       this.hieu.push({ loai: 'no', s: r.s, u: r.u, t: 0, dai: 0.7, mau: '#ff8a3d' });
-      this.chet(r, `Hết tim: ${nguon}`);
+      this.chet(r, `Hết tim: ${nguon}`, true);
     } else this.noiChu(r, `-1 ❤ ${nguon}`, '#ff6b6b');
   }
 
-  private chet(r: Rong, vi: string): void {
+  private chet(r: Rong, vi: string, hetTim = false): void {
     r.chet = HOI_SINH;
+    // Rồng người chơi hết tim thì bị loại hẳn, không hồi sinh (rồng máy vẫn hồi sinh)
+    if (hetTim && r.nguoi >= 0) r.loai = true;
     r.chetVi = vi;
     r.roi = -1;
     r.vp = null;
