@@ -2,7 +2,7 @@
 // giữa là thanh tiến trình hình con rồng. Chỉ đọc dữ liệu của DuaRong, không đổi trạng thái. Chỉ vẽ những gì nằm trong khung nhìn
 // của từng nửa (lọc theo s). Gọi từ VeCanvas.ve() thay cho thế giới khi đang đua (xem mục "Nguyên tắc đua rồng" trong CLAUDE.md).
 import {
-  CHANG, DUONG_DAI, LW, SO_LUONG, TIM_MAX, VP_ICON, VP_TEN, VP_MO, TOC_CHET, VAY_MOI, DEM_NGUOC, BEN_BAO, BEN_DANH, LUA_BAO, LUA_PHUN,
+  CHANG, DUONG_DAI, LW, SO_LUONG, TIM_MAX, HOI_SINH_LAN, VP_ICON, VP_TEN, VP_MO, TOC_CHET, VAY_MOI, DEM_NGUOC, BEN_BAO, BEN_DANH, LUA_BAO, LUA_PHUN,
   vungCua, viTriBanDo, nhipBen, nhipLua, tamDuong, xLuong, type ChuongNgai, type DuaRong, type Rong, type LoaiVp,
 } from './dua-rong';
 import { BAN_DO_W, BAN_DO_H } from './dua-rong-duong';
@@ -189,6 +189,7 @@ export class VeDuaRong {
       for (const vp of vps) dong(`${VP_ICON[vp]} ${VP_TEN[vp]}: ${VP_MO[vp]}`, 19, '#c9d3ea', 24);
       y += 4;
       dong(`⚠ Đâm vật chắn khi bay nhanh hơn ${Math.round(TOC_CHET * 100)}% tốc độ là chết, đâm bom mất 1 tim`, 19, '#ff9a7a', 28);
+      dong(`🔁 Hồi sinh được ${HOI_SINH_LAN} lần, chết lần thứ ${HOI_SINH_LAN + 1} là bị loại`, 19, '#9fe8ff', 28);
       dong('🏆 Về đích đầu tiên nhận ngọc rồng 6 sao', 19, '#7dff7d', 28);
       // Chân bảng: bấm A để bắt đầu / đã sẵn sàng chờ đồng đội
       const yA = by + bh - 44;
@@ -1340,7 +1341,7 @@ export class VeDuaRong {
     if (r.chet > 0) {
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
       ctx.fillRect(x0, 0, w, H);
-      if (r.loai) this.chu(ctx, '💀 HẾT TIM: BỊ LOẠI', x0 + w / 2, H * 0.46, 44, '#ff6b6b');
+      if (r.loai) this.chu(ctx, '💀 HẾT LƯỢT HỒI SINH: BỊ LOẠI', x0 + w / 2, H * 0.46, 44, '#ff6b6b');
       else {
         this.chu(ctx, 'HỒI SINH', x0 + w / 2, H * 0.4, 44, '#ffffff');
         this.chu(ctx, String(Math.ceil(r.chet)), x0 + w / 2, H * 0.52, 130, '#ffd23f');
@@ -1419,8 +1420,11 @@ export class VeDuaRong {
       this.veTim(ctx, 0, 0, i < r.tim);
       ctx.restore();
     }
+    // Lượt hồi sinh còn lại, trên tim
+    const con = Math.max(0, HOI_SINH_LAN - r.lanChet);
+    this.chu(ctx, `🔁 ${con}`, x, yDuoi - TIM_MAX * 34 - 8, 24, con > 0 ? '#9fe8ff' : '#ff6b6b');
     // Chưa xuất phát thì chưa có hạng
-    if (d.dem <= 0) this.chu(ctx, `${r.hang}/${d.rong.length}`, x, yDuoi - TIM_MAX * 34 - 10, 28, r.hang === 1 ? '#ffd23f' : '#ffffff');
+    if (d.dem <= 0) this.chu(ctx, `${r.hang}/${d.rong.length}`, x, yDuoi - TIM_MAX * 34 - 44, 28, r.hang === 1 ? '#ffd23f' : '#ffffff');
   }
 
   private veTim(ctx: CanvasRenderingContext2D, x: number, y: number, day: boolean): void {

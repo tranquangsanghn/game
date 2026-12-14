@@ -19,6 +19,8 @@ export const R_RONG = 45;
 export const DEM_NGUOC = 3;
 /** Thời gian chờ hồi sinh (giây) */
 export const HOI_SINH = 5;
+/** Rồng người chơi hồi sinh được tối đa 4 lần; chết lần thứ 5 thì bị loại (không tính theo tim) */
+export const HOI_SINH_LAN = 4;
 /** Tim tối đa */
 export const TIM_MAX = 3;
 /** Rồng máy bay đều 86–94% tốc độ tối đa (mô phỏng: về đích ~170–240s, người chơi bay hết sức ~185s; trước 43–47,5% thì bị bỏ xa nửa đường) */
@@ -188,8 +190,10 @@ export interface Rong {
   chet: number; roi: number; roiHuong: number;
   /** Vì sao chết lần gần nhất (hiện dưới đếm ngược hồi sinh) */
   chetVi: string;
-  /** Rồng người chơi hết tim: bị loại hẳn, không hồi sinh (chơi 1 người / cả 2 người đều chết thì thua) */
+  /** Rồng người chơi chết lần thứ HOI_SINH_LAN + 1: bị loại hẳn, không hồi sinh (chơi 1 người / cả 2 người đều chết thì thua) */
   loai: boolean;
+  /** Số lần đã chết (rồng người chơi, tính lượt hồi sinh) */
+  lanChet: number;
   /** Giờ về đích (giây của trận), -1 = chưa */
   xong: number;
   /** Chậm: còn bao lâu, trần tốc độ */
@@ -299,7 +303,7 @@ export class DuaRong {
       this.rong.push({
         id: this.id++, dl, ki: x.ki, nguoi: x.p, ten: x.p >= 0 ? ten[x.p] ?? dl.ten : dl.ten,
         s: 0, u: l, luong: l, toc: 0, tim: dl.tim, vp: null, vay: 0, hoi: [DEM_NGUOC, DEM_NGUOC, DEM_NGUOC],
-        chet: 0, chetVi: '', loai: false, roi: -1, roiHuong: 0, xong: -1, cham: 0, chamHe: 1,
+        chet: 0, chetVi: '', loai: false, lanChet: 0, roi: -1, roiHuong: 0, xong: -1, cham: 0, chamHe: 1,
         dongBang: 0, bong: 0, mu: 0, quan: 0, khien: 0, giap: 0, longKhi: 0, cuoiGio: 0, hoaThan: 0, namCham: 0, huc: 0,
         va: new Map(), daQua: 0, ctlCu: 0, ctlLap: 0, huongCuoi: l < 3 ? 1 : -1, trung: 0,
         aiToc: AI_TOC + this.rnd() * AI_TOC_LECH, aiNghi: 0, aiLuong: l, aiVp: 0, aiSkill: this.rnd(), hang: i + 1,
@@ -476,7 +480,7 @@ export class DuaRong {
     this.capNhatDan(dt);
     this.capNhatRet(dt);
     this.xepHang();
-    // Mọi rồng người chơi cùng đang chết thì thua: chơi 2 người (cả hai cùng chết / bị loại), chơi 1 người khi rồng hết tim (bị loại)
+    // Mọi rồng người chơi cùng đang chết thì thua: chơi 2 người (cả hai cùng chết / bị loại), chơi 1 người khi rồng bị loại (chết lần thứ 5)
     if (this.ketQua === 'chua') {
       let so = 0, chet = 0, loai = 0;
       for (const r of this.rong) if (r.nguoi >= 0) { so++; if (r.chet > 0) chet++; if (r.loai) loai++; }
@@ -784,17 +788,17 @@ export class DuaRong {
     if (r.tim <= 0) {
       this.noiChu(r, `💀 ${nguon.toUpperCase()}!`, '#ff6b6b');
       this.hieu.push({ loai: 'no', s: r.s, u: r.u, t: 0, dai: 0.7, mau: '#ff8a3d' });
-      this.chet(r, `Hết tim: ${nguon}`, true);
+      this.chet(r, `Hết tim: ${nguon}`);
     } else this.noiChu(r, `-1 ❤ ${nguon}`, '#ff6b6b');
   }
 
-  private chet(r: Rong, vi: string, hetTim = false): void {
+  private chet(r: Rong, vi: string): void {
     r.chet = HOI_SINH;
-    // Rồng người chơi: chết vì lý do khác (rơi vực, đâm nhanh) cũng mất 1 tim; hết tim thì bị loại hẳn, không hồi sinh (rồng máy vẫn hồi sinh)
+    // Rồng người chơi: hồi sinh được HOI_SINH_LAN lần (không tính theo tim), chết lần kế tiếp thì bị loại hẳn (rồng máy luôn hồi sinh)
     if (r.nguoi >= 0) {
-      if (!hetTim) r.tim = Math.max(0, r.tim - 1);
-      if (r.tim <= 0) r.loai = true;
-      if (!r.loai) vi += ` (mất 1 tim, còn ${r.tim})`;
+      r.lanChet++;
+      if (r.lanChet > HOI_SINH_LAN) r.loai = true;
+      else vi += ` (còn ${HOI_SINH_LAN - r.lanChet} lượt hồi sinh)`;
     }
     r.chetVi = vi;
     r.roi = -1;
@@ -805,7 +809,7 @@ export class DuaRong {
     if (r.nguoi >= 0) this.rung.push({ p: r.nguoi, ms: 500, manh: 1 });
   }
 
-  /** Hồi sinh ở điểm hồi sinh gần nhất phía sau, luồng trống; rồng máy tim về mức khởi đầu, rồng người chơi giữ số tim còn lại */
+  /** Hồi sinh ở điểm hồi sinh gần nhất phía sau, luồng trống, tim về mức khởi đầu */
   private hoiSinh(r: Rong): void {
     let moc = 0;
     for (const m of this.moc) if (m <= r.s) moc = m;
@@ -820,8 +824,7 @@ export class DuaRong {
     r.luong = tot;
     r.u = tot;
     r.toc = TOC_THA;
-    // Rồng máy hồi đủ tim khởi đầu; rồng người chơi giữ số tim còn lại (không hồi tim)
-    if (r.nguoi < 0) r.tim = r.dl.tim;
+    r.tim = r.dl.tim;
     r.chet = 0;
     r.roi = -1;
     r.va.clear();
