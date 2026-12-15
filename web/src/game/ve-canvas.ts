@@ -979,7 +979,7 @@ export class VeCanvas {
     if (c.thayVuon) {
       this.veNen(ctx, c);
       this.veTuong(ctx, c);
-      this.veTramSt(ctx, c);
+      if (c.tramStHien) this.veTramSt(ctx, c);
     }
     if (c.thayThan) this.veThan(ctx, c);
     if (c.thayDao) this.veMeCung(ctx, c);
