@@ -190,6 +190,10 @@ export interface Frieza {
   cayI?: number; choDich?: number;
   /** Mây của Mabu chạm lần kế tiếp sau thời điểm này */
   chamMay?: number;
+  /** Từ phút 10 (FZ_TRUY_T): máu tối đa cộng thêm (đơn vị dạng thường) và sát thương cộng thẳng mỗi đòn, không giới hạn (lưu ván); giây dồn chưa cộng */
+  hpThem?: number;
+  satThem?: number;
+  tangT?: number;
 }
 
 /** Sự kiện của chiêu biến hình trong khung vừa cập nhật (Game hiện chữ, nổ, rung màn) */
@@ -230,7 +234,7 @@ export function capNhatFrieza(f: Frieza, dt: number, thay = false, huongX?: numb
     const k1 = khungBien(f.bien);
     if (k0 < FZ_VANG_AURA && k1 >= FZ_VANG_AURA) su = 'aura';
     if (k0 < FZ_VANG_PHONG && k1 >= FZ_VANG_PHONG) su = 'phong';
-    if (f.bien >= FZ_VANG_BIEN_T) { f.bien = -1; f.vang = FZ_VANG_T; f.nghi = 1; f.hp = f.hp * FZ_VANG_MAU + FZ_VANG_THEM; su = 'xong'; }
+    if (f.bien >= FZ_VANG_BIEN_T) { f.bien = -1; f.vang = FZ_VANG_T; f.nghi = 1; f.hp = f.hp * FZ_VANG_MAU + FZ_VANG_THEM * fzHpGoc(f) / FZ_HP; su = 'xong'; }
     return su;
   }
   if (fzDo(f)) { /* đang đỏ: không biến hình vàng */ }
@@ -281,12 +285,12 @@ export function capNhatFrieza(f: Frieza, dt: number, thay = false, huongX?: numb
 /** Hệ số chỉ số: dạng vàng (sau khi biến hình xong) gấp FZ_VANG_GAP */
 /** Sát thương gốc đấm theo dạng (thường FZ_SAT, vàng FZ_SAT_VANG) */
 export function fzSatDam(f: Frieza): number {
-  return fzDo(f) ? FZ_SAT_VANG * FZ_DO_SAT : f.vang > 0 ? FZ_SAT_VANG : FZ_SAT;
+  return (fzDo(f) ? FZ_SAT_VANG * FZ_DO_SAT : f.vang > 0 ? FZ_SAT_VANG : FZ_SAT) + (f.satThem ?? 0);
 }
 
 /** Sát thương gốc chưởng theo dạng (thường FZ_CHUONG_SAT, vàng FZ_CHUONG_SAT_VANG) */
 export function fzSatChuong(f: Frieza): number {
-  return fzDo(f) ? FZ_CHUONG_SAT_VANG * FZ_DO_SAT : f.vang > 0 ? FZ_CHUONG_SAT_VANG : FZ_CHUONG_SAT;
+  return (fzDo(f) ? FZ_CHUONG_SAT_VANG * FZ_DO_SAT : f.vang > 0 ? FZ_CHUONG_SAT_VANG : FZ_CHUONG_SAT) + (f.satThem ?? 0);
 }
 
 /** Hệ số tốc độ đi / chạy: Frieza trắng FZ_TRANG_TOC, dạng vàng FZ_VANG_TOC, Frieza đỏ chạy gấp FZ_DO_TOC_CHAY lần dạng vàng (đánh theo `fzTocDanh()`) */
@@ -328,9 +332,14 @@ export function fzMauGap(f: Frieza): number {
   return f.vang > 0 ? FZ_VANG_TL : 1;
 }
 
-/** Máu tối đa hiện tại (dạng vàng: FZ_HP × FZ_VANG_MAU + FZ_VANG_THEM) */
+/** Máu tối đa dạng thường (FZ_HP + phần tăng từ phút 10) */
+export function fzHpGoc(f: Frieza): number {
+  return FZ_HP + (f.hpThem ?? 0);
+}
+
+/** Máu tối đa hiện tại (dạng vàng: (FZ_HP + hpThem) × FZ_VANG_TL) */
 export function fzHpMax(f: Frieza): number {
-  return FZ_HP * fzMauGap(f);
+  return fzHpGoc(f) * fzMauGap(f);
 }
 
 /** Đi thẳng tới (x, y) tốc độ `toc` (Game kẹp lại trong thần điện / ra khỏi vật cản sau đó) */
