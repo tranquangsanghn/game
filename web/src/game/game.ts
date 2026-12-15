@@ -663,6 +663,9 @@ const HOI_MAU_TUONG = 60;
 // Quả táo: mỗi lần cây đổ có TAO_ROI = 30% rơi 1 quả (cây to chắc chắn rơi 4 quả), đỏ / xanh ngẫu nhiên (TAO_DO_TI_LE = 75% đỏ, 25% xanh). Táo đỏ +VP_HOI máu, táo xanh +VP_MANA mana và mở khoá bay (không giới hạn).
 // Nhân vật (không phải mây, chưa gục) đi vào bán kính VP_BAN_KINH thì nhặt; không ai nhặt sau VP_TON_TAI giây thì biến mất.
 const TAO_ROI = 0.3;
+// Từ phút 5 (tGame ≥ TAO_GIAM_T) cây vườn gà rơi táo ít đi: tỉ lệ rơi nhân TAO_GIAM (cây thường 30% → 15%, cây to 100% → 50%)
+const TAO_GIAM_T = 300;
+const TAO_GIAM = 0.5;
 const TAO_DO_TI_LE = 0.75;
 // Nhân vật gục / chết: tay cầm rung mạnh chừng này ms (rồi 2 nhịp ngắn, rungChet())
 const RUNG_CHET_MS = 800;
@@ -2938,11 +2941,15 @@ export class Game {
       // Cây trên đảo cát: đổ thì chắc chắn rơi DAU_ROI hạt đậu thần (thay táo)
       c.mat = true;
       for (let k = 0; k < DAU_ROI; k++) this.themVatPham(c.x + ngauNhien(-50, 50), c.y + ngauNhien(0, 40), 'dau');
-    } else if (c.to) {
-      // Cây to: chắc chắn rơi 3 táo đỏ (máu) + 1 táo xanh (mana)
+      return;
+    }
+    const giam = this.tGame >= TAO_GIAM_T ? TAO_GIAM : 1;
+    if (c.to) {
+      // Cây to: rơi 3 táo đỏ (máu) + 1 táo xanh (mana); trước phút 5 chắc chắn, từ phút 5 chỉ 50%
+      if (Math.random() >= giam) return;
       c.mat = true;
       for (let k = 0; k < CAY_TO_MAU + CAY_TO_MANA; k++) this.themVatPham(c.x + ngauNhien(-70, 70), c.y + ngauNhien(0, 50), k < CAY_TO_MAU ? 'do' : 'xanh');
-    } else if (Math.random() < TAO_ROI) {
+    } else if (Math.random() < TAO_ROI * giam) {
       c.mat = true;
       this.themVatPham(c.x + ngauNhien(-30, 30), c.y + ngauNhien(0, 30));
     }
