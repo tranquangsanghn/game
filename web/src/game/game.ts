@@ -666,6 +666,9 @@ const TAO_ROI = 0.3;
 // Từ phút 5 (tGame ≥ TAO_GIAM_T) cây vườn gà rơi táo ít đi: tỉ lệ rơi nhân TAO_GIAM (cây thường 30% → 15%, cây to 100% → 50%)
 const TAO_GIAM_T = 300;
 const TAO_GIAM = 0.5;
+// Từ phút 10 (tGame ≥ TAO_GIAM_T2) giảm thêm một nửa nữa (cây thường 7,5%, cây to 25%), bù lại táo đỏ Mabu / Zinbu ăn hồi gấp TAO_MAU_GAP (300 máu)
+const TAO_GIAM_T2 = 600;
+const TAO_MAU_GAP = 3;
 const TAO_DO_TI_LE = 0.75;
 // Nhân vật gục / chết: tay cầm rung mạnh chừng này ms (rồi 2 nhịp ngắn, rungChet())
 const RUNG_CHET_MS = 800;
@@ -2430,8 +2433,9 @@ export class Game {
           this.hoiDayMana(n);
           this.chu.push({ id: this.id++, x: n.x, y: n.y - 220, text: `+${VP_MANA} mana`, mau: '#2fa8ff', t: 0 });
         } else {
-          this.hoiMau(n, VP_HOI);
-          this.chu.push({ id: this.id++, x: n.x, y: n.y - 220, text: `+${VP_HOI} ❤`, mau: '#ff3b3b', t: 0 });
+          const mauTao = VP_HOI * (this.tGame >= TAO_GIAM_T2 ? TAO_MAU_GAP : 1);
+          this.hoiMau(n, mauTao);
+          this.chu.push({ id: this.id++, x: n.x, y: n.y - 220, text: `+${mauTao} ❤`, mau: '#ff3b3b', t: 0 });
         }
         this.vet.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'bui' });
         continue;
@@ -2943,9 +2947,9 @@ export class Game {
       for (let k = 0; k < DAU_ROI; k++) this.themVatPham(c.x + ngauNhien(-50, 50), c.y + ngauNhien(0, 40), 'dau');
       return;
     }
-    const giam = this.tGame >= TAO_GIAM_T ? TAO_GIAM : 1;
+    const giam = this.tGame >= TAO_GIAM_T2 ? TAO_GIAM * TAO_GIAM : this.tGame >= TAO_GIAM_T ? TAO_GIAM : 1;
     if (c.to) {
-      // Cây to: rơi 3 táo đỏ (máu) + 1 táo xanh (mana); trước phút 5 chắc chắn, từ phút 5 chỉ 50%
+      // Cây to: rơi 3 táo đỏ (máu) + 1 táo xanh (mana); trước phút 5 chắc chắn, từ phút 5 chỉ 50%, từ phút 10 chỉ 25%
       if (Math.random() >= giam) return;
       c.mat = true;
       for (let k = 0; k < CAY_TO_MAU + CAY_TO_MANA; k++) this.themVatPham(c.x + ngauNhien(-70, 70), c.y + ngauNhien(0, 50), k < CAY_TO_MAU ? 'do' : 'xanh');
