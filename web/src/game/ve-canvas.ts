@@ -14,6 +14,8 @@ import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, hamBo, mcO, tamO } from './ban-do';
 import { O_RA_MC, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
 import { DAO, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongHam, trongMeCung, trongThan } from './ban-do';
 import { RONG } from './dua-rong';
+import { VeSinhTon } from './ve-sinh-ton';
+import type { LoaiBot } from './sinh-ton';
 import { VeDuaRong, MAU_NGUOI, SP_RONG, RONG_HANG_DA, RONG_KHUNG, rongTheoBen } from './ve-dua-rong';
 
 /** Con ma của chiêu Bóng ma (Super Bư), tách nền bằng tools/tao-atlas-super-buu.py */
@@ -180,6 +182,7 @@ export class VeCanvas {
   private mauTuong: { mat: CanvasPattern; gach: CanvasPattern; vienNgang: CanvasPattern; vienDoc: CanvasPattern } | null = null;
   /** Bộ vẽ map đua rồng (màn chia đôi dọc) */
   private veDua = new VeDuaRong();
+  private veSt = new VeSinhTon();
   private anh = new Map<string, HTMLImageElement>();
   // Atlas đã nhuộm sẵn theo bộ lọc màu (nháy sáng, đen, vàng, đỏ…): nhuộm cả atlas MỘT lần rồi dùng lại.
   // Không dùng ctx.filter lúc vẽ từng sprite vì rất chậm (mỗi sprite vài ms).
@@ -349,6 +352,16 @@ export class VeCanvas {
       if (c.dua!.pha === 'huongDan') this.veDua.veHuongDan(ctx, c.dua!.d, W, H, c.t, c.duaSan);
       ctx.restore();
       HN.moc('ve.duaRong');
+    } else if (c.stMan) {
+      // Đảo Sinh Tồn: màn chia đôi (2 người) thay cho thế giới
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.clip();
+      this.veSt.ve(ctx, c.st!.s, W, H, c.t, (cx, p, dang, t, lat) => this.veNvSt(cx, c, p, dang, t, lat), (cx, loai, dang, t, lat) => this.veBotSt(cx, loai, dang, t, lat),
+        (cx, lat) => this.sprite(cx, c.SP_MB, 1, lat, true));
+      ctx.restore();
+      HN.moc('ve.sinhTon');
     } else {
     // Một camera chung; chỉ vẽ trong map (thanh đen phía trên chứa chiêu gà mẹ)
     ctx.save();
@@ -364,13 +377,13 @@ export class VeCanvas {
     if (c.banDoNho) this.veBanDoNho(ctx, c, c.banDoNho);
     HN.moc('ve.banDoNho');
     }
-    const trang = c.duaChuyen();
+    const trang = c.duaChuyen() || c.stChuyen();
     if (trang > 0) {
-      ctx.fillStyle = `rgba(255,255,255,${c.dua!.pha === 'ra' ? trang : trang * trang})`;
+      ctx.fillStyle = `rgba(255,255,255,${c.dua?.pha === 'ra' || c.st?.pha === 'ra' ? trang : trang * trang})`;
       ctx.fillRect(0, 0, W, H);
     }
 
-    if (!duaMan && c.doHoangHon > 0) {
+    if (!duaMan && !c.stMan && c.doHoangHon > 0) {
       ctx.globalAlpha = c.doHoangHon * 0.6;
       ctx.fillStyle = c.mauHoangHon;
       ctx.fillRect(0, 0, W, H);
@@ -386,7 +399,7 @@ export class VeCanvas {
     this.veDemNguoc(ctx, c);
     this.veDongHo(ctx, c);
     HN.moc('ve.ngoc');
-    if ((c.man === 'play' || c.man === 'pause') && !duaMan) this.veHud(ctx, c);
+    if ((c.man === 'play' || c.man === 'pause') && !duaMan && !c.stMan) this.veHud(ctx, c);
     HN.moc('ve.hud');
   }
 
@@ -966,6 +979,7 @@ export class VeCanvas {
     if (c.thayVuon) {
       this.veNen(ctx, c);
       this.veTuong(ctx, c);
+      this.veTramSt(ctx, c);
     }
     if (c.thayThan) this.veThan(ctx, c);
     if (c.thayDao) this.veMeCung(ctx, c);
@@ -2580,6 +2594,96 @@ export class VeCanvas {
     ctx.restore();
   }
 
+  /** Trạm nhảy dù sang Đảo Sinh Tồn (giữa vườn gà): bãi đáp tròn có chiếc dù, vòng tiến độ khi có người đứng, xám khi đã đóng */
+  private veTramSt(ctx: CanvasRenderingContext2D, c: Game): void {
+    const tr = c.TRAM_ST, R = c.TRAM_ST_BK;
+    if (!c.trongView(tr.x, tr.y, R + 200)) return;
+    const dong = c.stDong;
+    ctx.save();
+    ctx.translate(tr.x, tr.y);
+    ctx.scale(1, 0.62);
+    ctx.fillStyle = dong ? '#6d6d6d' : '#2e4a63';
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = dong ? '#aaa' : '#ffd23f';
+    ctx.lineWidth = 14;
+    ctx.setLineDash([36, 22]);
+    ctx.beginPath(); ctx.arc(0, 0, R - 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    // Tiến độ đứng chờ (1,5s)
+    const tien = Math.max(c.tramSt[0] ?? 0, c.tramSt[1] ?? 0);
+    if (tien > 0) {
+      ctx.strokeStyle = '#5be36b';
+      ctx.lineWidth = 22;
+      ctx.beginPath(); ctx.arc(0, 0, R + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, tien / 1.5)); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.translate(tr.x, tr.y - 40 + Math.sin(c.t * 2) * 10);
+    ctx.globalAlpha = dong ? 0.5 : 1;
+    ctx.fillStyle = dong ? '#999' : '#ff6b3b';
+    ctx.beginPath(); ctx.ellipse(0, -150, 120, 70, 0, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath(); ctx.ellipse(0, -155, 40, 66, 0, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#eee';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-115, -150); ctx.lineTo(0, -30); ctx.lineTo(115, -150); ctx.stroke();
+    ctx.fillStyle = '#6b4a2b';
+    ctx.fillRect(-26, -40, 52, 44);
+    ctx.font = `900 44px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 9;
+    ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+    const ten = dong ? '🪂 ĐẢO SINH TỒN (ĐÃ ĐÓNG)' : '🪂 ĐẢO SINH TỒN';
+    ctx.strokeText(ten, 0, -260);
+    ctx.fillStyle = dong ? '#ccc' : '#ffd23f';
+    ctx.fillText(ten, 0, -260);
+    if (!dong) {
+      ctx.font = `800 30px ${FONT}`;
+      const phu = `Cả đội đứng vào vòng · còn ${Math.max(0, c.stConLuot)} lượt`;
+      ctx.lineWidth = 7;
+      ctx.strokeText(phu, 0, -214);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(phu, 0, -214);
+    }
+    ctx.restore();
+  }
+
+  /** Đảo Sinh Tồn: hình Mabu / Zinbu (đứng, chạy, nằm gục, rơi dù), chân ở gốc toạ độ */
+  private veNvSt(ctx: CanvasRenderingContext2D, c: Game, p: number, dang: 'dung' | 'chay' | 'nam' | 'roi', t: number, lat: boolean): void {
+    const n = c.nguoi[p];
+    if (!n) return;
+    const sp = n.nv.sp;
+    const ten = dang === 'chay' ? 'run' : dang === 'nam' ? 'lie' : dang === 'roi' ? 'fall' : 'idle';
+    const a = sp.anim[ten] ?? sp.anim['idle']!;
+    const f = a.f[Math.floor((t * 1000) / a.ms) % a.f.length]!;
+    const k = (n.ki === 1 ? 2.6 : 2) / (sp.to ?? 1);
+    ctx.save();
+    ctx.scale(k, k);
+    this.sprite(ctx, sp, f, lat, !!sp.muot);
+    ctx.restore();
+  }
+
+  /** Đảo Sinh Tồn: hình bot (Cell các cấp, Số 19, Frieza giả), chân ở gốc toạ độ */
+  private veBotSt(ctx: CanvasRenderingContext2D, loai: LoaiBot, dang: 'dung' | 'chay' | 'nam', t: number, lat: boolean): void {
+    ctx.save();
+    if (loai === 'so19') {
+      const ds = [0, 1, 0, 2];
+      ctx.scale(0.72, 0.72);
+      this.sprite(ctx, SP_QUAI, dang === 'nam' ? 6 : dang === 'chay' ? ds[Math.floor(t * 8) % 4]! : 0, lat, false);
+    } else if (loai === 'frieza') {
+      ctx.scale(1.6, 1.6);
+      this.sprite(ctx, SP_FRIEZA, dang === 'chay' ? FZ_KHUNG.di[Math.floor(t * 9) % 4]! : FZ_KHUNG.dung[Math.floor(t * 2) % 2]!, lat, false);
+    } else {
+      const cap = Number(loai.slice(4));
+      ctx.scale(2.1, 2.1);
+      const k = dang === 'nam' ? CELL_KHUNG.chet : dang === 'chay' ? CELL_KHUNG.chay[Math.floor(t * 9) % 4]! : CELL_KHUNG.dung[Math.floor(t * 2) % 2]!;
+      this.sprite(ctx, SP_CELL, cap * SP_CELL.cot + k, lat, false);
+    }
+    ctx.restore();
+  }
+
   /**
    * Tượng rồng đá trên đảo Cell đỏ (6 tượng, mỗi tượng một màu theo RONG): bệ đá + rồng cuộn mình ngẩng đầu. Có người nhập thì phát sáng
    * màu người chơi (P1 xanh, P2 đỏ), lúc bay sang map đua thì rồng bay vút lên; đường đua đã đóng (đã lấy ngọc 6 sao) thì xám, nứt.
@@ -2905,6 +3009,19 @@ export class VeCanvas {
       return;
     }
 
+    // Đảo Sinh Tồn: chân dung Mabu / Zinbu đứng thở; thay máu / mana / nút chiêu bằng máu, giáp, 2 súng, nạp đạn, hộp y tế
+    if (c.stMan) {
+      ctx.save();
+      ctx.translate(tn.x + (p === 0 ? 55 : -55), tn.y + 22);
+      ctx.beginPath();
+      ctx.rect(-45, -115, 90, 115);
+      ctx.clip();
+      ctx.scale(0.55, 0.55);
+      this.veNvSt(ctx, c, p, 'dung', c.t, p === 1);
+      ctx.restore();
+      this.veSt.veThanhBen(ctx, c.st!.s, p, xt, c.H, c.R_NUT * 0.8);
+      return;
+    }
     // Chân dung (cùng animation với trên map)
     ctx.save();
     ctx.translate(tn.x + (p === 0 ? 55 : -55), tn.y - 48);
@@ -3203,7 +3320,8 @@ export class VeCanvas {
     let ten: string;
     let mo: boolean;
     let so: number | string | null = null;
-    if (c.dua && c.dua.pha !== 'vao') { ten = '🐉 Đua rồng Long Mạch'; so = 'Về đích trước nhận ngọc rồng 6 sao'; mo = false; }
+    if (c.stMan) { ten = '🪂 Đảo Sinh Tồn'; so = `👥 Còn ${c.st!.s.conSong} / 20 · Sống sót cuối cùng nhận ngọc rồng 7 sao`; mo = false; }
+    else if (c.dua && c.dua.pha !== 'vao') { ten = '🐉 Đua rồng Long Mạch'; so = 'Về đích trước nhận ngọc rồng 6 sao'; mo = false; }
     else if (c.trenMeCung) { ten = c.baSong ? BA_TEN : MC_TEN; so = c.baSong ? `🔁 ${BA_HOI_SINH - c.mc.ba.hoiSinh}` : null; mo = false; }
     else if (c.trumBang === 'fz') {
       ten = fzDo(c.frieza) ? FZ_TEN_DO : fzVang(c.frieza) ? FZ_TEN_VANG : FZ_TEN; mo = c.frieza.chet;
@@ -3264,7 +3382,11 @@ export class VeCanvas {
     ctx.beginPath();
     ctx.rect(-35, 0, 70, 70);
     ctx.clip();
-    if (c.dua && c.dua.pha !== 'vao') {
+    if (c.stMan) {
+      // Đảo Sinh Tồn: avatar là viên ngọc rồng 7 sao (phần thưởng)
+      ctx.globalAlpha = 1;
+      this.veNgoc(ctx, c.SP_NGOC, 0, 38, c.t, 0.2, 7);
+    } else if (c.dua && c.dua.pha !== 'vao') {
       // Đua rồng: avatar là viên ngọc rồng 6 sao (phần thưởng)
       ctx.globalAlpha = 1;
       this.veNgoc(ctx, c.SP_NGOC, 0, 38, c.t, 0.2, 6);
@@ -3319,8 +3441,8 @@ export class VeCanvas {
     ctx.restore();
     this.veBangTen(ctx, c, tg);
 
-    // Ở đảo / núi: không có số lượng gà
-    if (c.trenDao) return;
+    // Ở đảo / núi / Đảo Sinh Tồn: không có số lượng gà
+    if (c.trenDao || c.stMan) return;
     ctx.font = `700 18px ${FONT}`;
     ctx.fillStyle = '#ffd27a';
     ctx.fillText('Gà con', c.GIUA + 175, -42);

@@ -12,6 +12,7 @@ import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, HAM_DAY_T, MC_H
 import { chuanBiSaMac, daoCua, diemTrenDao, doSau, raKhoiChanThan, raKhoiMeCung, trongNui, trongThan, trongVuon, trongVongDao, veDat, DAO, NUI, SO_DAO, TG, TG_SA, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, XUAT_PHAT, type LoaiBanDo } from './ban-do';
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
+import { SinhTon, type NhapSt } from './sinh-ton';
 import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
 import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_TRON_DUOI, FZ_TRON_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
@@ -311,7 +312,7 @@ export interface TrangThaiLuu {
   /** Sức mạnh Cell đỏ lúc vừa chết (Super Bư giả triệu hồi lại với sức này) */
   cellDoChet?: { suc?: number; satDau?: number; hpThem?: number };
   /** Đã có người ra khỏi vườn gà / ở lì vườn gà 5 phút (on: máy bay thôi hồi máu) / Cell đỏ, Frieza, bóng ma Goku đang truy sát (thiếu = ván lưu cũ: coi như đã ra vườn) */
-  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean; cs?: number; csT?: number; dl?: number };
+  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean; cs?: number; csT?: number; dl?: number; /** số lần đã vào Đảo Sinh Tồn */ sl?: number };
   nguoi: (Omit<NguoiChoi, 'nv' | 'cuaCan' | 'dich' | 'bay'> & { nhom: number; lat: boolean; huong: 'ngang' | 'len' | 'xuong' })[];
 }
 
@@ -369,6 +370,29 @@ export const THU_DUA_MOT: boolean = (() => {
   try { return !!THU_DUA_RONG && new URLSearchParams(location.search).get('nguoi') === '1'; } catch { return false; }
 })();
 /**
+ * Link test Đảo Sinh Tồn (`?sinhTon`, `?sinhTon=ngay`): vào thẳng ván, đứng cạnh trạm nhảy dù trong vườn gà; `=ngay` thì vào đảo luôn.
+ * `&nguoi=1` chơi 1 người. Không lưu ván, có bàn phím laptop như link test đua rồng.
+ */
+export const THU_SINH_TON: '' | 'tram' | 'ngay' = (() => {
+  try {
+    const v = new URLSearchParams(location.search).get('sinhTon');
+    return v === null ? '' : v === 'ngay' ? 'ngay' : 'tram';
+  } catch { return ''; }
+})();
+const THU_ST_MOT: boolean = (() => {
+  try { return !!THU_SINH_TON && new URLSearchParams(location.search).get('nguoi') === '1'; } catch { return false; }
+})();
+/** Link test (đua rồng / sinh tồn): bàn phím laptop giả tay cầm, không lưu ván */
+export const LINK_THU = !!THU_DUA_RONG || !!THU_SINH_TON;
+/** Đảo Sinh Tồn: trạm nhảy dù giữa vườn gà (đứng vào TRAM_ST_BK là vào), viên ngọc thưởng cho đội sống sót cuối cùng,
+ *  số lần vào tối đa mỗi ván, thời gian bay sang / màn kết quả / bay về */
+const TRAM_ST_BK = 230;
+const ST_NGOC_SAO = 7;
+const ST_TOI_DA = 3;
+const ST_VAO_T = 1.2;
+const ST_KET_T = 4.5;
+const ST_RA_T = 1.2;
+/**
  * Bàn phím laptop (chỉ ở link test đua rồng): giả làm một tay cầm kiểu Xbox cho docTayCam() (taoTayCamPhim()).
  * Mũi tên = chữ thập (giữ Shift = cần trái gạt mạnh: bay) · phím A / B / X / Y = nút A / B / X / Y · Q / W / E = nút X / Y / B (skill 1 / 2 / 3 khi đua rồng) · Enter / Esc = Menu · Tab = View
  */
@@ -406,6 +430,8 @@ const W_TOI_DA = 2800;
 const BAR = 80;
 const H = 900;
 const MAP = 6400;
+/** Trạm nhảy dù sang Đảo Sinh Tồn: giữa vườn gà, ngay dưới 2 quả cầu trốn */
+const TRAM_ST = { x: MAP / 2, y: MAP / 2 + 180 };
 // Tường gạch bao quanh bản đồ: dải dày TUONG ở cả 4 mép (nằm trong 0..MAP). Không vật nào đi vào tường (giuTrongMap, kepX / kepY).
 const TUONG = 114; // = đúng một lớp mặt tường (38px × TL_TUONG 3)
 // Hai bảng chiêu thức khoét vào map ở hai góc dưới (hình bán nguyệt nền đen, tâm nằm trên mép dưới): Mabu bên trái, Zinbu bên phải. Map vẫn chiếm cả màn hình.
@@ -1329,6 +1355,32 @@ export class Game {
   private choTuong: boolean[] = [true, true];
   /** Điều khiển của từng người trong map đua (docTayCam() ghi, capNhatDua() dùng) */
   private duaNhap: (NhapDua | null)[] = [null, null];
+  /** Đang ở Đảo Sinh Tồn (dừng cả thế giới): 'vao' = bay sang (màn trắng dần) · 'choi' · 'ket' = hiện kết quả · 'ra' = bay về; null = không (không lưu ván) */
+  st: { s: SinhTon; pha: 'vao' | 'choi' | 'ket' | 'ra'; t: number } | null = null;
+  /** Số lần đã vào Đảo Sinh Tồn trong ván (tối đa ST_TOI_DA, lưu ván `truyVuon.sl`) */
+  stLan = 0;
+  /** Người p đang đứng trên trạm nhảy dù (giây đã đứng); phải bước ra rồi vào lại sau khi về */
+  tramSt: number[] = [0, 0];
+  private choTram: boolean[] = [false, false];
+  private stNhap: (NhapSt | null)[] = [null, null];
+  readonly TRAM_ST = TRAM_ST;
+  readonly TRAM_ST_BK = TRAM_ST_BK;
+  /** Số lượt vào Đảo Sinh Tồn còn lại */
+  get stConLuot(): number {
+    return ST_TOI_DA - this.stLan;
+  }
+  /** (x, y) nằm trong khung nhìn camera hiện tại (cộng lề) */
+  trongView(x: number, y: number, le: number): boolean {
+    const k = this.khungNhin;
+    return x > k.x0 - le && x < k.x1 + le && y > k.y0 - le && y < k.y1 + le;
+  }
+  get stDong(): boolean {
+    return this.ngocNhat.includes(ST_NGOC_SAO) || this.stLan >= ST_TOI_DA;
+  }
+  /** Đang vẽ màn Đảo Sinh Tồn thay cho thế giới */
+  get stMan(): boolean {
+    return !!this.st && this.st.pha !== 'vao';
+  }
   /** Số lần đã vào map đua rồng trong ván (tối đa DUA_TOI_DA, lưu ván `truyVuon.dl`) */
   duaLan = 0;
   /** Đường đua rồng đã đóng (đã lấy ngọc 6 sao hoặc đã đua đủ DUA_TOI_DA lần) */
@@ -1355,6 +1407,98 @@ export class Game {
     });
     if (THU_DUA_RONG === 'ngay') { this.nhapRong = [1, 4]; this.choTuong = [true, true]; }
     this.camNgay = true;
+  }
+
+  /** Link test Đảo Sinh Tồn: vào ván, đứng cạnh trạm nhảy dù (ngay = vào đảo luôn) */
+  batDauThuSt(): void {
+    this.batDau(THU_ST_MOT ? 'mabu' : 'ca2');
+    this.nguoi.forEach((n, p) => {
+      n.x = TRAM_ST.x + (p === 0 ? -150 : 150);
+      n.y = TRAM_ST.y + (THU_SINH_TON === 'ngay' ? 0 : 420);
+      n.dich = null;
+    });
+    if (THU_SINH_TON === 'ngay') this.vaoSt();
+    this.camNgay = true;
+  }
+
+  // ─── Đảo Sinh Tồn (trạm nhảy dù giữa vườn gà → trận bắn súng sinh tồn 20 người) ───
+
+  /** Mọi người chơi có mặt (chưa gục, đi bộ) cùng đứng trên trạm nhảy dù 1,5s thì bay sang đảo */
+  private capNhatTramSt(dt: number): void {
+    if (this.st || this.dua) return;
+    const coMat = this.nguoi.map((n, p) => (n.vang ? -1 : p)).filter((p) => p >= 0);
+    let du = coMat.length > 0;
+    for (const p of [0, 1]) {
+      const n = this.nguoi[p]!;
+      const tren = !n.vang && hyp(n.x - TRAM_ST.x, n.y - TRAM_ST.y) < TRAM_ST_BK;
+      if (!tren) { this.tramSt[p] = 0; this.choTram[p] = false; if (!n.vang) du = false; continue; }
+      if (this.choTram[p] || n.het || n.bay || n.nv.laMay || this.trongMb(p) || this.trongCau(p) || this.hopThe) { this.tramSt[p] = 0; du = false; continue; }
+      if (this.tramSt[p] === 0) {
+        if (this.stDong) { this.baoTuong(n, this.ngocNhat.includes(ST_NGOC_SAO) ? '🪂 ĐÃ CÓ NGỌC 7 SAO: ĐẢO SINH TỒN ĐÃ ĐÓNG!' : `🪂 ĐÃ VÀO ĐỦ ${ST_TOI_DA} LẦN: ĐẢO SINH TỒN ĐÃ ĐÓNG!`); this.choTram[p] = true; du = false; continue; }
+        const cho = coMat.some((q) => q !== p && hyp(this.nguoi[q]!.x - TRAM_ST.x, this.nguoi[q]!.y - TRAM_ST.y) >= TRAM_ST_BK);
+        this.baoTuong(n, cho ? '🪂 ĐẢO SINH TỒN: CHỜ ĐỒNG ĐỘI CÙNG ĐỨNG LÊN TRẠM!' : '🪂 CHUẨN BỊ BAY SANG ĐẢO SINH TỒN…');
+      }
+      this.tramSt[p] += dt;
+    }
+    if (this.hopThe && coMat.some((p) => hyp(this.nguoi[p]!.x - TRAM_ST.x, this.nguoi[p]!.y - TRAM_ST.y) < TRAM_ST_BK) && Math.floor(this.t * 2) !== Math.floor((this.t - dt) * 2) && Math.floor(this.t) % 3 === 0) {
+      this.baoTuong(this.nguoi[this.hopThe.chu]!, '🪂 TÁCH HỢP THỂ MỚI VÀO ĐẢO SINH TỒN ĐƯỢC!');
+    }
+    if (du && coMat.every((p) => this.tramSt[p]! >= 1.5)) this.vaoSt();
+  }
+
+  private vaoSt(): void {
+    const ds = this.nguoi.map((n, p) => ({ n, p })).filter((o) => !o.n.vang).map((o) => ({ p: o.p, ten: NHAN_VAT[o.n.ki]?.ten ?? 'Bạn' }));
+    if (!ds.length) return;
+    this.st = { s: new SinhTon(ds), pha: 'vao', t: 0 };
+    this.stLan++;
+    this.stNhap = [null, null];
+    this.tramSt = [0, 0];
+  }
+
+  /** Trận sinh tồn: bay sang → chơi tới khi có kết quả → hiện kết quả → bay về đứng cạnh trạm; thắng thì người hạ nhiều nhất nhận ngọc 7 sao */
+  private capNhatSt(dt: number): void {
+    const st = this.st!;
+    st.t += dt;
+    if (st.pha === 'vao') { if (st.t >= ST_VAO_T) { st.pha = 'choi'; st.t = 0; } return; }
+    if (st.pha === 'choi') {
+      st.s.capNhat(dt, this.stNhap);
+      // Nút vừa bấm chỉ tính một lần; cần / nút giữ vẫn giữ tới khung sau
+      for (const n of this.stNhap) if (n) { n.a = false; n.nap = false; n.doi = false; n.yte = false; }
+      for (const r of st.s.rung) this.rungTayCam(r.p, r.ms, r.manh ? 0.9 : 0.4);
+      st.s.rung.length = 0;
+      for (const a of st.s.am) this.am.sung(a.loai, a.to);
+      st.s.am.length = 0;
+      if (st.s.ketQua !== 'chua') { st.pha = 'ket'; st.t = 0; }
+      return;
+    }
+    if (st.pha === 'ket') { if (st.t >= ST_KET_T) { st.pha = 'ra'; st.t = 0; } return; }
+    if (st.t < ST_RA_T) return;
+    const kq = st.s.ketQua, thang = st.s.nguoiThang;
+    this.st = null;
+    this.nguoi.forEach((n, p) => {
+      if (n.vang) return;
+      n.x = TRAM_ST.x + (p === 0 ? -160 : 160);
+      n.y = TRAM_ST.y + TRAM_ST_BK + 140;
+      n.dich = null;
+    });
+    this.choTram = [true, true];
+    this.camNgay = true;
+    if (kq === 'thang') {
+      const m = this.nguoi[thang] ?? this.nguoi.find((n) => !n.vang);
+      if (m && !this.ngocNhat.includes(ST_NGOC_SAO)) this.nhatNgoc(m, m.x, m.y - 120, ST_NGOC_SAO);
+    } else {
+      const con = ST_TOI_DA - this.stLan;
+      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, con > 0 ? `🪂 THUA Ở ĐẢO SINH TỒN (HẠNG #${st.s.hangDoi}). CÒN ${con} LƯỢT THỬ LẠI` : '🪂 THUA Ở ĐẢO SINH TỒN: HẾT LƯỢT!');
+    }
+  }
+
+  /** Độ trắng màn hình lúc bay sang / bay về Đảo Sinh Tồn (0..1) */
+  stChuyen(): number {
+    const st = this.st;
+    if (!st) return 0;
+    if (st.pha === 'vao') return Math.min(1, st.t / ST_VAO_T);
+    if (st.pha === 'ra') return Math.min(1, st.t / ST_RA_T);
+    return 0;
   }
   // Gà mẹ đang đánh (phụ gần nhân vật nhất; chưa có thì gà mẹ gốc): chiêu hiện trên thanh đen phía trên
   tuongBang: Ga | null = null;
@@ -1538,7 +1682,7 @@ export class Game {
       nghe(window, 'contextmenu', (e: Event) => e.preventDefault(), true);
       nghe(window, 'keydown', (e: KeyboardEvent) => this.phimXuong(e), true);
       // Link test đua rồng: bàn phím laptop giả làm tay cầm (taoTayCamPhim())
-      if (THU_DUA_RONG) {
+      if (LINK_THU) {
         const ghi = (e: KeyboardEvent, bam: boolean) => {
           const t = e.target as HTMLElement | null;
           if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') || e.ctrlKey || e.altKey || e.metaKey) return;
@@ -1660,6 +1804,10 @@ export class Game {
     this.cuu = [];
     this.dua = null;
     this.duaLan = 0;
+    this.st = null;
+    this.stLan = 0;
+    this.tramSt = [0, 0];
+    this.choTram = [false, false];
     this.nhapRong = [-1, -1];
     this.choTuong = [true, true];
     // Quả cầu trốn nằm trong vườn gà (giữa thế giới mở)
@@ -1697,7 +1845,7 @@ export class Game {
       cayDo: this.trangTri.flatMap((c, i) => (c.doLuc === undefined ? [] : [[i, c.doLuc, c.huongDo ?? 1, c.mat ? 1 : 0]])),
       thanVo: thanVo.flatMap((v, i) => (v ? [i] : [])),
       frieza: { hp: Math.min(FZ_HP, Math.max(1, this.frieza.hp / fzMauGap(this.frieza))), chet: this.frieza.chet, hoiLan: this.frieza.hoiLan, tronLan: this.frieza.tronLan },
-      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, csT: this.cellSaoMoc, dl: this.duaLan },
+      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, csT: this.cellSaoMoc, dl: this.duaLan, sl: this.stLan },
       nguoi: this.nguoi.map((n, p) => {
         const { nv, cuaCan, dich, bay, ...r } = n;
         void cuaCan; void dich;
@@ -1768,6 +1916,8 @@ export class Game {
     this.mcCuoi = this.trieuMc && (d.truyVuon?.mcc ?? false);
     this.cellCuuDo = d.truyVuon?.cdo ?? false;
     this.duaLan = d.truyVuon?.dl ?? 0;
+    this.stLan = d.truyVuon?.sl ?? 0;
+    this.choTram = [true, true];
     // Ván lưu cũ chỉ có `cs` (số mốc đã xét, nhịp cũ 3 phút) thì quy ra mốc thời gian
     this.cellSaoMoc = d.truyVuon?.csT ?? Math.max(CELL_SAO_T + (d.truyVuon?.cs ?? 0) * 180, (d.truyVuon?.cs ?? 0) > 0 ? this.tGame : 0);
     if (this.trieuHoi) thanVo.fill(true);
@@ -1992,7 +2142,7 @@ export class Game {
    * nhân vật ở ngoài mê cung cũng đứng yên; chỉ mê cung, người trong mê cung, chưởng / hiệu ứng / cứu người còn chạy. Ra khỏi mê cung thì chạy tiếp.
    */
   get dungTheGioi(): boolean {
-    if (this.dua) return true;
+    if (this.dua || this.st) return true;
     for (let p = 0; p < this.nguoi.length; p++) {
       const n = this.nguoi[p]!;
       if (!n.vang && !n.het && !this.trongMb(p) && !this.biNhap(p) && this.vungMc(n)) return true;
@@ -2019,6 +2169,12 @@ export class Game {
     if (this.dua) {
       this.capNhatDua(dt);
       HN.moc('cn.duaRong');
+      return;
+    }
+    // Đảo Sinh Tồn: cả thế giới đứng yên, chỉ chạy trận bắn súng
+    if (this.st) {
+      this.capNhatSt(dt);
+      HN.moc('cn.sinhTon');
       return;
     }
     const dung = this.dungTheGioi;
@@ -2077,6 +2233,7 @@ export class Game {
     this.capNhatHamSap(dt);
     if (this.trieuHoi && !this.sangMc) this.nguoi.forEach((n, p) => { if (!n.vang && !this.trongMb(p)) giamThan(n, !!n.bay); });
     this.capNhatTuongRong();
+    this.capNhatTramSt(dt);
     HN.moc('cn.nhanVat');
     if (!dung) {
       this.capNhatMb(dt);
@@ -8414,7 +8571,7 @@ export class Game {
 
   private phimXuong(e: KeyboardEvent): void {
     // Link test đua rồng: phím Y đã là nút Y của tay cầm giả (thoát game ở màn kết thúc)
-    if (THU_DUA_RONG) return;
+    if (LINK_THU) return;
     if (this.man === 'over' && (e.key === 'y' || e.key === 'Y') && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) {
       const t = e.target as HTMLElement | null;
       if (!t || (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA')) { this.onDong(); return; }
@@ -9051,7 +9208,7 @@ export class Game {
       for (const g of navigator.getGamepads()) if (g && g.connected) ds.push(g);
     }
     // Link test đua rồng: bàn phím laptop là tay cầm đầu tiên
-    if (THU_DUA_RONG) ds.unshift(this.taoTayCamPhim());
+    if (LINK_THU) ds.unshift(this.taoTayCamPhim());
     const ten = ds.map((g) => g.id.replace(/\s*\(.*$/, '').slice(0, 40) + (g.mapping === 'standard' ? '' : ' [không chuẩn]') + (laNintendo(g) ? ' [đã chỉnh nút]' : ''));
     if (ten.join('|') !== this.tayCamTen.join('|')) this.tayCamTen = ten;
     const cu = (g: Gamepad) => this.nutCu.get(g.index) ?? [];
@@ -9132,6 +9289,20 @@ export class Game {
       const g = gan[p];
       if (this.man !== 'play' || !g) {
         if (n.cuaCan) n.dich = null;
+        n.cuaCan = false;
+        continue;
+      }
+      // Đảo Sinh Tồn: chữ thập / cần trái chạy · cần phải ngắm (không gạt thì tự ngắm) · A bắn (giữ) / nhảy dù · X nạp đạn · Y đổi súng · B hộp y tế
+      if (this.st) {
+        const can = this.canGat(g, 0, 1);
+        const ngam = g.mapping === 'standard' ? this.canGat(g, 2, 3, 0.35) : { x: 0, y: 0, m: 0 };
+        const dx = (duoc(g, 15) ? 1 : 0) - (duoc(g, 14) ? 1 : 0), dy = (duoc(g, 13) ? 1 : 0) - (duoc(g, 12) ? 1 : 0);
+        const cu = this.stNhap[p];
+        this.stNhap[p] = {
+          x: can.x || dx, y: can.y || dy, ax: ngam.x, ay: ngam.y, ban: duoc(g, 0),
+          a: moi(g, 0) || !!cu?.a, nap: moi(g, 2) || !!cu?.nap, doi: moi(g, 3) || !!cu?.doi, yte: moi(g, 1) || !!cu?.yte,
+        };
+        n.dich = null;
         n.cuaCan = false;
         continue;
       }

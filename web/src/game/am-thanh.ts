@@ -77,6 +77,48 @@ export class AmThanh {
     a.play().catch(() => { /* chưa được phép phát tiếng */ });
   }
 
+  /** Nhiễu trắng dùng chung cho tiếng súng (tạo một lần) */
+  private nhieuSung: AudioBuffer | null = null;
+  /** Lần phát tiếng súng gần nhất (giới hạn số tiếng mỗi giây cho khỏi rè) */
+  private sungLan = 0;
+  /**
+   * Tiếng súng ở Đảo Sinh Tồn (tổng hợp bằng Web Audio, không cần file): nhiễu trắng ngắn lọc theo loại súng, `to` 0..1 theo khoảng cách
+   * tới người chơi. Súng bắn nhanh / ở xa nhỏ hơn; 'dam' = tiếng đấm, 'chet' = tiếng gục ngã trầm.
+   */
+  sung(loai: string, to: number): void {
+    if (this.tat || to <= 0.02 || typeof AudioContext === 'undefined') return;
+    if (!this.ac) this.ac = new AudioContext();
+    const ac = this.ac;
+    if (ac.state === 'suspended') return;
+    const now = ac.currentTime;
+    if (now - this.sungLan < 0.03) return;
+    this.sungLan = now;
+    if (!this.nhieuSung) {
+      this.nhieuSung = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.5), ac.sampleRate);
+      const d = this.nhieuSung.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const kieu: Record<string, [number, number, number]> = {
+      // [tần số lọc, độ dài (s), âm lượng]
+      luc: [2600, 0.12, 0.5], tieuLien: [3200, 0.07, 0.32], san: [1300, 0.28, 0.7], truong: [2200, 0.11, 0.45],
+      lienThanh: [1900, 0.1, 0.4], tia: [900, 0.45, 0.85], dam: [700, 0.08, 0.35], chet: [260, 0.35, 0.5],
+    };
+    const [f, dai, am] = kieu[loai] ?? [2000, 0.1, 0.4];
+    const out = ac.createGain();
+    out.gain.setValueAtTime(am * to * to, now);
+    out.gain.exponentialRampToValueAtTime(0.0001, now + dai);
+    out.connect(ac.destination);
+    const src = ac.createBufferSource();
+    src.buffer = this.nhieuSung;
+    const loc = ac.createBiquadFilter();
+    loc.type = 'lowpass';
+    loc.frequency.setValueAtTime(f, now);
+    loc.frequency.exponentialRampToValueAtTime(Math.max(80, f * 0.15), now + dai);
+    src.connect(loc);
+    loc.connect(out);
+    src.start(now, Math.random() * 0.2, dai);
+  }
+
   /** Tiếng nổ máy bay (tổng hợp bằng Web Audio, không cần file): nhiễu trắng lọc thấp tắt dần + tiếng "bùm" trầm */
   noMayBay(): void {
     if (this.tat || typeof AudioContext === 'undefined') return;
