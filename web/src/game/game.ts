@@ -7208,7 +7208,8 @@ export class Game {
     const n = ds.find(({ n }) => !n.het)?.n ?? ds[0]?.n;
     if (n) {
       this.chu.push({ id: this.id++, x: n.x, y: n.y - 420, text: '🏯 PHÚT 20: MỌI QUÁI VẬT BỊ TRIỆU HỒI VỀ THẦN ĐIỆN!', mau: '#d9b3ff', t: 0 });
-      this.chu.push({ id: this.id++, x: n.x, y: n.y - 350, text: '⚔ TRỤ VỮNG TỚI PHÚT 25: THƯỞNG 4 VIÊN NGỌC RỒNG!', mau: '#ffd23f', t: 0 });
+      const k = this.ngocThuong().length;
+      if (k) this.chu.push({ id: this.id++, x: n.x, y: n.y - 350, text: `⚔ TRỤ VỮNG TỚI PHÚT 25: THƯỞNG ${k} VIÊN NGỌC RỒNG!`, mau: '#ffd23f', t: 0 });
     }
   }
 
@@ -7286,10 +7287,14 @@ export class Game {
     const song = this.nguoi.find((m) => !m.vang && !m.het);
     if (!song) return;
     this.sangMc = true;
-    const thuong = [1, NGOC_TIEC_SAO, GY_NGOC_SAO, FZ_NGOC_SAO].filter((s) => !this.ngocNhat.includes(s));
+    const thuong = this.ngocThuong();
     this.vatPham = this.vatPham.filter((v) => !(v.loai === 'ngoc' && thuong.includes(v.sao ?? 1)));
     for (const s of thuong) this.nhatNgoc(song, song.x, song.y - 150, s);
-    this.chu.push({ id: this.id++, x: song.x, y: song.y - 420, text: this.tGame < SANG_MC_T ? '🏆 HẠ HẾT TRÙM THẦN ĐIỆN! THƯỞNG 4 VIÊN NGỌC RỒNG!' : '🏆 PHÚT 25: TRỤ VỮNG! THƯỞNG 4 VIÊN NGỌC RỒNG!', mau: '#ffd23f', t: 0 });
+    // Ngọc đã nhặt rồi thì không thưởng lại; nhặt đủ cả 4 viên thì không có thưởng, không hiện chữ thưởng
+    if (thuong.length) {
+      const dau = this.tGame < SANG_MC_T ? '🏆 HẠ HẾT TRÙM THẦN ĐIỆN!' : '🏆 PHÚT 25: TRỤ VỮNG!';
+      this.chu.push({ id: this.id++, x: song.x, y: song.y - 420, text: `${dau} THƯỞNG ${thuong.length} VIÊN NGỌC RỒNG!`, mau: '#ffd23f', t: 0 });
+    }
     if (this.ngocNhat.includes(MC_NGOC_SAO)) return;
     if (this.hopThe) this.tachHopThe(false);
     const ds = this.nguoi.map((n, p) => ({ n, p })).filter(({ n }) => !n.vang);
@@ -7317,6 +7322,11 @@ export class Game {
     }
   }
 
+  /** Ngọc của 4 trùm (1 sao vua gà · 2 sao Cell đỏ · 3 sao bóng ma Goku · 5 sao Frieza) chưa nhặt: chỉ những viên này được thưởng */
+  private ngocThuong(): number[] {
+    return [1, NGOC_TIEC_SAO, GY_NGOC_SAO, FZ_NGOC_SAO].filter((s) => !this.ngocNhat.includes(s));
+  }
+
   /** Mê cung bom lần cuối (phút 25): chưa nhặt đủ ngọc thì không ai ra khỏi map mê cung được */
   private get giamMc(): boolean {
     return this.sangMc && !this.duNgoc();
@@ -7340,7 +7350,8 @@ export class Game {
     if (this.trieuHoi) {
       if (this.sangMc) return this.giamMc ? { chu: '🧨 Mê cung bom lần cuối: lấy ngọc 4 sao!', mau: '#ffb347' } : null;
       if (this.hetTrumT >= 0 && this.hetTrumT + HET_TRUM_MC_T < SANG_MC_T) return { chu: `🧨 Hết trùm: sang mê cung bom sau ${mmss(this.hetTrumT + HET_TRUM_MC_T - this.tGame)}`, mau: '#ffb347' };
-      return { chu: `⭐ Trụ tới thưởng 4 ngọc: ${mmss(SANG_MC_T - this.tGame)}`, mau: '#ffb347' };
+      const k = this.ngocThuong().length;
+      return { chu: k ? `⭐ Trụ tới thưởng ${k} ngọc: ${mmss(SANG_MC_T - this.tGame)}` : `🧨 Trụ tới mê cung bom: ${mmss(SANG_MC_T - this.tGame)}`, mau: '#ffb347' };
     }
     if (this.mcCuoi) return { chu: '🧨 Mê cung bom lượt cuối: ra bằng lối thoát!', mau: '#ffb347' };
     if (this.trieuMc) return null;
