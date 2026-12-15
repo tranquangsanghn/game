@@ -97,6 +97,8 @@ export const FZ_TOC_DANH = 260;
 export const FZ_HOI = 0.9;
 export const FZ_CHUONG_HOI = 2;
 export const FZ_HOI_MAU = 10;
+/** Bị đánh thì ngừng tự hồi máu và ngừng +máu theo thời gian, chỉ hồi lại khi không bị đánh chừng này giây */
+export const FZ_HOI_CHO = 2;
 /** Máu dưới FZ_HOI_DUOI (cả trên thần điện lẫn lúc truy sát) (tỉ lệ máu tối đa) thì Frieza bỏ đánh đi kiếm táo / đậu thần ăn, tới khi máu đạt FZ_HOI_TREN (150% máu tối đa) thì quay lại đánh.
  *  Mỗi lần ăn hồi một phần máu tối đa: đậu thần FZ_AN_DAU, táo FZ_AN_TAO (không giới hạn). Như Cell đỏ: không có táo / đậu thì bay tới cây, vận chưởng bắn đổ cây cho rơi đậu, nhân vật lại gần thì dịch chuyển sang cây khác */
 export const FZ_HOI_DUOI = 0.2;
@@ -194,6 +196,8 @@ export interface Frieza {
   hpThem?: number;
   satThem?: number;
   tangT?: number;
+  /** Giây kể từ lần bị đánh trúng gần nhất (kể cả MISS / phản đòn; thiếu = lâu rồi): dưới FZ_HOI_CHO thì không tự hồi máu, không +máu theo thời gian (không lưu ván) */
+  biDanh?: number;
 }
 
 /** Sự kiện của chiêu biến hình trong khung vừa cập nhật (Game hiện chữ, nổ, rung màn) */
