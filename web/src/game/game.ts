@@ -16,7 +16,7 @@ import { SinhTon, type NhapSt } from './sinh-ton';
 import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
 import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, FZ_DO_LAI, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, fzHpGoc, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_TRON_DUOI, FZ_TRON_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
-import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_SOLO_CHO, GY_TRIEU_MOC, GY_TRIEU_T, GY_TRIEU_TOI_DA, GY_TRIEU_MAU, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
+import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_SOLO_CHO, GY_TRIEU_NHIP, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
 import { GA_DEN, GA_DO, GA_TRANG, GA_TUONG, KHUNG_BAY, KHUNG_CHAY, KHUNG_CHET, KHUNG_DUNG } from './ga-du-lieu';
 
 export type ManChoi = 'start' | 'play' | 'pause' | 'over';
@@ -5700,7 +5700,7 @@ export class Game {
   private gyDoi(): void {
     const a = this.ginyu, b = this.gy2!;
     b.hp = a.hp; b.hpMax = a.hpMax; b.hpCu = a.hpCu; b.suc = a.suc; b.hoiSinh = a.hoiSinh; b.choHoi = a.choHoi;
-    b.chet = a.chet; b.tChet = a.tChet; b.daNhap = a.daNhap; b.nhapLan = a.nhapLan; b.truoc = a.truoc; b.hopHoi = a.hopHoi; b.trieuMau = a.trieuMau; b.hx = a.hx; b.hy = a.hy;
+    b.chet = a.chet; b.tChet = a.tChet; b.daNhap = a.daNhap; b.nhapLan = a.nhapLan; b.truoc = a.truoc; b.hopHoi = a.hopHoi; b.hx = a.hx; b.hy = a.hy;
     this.ginyu = b; this.gy2 = a;
     [this.gyNv, this.gyNv2] = [this.gyNv2, this.gyNv];
     [this.gyView, this.gyView2] = [this.gyView2, this.gyView];
@@ -5747,7 +5747,7 @@ export class Game {
     if (!b.sao && b.lao === undefined) { this.gyBoPhu(); return; }
     if (b.lao !== undefined && !a.sao && a.lao === undefined) {
       // Thân chính lao hụt: thân thứ hai thành thân chính, lao tiếp một mình
-      b.hp = a.hp; b.hpMax = a.hpMax; b.hpCu = a.hpCu; b.daNhap = a.daNhap; b.nhapLan = a.nhapLan; b.truoc = a.truoc; b.hopHoi = a.hopHoi; b.trieuMau = a.trieuMau;
+      b.hp = a.hp; b.hpMax = a.hpMax; b.hpCu = a.hpCu; b.daNhap = a.daNhap; b.nhapLan = a.nhapLan; b.truoc = a.truoc; b.hopHoi = a.hopHoi;
       this.ginyu = b;
       this.gyBoPhu(false);
       return;
@@ -5761,7 +5761,7 @@ export class Game {
     }
   }
 
-  // ─── Super Bư giả triệu hồi Cell đỏ + Frieza (GY_TRIEU_T giây) ───
+  // ─── Bóng ma Goku triệu hồi Cell đỏ / Frieza (mỗi GY_TRIEU_NHIP giây một con) ───
   /** Frieza đang được triệu hồi: t = giây còn lại (hết giờ / bị hạ thì tan đi, không thưởng). Chỉ khác null khi đang chạy cho Frieza triệu hồi (`fzPhu()`) */
   trieuFz: { t: number } | null = null;
   /** Frieza triệu hồi: một thân Frieza riêng (Frieza thật còn sống hay đã chết đều vậy), chạy bằng cách đổi chỗ tạm với `frieza` (`fzPhu()`), không lưu ván */
@@ -5802,27 +5802,45 @@ export class Game {
     return !!this.fzPhu(() => fn(-7));
   }
 
-  /** Super Bư giả triệu hồi Cell đỏ và Frieza đứng hai bên, đánh Mabu / Zinbu GY_TRIEU_T giây. Trùm đã chết thì gọi hồn trùm đó (Cell đỏ sức như lúc
-   *  vừa chết, Frieza đầy máu); trùm còn sống thì tạo một bản sao của nó (Cell đỏ sức như con gốc lúc này). Cả hai đánh đủ 100% sức mạnh */
-  private gyTrieuHoi(): void {
+  /** Giây đã chờ kể từ lúc không còn trùm triệu hồi nào sống (đủ GY_TRIEU_NHIP thì triệu hồi con mới), không lưu ván */
+  private gyTrieuCho = 0;
+
+  /** Bóng ma Goku (mọi dạng) cứ GY_TRIEU_NHIP giây triệu hồi MỘT trùm: Cell đỏ hoặc Frieza (50 / 50). Chỉ một con mỗi lúc: con trước
+   *  còn sống thì không triệu hồi, con trước chết thì đếm lại từ đầu. Chỉ khi có người trên núi đá (hoặc bóng ma đang truy sát);
+   *  mọi người rời núi thì trùm triệu hồi tan đi */
+  private gyTrieuNhip(dt: number): void {
+    const conSong = this.cell.some((c) => c.trieu !== undefined && !c.chet) || (!!this.fzSao && !this.fzSao.f.chet);
+    if (!this.gyTruy && !this.nguoi.some((n) => !n.vang && !n.het && trongNui(n.x, n.y, GY_NUI_LE))) {
+      if (conSong) this.trieuTan();
+      this.gyTrieuCho = 0;
+      return;
+    }
+    if (conSong) { this.gyTrieuCho = 0; return; }
+    if ((this.gyTrieuCho += dt) < GY_TRIEU_NHIP) return;
+    this.gyTrieuCho = 0;
+    this.gyTrieuHoi(Math.random() < 0.5);
+  }
+
+  /** Bóng ma triệu hồi Cell đỏ (`cell` đúng) hoặc Frieza cạnh mình, đánh Mabu / Zinbu ở bất kỳ đâu tới khi bị hạ (hoặc bóng ma chết / mọi người rời núi).
+   *  Trùm đã chết thì gọi hồn trùm đó (Cell đỏ sức như lúc vừa chết, Frieza đầy máu); trùm còn sống thì tạo một bản sao của nó. Đánh đủ 100% sức mạnh */
+  private gyTrieuHoi(cell: boolean): void {
     const g = this.ginyu;
-    const cho = (dx: number) => {
-      const v = { x: g.x + dx, y: g.y + ngauNhien(-60, 60) };
-      giuTrongMap(v, LE_NV, false, 'dao');
-      return v;
-    };
+    const v = { x: g.x + (Math.random() < 0.5 ? -420 : 420), y: g.y + ngauNhien(-60, 60) };
+    giuTrongMap(v, LE_NV, false, 'dao');
     const cd = this.cellDo;
-    this.trieuCell(cho(-420), g.x, cd ? { suc: cd.suc, satDau: cd.satDau, hpThem: cd.hpThem } : this.cellDoChet ?? {});
-    const vf = cho(420);
-    const f = taoFrieza();
-    f.x = vf.x; f.y = vf.y; f.lat = vf.x > g.x; f.chien = true; f.nghi = 0; f.choChuong = 0; f.hoiLan = FZ_HOI_LAN; f.tronLan = FZ_TRON_LAN;
-    f.hpThem = this.frieza.hpThem; f.satThem = this.frieza.satThem; f.hp = fzHpMax(f);
-    if (this.fzSao) this.fzPhu(() => this.fzTrieuHet());
-    this.fzSao = { f, t: GY_TRIEU_T, view: false, kc: null, kcO: -1, kcT: -1, ne: 1, neT: 0 };
-    this.vetGa({ id: this.id++, x: vf.x, y: vf.y - 150, t: 0, loai: 'chay', co: 1.6 });
-    const ten = `${cd ? 'BẢN SAO ' : ''}CELL ĐỎ + ${this.frieza.chet ? '' : 'BẢN SAO '}FRIEZA`;
-    this.chuGa({ id: this.id++, x: g.x, y: g.y - 420, text: `☠ SUPER BƯ GIẢ TRIỆU HỒI ${ten}!`, mau: '#ff5ad1', t: 0 });
-    this.rungMan(0.4, 12);
+    if (cell) {
+      this.trieuCell(v, g.x, cd ? { suc: cd.suc, satDau: cd.satDau, hpThem: cd.hpThem } : this.cellDoChet ?? {});
+    } else {
+      const f = taoFrieza();
+      f.x = v.x; f.y = v.y; f.lat = v.x > g.x; f.chien = true; f.nghi = 0; f.choChuong = 0; f.hoiLan = FZ_HOI_LAN; f.tronLan = FZ_TRON_LAN;
+      f.hpThem = this.frieza.hpThem; f.satThem = this.frieza.satThem; f.hp = fzHpMax(f);
+      if (this.fzSao) this.fzPhu(() => this.fzTrieuHet());
+      this.fzSao = { f, t: Infinity, view: false, kc: null, kcO: -1, kcT: -1, ne: 1, neT: 0 };
+      this.vetGa({ id: this.id++, x: v.x, y: v.y - 150, t: 0, loai: 'chay', co: 1.6 });
+    }
+    const ten = cell ? `${cd ? 'BẢN SAO ' : ''}CELL ĐỎ` : `${this.frieza.chet ? '' : 'BẢN SAO '}FRIEZA`;
+    this.chuGa({ id: this.id++, x: g.x, y: g.y - 420, text: `☠ BÓNG MA GOKU TRIỆU HỒI ${ten}!`, mau: '#ff5ad1', t: 0 });
+    this.rungMan(0.3, 10);
   }
 
   /** Cell đỏ triệu hồi (đủ sức `sm`, đầy máu theo hpThem) ở chỗ v */
@@ -5831,7 +5849,7 @@ export class Game {
     this.cell.push({
       id: this.id++, cap: SO_CAP - 1, dao: CELL_NGOI_DAO, x: v.x, y: v.y, hx: v.x, hy: v.y, hp: CELL_HP[SO_CAP - 1]! + (sm.hpThem ?? 0),
       lat: v.x > gx, phase: 0, chay: false, dx: v.x, dy: v.y, doi: 0, choDanh: 0, danh: 0, nhay: 0, chet: false, tChet: 0,
-      suc: sm.suc ?? 1, satDau: sm.satDau ?? 0, hpThem: sm.hpThem, hoi: 'xong', trieu: GY_TRIEU_T,
+      suc: sm.suc ?? 1, satDau: sm.satDau ?? 0, hpThem: sm.hpThem, hoi: 'xong', trieu: Infinity,
     });
     this.vetGa({ id: this.id++, x: v.x, y: v.y - 150, t: 0, loai: 'chay', co: 1.6 });
   }
@@ -5961,6 +5979,7 @@ export class Game {
     g.nhay = Math.max(0, g.nhay - dt);
     g.danh = Math.max(0, g.danh - dt);
     if (g.hopHoi) g.hopHoi = Math.max(0, g.hopHoi - dt);
+    this.gyTrieuNhip(dt);
     if (g.sao) {
       this.gyCapNhatSao(dt);
       this.gyCapNhatPhu(dt);
@@ -6087,16 +6106,9 @@ export class Game {
   /** Bản sao: lảng vảng cạnh đồng đội như người thật, cứ 1–2s (ngẫu nhiên) đánh Mabu hoặc Zinbu bằng đòn của người bị sao chép; hết GY_SAO_T giây thì trở lại bóng ma */
   private gyCapNhatSao(dt: number): void {
     const g = this.ginyu, s = g.sao!, nv = this.gyNv!;
-    const cu = s.con;
     if ((s.con -= dt) <= 0) { this.gyHetSao(); return; }
     // Không truy sát mà mọi người đã rời núi, bản sao lại đang ở ngoài núi: tan ra thành bóng ma rồi bay về núi
     if (!this.gyTruy && !trongNui(g.x, g.y) && !this.nguoi.some((n) => !n.vang && trongNui(n.x, n.y, GY_NUI_LE))) { this.gyHetSao(); return; }
-    // Super Bư giả (tự hợp thể): còn sống GY_TRIEU_MOC giây thì triệu hồi Cell đỏ + Frieza
-    // Mỗi lần Super Bư giả tối đa GY_TRIEU_TOI_DA lần; đã triệu hồi 1 lần mà máu dưới GY_TRIEU_MAU thì triệu hồi thêm ngay (một lần cả ván)
-    if (s.tu && (s.trieu ?? 0) < GY_TRIEU_TOI_DA) {
-      if (GY_TRIEU_MOC.some((m) => cu > m && s.con <= m)) { s.trieu = (s.trieu ?? 0) + 1; this.gyTrieuHoi(); }
-      else if (s.trieu === 1 && !g.trieuMau && g.hp < g.hpMax * GY_TRIEU_MAU) { s.trieu = 2; g.trieuMau = true; this.gyTrieuHoi(); }
-    }
     let dangDi = false;
     if (s.hoiChuong) s.hoiChuong = Math.max(0, s.hoiChuong - dt);
     if ((g.socola ?? 0) > 0) {
