@@ -20,7 +20,7 @@ export const DEM_NGUOC = 3;
 /** Thời gian chờ hồi sinh (giây) */
 export const HOI_SINH = 5;
 /** Rồng người chơi hồi sinh được tối đa 4 lần; chết lần thứ 5 thì bị loại (không tính theo tim) */
-export const HOI_SINH_LAN = 4;
+export const HOI_SINH_LAN = 7;
 /** Tim tối đa */
 export const TIM_MAX = 3;
 /** Rồng máy bay đều 86–94% tốc độ tối đa (mô phỏng: về đích ~170–240s, người chơi bay hết sức ~185s; trước 43–47,5% thì bị bỏ xa nửa đường) */

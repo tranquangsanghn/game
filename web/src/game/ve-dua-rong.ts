@@ -10,7 +10,12 @@ import type { KhungSprite } from './sprite';
 
 const TAU = Math.PI * 2;
 /** Rồng người chơi theo thứ tự tượng từ trái sang phải (ki = chỉ số tượng): tượng bên trái điều khiển nửa màn hình / thanh đen bên trái */
-export const rongTheoBen = (d: DuaRong): Rong[] => d.rong.filter((r) => r.nguoi >= 0).sort((a, b) => a.ki - b.ki);
+export const rongTheoBen = (d: DuaRong): Rong[] => {
+  const ds = d.rong.filter((r) => r.nguoi >= 0).sort((a, b) => a.ki - b.ki);
+  // Người hết lượt hồi sinh (bị loại hẳn) thì bỏ nửa màn hình của họ: màn chuyển sang chế độ 1 người cho người còn lại
+  const con = ds.filter((r) => !r.loai);
+  return con.length ? con : ds;
+};
 /**
  * Atlas rồng (tools/tao-atlas-rong.py từ ảnh người dùng gửi): 7 hàng = 6 rồng theo thứ tự RONG + đá xám (RONG_HANG_DA),
  * 15 khung nhìn từ trên xuống, đầu hướng lên, neo ở tâm thân: RONG_KHUNG.
