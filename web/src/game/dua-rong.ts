@@ -279,7 +279,7 @@ export class DuaRong {
   /** Người chơi về đích đầu tiên (0 / 1), -1 = chưa ai / rồng máy về trước */
   nguoiVe = -1;
   /** Kết quả cuộc đua: 'chua' = đang đua · 'thang' = rồng người chơi về đích đầu tiên · 'thua' = rồng máy về đích đầu tiên
-   *  (người chơi thua, không có ngọc, được đua lại) · 'chet' = mọi rồng người chơi (từ 2 người) cùng đang chết (thua cả ván) */
+   *  (người chơi thua, không có ngọc, được đua lại) · 'chet' = mọi rồng người chơi đều hết lượt hồi sinh (thua cả ván) */
   ketQua: 'chua' | 'thang' | 'thua' | 'chet' = 'chua';
   /** Rung tay cầm cần phát (Game lấy ra rồi xoá): người chơi, thời gian ms, độ mạnh */
   rung: { p: number; ms: number; manh: number }[] = [];
@@ -480,11 +480,11 @@ export class DuaRong {
     this.capNhatDan(dt);
     this.capNhatRet(dt);
     this.xepHang();
-    // Mọi rồng người chơi cùng đang chết thì thua: chơi 2 người (cả hai cùng chết / bị loại), chơi 1 người khi rồng bị loại (chết lần thứ 5)
+    // Thua cả ván chỉ khi mọi rồng người chơi đều đã hết lượt hồi sinh (bị loại hẳn); đang chờ hồi sinh thì chưa thua
     if (this.ketQua === 'chua') {
-      let so = 0, chet = 0, loai = 0;
-      for (const r of this.rong) if (r.nguoi >= 0) { so++; if (r.chet > 0) chet++; if (r.loai) loai++; }
-      if (so > 0 && chet === so && (so >= 2 || loai === so)) this.ketQua = 'chet';
+      let so = 0, loai = 0;
+      for (const r of this.rong) if (r.nguoi >= 0) { so++; if (r.loai) loai++; }
+      if (so > 0 && loai === so) this.ketQua = 'chet';
     }
   }
 
