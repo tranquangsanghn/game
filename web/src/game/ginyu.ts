@@ -70,8 +70,10 @@ export const GY_SOLO_CHO = 2;
 /** Từ lần hợp thể thứ 2: phải chờ GY_HOP_HOI giây kể từ lúc Super Bư giả trước tan ra (hai bản sao trong lúc chờ đánh như thường) */
 export const GY_HOP_HOI = 40;
 /** Bóng ma Goku (mọi dạng, khi có người trên núi đá hoặc đang truy sát) cứ GY_TRIEU_NHIP giây triệu hồi MỘT trùm (Cell đỏ hoặc Frieza, 50 / 50);
- *  con trước còn sống thì không triệu hồi, chết rồi thì đếm lại GY_TRIEU_NHIP giây. Trùm triệu hồi sống tới khi bị hạ, bóng ma chết hoặc mọi người rời núi */
+ *  con trước còn sống thì không triệu hồi, chết / tan rồi thì đếm lại GY_TRIEU_NHIP giây. Trùm triệu hồi sống GY_TRIEU_T giây (hoặc tới khi bị hạ,
+ *  bóng ma chết, mọi người rời núi) */
 export const GY_TRIEU_NHIP = 5;
+export const GY_TRIEU_T = 10;
 /** Tâm thân bản sao cao hơn chân (trúng đòn) */
 export const GY_SAO_TAM = 80;
 /** Xác bản sao mờ dần (giây) */
