@@ -420,6 +420,8 @@ const TRIEU_HOI_BAO = 60;
 /** Bị triệu hồi rồi mà tới chừng này giây còn người sống: thưởng 4 viên ngọc của các đảo (1, 2, 3, 5 sao), chưa có ngọc 4 sao thì cả đội bị dịch chuyển
  *  vào mê cung bom chơi lần cuối, không ra được tới khi lấy ngọc 4 sao (kiemTraSangMc(), giamMc) */
 const SANG_MC_T = 1500;
+/** Đã triệu hồi về thần điện mà 4 trùm đều chết: sau HET_TRUM_MC_T giây thì thưởng 4 ngọc + sang mê cung bom luôn, không chờ phút 25 */
+const HET_TRUM_MC_T = 30;
 /** Bóng ma đang truy sát: mục tiêu xa hơn chừng này thì bay thẳng tới (tốc độ GY_LAO_TOC, qua vực / tường vườn), gần thì khiêu khích → lao như trên núi */
 const GY_TRUY_GAN = 700;
 /** Tốc độ Frieza bay đi truy sát (px/s): 1/2 máy bay; gần mục tiêu trong FZ_BAY_GAN thì chạy đánh như thường */
@@ -1339,6 +1341,8 @@ export class Game {
   trieuHoi = false;
   /** Phút 25 (SANG_MC_T): người chơi đã bị dịch chuyển từ thần điện tới cửa mê cung bom, thôi bị giam trên thần điện (trùm vẫn bị giam) */
   sangMc = false;
+  /** tGame lúc thấy 4 trùm đều đã chết sau khi triệu hồi về thần điện (-1 = chưa); không lưu ván */
+  private hetTrumT = -1;
   /** Phút 20 mà 4 trùm (Cell đỏ, Frieza, bóng ma Goku, vua gà) đều đã chết: thay vì triệu hồi về thần điện, cả đội bị triệu hồi vào đường hầm
    *  mê cung bom chơi lượt cuối (kiemTraTrieuHoi() → trieuVeMc()); đã xảy ra thì không triệu hồi nữa */
   trieuMc = false;
@@ -1770,6 +1774,7 @@ export class Game {
     this.fzSao = null;
     this.cellDoChet = null;
     this.daRaVuon = this.cellTruyVuon = this.cellTruyT = this.fzTruy = this.gyTruy = this.trieuHoi = this.sangMc = this.trieuMc = this.mcCuoi = this.hopMoBao = this.cellCuuDo = false;
+    this.hetTrumT = -1;
     this.cellSaoMoc = CELL_SAO_T;
     this.cellTruyBao = false;
     this.phiThuyen = taoPhiThuyen(this.mayBay);
@@ -1918,6 +1923,7 @@ export class Game {
     this.gyTruy = d.truyVuon?.gy ?? false;
     this.trieuHoi = d.truyVuon?.th ?? false;
     this.sangMc = this.trieuHoi && (d.truyVuon?.mc ?? false);
+    this.hetTrumT = -1;
     this.trieuMc = d.truyVuon?.tmc ?? false;
     this.mcCuoi = this.trieuMc && (d.truyVuon?.mcc ?? false);
     this.cellCuuDo = d.truyVuon?.cdo ?? false;
@@ -7273,14 +7279,17 @@ export class Game {
    *  3 sao bóng ma Goku · 5 sao Frieza; trùm còn sống cũng vậy), rồi chưa có ngọc 4 sao thì cả đội (cả người gục) bị dịch chuyển vào cửa mê cung bom
    *  chơi lần cuối: không ra khỏi map mê cung được (chanMeCung(), lối thoát khoá) cho tới khi nhặt ngọc 4 sao (đủ 5 viên là thắng) */
   private kiemTraSangMc(): void {
-    if (!this.trieuHoi || this.sangMc || banDoHt !== 'sa' || this.tThang >= 0 || this.tGame < SANG_MC_T) return;
+    if (!this.trieuHoi || this.sangMc || banDoHt !== 'sa' || this.tThang >= 0) return;
+    if (this.hetTrumT < 0 && this.hetTrum()) this.hetTrumT = this.tGame;
+    const som = this.hetTrumT >= 0 && this.tGame >= this.hetTrumT + HET_TRUM_MC_T;
+    if (this.tGame < SANG_MC_T && !som) return;
     const song = this.nguoi.find((m) => !m.vang && !m.het);
     if (!song) return;
     this.sangMc = true;
     const thuong = [1, NGOC_TIEC_SAO, GY_NGOC_SAO, FZ_NGOC_SAO].filter((s) => !this.ngocNhat.includes(s));
     this.vatPham = this.vatPham.filter((v) => !(v.loai === 'ngoc' && thuong.includes(v.sao ?? 1)));
     for (const s of thuong) this.nhatNgoc(song, song.x, song.y - 150, s);
-    this.chu.push({ id: this.id++, x: song.x, y: song.y - 420, text: '🏆 PHÚT 25: TRỤ VỮNG! THƯỞNG 4 VIÊN NGỌC RỒNG!', mau: '#ffd23f', t: 0 });
+    this.chu.push({ id: this.id++, x: song.x, y: song.y - 420, text: this.tGame < SANG_MC_T ? '🏆 HẠ HẾT TRÙM THẦN ĐIỆN! THƯỞNG 4 VIÊN NGỌC RỒNG!' : '🏆 PHÚT 25: TRỤ VỮNG! THƯỞNG 4 VIÊN NGỌC RỒNG!', mau: '#ffd23f', t: 0 });
     if (this.ngocNhat.includes(MC_NGOC_SAO)) return;
     if (this.hopThe) this.tachHopThe(false);
     const ds = this.nguoi.map((n, p) => ({ n, p })).filter(({ n }) => !n.vang);
@@ -7330,6 +7339,7 @@ export class Game {
     const mmss = (s: number) => { const g = Math.max(0, Math.ceil(s)); return `${Math.floor(g / 60)}:${String(g % 60).padStart(2, '0')}`; };
     if (this.trieuHoi) {
       if (this.sangMc) return this.giamMc ? { chu: '🧨 Mê cung bom lần cuối: lấy ngọc 4 sao!', mau: '#ffb347' } : null;
+      if (this.hetTrumT >= 0 && this.hetTrumT + HET_TRUM_MC_T < SANG_MC_T) return { chu: `🧨 Hết trùm: sang mê cung bom sau ${mmss(this.hetTrumT + HET_TRUM_MC_T - this.tGame)}`, mau: '#ffb347' };
       return { chu: `⭐ Trụ tới thưởng 4 ngọc: ${mmss(SANG_MC_T - this.tGame)}`, mau: '#ffb347' };
     }
     if (this.mcCuoi) return { chu: '🧨 Mê cung bom lượt cuối: ra bằng lối thoát!', mau: '#ffb347' };
