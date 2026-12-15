@@ -2471,14 +2471,14 @@ export class Game {
           continue;
         }
       }
-      // Cell đỏ (gốc / bản sao) đi qua ăn táo (cả táo vườn gà): +VP_HOI máu; đang trốn đi ăn hồi máu thì gấp CELL_HOI_DAU_GAP như đậu thần
+      // Cell đi qua ăn táo (Cell truy sát: cả táo vườn gà): +VP_HOI máu; Cell đỏ đang trốn đi ăn hồi máu thì gấp CELL_HOI_DAU_GAP như đậu thần
       if (v.loai === 'do' || v.loai === 'xanh') {
         const ce = this.cell.find((c) => !c.chet && !((c.socola ?? 0) > 0) && this.cellAnTao(c, v) && hyp(c.x - v.x, c.y - v.y) < CELL_BK * cellK(c));
         if (ce) {
           const mauTao = VP_HOI * (ce.hoi === 'dang' ? CELL_HOI_DAU_GAP : 1);
           ce.hp += mauTao;
           const t = this.tamCell(ce);
-          this.chu.push({ id: this.id++, x: t.x, y: t.y - 90, text: `🍎 CELL ĐỎ ĂN TÁO +${mauTao} ❤`, mau: '#ff3b3b', t: 0 });
+          this.chu.push({ id: this.id++, x: t.x, y: t.y - 90, text: `🍎 ${ce.cap === SO_CAP - 1 ? 'CELL ĐỎ' : 'CELL'} ĂN TÁO +${mauTao} ❤`, mau: '#ff3b3b', t: 0 });
           this.vet.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'bui' });
           continue;
         }
@@ -6808,12 +6808,15 @@ export class Game {
     return daoCua(v.x, v.y) === dao && trongVongDao(v.x, v.y, dao);
   }
 
-  /** Táo (đỏ / xanh) Cell được ăn: chỉ Cell đỏ (gốc / bản sao), cùng chỗ được ăn như đậu thần (đang hồi máu / truy sát thì ở đâu cũng được, kể cả vườn gà) */
+  /** Táo (đỏ / xanh) Cell được ăn: mọi Cell (trừ con triệu hồi), trong vòng đảo của nó; đang hồi máu / truy sát (kể cả đàn Cell con đi cứu Cell đỏ) thì ở đâu cũng được, kể cả vườn gà */
   private cellAnTao(c: Cell, v: VatPham): boolean {
-    return c.cap === SO_CAP - 1 && (v.loai === 'do' || v.loai === 'xanh') && this.cellDuocAnDau(c, v);
+    if ((v.loai !== 'do' && v.loai !== 'xanh') || c.trieu !== undefined) return false;
+    if (c.hoi === 'dang' || this.cellTruy(c)) return true;
+    const dao = this.daoCell(c);
+    return daoCua(v.x, v.y) === dao && trongVongDao(v.x, v.y, dao);
   }
 
-  /** Thấy đậu thần (Cell đỏ: cả táo) trong TAM_NHIN của Cell, chỗ nó được ăn, thì bỏ chưởng đang vận, chạy tới ăn; trả về true khi đang đi ăn */
+  /** Thấy đậu thần hoặc táo trong TAM_NHIN của Cell, chỗ nó được ăn, thì bỏ chưởng đang vận, chạy tới ăn; trả về true khi đang đi ăn */
   private cellChayAnDau(c: Cell, dt: number): boolean {
     let gan = TAM_NHIN + CELL_BK * cellK(c), dau: VatPham | undefined;
     for (const v of this.vatPham) {
@@ -7776,13 +7779,35 @@ export class Game {
       q.t += dt * (q.cap === 4 ? CELL_DO_NHANH : 1);
       if (q.t < TIEC_CHUONG_T) continue;
       this.vetGa({ id: this.id++, x: q.x1, y: q.y1, t: 0, loai: 'chay', co: q.sat ? 0.6 : 0.35 });
-      if (q.sat) { if (q.fz) this.chuongFzTrung(q); else this.chuongCellTrung(q); }
+      if (q.sat) { if (q.fz) this.chuongFzTrung(q); else { this.chuongCellTrung(q); this.chuongCellDoCay(q); } }
       // Chưởng của con đi ăn đậu tới cây: cây đổ, rơi đậu thần
       const cay = q.cay !== undefined ? this.trangTri[q.cay] : undefined;
       if (cay && cay.doLuc === undefined) this.doCay(cay, q.x1 - q.x0);
     }
     this.chuongTiec = this.chuongTiec.filter((q) => q.t < TIEC_CHUONG_T);
     for (const tc of this.tiec) if (tc.on) tc.t += dt;
+  }
+
+  /**
+   * Chưởng chiến đấu của Cell tới nơi cũng quét đổ cây trên đường chùm (như chưởng Mabu / Zinbu): cây vườn gà rơi táo, cây đảo cát rơi đậu thần
+   * (`doCay()`); tảng đá núi / vật thần điện không vỡ. Cây chắn trước xe dưới đất thì không đổ.
+   */
+  private chuongCellDoCay(q: ChuongTiec): void {
+    const ax = q.x0, ay = q.y0, ex = q.x1 - q.x0, ey = q.y1 - q.y0;
+    const rg = CAY_DO_KINH + CELL_CHUONG_RONG * q.k * 0.5;
+    const buoc = Math.max(1, Math.ceil(hyp(ex, ey) / 30));
+    const leX = rg * CAY_TO_HE_SO + 10, leY = CAY_DO_CAO * CAY_TO_HE_SO + 10;
+    const xe = this.xeDuoiDat();
+    for (const c of this.ttTrong(Math.min(ax, q.x1) - leX, Math.min(ay, q.y1) - 50, Math.max(ax, q.x1) + leX, Math.max(ay, q.y1) + leY, this.ttTamDan)) {
+      if (c.nui || c.loai !== 0 || c.doLuc !== undefined || this.cayCheXe(c, xe)) continue;
+      const hs = c.to ? CAY_TO_HE_SO : 1, r = rg * hs;
+      for (let i = 0; i <= buoc; i++) {
+        const px = ax + (ex * i) / buoc, py = ay + (ey * i) / buoc;
+        if (Math.abs(px - c.x) > r || py < c.y - CAY_DO_CAO * hs || py > c.y + 40) continue;
+        this.doCay(c, ex);
+        break;
+      }
+    }
   }
 
   /**
