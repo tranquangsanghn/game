@@ -7847,7 +7847,9 @@ export class Game {
       const he = laCon ? Math.min(CELL_CON_COMBO_MAX, he1 * (doi ? gapDoi : 1)) : he1 * (doi ? gapDoi : 1);
       if (doi) this.chu.push({ id: this.id++, x: n.x, y: n.y - 340, text: `💥 COMBO 2 CELL${laCon ? '' : ' ĐỎ'} x${gapDoi}!`, mau: '#ff3b30', t: 0 });
       if (he1 > 1) this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: `💥 COMBO CHƯỞNG CELL x${String(he1).replace('.', ',')}!`, mau: '#ff9f1a', t: 0 });
+      const hpTruoc = n.hp;
       if (this.nhanSatThuong(n, q.sat! * he)) {
+        this.cellHutMau(q.cid, hpTruoc - n.hp);
         this.cellChuongLuc[p] = this.t;
         if (cap === SO_CAP - 1) this.cellComboDem[p] = thu;
         this.cellDoDoiLuc[p] = doi ? { t: -99 } : { t: this.t, cid: q.cid, con: laCon };
@@ -7858,6 +7860,15 @@ export class Game {
       }
     }
     this.conBuTrungChum(q.x0, q.y0, vx, vy, L2, rong, q.sat!);
+  }
+
+  /** Chưởng Cell làm Mabu / Zinbu (kể cả thân Super Bư) mất bao nhiêu máu thì con Cell bắn phát đó hút đúng bấy nhiêu máu (không giới hạn, như ăn đậu) */
+  private cellHutMau(cid: number | undefined, mat: number): void {
+    if (cid === undefined || mat <= 0) return;
+    const c = this.cell.find((x) => x.id === cid);
+    if (!c || c.chet) return;
+    c.hp += mat;
+    this.chuGa({ id: this.id++, x: c.x, y: c.y - 120 * cellK(c), text: `🩸 HÚT +${Math.round(mat)}`, mau: '#ff4d6d', t: 0 });
   }
 
   /** Bộ lọc màu của Cell: Cell bạo nộ đang hoá socola thì nhuộm nâu */
