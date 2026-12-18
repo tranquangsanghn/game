@@ -5123,7 +5123,12 @@ export class Game {
         f.choDanh = FZ_HOI / gt;
         f.danh = FZ_DANH_T;
         this.vetGa({ id: this.id++, x: muc.x, y: muc.y - 80, t: 0, loai: 'no' });
-        if (this.fzDanhTrung(muc, satDam, 'ĐẤM') && fzTrang(f) && Math.random() < FZ_HUYET_TI_LE) this.diemHuyet(muc);
+        const hpTruoc = muc.hp;
+        if (this.fzDanhTrung(muc, satDam, 'ĐẤM')) {
+          // Đấm cũng hút máu: thân Frieza đang đánh (this.frieza lúc này là đúng thân đó, thật hay triệu hồi) nhận đúng số máu người bị mất
+          if (!f.chet && hpTruoc > muc.hp) f.hp += hpTruoc - muc.hp;
+          if (fzTrang(f) && Math.random() < FZ_HUYET_TI_LE) this.diemHuyet(muc);
+        }
       }
       return;
     }
