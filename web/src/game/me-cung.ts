@@ -135,6 +135,9 @@ const MC_BOM_DAU = 5;
 /** Nhặt thêm: mỗi lần nhặt xô / kim (ô K / X và ô bí ẩn) được MC_DO_THEM, túi bom (ô bí ẩn) được MC_BOM_THEM mỗi loại */
 export const MC_DO_THEM = 2;
 export const MC_BOM_THEM = 2;
+/** Hết sạch bom (và không còn bom của mình trên map) thì sau MC_HET_HOI giây được tặng +1 mỗi loại bom; hết xô nước / kim châm cũng tặng +1 cái,
+ *  để không bao giờ bị kẹt giữa thùng gỗ / ô bí ẩn mà không còn gì để phá / cứu */
+export const MC_HET_HOI = 5;
 /** Mạng dự phòng: gục thì dùng một mạng, đứng dậy ngay tại chỗ; giữ tối đa MANG_TOI_DA (nhặt thêm ở ô bí ẩn).
  *  Mỗi nhân vật vào mê cung có MC_MANG_DAU mạng dự phòng (tổng 1 + MC_MANG_DAU = 3 mạng); được đồng đội cứu không tốn mạng */
 export const MANG_TOI_DA = 3;
@@ -261,6 +264,8 @@ export interface NvMc {
   diT0?: number;
   /** lúc nhảy sang ô gần nhất (this.t): giữ hướng thì lặp mỗi MC_BUOC_LAP giây */
   buocT?: number;
+  /** giây đã hết sạch bom / xô / kim (đếm tới MC_HET_HOI thì tặng thêm) */
+  hetBom?: number; hetDo?: number;
 }
 export interface TrangThaiMc {
   bom: BomMc[]; lua: LuaMc[]; quai: QuaiMc[]; tia: TiaMc[]; vp: VpMc[]; doCuu: DoMc[]; oHoi: { i: number; j: number; t: number }[];
