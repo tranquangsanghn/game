@@ -5091,7 +5091,7 @@ export class Game {
       const x0 = f.x + (f.lat ? -1 : 1) * (vang ? 90 : 60), y0 = f.y - (vang ? 200 : 110);
       const dx = f.nap.x - x0, dy = f.nap.y - y0, d = hyp(dx, dy) || 1;
       const L = Math.min(fzTamChuong(f), d + 250);
-      this.chuongTiec.push({ id: this.id++, k: vang ? 5 : 4, loai: vang ? 1 : 2, x0, y0, x1: x0 + (dx / d) * L, y1: y0 + (dy / d) * L, t: 0, sat: fzSatChuong(f), fz: true });
+      this.chuongTiec.push({ id: this.id++, k: vang ? 5 : 4, loai: vang ? 1 : 2, x0, y0, x1: x0 + (dx / d) * L, y1: y0 + (dy / d) * L, t: 0, sat: fzSatChuong(f), fz: true, fzTrieu: this.fzDangDoi });
       this.vetGa({ id: this.id++, x: x0, y: y0, t: 0, loai: 'chay', co: 0.6 });
       f.nap = undefined;
       f.choChuong = FZ_CHUONG_HOI / gt;
@@ -5286,6 +5286,17 @@ export class Game {
     return true;
   }
 
+  /** Chưởng Frieza làm Mabu / Zinbu (kể cả thân Super Bư) mất bao nhiêu máu thì thân Frieza bắn phát đó (thật hay triệu hồi) hút đúng bấy nhiêu máu (không giới hạn) */
+  private fzHutMau(trieu: boolean, mat: number): void {
+    if (mat <= 0) return;
+    const sao = this.fzSao?.f;
+    // Lúc đang đổi chỗ (fzDangDoi) thì this.frieza là thân triệu hồi, fzSao.f là thân thật
+    const f = trieu === this.fzDangDoi ? this.frieza : sao;
+    if (!f || f.chet) return;
+    // Không chữ trên đầu Frieza (luật chung): máu hút chỉ thấy ở thanh máu / thanh đen
+    f.hp += mat;
+  }
+
   /** Frieza trắng điểm huyệt nhân vật n (Mabu / Zinbu / thân Super Bư): đứng yên FZ_HUYET_T giây, không đi / bay / ra đòn */
   private diemHuyet(n: NguoiChoi): void {
     if (n.het) return;
@@ -5340,7 +5351,8 @@ export class Game {
       const px = n.x, py = n.y - 70;
       const u = Math.max(0, Math.min(1, ((px - q.x0) * vx + (py - q.y0) * vy) / L2));
       if (hyp(px - (q.x0 + vx * u), py - (q.y0 + vy * u)) > rong) continue;
-      this.fzDanhTrung(n, q.sat!, 'CHƯỞNG');
+      const hpTruoc = n.hp;
+      if (this.fzDanhTrung(n, q.sat!, 'CHƯỞNG')) this.fzHutMau(!!q.fzTrieu, hpTruoc - n.hp);
     }
     this.conBuTrungChum(q.x0, q.y0, vx, vy, L2, rong, q.sat!);
   }
