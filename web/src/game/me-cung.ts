@@ -176,6 +176,11 @@ export const QUAI_DL: Record<LoaiQuai, DlQuai> = {
 const QUAI_DAU = 15;
 export const QUAI_CACH = 30;
 export const QUAI_TOI_DA = 2;
+/** Mỗi con quái của hang (mỗi hang QUAI_TOI_DA con) chỉ hồi sinh tối đa QUAI_HOI_SINH lần: mỗi hang sinh tổng cộng
+ *  QUAI_TOI_DA × (1 + QUAI_HOI_SINH) con mỗi lượt vào mê cung rồi thôi. Mọi hang hết lượt thì ô bí ẩn cũng không ra quái nữa
+ *  (ra túi bom) nên người chơi diệt hết được quái */
+export const QUAI_HOI_SINH = 3;
+export const QUAI_HANG_TONG = QUAI_TOI_DA * (1 + QUAI_HOI_SINH);
 /** Tổng số quái còn sống cùng lúc trong mê cung (từ hang và ô bí ẩn): đủ thì hang không sinh, ô bí ẩn ra túi bom thay quái */
 export const QUAI_TONG_TOI_DA = 10;
 /** Đấm / cắn / húc người ở ô bên cạnh (mỗi ô chỉ một người hoặc một quái nên không bao giờ đứng chung ô): cách trong QUAI_CHAM (hơn 1 ô MC_O = 360 một chút, ô chéo 509 không tính)
@@ -277,6 +282,8 @@ export interface TrangThaiMc {
   bom: BomMc[]; lua: LuaMc[]; quai: QuaiMc[]; tia: TiaMc[]; vp: VpMc[]; doCuu: DoMc[]; oHoi: { i: number; j: number; t: number }[];
   /** đếm ngược sinh quái của từng hang (theo thứ tự HANG_MC) */
   hang: number[];
+  /** số quái từng hang đã sinh ra (tối đa QUAI_HANG_TONG) */
+  hangDem: number[];
   nv: NvMc[];
   ba: BaMc;
 }
@@ -303,6 +310,7 @@ export function taoMeCung(): TrangThaiMc {
     bom: [], lua: [], quai: [], tia: [], vp: [], oHoi: [],
     doCuu: [...oTheo('K').map((o) => ({ ...o, loai: 'kim' as const, cho: 0 })), ...oTheo('X').map((o) => ({ ...o, loai: 'xo' as const, cho: 0 }))],
     hang: HANG_MC.map((_, k) => QUAI_DAU + k * 2),
+    hangDem: HANG_MC.map(() => 0),
     nv: [taoNvMc(), taoNvMc()],
     ba: taoBa(),
   };
