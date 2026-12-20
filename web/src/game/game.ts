@@ -4700,7 +4700,7 @@ export class Game {
     // Trong mê cung bom chỉ có bom (mcNem / mcKichNo), không có đòn thường
     if (this.oMeCung(p) || this.biDung(p)) return;
     if (n.hoiChieu > 0 || n.nv.khoa || n.het || this.trongCau(p) || this.trongPt(p) || this.biNhap(p)) return;
-    // Trên máy bay: đấm / đá bình thường; bắn chưởng (Chiêu đặc biệt / socola) thì máy bay nổ; không biến mây
+    // Trên máy bay: không đấm / đá, không biến mây; bắn chưởng (Chiêu đặc biệt / socola) thì máy bay nổ
     const tren = this.trongMb(p);
     const nhom = n.nv.nhom;
     // Nhóm 3: Mabu biến mây, Zinbu biến socola
@@ -4708,8 +4708,8 @@ export class Game {
     // Super Bư: nhóm 3 là chiêu Bóng ma (bắn con ma nổ to, hồi bằng hoiSoc như socola)
     const ma = nhom === NHOM_MAY && !!n.nv.sp.nhomDon[nhom]?.ma;
     const soc = nhom === NHOM_MAY && !nhomMay && !ma;
-    if (tren && nhomMay) return;
     const chieu = nhom === 2 || soc || ma;
+    if (tren && (nhomMay || !chieu)) return;
     // Chiêu đặc biệt (chưởng) tốn MANA_CHUONG, Biến mây / socola tốn MANA_DAC_BIET; Đấm / Đá miễn phí (còn hồi mana khi trúng)
     const phi = nhom === 2 ? MANA_CHUONG : nhom === NHOM_MAY ? MANA_DAC_BIET : 0;
     if (nhomMay) {
@@ -4788,6 +4788,8 @@ export class Game {
     // Mê cung bom: 3 nút bom luôn dùng được
     if (this.oMeCung(p)) return false;
     const n = this.nguoi[p];
+    // Trên máy bay: đấm / đá / biến mây không dùng được (nút mờ)
+    if (this.trongMb(p) && (k < 2 || (k === NHOM_MAY && !!n.nv.sp.nhomDon[k]?.may))) return true;
     if (k === 2) return n.mana < MANA_CHUONG;
     // Nhân vật không có nhóm này (Vegeta không có chiêu riêng thứ 4)
     if (k >= n.nv.sp.nhomDon.length) return true;
@@ -9805,8 +9807,8 @@ export class Game {
   private dungChieu(p: number, k: number): void {
     const n = this.nguoi[p];
     if (n.het || n.may.dang || this.trongCau(p) || this.trongPt(p) || this.oMeCung(p) || this.biDung(p)) return;
-    // Trên máy bay không biến mây: dùng đấm thay
-    if (this.trongMb(p) && k === NHOM_MAY && !!n.nv.sp.nhomDon[k]?.may) k = 0;
+    // Trên máy bay không đấm / đá / biến mây (chỉ bắn chưởng / socola, máy bay nổ)
+    if (this.trongMb(p) && (k < 2 || (k === NHOM_MAY && !!n.nv.sp.nhomDon[k]?.may))) return;
     // Chiêu riêng (mây / socola) hết mana hoặc đang hồi thì dùng chiêu kế tiếp còn dùng được: chưởng → đá
     if (k === NHOM_MAY && this.hetMana(p, k)) k = [2, 1].find((j) => !this.hetMana(p, j)) ?? 1;
     if (this.hetMana(p, k) || n.nv.sp.nhomDon.length <= k) return;
