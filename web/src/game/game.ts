@@ -8,7 +8,7 @@ import { NHAN_VAT, SUPER_BU } from './nhan-vat-du-lieu';
 import { HN } from './do-hieu-nang';
 import { CON_BU_SO, CON_BU_LAN, CON_BU_GAP, CON_BU_MAU_SAN, CON_BU_CHET_T, CON_BU_HOI_DE, CON_BU_TO, CON_BU_TOC, CON_BU_BAM, CON_BU_BAM_MIN, CON_BU_BAM_MAX, CON_BU_DOI, CON_BU_DAO, CON_BU_XA, CON_BU_DICH, CON_BU_TAM, CON_BU_TAM_DAM, CON_BU_TAM_CHUONG, CON_BU_HOI_DON, CON_BU_HOI_CHUONG, CON_BU_TI_LE_MA, type ConBu } from './con-bu';
 import { MC, MC_COT, MC_HANG, MC_HAM, MC_O, datLaiMeCung, hamBo, oCua, oTrongVao, oCung, oTuongMc, oMc, tamO, trongHam, trongMeCung, mcO } from './ban-do';
-import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, HAM_DAY_T, MC_HA_Y, MC_TO_ZINBU, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MC_HET_HOI, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
+import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, HAM_DAY_T, MC_HA_Y, MC_TO_ZINBU, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, MC_XONG_CHO, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MC_HET_HOI, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_CUOI_BK, BA_CUOI_TOC, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
 import { chuanBiSaMac, daoCua, diemTrenDao, doSau, raKhoiChanThan, raKhoiMeCung, trongNui, trongThan, trongVuon, trongVongDao, veDat, DAO, NUI, SO_DAO, TG, TG_SA, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, XUAT_PHAT, type LoaiBanDo } from './ban-do';
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
@@ -1256,6 +1256,8 @@ export class Game {
   mc: TrangThaiMc = taoMeCung();
   /** Khung trước có người ở map mê cung bom (lúc từ không có thành có thì mê cung làm mới, `lamMoiMeCung()`; không lưu ván) */
   private mcCoNguoi = false;
+  /** Giây đã chờ từ lúc nhặt ngọc 4 sao mà còn người ở map mê cung: đủ MC_XONG_CHO thì cả đội về đảo 1 (không lưu ván) */
+  private mcXong = 0;
   mcBomView: BomMc[] = [];
   mcLuaView: LuaMc[] = [];
   mcTiaView: TiaMc[] = [];
@@ -3665,6 +3667,18 @@ export class Game {
         }
         return;
       }
+      // Đã lấy ngọc 4 sao: mê cung bom đóng, không ai vào map mê cung được nữa
+      if (this.ngocNhat.includes(MC_NGOC_SAO) && !n.vang && !this.trongMb(p) && !this.vungMc(truoc[p]!) && this.vungMc(n)) {
+        n.x = truoc[p]!.x;
+        n.y = truoc[p]!.y;
+        n.dich = null;
+        if (n.bay) { n.bay = null; n.nv.tiepDat(); }
+        if (this.t - this.mcBaoLuc > 3) {
+          this.mcBaoLuc = this.t;
+          this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: '🧨 ĐÃ LẤY NGỌC 4 SAO: MÊ CUNG BOM ĐÃ ĐÓNG!', mau: '#ffd27a', t: 0 });
+        }
+        return;
+      }
       // Chơi 2 người: không được đi ra khỏi map mê cung (ra đoạn hầm gần đảo 1) khi đồng đội còn nằm trong lưới mê cung (kể cả đã gục):
       // phải cùng ra bằng cổng thoát (mcRaNui đưa cả đội đi) hoặc quay lại cứu
       if (!mot && !n.vang && !this.trongMb(p) && this.vungMc(truoc[p]!) && !this.vungMc(n)) {
@@ -3743,7 +3757,7 @@ export class Game {
    */
   private hamDay(p: number, dt: number): void {
     const n = this.nguoi[p]!;
-    if (banDoHt !== 'sa' || n.het || n.bay || this.biNhap(p) || !trongHam(n.x, n.y) || trongMeCung(n.x, n.y)) return;
+    if (banDoHt !== 'sa' || n.het || n.bay || this.biNhap(p) || !trongHam(n.x, n.y) || trongMeCung(n.x, n.y) || this.ngocNhat.includes(MC_NGOC_SAO)) return;
     const q = this.nguoi[1 - p];
     // Chơi 1 người (đồng đội vắng / chết hẳn): luôn đẩy. Chơi 2 người: đồng đội phải đã ở đường hầm / map mê cung
     if (q && !q.vang && (this.trongMb(1 - p) || !(this.vungMc(q) || (!q.het && trongHam(q.x, q.y, 200))))) return;
@@ -7202,7 +7216,7 @@ export class Game {
   private kiemTraTrieuHoi(): void {
     if (this.trieuHoi || this.trieuMc || this.tGame < TRIEU_HOI_T || banDoHt !== 'sa' || this.tThang >= 0) return;
     if (!this.nguoi.some((m) => !m.vang && !m.het)) return;
-    if (this.hetTrum()) { this.trieuVeMc(); return; }
+    if (this.hetTrum() && !this.ngocNhat.includes(MC_NGOC_SAO)) { this.trieuVeMc(); return; }
     this.trieuHoi = true;
     this.cellTruyT = true;
     if (!this.frieza.chet) this.fzTruy = true;
@@ -7405,7 +7419,7 @@ export class Game {
     }
     if (this.mcCuoi) return { chu: '🧨 Mê cung bom lượt cuối: ra bằng lối thoát!', mau: '#ffb347' };
     if (this.trieuMc) return null;
-    if (this.tGame >= TRIEU_HOI_T - TRIEU_HOI_BAO && this.hetTrum()) return { chu: `⚠ Triệu hồi vào mê cung bom: ${mmss(TRIEU_HOI_T - this.tGame)}`, mau: '#ffb347' };
+    if (this.tGame >= TRIEU_HOI_T - TRIEU_HOI_BAO && this.hetTrum() && !this.ngocNhat.includes(MC_NGOC_SAO)) return { chu: `⚠ Triệu hồi vào mê cung bom: ${mmss(TRIEU_HOI_T - this.tGame)}`, mau: '#ffb347' };
     if (this.tGame >= TRIEU_HOI_T - TRIEU_HOI_BAO) return { chu: `⚠ Triệu hồi về thần điện: ${mmss(TRIEU_HOI_T - this.tGame)}`, mau: '#d9b3ff' };
     return null;
   }
@@ -10303,14 +10317,16 @@ export class Game {
 
   /** Lối ra mê cung: mọi người đang đi bộ (kể cả người gục) dịch chuyển tới núi đá, chỗ bóng ma Goku; ra khỏi lưới mê cung
    *  nên máu / mana trả lại đúng như lúc bước vào (người gục thì trả lại khi được cứu sống) */
-  private mcRaNui(raT: { x: number; y: number }): void {
+  private mcRaNui(raT: { x: number; y: number }, veDao = false): void {
     this.mcCuoi = false;
     const dung = this.nguoi.map((n, p) => ({ n, p })).filter(({ n, p }) => !n.vang && !this.trongMb(p) && !this.trongCau(p));
     this.vet.push({ id: this.id++, x: raT.x, y: raT.y - 120, t: 0, loai: 'chay', co: 1.2 });
-    const dx = NUI.x, dy = NUI.y + NUI.ry * 0.5;
+    // veDao (đã lấy ngọc 4 sao): về đảo 1, ngay ngoài đầu đường hầm như lúc mới vào; không thì tới núi đá
+    const dx = veDao ? MC_HAM.x1 + 260 : NUI.x, dy = veDao ? MC_HAM.y : NUI.y + NUI.ry * 0.5;
     dung.forEach(({ n, p }, i) => {
-      n.x = dx + (dung.length > 1 ? (i === 0 ? -170 : 170) : 0);
-      n.y = dy;
+      n.x = dx + (dung.length > 1 ? (veDao ? 0 : i === 0 ? -170 : 170) : 0);
+      n.y = dy + (dung.length > 1 && veDao ? (i === 0 ? -170 : 170) : 0);
+      n.bay = null;
       n.dich = null;
       n.dangDi = false;
       giuTrongMap(n, leNhanVat(n.nv.heSoTo), false, 'dao');
@@ -10329,7 +10345,7 @@ export class Game {
       if (n.het) this.batDauCuu(n);
     });
     this.vet.push({ id: this.id++, x: dx, y: dy - 200, t: 0, loai: 'chay', co: 1.6 });
-    this.chu.push({ id: this.id++, x: dx, y: dy - 600, text: '👻 RA KHỎI MÊ CUNG: TỚI NÚI ĐÁ CỦA BÓNG MA GOKU!', mau: '#c9a2ff', t: 0 });
+    this.chu.push({ id: this.id++, x: dx, y: dy - 600, text: veDao ? '🧨 ĐÃ LẤY NGỌC 4 SAO: MÊ CUNG BOM KẾT THÚC, VỀ ĐẢO!' : '👻 RA KHỎI MÊ CUNG: TỚI NÚI ĐÁ CỦA BÓNG MA GOKU!', mau: veDao ? '#ffd23f' : '#c9a2ff', t: 0 });
     this.am.phat('chuong');
     this.rungMan(0.3, 8);
     this.camNgay = true;
@@ -10352,6 +10368,12 @@ export class Game {
     const coNguoi = this.nguoi.some((n, p) => !n.vang && !this.trongMb(p) && this.vungMc(n));
     if (coNguoi && !this.mcCoNguoi && !this.ngocNhat.includes(MC_NGOC_SAO)) this.lamMoiMeCung();
     this.mcCoNguoi = coNguoi;
+    // Đã nhặt ngọc 4 sao (hạ bà phù thuỷ lần cuối): kết thúc map mê cung bom, chờ MC_XONG_CHO giây cho thấy ngọc bay lên rồi cả đội về đảo 1
+    // đúng chỗ đầu đường hầm như lúc mới vào (đủ 5 viên thì để màn thắng chạy, không dịch chuyển)
+    if (coNguoi && this.ngocNhat.includes(MC_NGOC_SAO) && this.tThang < 0) {
+      this.mcXong += dt;
+      if (this.mcXong >= MC_XONG_CHO) { this.mcXong = 0; this.mcRaNui(tamO(O_RA_MC.i, O_RA_MC.j), true); return; }
+    } else this.mcXong = 0;
     const mc = this.mc;
     for (const d of mc.doCuu) d.cho = Math.max(0, d.cho - dt);
     // Ô bí ẩn đã vỡ mọc lại sau O_BI_AN_HOI giây (chờ ô trống: không người / quái / bom / bà phù thuỷ / đồ)
@@ -10525,9 +10547,14 @@ export class Game {
     return { x: this.mc.ba.x, y: this.mc.ba.y - 10 };
   }
 
-  /** Hệ số nhanh của bà: mỗi lần hồi sinh bay và ném nhanh thêm BA_HOI_TANG */
+  /** Hệ số nhanh của bà: mỗi lần hồi sinh bay và ném nhanh thêm BA_HOI_TANG; lần hồi sinh cuối giữ như lần trước (chỉ tốc độ bay gấp BA_CUOI_TOC, xem baCuoi()) */
   heSoBa(): number {
-    return BA_HOI_TANG ** this.mc.ba.hoiSinh;
+    return BA_HOI_TANG ** Math.min(this.mc.ba.hoiSinh, BA_HOI_SINH - 1);
+  }
+
+  /** Bà đang ở mạng cuối (đã hồi sinh đủ BA_HOI_SINH lần): chỉ lượn quanh lối ra để canh lối ra, bay nhanh gấp BA_CUOI_TOC */
+  baCuoi(): boolean {
+    return this.mc.ba.hoiSinh >= BA_HOI_SINH;
   }
 
   /** Nhân vật nhìn thấy bà: trên camera, cùng khối đất, trong tầm nhìn cộng BA_SANG (viên ngọc bà cưỡi phát sáng) */
@@ -10648,7 +10675,10 @@ export class Game {
       const v = this.viTriBa();
       this.vet.push({ id: this.id++, x: v.x, y: v.y - 300, t: 0, loai: 'chay', co: 1.8 });
       this.rungMan(0.3, 10);
-      this.chu.push({ id: this.id++, x: v.x, y: v.y - 700, text: `🧙 BÀ PHÙ THUỶ HỒI SINH! (${ba.hoiSinh}/${BA_HOI_SINH}) · BAY & NÉM NHANH x${(BA_HOI_TANG ** ba.hoiSinh).toFixed(2).replace(/\.?0+$/, '')}`, mau: '#c9a2ff', t: 0 });
+      const xN = (k: number) => k.toFixed(2).replace(/\.?0+$/, '');
+      this.chu.push({ id: this.id++, x: v.x, y: v.y - 700, text: this.baCuoi()
+        ? `🧙 BÀ PHÙ THUỶ HỒI SINH LẦN CUỐI! CANH LỐI RA · BAY NHANH x${xN(this.heSoBa() * BA_CUOI_TOC)}`
+        : `🧙 BÀ PHÙ THUỶ HỒI SINH! (${ba.hoiSinh}/${BA_HOI_SINH}) · BAY & NÉM NHANH x${xN(this.heSoBa())}`, mau: '#c9a2ff', t: 0 });
       return;
     }
     const v = this.viTriBa();
@@ -10666,14 +10696,33 @@ export class Game {
     const nemDuoc = ba.pha < 0 && ba.nem <= 0 && !!muc && gan <= BA_TAM && this.baThay();
     // Bay: tới tâm ô đang bay tới rồi chọn ô kế (né ô sắp dính bom; đuổi người khi xa hơn BA_GAN ô); đang ném thì đứng yên
     if (ba.dang || ba.pha < 0) {
-      let con = BA_TOC * nhanh * dt;
+      const cuoi = this.baCuoi();
+      // Mạng cuối: khoảng cách (số ô) tới ô lối ra; bà chỉ lượn trong BA_CUOI_BK ô quanh lối ra
+      const dRa = (i: number, j: number) => Math.abs(i - O_RA_MC.i) + Math.abs(j - O_RA_MC.j);
+      let con = BA_TOC * nhanh * (cuoi ? BA_CUOI_TOC : 1) * dt;
       for (let g = 0; g < 3 && con > 0; g++) {
         if (!ba.dang) {
           if (nemDuoc && !this.mcNguyBa(ba.ti, ba.tj)) break;
           const HUONG = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
-          const mo = [0, 1, 2, 3].filter((h) => this.baDiDuoc(ba.ti + HUONG[h]![0], ba.tj + HUONG[h]![1]));
+          let mo = [0, 1, 2, 3].filter((h) => this.baDiDuoc(ba.ti + HUONG[h]![0], ba.tj + HUONG[h]![1]));
+          // Mạng cuối: chỉ bước vào ô trong vùng canh lối ra (đang ở ngoài vùng thì chỉ bước lại gần lối ra)
+          if (cuoi) {
+            const d0 = dRa(ba.ti, ba.tj);
+            mo = mo.filter((x) => { const d = dRa(ba.ti + HUONG[x]![0], ba.tj + HUONG[x]![1]); return d <= BA_CUOI_BK || d < d0; });
+          }
           let h = -1;
-          if (this.mcNguyBa(ba.ti, ba.tj)) {
+          if (cuoi && !this.mcNguyBa(ba.ti, ba.tj)) {
+            // Canh lối ra: người lại gần lối ra thì bay chặn sát người đó; ở ngoài vùng thì bay về lối ra; không thì lượn ngẫu nhiên quanh lối ra
+            const o = muc ? oCua(muc.x, muc.y) : null;
+            let buoc = -1;
+            if (o && dRa(o.i, o.j) <= BA_CUOI_BK + 1 && gan > 1) buoc = this.baDuong(ba.ti, ba.tj, o.i, o.j, 1);
+            else if (dRa(ba.ti, ba.tj) > BA_CUOI_BK) buoc = this.baDuong(ba.ti, ba.tj, O_RA_MC.i, O_RA_MC.j, 1);
+            if (buoc >= 0 && mo.includes(buoc) && !this.mcNguyBa(ba.ti + HUONG[buoc]![0], ba.tj + HUONG[buoc]![1])) h = buoc;
+            else if (!(o && dRa(o.i, o.j) <= BA_CUOI_BK + 1)) {
+              const an = mo.filter((x) => !this.mcNguyBa(ba.ti + HUONG[x]![0], ba.tj + HUONG[x]![1]));
+              if (an.length && Math.random() < 0.6) h = an[Math.floor(Math.random() * an.length)]!;
+            }
+          } else if (this.mcNguyBa(ba.ti, ba.tj)) {
             const an = mo.filter((x) => !this.mcNguyBa(ba.ti + HUONG[x]![0], ba.tj + HUONG[x]![1]));
             const ds = an.length ? an : mo;
             if (ds.length) h = ds[Math.floor(Math.random() * ds.length)]!;
@@ -10723,8 +10772,8 @@ export class Game {
     if (ba.pha >= BA_PHA[2]!) { ba.pha = -1; ba.nem = BA_NEM_CACH / nhanh; }
   }
 
-  /** Hướng bước đầu (0 phải · 1 trái · 2 xuống · 3 lên) trên đường bay ngắn nhất của bà từ ô (ai, aj) tới cạnh ô (bi, bj) (BFS, xuyên thùng); -1 = không có */
-  private baDuong(ai: number, aj: number, bi: number, bj: number): number {
+  /** Hướng bước đầu (0 phải · 1 trái · 2 xuống · 3 lên) trên đường bay ngắn nhất của bà từ ô (ai, aj) tới cách ô (bi, bj) ≤ `toi` ô (BFS, xuyên thùng); -1 = không có */
+  private baDuong(ai: number, aj: number, bi: number, bj: number, toi = BA_GAN): number {
     const HUONG = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
     const dau = new Map<number, number>();
     const k0 = aj * MC_COT + ai;
@@ -10732,7 +10781,7 @@ export class Game {
     const hang = [k0];
     for (let h = 0; h < hang.length; h++) {
       const k = hang[h]!, i = k % MC_COT, j = (k - i) / MC_COT;
-      if (Math.abs(i - bi) + Math.abs(j - bj) <= BA_GAN && k !== k0) return dau.get(k)!;
+      if (Math.abs(i - bi) + Math.abs(j - bj) <= toi && k !== k0) return dau.get(k)!;
       for (let x = 0; x < 4; x++) {
         const ni = i + HUONG[x]![0], nj = j + HUONG[x]![1], nk = nj * MC_COT + ni;
         if (dau.has(nk) || !this.baDiDuoc(ni, nj)) continue;

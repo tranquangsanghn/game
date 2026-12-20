@@ -17,7 +17,7 @@ export const SP_BOM: KhungSprite = { atlas: 'assets/game/bom.png', atlasW: 1000,
 export const NO_KHUNG: Record<LoaiBom, number[]> = { lua: [6, 7, 8, 9, 5], nuoc: [10, 11, 12, 13], no: [16, 17, 18, 15] };
 
 /** Bà phù thuỷ: quái chính của mê cung bom, cưỡi viên ngọc rồng 4 sao bay lơ lửng khắp mê cung (xuất phát ở ô cuối, ô D), ném bom vào người chơi.
- *  Bay xuyên qua thùng gỗ / ô bí ẩn nhưng không xuyên gạch / hang; hồi sinh BA_HOI_SINH lần, mỗi lần bay và ném nhanh thêm BA_HOI_TANG.
+ *  Bay xuyên qua thùng gỗ / ô bí ẩn nhưng không xuyên gạch / hang; hồi sinh BA_HOI_SINH lần, mỗi lần bay và ném nhanh thêm BA_HOI_TANG; lần cuối chỉ canh lối ra, bay nhanh gấp BA_CUOI_TOC.
  *  Sprite (tools/tao-atlas-ba-phu-thuy.py): 4 khung 360×520 ngang: 0 ngồi chắp tay · 1 giơ bom qua đầu · 2 nâng bom một tay · 3 ném;
  *  neo = tâm viên ngọc bà ngồi lên (bán kính BA_NGOC_R điểm ảnh sprite), quay mặt phải */
 export const BA_TEN = 'Bà phù thuỷ';
@@ -30,9 +30,15 @@ export const BA_TAY: ([number, number] | null)[] = [null, [26, -287], [-51, -271
 /** Máu mỗi mạng: bom lửa / nước trúng trừ 1, bom nổ trừ 2 (ngọn lửa trên ô của bà) */
 export const BA_HP = 2;
 /** Hồi sinh BA_HOI_SINH lần (không tính mạng đầu), chờ BA_HOI_T giây tại chỗ; mỗi lần hồi sinh tốc độ bay và tốc độ ném nhân BA_HOI_TANG */
-export const BA_HOI_SINH = 2;
+export const BA_HOI_SINH = 3;
 export const BA_HOI_T = 5;
 export const BA_HOI_TANG = 1.5;
+/** Lần hồi sinh cuối (hoiSinh = BA_HOI_SINH): bà chỉ lượn quanh lối ra (trong BA_CUOI_BK ô tính từ ô lối ra) để canh lối ra,
+ *  tốc độ ném giữ như lần trước, tốc độ bay gấp BA_CUOI_TOC lần trước */
+export const BA_CUOI_BK = 3;
+export const BA_CUOI_TOC = 2;
+/** Nhặt ngọc 4 sao xong chờ MC_XONG_CHO giây rồi cả đội rời mê cung về đảo 1 (mê cung đóng hẳn) */
+export const MC_XONG_CHO = 1.5;
 /** Tốc độ bay (đơn vị / giây, mạng đầu); bay theo ô như quái, đuổi tới khi cách người gần nhất ≤ BA_GAN ô */
 export const BA_TOC = 180;
 export const BA_GAN = 3;
