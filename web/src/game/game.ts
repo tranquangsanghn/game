@@ -334,6 +334,13 @@ const CELL_SAO_TOI_DA = 5;
 /** Combo đôi chưởng Cell: người chơi (Mabu / Zinbu / thân Super Bư) dính chưởng của HAI con Cell khác nhau cùng nhóm (hai Cell đỏ gốc / bản sao, hoặc hai Cell con cấp 0–3)
  *  trong CELL_DO_DOI_CUA giây thì phát của con thứ 2 sát thương × CELL_DO_DOI_GAP (nhân thêm trên combo hiện có); xong một cặp thì đếm lại từ đầu. Một con bắn 2 lần thì tính như cũ */
 const CELL_DO_DOI_CUA = 3;
+/**
+ * Frieza / bóng ma Goku chưởng vào xe (máy bay / phi thuyền) đang chở Mabu / Zinbu, không cho chạy thoát: tầm nhìn riêng tới thân xe
+ * (QUAI_XE_NHIN, như CELL_MB_NHIN của Cell), chùm dài tới QUAI_XE_TAM; bóng ma Goku bắn kamehameha mỗi GY_XE_HOI giây.
+ */
+const QUAI_XE_NHIN = 1600;
+const QUAI_XE_TAM = 2200;
+const GY_XE_HOI = 1.5;
 const CELL_DO_DOI_GAP = 5;
 /** Combo đôi của Cell con (cấp 0–3): phát thứ 2 × CELL_CON_DOI_GAP, tổng hệ số combo (kể cả combo chưởng ×3) tối đa CELL_CON_COMBO_MAX */
 const CELL_CON_DOI_GAP = 3;
@@ -3621,7 +3628,7 @@ export class Game {
 
   /** Máy bay nằm trong tầm nhìn riêng của Cell khi nhìn máy bay (CELL_MB_NHIN, tính tới thân máy bay trên cao); không cần người trên máy bay nhìn thấy Cell */
   private cellThayMb(c: Cell): boolean {
-    const t = this.tamMb();
+    const t = this.xeQuai() ?? this.tamMb();
     const dx = t.x - c.x, dy = t.y - (c.y - 32 * cellK(c));
     return dx * dx + dy * dy < CELL_MB_NHIN * CELL_MB_NHIN;
   }
@@ -5091,6 +5098,62 @@ export class Game {
   }
 
   /** Frieza đánh nhau với mục tiêu `muc` (null = hết mục tiêu, chỉ làm nốt chưởng đang vận) */
+  /** Xe đang chở người mà Frieza chưởng được: trong tầm nhìn riêng QUAI_XE_NHIN (tới thân xe trên cao), Frieza trên camera; chưa truy sát thì Frieza phải đang ở thần điện */
+  private xeChoFz(): ReturnType<Game['xeQuai']> {
+    const f = this.frieza, xe = this.xeQuai();
+    if (!xe || (!this.fzTruyHt && !trongThan(f.x, f.y))) return null;
+    const dx = xe.x - f.x, dy = xe.y - (f.y - 110);
+    if (dx * dx + dy * dy > QUAI_XE_NHIN * QUAI_XE_NHIN || !this.trenCam(f.x, f.y - 110, 300)) return null;
+    return xe;
+  }
+
+  /**
+   * Frieza chưởng vào máy bay / phi thuyền đang chở Mabu / Zinbu: đứng vận chưởng như thường (fzNap) rồi phóng chùm nhắm đón đầu xe (chùm dài tới QUAI_XE_TAM),
+   * chùm chạm thân xe thì xe nổ (`chuongFzTrung()` → `chumTrungXe()`). Đang truy sát mà xe còn xa thì bay theo.
+   */
+  private fzBanXe(xe: ReturnType<Game['xeQuai']>, dt: number): void {
+    const f = this.frieza;
+    f.nghi = 0.1;
+    if (f.nap) {
+      f.nap.t += dt;
+      if (xe) { f.nap.x = xe.x; f.nap.y = xe.y; }
+      f.lat = f.nap.x < f.x;
+      if (f.nap.t < fzNap(f)) return;
+      const vang = fzVangChien(f);
+      const x0 = f.x + (f.lat ? -1 : 1) * (vang ? 90 : 60), y0 = f.y - (vang ? 200 : 110);
+      // Nhắm đón đầu chỗ xe sẽ tới khi đầu chùm bay tới (TIEC_CHUONG_T)
+      const tx = f.nap.x + (xe?.vx ?? 0) * TIEC_CHUONG_T, ty = f.nap.y + (xe?.vy ?? 0) * TIEC_CHUONG_T;
+      const dx = tx - x0, dy = ty - y0, d = hyp(dx, dy) || 1;
+      const L = Math.min(Math.max(fzTamChuong(f), QUAI_XE_TAM), d + 250);
+      this.chuongTiec.push({ id: this.id++, k: vang ? 5 : 4, loai: vang ? 1 : 2, x0, y0, x1: x0 + (dx / d) * L, y1: y0 + (dy / d) * L, t: 0, sat: fzSatChuong(f), fz: true, fzTrieu: this.fzDangDoi });
+      this.vetGa({ id: this.id++, x: x0, y: y0, t: 0, loai: 'chay', co: 0.6 });
+      f.nap = undefined;
+      f.choChuong = FZ_CHUONG_HOI / fzTocDanh(f);
+      return;
+    }
+    if (!xe) return;
+    const dx = xe.x - f.x, dy = xe.y - f.y, d = hyp(dx, dy);
+    if (Math.abs(dx) > 5) f.lat = dx < 0;
+    if (f.danh > 0) return;
+    if (f.choChuong <= 0 && d < Math.max(fzTamChuong(f), QUAI_XE_TAM)) {
+      if (!this.fzXeBao) {
+        this.fzXeBao = true;
+        this.chuGa({ id: this.id++, x: f.x, y: f.y - 330, text: '🎯 FRIEZA NHẮM BẮN XE!', mau: '#d9b3ff', t: 0 });
+      }
+      f.nap = { t: 0, x: xe.x, y: xe.y, xe: true };
+      return;
+    }
+    // Truy sát: bay theo chỗ dưới đất của xe (giữ khoảng cách bắn)
+    if (this.fzTruyHt) {
+      const ex = xe.gx - f.x, ey = xe.gy - f.y, de = hyp(ex, ey);
+      if (de > QUAI_XE_TAM * 0.5) {
+        const b = Math.min(de, FZ_BAY_TOC * FZ_TRUY_GAP * dt);
+        f.x += (ex / de) * b;
+        f.y += (ey / de) * b;
+      }
+    }
+  }
+
   private fzChien(muc: NguoiChoi | null, thay: boolean, dt: number): void {
     const f = this.frieza;
     // gt: tốc độ tấn công (hồi đấm / chưởng), chay: tốc độ chạy
@@ -5163,6 +5226,11 @@ export class Game {
   // Tìm đường cho Frieza trên lưới thần điện (ô FZ_O): ô đi được = trên nền đá và cách vật cản còn nguyên; giá đường (Dijkstra) tới ô của mục tiêu,
   // ô bị chặn vẫn tính nhưng đắt FZ_O_CHAN lần (mục tiêu đứng trong góc kín thì Frieza vẫn tới sát chỗ gần nhất). Tính lại khi mục tiêu sang ô khác
   // (tối đa 2 lần / giây) hoặc khi có vật bị phá. Đuổi khắp thần điện nên phải vòng qua điện thờ / hàng cọ.
+  /** Đã báo chữ "Frieza nhắm bắn xe" (một lần mỗi phiên, không lưu ván) */
+  private fzXeBao = false;
+  /** Bóng ma Goku: giờ được bắn kamehameha vào xe tiếp theo và đã báo chữ chưa (không lưu ván) */
+  private gyXeCho = 0;
+  private gyXeBao = false;
   private fzLuoi: Uint8Array | null = null;
   private fzLuoiKhoa = '';
   private fzKc: Int32Array | null = null;
@@ -5361,7 +5429,7 @@ export class Game {
     if (moi && k >= 2 && m !== this.frieza) this.chu.push({ id: this.id++, x, y: y - 140, text: `💥 COMBO ${k} x${String(this.heCombo(m)).replace('.', ',')}!`, mau: '#ffd23f', t: 0 });
   }
 
-  /** Chưởng của Frieza tới nơi: ai (không ẩn / gục / mây) nằm trên chùm thì trúng (vẫn né / giảm 50%, combo tăng dần như Cell bạo nộ); không bắn máy bay */
+  /** Chưởng của Frieza tới nơi: ai (không ẩn / gục / mây) nằm trên chùm thì trúng (vẫn né / giảm 50%, combo tăng dần như Cell bạo nộ); máy bay / phi thuyền đang chở người trên chùm thì nổ */
   private chuongFzTrung(q: ChuongTiec): void {
     const rong = CELL_CHUONG_RONG * q.k;
     const vx = q.x1 - q.x0, vy = q.y1 - q.y0, L2 = vx * vx + vy * vy || 1;
@@ -5373,6 +5441,7 @@ export class Game {
       const hpTruoc = n.hp;
       if (this.fzDanhTrung(n, q.sat!, 'CHƯỞNG')) this.fzHutMau(!!q.fzTrieu, hpTruoc - n.hp);
     }
+    this.chumTrungXe(q, rong, 'FRIEZA', false);
     this.conBuTrungChum(q.x0, q.y0, vx, vy, L2, rong, q.sat!);
   }
 
@@ -5586,8 +5655,10 @@ export class Game {
     const thay = bienNgay || (!an && (this.nvThay(f.x, f.y - cao, 300, 60) || this.fzVangThay()));
     // Nhận ra nhân vật ở bất kỳ đâu trên thần điện và đuổi đánh (chống câu giờ); chưởng / biến hình chỉ khi nhân vật nhìn thấy Frieza
     const muc = an ? null : this.fzMuc();
-    if (muc && !f.chien) f.chien = true;
-    else if (!an && !muc && f.chien && f.bien < 0 && !f.nap && (!this.fzTruyHt || trongThan(f.x, f.y))) fzVeDuong(f);
+    // Không có ai đi bộ để đánh mà máy bay / phi thuyền đang chở Mabu / Zinbu trong tầm nhìn riêng: chưởng vào xe (không cho chạy thoát)
+    const xe = an || muc ? null : this.xeChoFz();
+    if ((muc || xe) && !f.chien) f.chien = true;
+    else if (!an && !muc && !xe && f.chien && f.bien < 0 && !f.nap && (!this.fzTruyHt || trongThan(f.x, f.y))) fzVeDuong(f);
     let gan: NguoiChoi | null = muc;
     if (!gan) {
       let dMin = Infinity;
@@ -5598,7 +5669,10 @@ export class Game {
       }
     }
     const su = capNhatFrieza(f, dt, thay && !f.nap && f.danh <= 0, gan?.x);
-    if (f.chien && (f.bien < 0 || fzDo(f)) && !an) this.fzChien(muc, thay, dt);
+    if (f.chien && (f.bien < 0 || fzDo(f)) && !an) {
+      if (!muc && (xe || f.nap?.xe)) this.fzBanXe(xe, dt);
+      else this.fzChien(muc, thay, dt);
+    }
     // Truy sát: ra khỏi thần điện thì bay lơ lửng (qua vực, qua tường vườn). Chỉ kẹp trong tường vườn khi cả Frieza lẫn mục tiêu
     // đều ở trong vườn; không thì kẹp theo TG (trước kẹp theo vị trí nên vào vườn rồi là kẹt luôn, không bay ra đảo được)
     f.bay = (this.fzTruyHt || an) && !trongThan(f.x, f.y);
@@ -6024,6 +6098,8 @@ export class Game {
     g.danh = Math.max(0, g.danh - dt);
     if (g.hopHoi) g.hopHoi = Math.max(0, g.hopHoi - dt);
     this.gyTrieuNhip(dt);
+    const xe = g.lao === undefined ? this.xeChoGy() : null;
+    if (xe) this.gyBanXe(xe);
     if (g.sao) {
       this.gyCapNhatSao(dt);
       this.gyCapNhatPhu(dt);
@@ -6036,7 +6112,7 @@ export class Game {
     if (g.lao !== undefined) { this.gyLao(dt); this.gyCapNhatPhu(dt); return; }
     if (this.gy2) this.gyBoPhu();
     // "Một chấm": ở nhà và không ai ở gần thì không tính gì thêm
-    if (!this.gyTruy && g.khieu === undefined && Math.abs(g.x - g.hx) + Math.abs(g.y - g.hy) < 30 && !this.nguoi.some((n) => !n.vang && trongNui(n.x, n.y, GY_NUI_LE))) {
+    if (!xe && !this.gyTruy && g.khieu === undefined && Math.abs(g.x - g.hx) + Math.abs(g.y - g.hy) < 30 && !this.nguoi.some((n) => !n.vang && trongNui(n.x, n.y, GY_NUI_LE))) {
       g.chay = false;
       return;
     }
@@ -6103,11 +6179,48 @@ export class Game {
       else g.chay = false;
       return;
     }
+    // Không ai đi bộ mà xe chở người đang bay qua núi (truy sát: ở đâu cũng vậy): lượn theo dưới xe để bắn kamehameha
+    if (xe && (this.gyTruy || trongNui(xe.gx, xe.gy))) {
+      if (hyp(xe.gx - g.x, xe.gy - g.y) > QUAI_XE_TAM * 0.4) this.gyDiToi(xe.gx, xe.gy, dt);
+      else g.chay = false;
+      return;
+    }
     // Truy sát mà không còn ai để đuổi: lơ lửng chờ tại chỗ (đang ở trên núi thì về giữa núi)
     if (this.gyTruy && !trongNui(g.x, g.y)) { g.chay = false; return; }
     // Không có ai trên núi: lượn về giữa núi
     if (hyp(g.hx - g.x, g.hy - g.y) > 20) this.gyDiToi(g.hx, g.hy, dt);
     else g.chay = false;
+  }
+
+  /**
+   * Xe (máy bay / phi thuyền) chở Mabu / Zinbu mà bóng ma Goku (mọi dạng: bóng ma, bản sao, Super Bư giả) bắn được: xe ở trên / gần núi đá
+   * (đang truy sát: ở đâu cũng được), trong tầm nhìn riêng QUAI_XE_NHIN tới thân xe, bóng ma trên camera
+   */
+  private xeChoGy(): ReturnType<Game['xeQuai']> {
+    const g = this.ginyu, xe = this.xeQuai();
+    if (!xe || (!this.gyTruy && !trongNui(xe.gx, xe.gy, QUAI_XE_NHIN))) return null;
+    const y0 = g.y - GY_TAM_CAO;
+    const dx = xe.x - g.x, dy = xe.y - y0;
+    if (dx * dx + dy * dy > QUAI_XE_NHIN * QUAI_XE_NHIN || !this.trenCam(g.x, y0, 300)) return null;
+    return xe;
+  }
+
+  /** Bóng ma Goku bắn kamehameha (chùm xanh, nhắm đón đầu) vào xe chở người mỗi GY_XE_HOI giây; chùm chạm thân xe là xe nổ, người rơi xuống */
+  private gyBanXe(xe: NonNullable<ReturnType<Game['xeQuai']>>): void {
+    if (this.gyXeCho > this.t) return;
+    const g = this.ginyu;
+    this.gyXeCho = this.t + GY_XE_HOI;
+    const x0 = g.x + (xe.x < g.x ? -60 : 60), y0 = g.y - GY_TAM_CAO;
+    const tx = xe.x + xe.vx * TIEC_CHUONG_T, ty = xe.y + xe.vy * TIEC_CHUONG_T;
+    const dx = tx - x0, dy = ty - y0, d = hyp(dx, dy) || 1;
+    const L = Math.min(QUAI_XE_TAM, d + 250);
+    g.lat = xe.x > g.x;
+    this.chuongTiec.push({ id: this.id++, k: 3.5, loai: 0, x0, y0, x1: x0 + (dx / d) * L, y1: y0 + (dy / d) * L, t: 0, xe: true });
+    this.vetGa({ id: this.id++, x: x0, y: y0, t: 0, loai: 'chay', co: 0.5 });
+    if (!this.gyXeBao) {
+      this.gyXeBao = true;
+      this.chuGa({ id: this.id++, x: g.x, y: g.y - GY_TAM_CAO - 160, text: '👻 KAMEHAMEHA! ĐỪNG HÒNG CHẠY THOÁT!', mau: '#9fe8ff', t: 0 });
+    }
   }
 
   /** Đang lao (bóng ma, không bị thương): bám theo mục tiêu tốc độ GY_LAO_TOC, quãng tối đa GY_LAO_QUANG; chạm là thành bản sao người đó */
@@ -6598,10 +6711,10 @@ export class Game {
 
   /** Máy bay có Mabu / Zinbu ngồi (đậu, cất cánh hay đang bay) ở trong / gần vòng tròn đảo `dao`: Cell của đảo bắn rơi nó */
   private mbChoCell(dao: number): boolean {
-    const m = this.mayBay;
-    // Pha 'trung' (sắp nổ) vẫn tính để đội không giải tán: nổ xong người rơi xuống là đuổi luôn
-    if (m.pha === 'no' || !m.ngoi.some((p) => !this.nguoi[p]?.het)) return false;
-    return !trongVuon(m.x, m.y) && trongVongDao(m.x, m.y, dao, CELL_MB_TAM);
+    // Máy bay (pha 'trung' sắp nổ vẫn tính để đội không giải tán: nổ xong người rơi xuống là đuổi luôn) hoặc phi thuyền đang chở Mabu / Zinbu
+    const xe = this.xeQuai();
+    if (!xe) return false;
+    return !trongVuon(xe.gx, xe.gy) && trongVongDao(xe.gx, xe.gy, dao, CELL_MB_TAM);
   }
 
   /** Cell bị đánh: cả đội của đảo xuất trận; nếu đang chỉ có 1 người để đánh mà con bị đánh không phải con tách đàn thì nó thành con tách đàn (con cũ về tiệc) */
@@ -6642,7 +6755,8 @@ export class Game {
       if (!doi.chien && mb) {
         doi.chien = true;
         this.cellXuatTran(dao);
-        this.chu.push({ id: this.id++, x: this.mayBay.x, y: this.mayBay.y - 420, text: '🎯 CELL NHẮM BẮN MÁY BAY!', mau: '#ff6b6b', t: 0 });
+        const xe = this.xeQuai();
+        if (xe) this.chu.push({ id: this.id++, x: xe.gx, y: xe.gy - 420, text: xe.pt ? '🎯 CELL NHẮM BẮN PHI THUYỀN!' : '🎯 CELL NHẮM BẮN MÁY BAY!', mau: '#ff6b6b', t: 0 });
       }
       // Có nhân vật ở bất kỳ đâu trong vòng đảo là xuất trận (chống câu giờ)
       if (!doi.chien && ds.length && ke.length) {
@@ -7499,8 +7613,7 @@ export class Game {
       const d = hyp(n.x - c.x, n.y - c.y);
       if (d < gan) { gan = d; chon = p; }
     });
-    const m = this.mayBay;
-    const mb = m.pha !== 'no' && m.ngoi.some((p) => !this.nguoi[p]?.het);
+    const mb = !!this.xeQuai();
     this.cellRaTran(c, chon >= 0 || mb ? 'tach' : undefined, chon >= 0 ? chon : mb ? MUC_MB : undefined);
   }
 
@@ -7547,13 +7660,14 @@ export class Game {
    */
   private cellBanMb(c: Cell, dt: number): void {
     if (c.nap !== undefined && c.chien) { this.cellBanChien(c, dt); return; }
-    const t = this.tamMb();
-    const d = hyp(t.x - c.x, t.y - c.y);
-    c.lat = t.x < c.x;
+    const xe = this.xeQuai();
+    if (!xe) { c.chay = false; return; }
+    const d = hyp(xe.x - c.x, xe.y - c.y);
+    c.lat = xe.x < c.x;
     if ((c.choChuong ?? 0) <= this.t && d < CELL_MB_CHUONG_TAM && this.cellThayMb(c) && Math.random() < dt * 3) { this.cellVanChuong(c); return; }
-    if (d > CELL_MB_CHUONG_TAM * 0.6) this.cellDiToi(c, this.mayBay.x, this.mayBay.y, dt, 1);
+    if (d > CELL_MB_CHUONG_TAM * 0.6) this.cellDiToi(c, xe.gx, xe.gy, dt, 1);
     else c.chay = false;
-    c.lat = t.x < c.x;
+    c.lat = xe.x < c.x;
   }
 
   /**
@@ -7646,10 +7760,10 @@ export class Game {
     c.chay = false;
     const banMb = c.muc === MUC_MB;
     // Bắn máy bay: nhắm đón đầu chỗ máy bay sẽ tới khi chùm bay tới (TIEC_CHUONG_T)
-    const tMb = banMb ? this.tamMb() : null;
+    const tMb = banMb ? this.xeQuai() : null;
     // Con đi ăn đậu: bắn vào thân cây đang nhắm
     const cay = (c.vai === 'an' || c.hoi === 'dang') && c.cay !== undefined ? this.trangTri[c.cay] : undefined;
-    const ke = cay ? { x: cay.x, y: cay.y - 40 } : tMb ? { x: tMb.x + this.mbVx * TIEC_CHUONG_T / nhanh, y: tMb.y + this.mbVy * TIEC_CHUONG_T / nhanh + 70 } : c.muc !== undefined ? this.nguoi[c.muc] : undefined;
+    const ke = cay ? { x: cay.x, y: cay.y - 40 } : tMb ? { x: tMb.x + tMb.vx * TIEC_CHUONG_T / nhanh, y: tMb.y + tMb.vy * TIEC_CHUONG_T / nhanh + 70 } : banMb ? undefined : c.muc !== undefined ? this.nguoi[c.muc] : undefined;
     if (ke && truoc < luc) c.lat = ke.x < c.x;
     if (ke && truoc < luc && c.nap >= luc) {
       const k = cellK(c);
@@ -7811,6 +7925,7 @@ export class Game {
       if (q.t < TIEC_CHUONG_T) continue;
       this.vetGa({ id: this.id++, x: q.x1, y: q.y1, t: 0, loai: 'chay', co: q.sat ? 0.6 : 0.35 });
       if (q.sat) { if (q.fz) this.chuongFzTrung(q); else { this.chuongCellTrung(q); this.chuongCellDoCay(q); } }
+      else if (q.xe) this.chumTrungXe(q, CELL_CHUONG_RONG * q.k, 'BÓNG MA GOKU', false);
       // Chưởng của con đi ăn đậu tới cây: cây đổ, rơi đậu thần
       const cay = q.cay !== undefined ? this.trangTri[q.cay] : undefined;
       if (cay && cay.doLuc === undefined) this.doCay(cay, q.x1 - q.x0);
@@ -7848,16 +7963,9 @@ export class Game {
   private chuongCellTrung(q: ChuongTiec): void {
     const rong = CELL_CHUONG_RONG * q.k;
     const vx = q.x1 - q.x0, vy = q.y1 - q.y0, L2 = vx * vx + vy * vy || 1;
-    // Chùm chạm máy bay (có người ngồi hay không) thì máy bay trúng rồi nổ: người trên máy bay rơi xuống (trên cát đứng dậy, xuống biển thì chết)
-    const m = this.mayBay;
-    if (m.pha !== 'trung' && m.pha !== 'no') {
-      const t = this.tamMb();
-      const u = Math.max(0, Math.min(1, ((t.x - q.x0) * vx + (t.y - q.y0) * vy) / L2));
-      if (hyp(t.x - (q.x0 + vx * u), t.y - (q.y0 + vy * u)) < rong + MB_TRUNG_BK * 0.7) {
-        if (m.ngoi.length) this.chu.push({ id: this.id++, x: t.x, y: t.y - 260, text: '🎯 CELL BẮN RƠI MÁY BAY!', mau: '#ff6b6b', t: 0 });
-        this.trungMb();
-      }
-    }
+    // Chùm chạm máy bay (có người ngồi hay không) thì máy bay trúng rồi nổ: người trên máy bay rơi xuống (trên cát đứng dậy, xuống biển thì chết);
+    // chạm phi thuyền đang chở người thì nổ ngay
+    this.chumTrungXe(q, rong, 'CELL', true);
     for (const n of this.nguoi) {
       if (n.vang || this.khuat(n)) continue;
       const px = n.x, py = n.y - 70;
@@ -8066,6 +8174,57 @@ export class Game {
   private tamMb(): { x: number; y: number } {
     const m = this.mayBay;
     return { x: m.x, y: m.y - MB_CENTRO - MB_NANG * m.z };
+  }
+
+  /**
+   * Xe đang chở Mabu / Zinbu mà quái (Cell, Frieza, bóng ma Goku) chưởng được: máy bay có người ngồi (chưa nổ) hoặc phi thuyền có người bên trong
+   * (đậu chờ, cất cánh, đang bay, hạ cánh). x / y = tâm thân xe (trên cao), gx / gy = chỗ dưới đất, vx / vy = vận tốc để nhắm đón đầu. Không có thì null.
+   */
+  private xeQuai(): { x: number; y: number; gx: number; gy: number; vx: number; vy: number; pt: boolean } | null {
+    const m = this.mayBay;
+    if (m.pha !== 'no' && m.ngoi.some((p) => !this.nguoi[p]?.het)) {
+      const t = this.tamMb();
+      return { x: t.x, y: t.y, gx: m.x, gy: m.y, vx: this.mbVx, vy: this.mbVy, pt: false };
+    }
+    const q = this.phiThuyen;
+    if (q.ngoi.length && (q.pha === 'dau' || q.pha === 'cat' || q.pha === 'bay' || q.pha === 'ha')) {
+      let vx = 0, vy = 0;
+      if (q.pha === 'bay') {
+        const den = q[q.noi === 'vuon' ? 'nui' : 'vuon'];
+        const dx = den.x - q.x, dy = den.y - q.y, d = hyp(dx, dy) || 1;
+        vx = (dx / d) * PT_TOC; vy = (dy / d) * PT_TOC;
+      }
+      return { x: q.x, y: q.y - PT_TAM - PT_NANG * q.z, gx: q.x, gy: q.y, vx, vy, pt: true };
+    }
+    return null;
+  }
+
+  /**
+   * Chùm chưởng của quái (q.x0, q.y0 → q.x1, q.y1, nửa rộng `rong`) quét qua thân xe: máy bay trúng rồi nổ (mbTrong: cả máy bay trống, như Cell xưa nay),
+   * phi thuyền có người bên trong nổ ngay (đang bay thì người rơi xuống: đất liền đứng dậy, vực thì chết). `ai` = tên quái cho chữ báo.
+   */
+  private chumTrungXe(q: ChuongTiec, rong: number, ai: string, mbTrong: boolean): void {
+    const vx = q.x1 - q.x0, vy = q.y1 - q.y0, L2 = vx * vx + vy * vy || 1;
+    const gan = (x: number, y: number, r: number) => {
+      const u = Math.max(0, Math.min(1, ((x - q.x0) * vx + (y - q.y0) * vy) / L2));
+      return hyp(x - (q.x0 + vx * u), y - (q.y0 + vy * u)) < r;
+    };
+    const m = this.mayBay;
+    if (m.pha !== 'trung' && m.pha !== 'no' && (mbTrong || m.ngoi.length)) {
+      const t = this.tamMb();
+      if (gan(t.x, t.y, rong + MB_TRUNG_BK * 0.7)) {
+        if (m.ngoi.length) this.chu.push({ id: this.id++, x: t.x, y: t.y - 260, text: `🎯 ${ai} BẮN RƠI MÁY BAY!`, mau: '#ff6b6b', t: 0 });
+        this.trungMb();
+      }
+    }
+    const p = this.phiThuyen;
+    if (p.ngoi.length && (p.pha === 'dau' || p.pha === 'cat' || p.pha === 'bay' || p.pha === 'ha')) {
+      const cy = p.y - PT_TAM - PT_NANG * p.z;
+      if (gan(p.x, cy, rong + PT_TRUNG_Y)) {
+        this.chu.push({ id: this.id++, x: p.x, y: cy - 320, text: `🎯 ${ai} BẮN NỔ PHI THUYỀN!`, mau: '#ff6b6b', t: 0 });
+        this.noPt();
+      }
+    }
   }
 
   // Đậu: nhân vật đi vào là lên (người lên trước là phi công); đủ người chơi thì cất cánh. Bay: phi công lái bằng điều khiển di chuyển bình thường.
@@ -8336,7 +8495,8 @@ export class Game {
   // ─── Phi thuyền ───
 
   // Đậu: có người lại gần thì mở cửa, đi vào là lên; mọi người chơi đang có mặt (chơi 1 người: 1 người) đã vào thì tự cất cánh bay thẳng tới bến kia (vườn gà ↔ núi đá), hạ cánh, mở cửa cho mọi người bước ra.
-  // Còn dưới đất (đậu / cất cánh) mà trúng chưởng của Mabu / Zinbu thì nổ (danTrungPt), hồi phục sau MB_HOI giây ở bến đó; Cell không bắn.
+  // Còn dưới đất (đậu / cất cánh) mà trúng chưởng của Mabu / Zinbu thì nổ (danTrungPt), hồi phục sau MB_HOI giây ở bến đó. Đang chở người thì Cell / Frieza / bóng ma Goku
+  // chưởng vào được cả lúc bay (`chumTrungXe()`): nổ giữa trời thì người rơi xuống (vực là chết), hồi phục ở bến vừa rời.
   // Người bên trong không ra đòn và không lái được.
   private capNhatPt(dt: number): void {
     const m = this.phiThuyen;
@@ -8531,6 +8691,38 @@ export class Game {
     this.dungKhung(0.12);
     this.chu.push({ id: this.id++, x: m.x, y: cy - 260, text: '💥 PHI THUYỀN NỔ TUNG!', mau: '#ff9f43', t: 0 });
     const ra = m.ngoi;
+    if (m.pha === 'bay') {
+      // Nổ giữa đường bay (quái bắn): người bên trong rơi xuống đúng chỗ dưới phi thuyền: đất liền thì đứng dậy, vực thì chết;
+      // phi thuyền hồi phục ở bến vừa rời đi (không hiện xác mờ giữa trời)
+      const dat = trongVuon(m.x, m.y) || doSau(m.x, m.y) > 0;
+      m.ngoi = [];
+      ra.forEach((p, i) => {
+        const n = this.nguoi[p];
+        n.x = m.x + (i === 0 ? -70 : 70);
+        n.y = m.y + 25;
+        n.dich = null;
+        n.dangDi = false;
+        n.combo = 0;
+        if (dat) {
+          giuTrongMap(n, leNhanVat(n.nv.heSoTo));
+          n.nv.tiepDat();
+          this.chu.push({ id: this.id++, x: n.x, y: n.y - 220, text: '🪂 RƠI XUỐNG!', mau: '#9be7ff', t: 0 });
+        } else {
+          this.chu.push({ id: this.id++, x: n.x, y: n.y - 220, text: '🕳 RƠI XUỐNG VỰC!', mau: '#5ab8ff', t: 0 });
+          this.chetNv(n);
+        }
+      });
+      const ben = m[m.noi];
+      m.x = ben.x;
+      m.y = ben.y;
+      m.pha = 'no';
+      m.t = MB_NO_HINH;
+      m.z = 0;
+      m.mo = 0;
+      m.lat = false;
+      if (!dat && this.nguoi.every((q) => q.het)) this.ketThuc(false);
+      return;
+    }
     if (ra.length) this.ptXuong();
     for (const p of ra) this.nguoi[p].nv.tiepDat();
     m.pha = 'no';

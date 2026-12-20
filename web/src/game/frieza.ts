@@ -172,7 +172,8 @@ export interface Frieza {
   doMoc?: number;
   /** Chiến đấu (không lưu ván trừ hp / chet): đang ra đòn (giây còn lại), chờ đòn / chưởng kế tiếp (giây), đang vận chưởng (giây đã vận, mục tiêu) */
   danh: number; choDanh: number; choChuong: number;
-  nap?: { t: number; x: number; y: number };
+  /** Đang vận chưởng: t = giây đã vận, (x, y) = chỗ nhắm; xe = nhắm máy bay / phi thuyền (lúc phóng nhắm lại đón đầu) */
+  nap?: { t: number; x: number; y: number; xe?: boolean };
   /** Đang đánh nhau (rời đường đi); hết trận thì đi về điểm gần nhất trên chuỗi rồi đi tuần tiếp */
   chien: boolean;
   /** Trúng đòn nháy sáng (giây) */
