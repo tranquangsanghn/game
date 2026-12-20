@@ -179,7 +179,7 @@ export const QUAI_TOI_DA = 2;
 /** Mỗi con quái của hang (mỗi hang QUAI_TOI_DA con) chỉ hồi sinh tối đa QUAI_HOI_SINH lần: mỗi hang sinh tổng cộng
  *  QUAI_TOI_DA × (1 + QUAI_HOI_SINH) con mỗi lượt vào mê cung rồi thôi. Mọi hang hết lượt thì ô bí ẩn cũng không ra quái nữa
  *  (ra túi bom) nên người chơi diệt hết được quái */
-export const QUAI_HOI_SINH = 3;
+export const QUAI_HOI_SINH = 1;
 export const QUAI_HANG_TONG = QUAI_TOI_DA * (1 + QUAI_HOI_SINH);
 /** Tổng số quái còn sống cùng lúc trong mê cung (từ hang và ô bí ẩn): đủ thì hang không sinh, ô bí ẩn ra túi bom thay quái */
 export const QUAI_TONG_TOI_DA = 10;
