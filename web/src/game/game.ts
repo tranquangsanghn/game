@@ -3796,8 +3796,8 @@ export class Game {
     const va = moi(a, truoc[0]!), vb = moi(b, truoc[1]!);
     const vg = moi(g, gTruoc);
     const cap: [typeof va, typeof va][] = [];
-    // Cả hai ở trong mê cung bom (camera thấy cả mê cung, đi theo ô): không buộc dây
-    if (!a.vang && !b.vang && !(this.oMeCung(0) && this.oMeCung(1))) cap.push([va, vb]);
+    // Mê cung bom / đường hầm: không buộc dây, 2 người chơi tự do (`khongDayMc()`)
+    if (!a.vang && !b.vang && !this.khongDayMc()) cap.push([va, vb]);
     // Chỉ buộc bản sao với người đang ở cùng chỗ với nó: trên núi đá (đang truy sát thì mọi nơi) và không bị bỏ quá xa
     // (vừa xuống phi thuyền / qua cổng ở vùng khác). Trước đây Mabu đi phi thuyền về vườn gà vẫn bị buộc với Super Bư giả trên núi:
     // dây kéo bản sao qua vực, bóng ma kẹt ở mép đất khác, không về núi được
@@ -3834,10 +3834,19 @@ export class Game {
     return kep((v - 0.7) / 0.3, 0, 1) * 0.8;
   }
 
+  /** Mê cung bom: không có dây buộc giữa 2 nhân vật (chơi tự do). Đúng khi cả hai cùng ở đường hầm / quanh mê cung,
+   *  hoặc một người đang ở trong / sát lưới mê cung (luật vào / ra mê cung đã giữ người kia ở map mê cung) */
+  khongDayMc(): boolean {
+    const [a, b] = this.nguoi;
+    if (banDoHt !== 'sa' || a.vang || b.vang) return false;
+    if (this.quanhMc(a) && this.quanhMc(b)) return true;
+    return trongMeCung(a.x, a.y, 300) || trongMeCung(b.x, b.y, 300);
+  }
+
   // Mức căng của dây buộc: 0 là sát nhau, 1 là chạm giới hạn
   get tetDo(): number {
     const [a, b] = this.nguoi;
-    if (a.vang || b.vang) return 0;
+    if (a.vang || b.vang || this.khongDayMc()) return 0;
     return Math.max(Math.abs(a.x - b.x) / MAX_DX, Math.abs(a.y - b.y) / MAX_DY);
   }
 
@@ -9879,7 +9888,7 @@ export class Game {
     const o = this.nguoi[1 - p];
     const le = leNhanVat(n.nv.heSoTo);
     // Dây buộc chỉ áp khi người kia có mặt (chơi 1 người thì không bị giữ quanh nhân vật vắng mặt)
-    let dich = o.vang ? { x, y } : {
+    let dich = o.vang || this.khongDayMc() ? { x, y } : {
       x: kep(x, o.x - MAX_DX, o.x + MAX_DX),
       y: kep(y, o.y - MAX_DY, o.y + MAX_DY),
     };
