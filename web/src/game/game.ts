@@ -10466,13 +10466,8 @@ export class Game {
     const s = this.mc.nv[p]!;
     if (loai === 'no') { this.nhanSatThuong(n, BOM_NO_SAT, true, '#ffb347', 'chay'); return; }
     if (s.trang) return;
-    const can = loai === 'lua' ? 'xo' : 'kim';
-    // Chơi 1 người: không ai cứu nên còn đúng đồ thì tự cứu ngay (tốn 1)
-    if (this.soNguoi < 2 && s[can] > 0) {
-      s[can]--;
-      this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: loai === 'lua' ? '🪣 TỰ DẬP LỬA!' : '📍 TỰ CHỌC BONG BÓNG!', mau: '#9be7ff', t: 0 });
-      return;
-    }
+    // Còn 1 người: không ai cứu (xô / kim đã đổi thành bom) nên dính lửa / nước là mất tim ngay
+    if (this.soNguoi < 2) { this.mcChet(p, loai === 'lua' ? 'chay' : 'bong'); return; }
     const max = loai === 'lua' ? TRANG_CHAY : TRANG_BONG;
     s.trang = { loai: loai === 'lua' ? 'chay' : 'bong', con: max, max };
     s.nap = null;
@@ -10615,7 +10610,14 @@ export class Game {
         s.hetBom = (s.hetBom ?? 0) + dt;
         if (s.hetBom >= MC_HET_HOI) { s.hetBom = 0; for (const l of LOAI_BOM) s.bom[l] += 1; }
       } else s.hetBom = 0;
-      if (s.xo <= 0 || s.kim <= 0) {
+      // Còn 1 người (không ai cứu): xô nước / kim châm (kể cả vừa nhặt) đổi hết thành bom, mỗi cái +1 quả xoay vòng lửa → nước → nổ; không tặng lại xô / kim
+      if (this.soNguoi < 2) {
+        const doi = s.xo + s.kim;
+        for (let k = 0; k < doi; k++) s.bom[LOAI_BOM[k % LOAI_BOM.length]!] += 1;
+        s.xo = 0;
+        s.kim = 0;
+        s.hetDo = 0;
+      } else if (s.xo <= 0 || s.kim <= 0) {
         s.hetDo = (s.hetDo ?? 0) + dt;
         if (s.hetDo >= MC_HET_HOI) { s.hetDo = 0; if (s.xo <= 0) s.xo = 1; if (s.kim <= 0) s.kim = 1; }
       } else s.hetDo = 0;
