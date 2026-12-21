@@ -37,6 +37,9 @@ export const BA_HOI_TANG = 1.5;
  *  tốc độ ném giữ như lần trước, tốc độ bay gấp BA_CUOI_TOC lần trước */
 export const BA_CUOI_BK = 3;
 export const BA_CUOI_TOC = 2;
+/** Mạng cuối (đang canh lối ra): cứ BA_SAO_CHO giây bà đẻ được 1 bản sao của mình (chỉ 1 bản sao cùng lúc, 1 mạng, không hồi sinh,
+ *  đi tìm đánh Mabu / Zinbu như bà ở các mạng trước); bản sao bị hạ thì BA_SAO_CHO giây sau mới đẻ được bản mới */
+export const BA_SAO_CHO = 60;
 /** Nhặt ngọc 4 sao xong chờ MC_XONG_CHO giây rồi cả đội rời mê cung về đảo 1 (mê cung đóng hẳn) */
 export const MC_XONG_CHO = 1.5;
 /** Tốc độ bay (đơn vị / giây, mạng đầu); bay theo ô như quái, đuổi tới khi cách người gần nhất ≤ BA_GAN ô */
@@ -71,6 +74,8 @@ export interface BaMc {
   /** nháy khi trúng bom */ trung: number;
   /** chet = bị hạ hẳn (hết lượt hồi sinh); tChet = giây từ lúc ngã (mạng nào cũng tính) */
   chet: boolean; tChet: number;
+  /** bản sao (BA_SAO_CHO): 1 mạng, không giữ ngọc thật, đi tìm đánh người chơi */
+  sao?: boolean;
 }
 /** Số sao của viên ngọc ở cuối mê cung */
 export const MC_NGOC_SAO = 4;
@@ -239,7 +244,7 @@ export interface BomMc {
   /** tầm tia lửa / nước (số ô mỗi hướng): ngẫu nhiên 2 / 3 / 4 lúc ném (tamNgauNhien()), bom bẫy BAY_TAM */
   tam: number;
 }
-export interface LuaMc { i: number; j: number; loai: LoaiBom; con: number; /** id quả bom sinh ra ngọn này: một quả bom chỉ trúng bà phù thuỷ / mỗi quái một lần dù nhiều ngọn cùng chạm */ bom?: number; /** người ném (tính điểm hạ quái; -1 = bà phù thuỷ, -2 = lửa quỷ canh cổng phun: không hại quái) */ p: number; /** nhân vật đã dính (mỗi ngọn lửa trúng một người một lần) */ da: number[]; /** đã trúng bà phù thuỷ */ baDa?: boolean; /** quái đã dính (id) */ quaiDa?: number[]; }
+export interface LuaMc { i: number; j: number; loai: LoaiBom; con: number; /** id quả bom sinh ra ngọn này: một quả bom chỉ trúng bà phù thuỷ / mỗi quái một lần dù nhiều ngọn cùng chạm */ bom?: number; /** người ném (tính điểm hạ quái; -1 = bà phù thuỷ, -2 = lửa quỷ canh cổng phun: không hại quái) */ p: number; /** nhân vật đã dính (mỗi ngọn lửa trúng một người một lần) */ da: number[]; /** đã trúng bà phù thuỷ / bản sao của bà */ baDa?: boolean; saoDa?: boolean; /** quái đã dính (id) */ quaiDa?: number[]; }
 export interface QuaiMc {
   id: number; loai: LoaiQuai; x: number; y: number;
   /** ô đang đi tới */ ti: number; tj: number; dang: boolean; huong: number;
@@ -291,6 +296,8 @@ export interface TrangThaiMc {
   hangDem: number[];
   nv: NvMc[];
   ba: BaMc;
+  /** bản sao của bà (chỉ khi bà ở mạng cuối) và giây còn chờ tới lần đẻ bản sao kế tiếp */
+  baSao: BaMc | null; baSaoCho: number;
 }
 
 /** Các ô theo ký hiệu trong bản đồ gốc */
@@ -306,7 +313,7 @@ export const O_RA_MC = oTheo('E')[0]!;
 
 const taoNvMc = (): NvMc => ({ nap: null, bom: { lua: MC_BOM_DAU, nuoc: MC_BOM_DAU, no: MC_BOM_DAU }, mang: MC_MANG_DAU, xo: MC_XO_DAU, kim: MC_KIM_DAU, trang: null, guc: null, gucCon: 0, luu: null, toi: null, di: null });
 /** Bà phù thuỷ mới (mạng đầu) ở ô ngọc */
-function taoBa(): BaMc {
+export function taoBa(): BaMc {
   const t = tamO(O_NGOC_MC.i, O_NGOC_MC.j);
   return { hp: BA_HP, x: t.x, y: t.y, ti: O_NGOC_MC.i, tj: O_NGOC_MC.j, dang: false, huong: 1, hoiSinh: 0, hoi: 0, nem: 3, pha: -1, loai: 'lua', lat: false, trung: 0, chet: false, tChet: 0 };
 }
@@ -318,6 +325,7 @@ export function taoMeCung(): TrangThaiMc {
     hangDem: HANG_MC.map(() => 0),
     nv: [taoNvMc(), taoNvMc()],
     ba: taoBa(),
+    baSao: null, baSaoCho: BA_SAO_CHO,
   };
 }
 

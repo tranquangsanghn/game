@@ -11,7 +11,7 @@ import { MABU } from './nhan-vat-du-lieu';
 import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_VANG, FZ_TEN, FZ_TEN_VANG, FZ_TO, FZ_VANG_TO, FZ_VANG_AURA, FZ_VANG_T, FZ_KHUNG, FZ_CHET_T, FZ_DANH_T, fzNap, fzKhung, fzVang, fzKhungVang, fzHpMax, fzGap } from './frieza';
 import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG } from './ginyu';
 import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, hamBo, mcO, tamO } from './ban-do';
-import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
+import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
 import { DAO, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongHam, trongMeCung, trongThan } from './ban-do';
 import { RONG } from './dua-rong';
 import { VeSinhTon } from './ve-sinh-ton';
@@ -1116,7 +1116,7 @@ export class VeCanvas {
         this.veQuai(ctx, c, o.q);
         ctx.globalAlpha = 1;
       }
-      else if (o.loai === 'ba') this.veBa(ctx, c);
+      else if (o.loai === 'ba') this.veBa(ctx, c, o.ba);
       else if (o.loai === 'conbu') this.veConBu(ctx, c, o.cb);
       else if (o.loai === 'rongDa') this.veTuongRong(ctx, c, o.i);
       else if (o.loai === 'mb') this.veMayBay(ctx, c.mbView, c.SP_MB, true);
@@ -2229,10 +2229,9 @@ export class VeCanvas {
 
   /** Bà phù thuỷ cưỡi viên ngọc rồng 4 sao bay lơ lửng (bóng dưới đất): ngọc phát sáng, bà nhấp nhô, nghiêng theo hướng bay,
    *  khung giơ / nâng bom có quả bom trên tay; trúng bom thì nháy, ngã chờ hồi sinh thì mờ và rơi xuống đất (còn ngọc), bị hạ hẳn thì mờ dần */
-  private veBa(ctx: CanvasRenderingContext2D, c: Game): void {
-    const ba = c.mc.ba;
-    const v = c.viTriBa();
-    const khung = c.khungBa();
+  private veBa(ctx: CanvasRenderingContext2D, c: Game, ba: BaMc): void {
+    const v = c.viTriBa(ba);
+    const khung = c.khungBa(ba);
     // Đang ngã chờ hồi sinh: hạ xuống đất; bay lại lên khi hồi sinh
     const nga = ba.hp <= 0 ? Math.min(1, ba.tChet / 0.5) : 0;
     const cao = BA_BAY_CAO * (1 - nga) + (1 - nga) * 18 * Math.sin(c.t * 2.2);
@@ -3328,7 +3327,7 @@ export class VeCanvas {
     let so: number | string | null = null;
     if (c.stMan) { ten = '🪂 Đảo Sinh Tồn'; so = `👥 Còn ${c.st!.s.conSong} / 20 · Sống sót cuối cùng nhận ngọc rồng 7 sao`; mo = false; }
     else if (c.dua && c.dua.pha !== 'vao') { ten = '🐉 Đua rồng Long Mạch'; so = 'Về đích trước nhận ngọc rồng 6 sao'; mo = false; }
-    else if (c.trenMeCung) { ten = c.baSong ? BA_TEN : MC_TEN; so = c.baSong ? `🔁 ${BA_HOI_SINH - c.mc.ba.hoiSinh}` : null; mo = false; }
+    else if (c.trenMeCung) { ten = c.baSong ? BA_TEN : MC_TEN; so = c.baSong ? `🔁 ${BA_HOI_SINH - c.mc.ba.hoiSinh}${c.baCuoi() ? (c.mc.baSao && !c.mc.baSao.chet ? ' · 🧬 Có bản sao' : ` · 🧬 Bản sao sau ${Math.ceil(Math.max(0, c.mc.baSaoCho))}s`) : ''}` : null; mo = false; }
     else if (c.trumBang === 'fz') {
       ten = fzDo(c.frieza) ? FZ_TEN_DO : fzVang(c.frieza) ? FZ_TEN_VANG : FZ_TEN; mo = c.frieza.chet;
       // Thông số Frieza chỉ hiện ở đây (không có thanh máu / chữ trên đầu Frieza): máu, dạng đang có và thời gian còn lại
