@@ -10921,7 +10921,7 @@ export class Game {
     try { f(); } finally { mc.baSao = mc.ba; mc.ba = goc; }
   }
 
-  /** Bà (mạng cuối) đẻ bản sao ở ô bay được kề bên (không có thì thử lại sau 1s): 1 mạng, bay & ném nhanh như bà, đi tìm đánh người chơi */
+  /** Bà (mạng cuối) đẻ bản sao ở ô bay được kề bên (không có thì thử lại sau 1s): 1 mạng, không cưỡi ngọc, bay & ném chậm như bà mạng đầu (hoiSinh = 0), đi tìm đánh người chơi */
   private deBaSao(): void {
     const mc = this.mc, ba = mc.ba;
     const ke = ([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]] as const)
@@ -10929,7 +10929,7 @@ export class Game {
       .filter((o) => this.baDiDuoc(o.i, o.j) && !this.oCuaBa(ba, o.i, o.j));
     if (!ke.length) { mc.baSaoCho = 1; return; }
     const o = ke[Math.floor(Math.random() * ke.length)]!, t = tamO(o.i, o.j);
-    mc.baSao = { ...taoBa(), x: t.x, y: t.y, ti: o.i, tj: o.j, hoiSinh: BA_HOI_SINH, nem: 2, lat: ba.lat, sao: true };
+    mc.baSao = { ...taoBa(), x: t.x, y: t.y, ti: o.i, tj: o.j, hoiSinh: 0, nem: 2, lat: ba.lat, sao: true };
     mc.baSaoCho = BA_SAO_CHO;
     const v = this.viTriBa(mc.baSao);
     this.vet.push({ id: this.id++, x: v.x, y: v.y - 300, t: 0, loai: 'chay', co: 1.6 });

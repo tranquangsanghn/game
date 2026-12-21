@@ -2256,13 +2256,15 @@ export class VeCanvas {
       ctx.fillText(`${Math.ceil(ba.hoi)}`, 0, -BA_NGOC_R * BA_TO - 520);
       ctx.restore();
     }
-    // Viên ngọc 4 sao (sprite ngọc: bán kính quả ~120 điểm ảnh)
-    ctx.save();
-    const k = (BA_NGOC_R * BA_TO) / 120;
-    ctx.scale(k, k);
-    this.sang(ctx, '#ffb347');
-    this.sprite(ctx, c.SP_NGOC, 3, false, true);
-    ctx.restore();
+    // Viên ngọc 4 sao (sprite ngọc: bán kính quả ~120 điểm ảnh); bản sao bay không cưỡi ngọc
+    if (!ba.sao) {
+      ctx.save();
+      const k = (BA_NGOC_R * BA_TO) / 120;
+      ctx.scale(k, k);
+      this.sang(ctx, '#ffb347');
+      this.sprite(ctx, c.SP_NGOC, 3, false, true);
+      ctx.restore();
+    }
     ctx.scale(BA_TO * (ba.lat ? -1 : 1), BA_TO);
     if (ba.trung > 0 && Math.floor(ba.trung * 20) % 2) ctx.globalAlpha *= 0.4;
     if (nga) ctx.globalAlpha *= 0.35 + 0.25 * Math.sin(c.t * 10);
