@@ -125,7 +125,7 @@ export const LUA_T = 0.5;
 /** Dính bom lửa: bốc cháy, cần đồng đội cầm xô nước dập trong TRANG_CHAY giây; dính bom nước: sặc trong bong bóng, cần kiếm / kim châm chọc trong TRANG_BONG giây.
  *  Hết giờ thì gục nhưng KHÔNG hoá mây / socola: nằm tại chỗ (vẫn cháy / trong bong bóng) chờ đồng đội cứu bằng đúng đồ (NvMc.guc) */
 export const TRANG_CHAY = 4;
-export const TRANG_BONG = 5;
+export const TRANG_BONG = 4;
 /** Đồng đội cầm đúng đồ đứng ở ô bên cạnh (trong CUU_MC_BK, hơn 1 ô MC_O = 360 một chút) thì cứu được */
 export const CUU_MC_BK = 400;
 /** Hết mạng mà gục vì đòn thẳng (bom nổ, tia, quái cắn): đồng đội có GUC_MC_T giây để cứu, quá giờ thì chết hẳn.
