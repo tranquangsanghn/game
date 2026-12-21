@@ -128,6 +128,9 @@ export const TRANG_CHAY = 4;
 export const TRANG_BONG = 5;
 /** Đồng đội cầm đúng đồ đứng ở ô bên cạnh (trong CUU_MC_BK, hơn 1 ô MC_O = 360 một chút) thì cứu được */
 export const CUU_MC_BK = 400;
+/** Hết mạng mà gục vì đòn thẳng (bom nổ, tia, quái cắn): đồng đội có GUC_MC_T giây để cứu, quá giờ thì chết hẳn.
+ *  Gục vì hết giờ cháy / bong bóng thì chết hẳn ngay (đã có TRANG_CHAY / TRANG_BONG giây để cứu) */
+export const GUC_MC_T = 4;
 /** Nhặt vật phẩm / đồ cứu người trong VP_MC_BK; kiếm / xô nước dùng xong mọc lại sau DO_MC_HOI giây */
 export const VP_MC_BK = 130;
 export const DO_MC_HOI = 15;
@@ -266,6 +269,8 @@ export interface NvMc {
   trang: { loai: 'chay' | 'bong'; con: number; max: number } | null;
   /** đã gục trong mê cung: nằm cháy / trong bong bóng chờ đồng đội cứu (xô nước / kiếm, kim châm), không hoá mây / socola */
   guc: 'chay' | 'bong' | null;
+  /** Giây còn lại để đồng đội cứu khi đang gục (guc), hết thì chết hẳn */
+  gucCon: number;
   /** máu / mana lúc bước vào mê cung (trong mê cung chỉ có 1 mạng); ra khỏi mê cung thì trả lại đúng như cũ */
   luu: { hp: number; mana: number } | null;
   /** Đi theo ô: ô đang đi tới (luôn dừng ở tâm ô), hướng đang giữ (tay cầm, chỉ 4 hướng) */
@@ -299,7 +304,7 @@ export const O_NGOC_MC = oTheo('D')[0]!;
 /** Lối ra (góc dưới trái): bước tới tâm ô này thì cả đội dịch chuyển tới núi đá (chỗ bóng ma Goku) */
 export const O_RA_MC = oTheo('E')[0]!;
 
-const taoNvMc = (): NvMc => ({ nap: null, bom: { lua: MC_BOM_DAU, nuoc: MC_BOM_DAU, no: MC_BOM_DAU }, mang: MC_MANG_DAU, xo: MC_XO_DAU, kim: MC_KIM_DAU, trang: null, guc: null, luu: null, toi: null, di: null });
+const taoNvMc = (): NvMc => ({ nap: null, bom: { lua: MC_BOM_DAU, nuoc: MC_BOM_DAU, no: MC_BOM_DAU }, mang: MC_MANG_DAU, xo: MC_XO_DAU, kim: MC_KIM_DAU, trang: null, guc: null, gucCon: 0, luu: null, toi: null, di: null });
 /** Bà phù thuỷ mới (mạng đầu) ở ô ngọc */
 function taoBa(): BaMc {
   const t = tamO(O_NGOC_MC.i, O_NGOC_MC.j);

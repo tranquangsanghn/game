@@ -11,7 +11,7 @@ import { MABU } from './nhan-vat-du-lieu';
 import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_VANG, FZ_TEN, FZ_TEN_VANG, FZ_TO, FZ_VANG_TO, FZ_VANG_AURA, FZ_VANG_T, FZ_KHUNG, FZ_CHET_T, FZ_DANH_T, fzNap, fzKhung, fzVang, fzKhungVang, fzHpMax, fzGap } from './frieza';
 import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG } from './ginyu';
 import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, hamBo, mcO, tamO } from './ban-do';
-import { O_RA_MC, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
+import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
 import { DAO, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongHam, trongMeCung, trongThan } from './ban-do';
 import { RONG } from './dua-rong';
 import { VeSinhTon } from './ve-sinh-ton';
@@ -2546,7 +2546,13 @@ export class VeCanvas {
       ctx.fill();
     }
     if (s.guc) {
-      // Gục chờ cứu: bong bóng nhấp nháy đồ cần mang tới (xô nước / kim châm)
+      // Gục chờ cứu: thanh thời gian còn lại để cứu (hết thì chết hẳn) + bong bóng nhấp nháy đồ cần mang tới (xô nước / kim châm)
+      ctx.fillStyle = 'rgba(0,0,0,0.7)';
+      tronCD(ctx, cx - 190, ny - 560, 380, 56, 28);
+      ctx.fill();
+      ctx.fillStyle = '#ff4d4d';
+      tronCD(ctx, cx - 180, ny - 550, 360 * dongHe(s.gucCon / GUC_MC_T), 36, 18);
+      ctx.fill();
       const yb = ny - 360 + 10 * Math.sin(c.t * 4);
       ctx.fillStyle = Math.floor(c.t * 3) % 2 ? 'rgba(255,77,77,0.9)' : 'rgba(255,255,255,0.9)';
       duongTron(ctx, 110, cx, yb);

@@ -8,7 +8,7 @@ import { NHAN_VAT, SUPER_BU } from './nhan-vat-du-lieu';
 import { HN } from './do-hieu-nang';
 import { CON_BU_SO, CON_BU_LAN, CON_BU_GAP, CON_BU_MAU_SAN, CON_BU_CHET_T, CON_BU_HOI_DE, CON_BU_TO, CON_BU_TOC, CON_BU_BAM, CON_BU_BAM_MIN, CON_BU_BAM_MAX, CON_BU_DOI, CON_BU_DAO, CON_BU_XA, CON_BU_DICH, CON_BU_TAM, CON_BU_TAM_DAM, CON_BU_TAM_CHUONG, CON_BU_HOI_DON, CON_BU_HOI_CHUONG, CON_BU_TI_LE_MA, type ConBu } from './con-bu';
 import { MC, MC_COT, MC_HANG, MC_HAM, MC_O, datLaiMeCung, hamBo, oCua, oTrongVao, oCung, oTuongMc, oMc, tamO, trongHam, trongMeCung, mcO } from './ban-do';
-import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, HAM_DAY_T, MC_HA_Y, MC_TO_ZINBU, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, MC_XONG_CHO, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MC_HET_HOI, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_HANG_TONG, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_CUOI_BK, BA_CUOI_TOC, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
+import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, HAM_DAY_T, MC_HA_Y, MC_TO_ZINBU, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, MC_XONG_CHO, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, GUC_MC_T, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MC_HET_HOI, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_HANG_TONG, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_CUOI_BK, BA_CUOI_TOC, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
 import { chuanBiSaMac, daoCua, diemTrenDao, doSau, raKhoiChanThan, raKhoiMeCung, trongNui, trongThan, trongVuon, trongVongDao, veDat, DAO, NUI, SO_DAO, TG, TG_SA, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, XUAT_PHAT, type LoaiBanDo } from './ban-do';
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
@@ -10482,8 +10482,9 @@ export class Game {
 
   /** Gục trong mê cung (hết giờ cháy / bong bóng, bom nổ, tia, quái cắn): có mạng dự phòng thì dùng một mạng, đứng dậy ngay;
    *  không thì gục nhưng KHÔNG hoá mây / socola: nằm tại chỗ, vẫn cháy (kieu 'chay', cần xô nước) hoặc trong bong bóng ('bong', cần kiếm / kim châm)
-   *  chờ đồng đội cứu (mcCuu()). Cả hai gục là thua */
-  private mcChet(p: number, kieu: 'chay' | 'bong'): void {
+   *  chờ đồng đội cứu trong GUC_MC_T giây, quá giờ thì chết hẳn (mcChetHan()); hetGio (hết giờ cháy / bong bóng mà chưa được cứu) thì chết hẳn ngay.
+   *  Cả hai gục là thua */
+  private mcChet(p: number, kieu: 'chay' | 'bong', hetGio = false): void {
     const n = this.nguoi[p]!;
     const s = this.mc.nv[p]!;
     if (n.het) return;
@@ -10497,9 +10498,25 @@ export class Game {
       return;
     }
     this.chetNv(n);
+    if (this.nguoi.every((m) => m.het)) { this.ketThuc(false); return; }
+    if (hetGio) { this.mcChetHan(p); return; }
     s.guc = kieu;
+    s.gucCon = GUC_MC_T;
     this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: kieu === 'chay' ? `💀 ${n.ten} GỤC: CẦN XÔ NƯỚC DẬP LỬA!` : `💀 ${n.ten} GỤC TRONG BONG BÓNG: CẦN KIM CHÂM!`, mau: '#ff4d4d', t: 0 });
-    if (this.nguoi.every((m) => m.het)) this.ketThuc(false);
+  }
+
+  /** Hết mạng trong mê cung mà không được cứu kịp: chết hẳn (không cứu, không hồi sinh, từ đó coi như vắng: ván chơi tiếp như 1 người) */
+  private mcChetHan(p: number): void {
+    const n = this.nguoi[p]!;
+    const s = this.mc.nv[p]!;
+    s.guc = null;
+    s.gucCon = 0;
+    s.trang = null;
+    this.cuu = this.cuu.filter((c) => c.p !== p);
+    n.chetHan = true;
+    n.vang = true;
+    this.vet.push({ id: this.id++, x: n.x, y: n.y - 100, t: 0, loai: 'chay', co: 1.4 });
+    this.chu.push({ id: this.id++, x: n.x, y: n.y - 320, text: `💀 ${n.ten.toUpperCase()} KHÔNG ĐƯỢC CỨU KỊP: CHẾT HẲN!`, mau: '#ff4d4d', t: 0 });
   }
 
   /** Đồng đội cứu được p (đang cháy / bong bóng, hoặc đã gục chờ cứu): người gục đứng dậy tại chỗ */
@@ -10632,13 +10649,20 @@ export class Game {
     });
     this.nguoi.forEach((n, p) => {
       const s = mc.nv[p]!;
-      if (n.vang || n.het) { s.trang = null; s.nap = null; if (!n.het) s.guc = null; return; }
+      if (n.vang || n.het) {
+        s.trang = null;
+        s.nap = null;
+        if (!n.het) s.guc = null;
+        // Gục hết mạng: quá GUC_MC_T giây không được cứu thì chết hẳn
+        else if (s.guc && !n.vang && (s.gucCon -= dt) <= 0) this.mcChetHan(p);
+        return;
+      }
       s.guc = null;
       if (s.nap && !this.oMeCung(p)) s.nap = null;
       if (!s.trang) return;
       s.trang.con -= dt;
       if (s.trang.con > 0) return;
-      this.mcChet(p, s.trang.loai);
+      this.mcChet(p, s.trang.loai, true);
     });
     const hoat = this.nguoi.some((n) => !n.vang && !n.het && (trongMeCung(n.x, n.y, 400) || trongHam(n.x, n.y)));
     if (!hoat && !mc.bom.length && !mc.lua.length) return;
