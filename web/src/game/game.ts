@@ -10922,7 +10922,7 @@ export class Game {
     try { f(); } finally { mc.baSao = mc.ba; mc.ba = goc; }
   }
 
-  /** Bà (mạng cuối) đẻ bản sao ở ô bay được kề bên (không có thì thử lại sau 1s): 1 mạng, không cưỡi ngọc, bay nhanh gấp BA_SAO_TOC, ném nhanh gấp BA_SAO_NEM (so với bà mạng đầu), đi tìm đánh người chơi */
+  /** Bà (mạng cuối) đẻ bản sao ở ô bay được kề bên (không có thì thử lại sau 1s): 1 mạng, không cưỡi ngọc, bay nhanh gấp BA_SAO_TOC, ném nhanh gấp BA_SAO_NEM (1/3 bà thật ở mạng cuối), đi tìm đánh người chơi */
   private deBaSao(): void {
     const mc = this.mc, ba = mc.ba;
     const ke = ([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]] as const)

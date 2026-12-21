@@ -40,9 +40,9 @@ export const BA_CUOI_TOC = 2;
 /** Mạng cuối (đang canh lối ra): cứ BA_SAO_CHO giây bà đẻ được 1 bản sao của mình (chỉ 1 bản sao cùng lúc, 1 mạng, không hồi sinh,
  *  đi tìm đánh Mabu / Zinbu như bà ở các mạng trước); bản sao bị hạ thì BA_SAO_CHO giây sau mới đẻ được bản mới */
 export const BA_SAO_CHO = 60;
-/** Bản sao bay nhanh gấp BA_SAO_TOC và ném nhanh gấp BA_SAO_NEM so với bà mạng đầu */
+/** Bản sao bay nhanh gấp BA_SAO_TOC so với bà mạng đầu; ném nhanh bằng 1/3 bà thật ở mạng cuối (BA_HOI_TANG² / 3 = 0,75 × bà mạng đầu) */
 export const BA_SAO_TOC = 2;
-export const BA_SAO_NEM = 1.5;
+export const BA_SAO_NEM = BA_HOI_TANG ** (BA_HOI_SINH - 1) / 3;
 /** Nhặt ngọc 4 sao xong chờ MC_XONG_CHO giây rồi cả đội rời mê cung về đảo 1 (mê cung đóng hẳn) */
 export const MC_XONG_CHO = 1.5;
 /** Tốc độ bay (đơn vị / giây, mạng đầu); bay theo ô như quái, đuổi tới khi cách người gần nhất ≤ BA_GAN ô */
