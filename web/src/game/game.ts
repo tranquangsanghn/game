@@ -1883,7 +1883,10 @@ export class Game {
         // Đang bay thì coi như đã bay tới nơi
         // Mê cung bom (1 mạng): lưu máu / mana lúc bước vào (tải lại là mê cung mới)
         const luu = !n.het ? this.mc.nv[p]?.luu : null;
-        return { ...r, ...(luu ?? {}), ...(tach ?? {}), x: bay ? bay.x1 : n.x, y: bay ? bay.y1 : n.y, nhom: Math.min(nv.nhom, NHOM_MAY), lat: nv.lat, huong: nv.huong };
+        // Đang ở trong lưới mê cung: tải lại là bố cục mới (gạch / thùng sinh lại), chỗ đang đứng có thể thành ô chắn,
+        // nên lưu ở khối ô cửa vào (luôn trống ở mọi bố cục, oTrongVao): Mabu ô cửa, Zinbu ô kế bên
+        const vao = banDoHt === 'sa' && !bay && trongMeCung(n.x, n.y) ? tamO(MC_COT - 1 - p, oCua(MC.x1 - 1, MC_HAM.y).j) : null;
+        return { ...r, ...(luu ?? {}), ...(tach ?? {}), x: vao ? vao.x : bay ? bay.x1 : n.x, y: vao ? vao.y : bay ? bay.y1 : n.y, nhom: Math.min(nv.nhom, NHOM_MAY), lat: nv.lat, huong: nv.huong };
       }),
     }));
   }
@@ -3770,9 +3773,12 @@ export class Game {
     // Chơi 1 người (đồng đội vắng / chết hẳn): luôn đẩy. Chơi 2 người: đồng đội phải đã ở đường hầm / map mê cung
     if (q && !q.vang && (this.trongMb(1 - p) || !(this.vungMc(q) || (!q.het && trongHam(q.x, q.y, 200))))) return;
     const v = (MC_HAM.x1 - MC.x1) / HAM_DAY_T;
-    n.x = Math.max(MC.x1 - 1, n.x - v * dt);
+    const nx = Math.max(MC.x1 - 1, n.x - v * dt);
     // Gần cuối hầm mới kéo về giữa (khớp hàng ô cửa vào); kéo sớm thì hai người đứng chồng lên nhau suốt đường hầm
-    if (n.x < MC.x1 + 700) n.y += (MC_HAM.y - n.y) * Math.min(1, 3 * dt);
+    const ny = nx < MC.x1 + 700 ? n.y + (MC_HAM.y - n.y) * Math.min(1, 3 * dt) : n.y;
+    // Ô cửa vào đang có người / quái: đứng chờ ở mép hầm (trước đây băng chuyền đẩy lọt vào ô, mcDi() đẩy ra, mỗi khung ra / vào một lần)
+    n.x = this.chanCuaMc(p, n.x, n.y, nx, ny) ? Math.max(MC.x1 + 2, Math.min(n.x, nx)) : nx;
+    n.y = ny;
     if (!this.hamDayTruoc && this.t - this.mcBaoLuc > 3 && !this.vungMc(n)) {
       this.mcBaoLuc = this.t;
       this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: '⏩ ĐƯỜNG HẦM TỰ ĐẨY VÀO MÊ CUNG BOM!', mau: '#ffd27a', t: 0 });
