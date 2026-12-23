@@ -50,6 +50,7 @@ export class VeSinhTon {
   private o: Uint8Array | null = null;
   private tenO: Gach[] = [];
   private toanCanh: HTMLCanvasElement | null = null;
+  private daoTheGioi: HTMLCanvasElement | null = null;
   private mang = new Map<number, HTMLCanvasElement>();
   private conTao = 0;
   private ds: VatVe[] = [];
@@ -260,6 +261,49 @@ export class VeSinhTon {
     for (const o of banDoSt().tron) { g.fillStyle = o.loai === 'cay' ? 'rgba(25,80,25,0.75)' : '#77797c'; g.fillRect(o.x * f - 2, o.y * f - 2, 4, 4); }
     for (const n of banDoSt().nha) { g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(n.x * f + 2, n.y * f + 2, n.w * f, n.h * f); g.fillStyle = n.mai; g.fillRect(n.x * f, n.y * f, n.w * f, n.h * f); }
     this.toanCanh = c;
+    return c;
+  }
+
+  /** Ảnh cả đảo đặt trên bản đồ thế giới (nhìn từ máy bay) và bản đồ nhỏ: gạch khối + cây + nhà, biển quanh bờ mờ dần vào vực. Dựng một lần */
+  layDaoTheGioi(): HTMLCanvasElement {
+    if (this.daoTheGioi) return this.daoTheGioi;
+    const S = 6;
+    const c = document.createElement('canvas');
+    c.width = c.height = SO_O * S;
+    const g = c.getContext('2d')!;
+    for (let j = 0; j < SO_O; j++) for (let i = 0; i < SO_O; i++) {
+      const x = (i + 0.5) * O_ST, y = (j + 0.5) * O_ST;
+      // Biển quanh bờ: 5 bậc mờ dần
+      let a = 1;
+      if (!trenDaoSt(x, y, -260)) {
+        a = 0;
+        for (let b = 1; b <= 5; b++) if (trenDaoSt(x, y, -260 - b * 130 + bam(i, j, 51) * 90)) { a = 1 - b / 6; break; }
+      }
+      if (!a) continue;
+      g.globalAlpha = a;
+      g.drawImage(lat(this.gachO(i, j), Math.floor(bam(i, j, 9) * 4)), 0, 0, PX, PX, i * S, j * S, S, S);
+    }
+    g.globalAlpha = 1;
+    const f = S / O_ST;
+    const o = (mau: string, x: number, y: number, w: number, h: number) => { g.fillStyle = mau; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+    const bd = banDoSt();
+    const vat = [...bd.tron.map((t) => ({ y: t.y, t, n: null })), ...bd.nha.map((n) => ({ y: n.y + n.h, t: null, n }))].sort((a, b) => a.y - b.y);
+    for (const v of vat) {
+      if (v.n) {
+        const x = v.n.x * f, y = v.n.y * f, w = v.n.w * f, h = v.n.h * f;
+        o('rgba(8,14,46,0.3)', x + 5, y + 2, w + 3, h);
+        o('#8a6a4a', x, y + h - 9, w, 9);
+        o(v.n.mai, x - 1, y - 10, w + 2, h + 2);
+        o('rgba(255,255,255,0.22)', x - 1, y - 10, w + 2, 3);
+        for (let k = 6; k < h; k += 6) o('rgba(0,0,0,0.13)', x - 1, y - 10 + k, w + 2, 2);
+      } else {
+        const x = v.t.x * f, y = v.t.y * f;
+        o('rgba(8,14,46,0.28)', x - 3, y - 2, 13, 6);
+        if (v.t.loai === 'cay') { o('#5b3d22', x - 1, y - 4, 3, 6); o('#255f22', x - 7, y - 14, 14, 11); o('#37812f', x - 6, y - 17, 12, 8); o('#4fa040', x - 4, y - 18, 7, 4); }
+        else { o('#6f7276', x - 5, y - 7, 11, 9); o('#9a9da1', x - 5, y - 7, 9, 3); }
+      }
+    }
+    this.daoTheGioi = c;
     return c;
   }
 

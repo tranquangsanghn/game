@@ -141,6 +141,16 @@ function doSauNui(x: number, y: number): number {
   return (NUI.rx * NUI.ry) / hyp(NUI.ry * c, NUI.rx * s) - kc;
 }
 
+/** Đảo Sinh Tồn trên bản đồ thế giới: nằm giữa đảo 0 (đảo Cell đỏ, số 1 trên bản đồ nhỏ) và núi đá của bóng ma Goku, lệch sang tây đường cát chữ S.
+ *  Chỉ là hình trên vực (không phải đất đi bộ được), chỉ tới bằng máy bay. `canh` = cạnh ảnh cả đảo, `vao` = bay vào trong bán kính này là nhảy dù,
+ *  `cam` = bán kính vùng an toàn (máy bay không bị bắn, quái không vào được; nhỏ hơn khoảng cách tới đường cát ~4700 nên không chắn đường đi bộ) */
+export const DAO_ST = (() => {
+  const d = DAO[0]!, dx = NUI.x - d.x, dy = NUI.y - d.y, L = hyp(dx, dy);
+  return { x: d.x + dx / 2 - (dy / L) * 5000, y: d.y + dy / 2 + (dx / L) * 5000, canh: 6400, vao: 1500, cam: 4200 };
+})();
+/** (x, y) nằm trong vùng an toàn quanh Đảo Sinh Tồn */
+export const trongVungSt = (x: number, y: number) => hyp(x - DAO_ST.x, y - DAO_ST.y) < DAO_ST.cam;
+
 /** Giới hạn thế giới cũ (bao hết các đảo, núi đá + một dải biển), chưa tính thần điện: trang trí sa mạc vẫn rải theo khung này
  *  để vị trí cây (và chỉ số cây đổ trong ván lưu) không đổi */
 const LE_BIEN = 1400;

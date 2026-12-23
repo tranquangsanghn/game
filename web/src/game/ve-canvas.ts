@@ -12,7 +12,7 @@ import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_
 import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG } from './ginyu';
 import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, hamBo, mcO, tamO } from './ban-do';
 import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
-import { DAO, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongHam, trongMeCung, trongThan } from './ban-do';
+import { DAO, DAO_ST, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongHam, trongMeCung, trongThan } from './ban-do';
 import { RONG } from './dua-rong';
 import { VeSinhTon } from './ve-sinh-ton';
 import { VeDuaRong, MAU_NGUOI, SP_RONG, RONG_HANG_DA, RONG_KHUNG, rongTheoBen } from './ve-dua-rong';
@@ -919,7 +919,7 @@ export class VeCanvas {
       ctx.fillText(so, tx, ty);
     });
     ctx.lineJoin = 'miter';
-    this.veStBanDo(ctx, c, x0 + ((c.TRAM_ST.x - TG.x0) / RX) * W, y0 + ((c.TRAM_ST.y - TG.y0) / RY) * H);
+    this.veStBanDo(ctx, c, x0 + ((DAO_ST.x - TG.x0) / RX) * W, y0 + ((DAO_ST.y - TG.y0) / RY) * H, (DAO_ST.canh / RX) * W);
     // Máy bay: vòng nhấp nháy + mũi máy bay theo hướng bay
     const px = x0 + ((b.x - TG.x0) / RX) * W, py = y0 + ((b.y - TG.y0) / RY) * H;
     const t = performance.now() / 1000;
@@ -944,28 +944,18 @@ export class VeCanvas {
     ctx.restore();
   }
 
-  /** Chỗ vào Đảo Sinh Tồn (bệ nhảy dù) trên bản đồ nhỏ: cái dù cam nhấp nhô + tên bên dưới; đã đóng thì xám, mờ */
-  private veStBanDo(ctx: CanvasRenderingContext2D, c: Game, x: number, y: number): void {
+  /** Đảo Sinh Tồn trên bản đồ nhỏ: hình thu nhỏ của đảo (cạnh `canh`) + tên bên dưới; đã đóng thì mờ */
+  private veStBanDo(ctx: CanvasRenderingContext2D, c: Game, x: number, y: number, canh: number): void {
     const dong = c.stDong;
     ctx.save();
-    ctx.globalAlpha = dong ? 0.6 : 1;
-    ctx.translate(x, y - (dong ? 0 : 1.5 + 1.5 * Math.sin(performance.now() / 250)));
-    this.sanHop(ctx, `stBanDo|${dong}`, -13, -15, 26, 28, (k) => {
-      k.lineJoin = 'round';
-      k.strokeStyle = '#fff';
-      k.lineWidth = 1.5;
-      k.beginPath(); k.moveTo(-10, -3); k.lineTo(0, 8); k.lineTo(10, -3); k.moveTo(0, -3); k.lineTo(0, 8); k.stroke();
-      k.fillStyle = dong ? '#999' : '#ff6b3b';
-      k.strokeStyle = '#000';
-      k.beginPath(); k.ellipse(0, -3, 11, 10, 0, Math.PI, Math.PI * 2); k.closePath(); k.fill(); k.stroke();
-      k.fillStyle = dong ? '#ccc' : '#ffe14d';
-      k.beginPath(); k.ellipse(0, -3, 4, 9.2, 0, Math.PI, Math.PI * 2); k.fill();
-      k.fillStyle = '#6b4a2b';
-      k.fillRect(-3, 6, 6, 5);
-      k.strokeRect(-3, 6, 6, 5);
+    ctx.globalAlpha = dong ? 0.5 : 1;
+    ctx.translate(x, y);
+    this.sanHop(ctx, 'stBanDo', -canh / 2, -canh / 2, canh, canh, (k) => {
+      k.imageSmoothingQuality = 'high';
+      k.drawImage(this.veSt.layDaoTheGioi(), -canh / 2, -canh / 2, canh, canh);
     });
     ctx.restore();
-    this.chuSan(ctx, dong ? 'Đã đóng' : 'Đảo Sinh Tồn', 13, dong ? '#ccc' : '#ffd23f', '#000', 3, x, y + 25);
+    this.chuSan(ctx, dong ? 'Sinh Tồn (đóng)' : 'Đảo Sinh Tồn', 12, dong ? '#ccc' : '#ffd23f', '#000', 3, x - 8, y + canh / 2 + 9);
   }
 
   /** Nền cát / biển vẽ ở canvas riêng nằm dưới canvas chính, độ phân giải thấp (dprNen × điểm ảnh CSS) rồi trình duyệt phóng lên: phủ kín màn hình bằng ảnh phóng rất tốn ở độ phân giải cao, nền vốn mịn nên không mất nét */
@@ -1002,10 +992,11 @@ export class VeCanvas {
     if (c.thayVuon) {
       this.veNen(ctx, c);
       this.veTuong(ctx, c);
-      this.veTramSt(ctx, c);
     }
     if (c.thayThan) this.veThan(ctx, c);
     if (c.thayDao) this.veMeCung(ctx, c);
+    // Đảo Sinh Tồn chỉ thấy khi có người ngồi máy bay / phi thuyền
+    if (c.banDoNho) this.veDaoSt(ctx, c);
 
     HN.moc('ve.nenVuon');
     for (const v of c.vetView) {
@@ -2624,58 +2615,35 @@ export class VeCanvas {
     ctx.restore();
   }
 
-  /** Trạm nhảy dù sang Đảo Sinh Tồn (giữa vườn gà): bãi đáp tròn có chiếc dù, vòng tiến độ khi có người đứng, xám khi đã đóng */
-  private veTramSt(ctx: CanvasRenderingContext2D, c: Game): void {
-    const tr = c.TRAM_ST, R = c.TRAM_ST_BK;
-    if (!c.trongView(tr.x, tr.y, R + 200)) return;
+  /** Đảo Sinh Tồn nhìn từ máy bay: ảnh cả đảo, biển tên, vòng xanh mờ = ranh giới vùng an toàn (quái không vào, không bắn được máy bay) */
+  private veDaoSt(ctx: CanvasRenderingContext2D, c: Game): void {
+    const d = DAO_ST;
+    if (!c.trongView(d.x, d.y, d.cam + 50)) return;
     const dong = c.stDong;
     ctx.save();
-    ctx.translate(tr.x, tr.y);
-    ctx.scale(1, 0.62);
-    ctx.fillStyle = dong ? '#6d6d6d' : '#2e4a63';
-    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = dong ? '#aaa' : '#ffd23f';
-    ctx.lineWidth = 14;
-    ctx.setLineDash([36, 22]);
-    ctx.beginPath(); ctx.arc(0, 0, R - 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.translate(d.x, d.y);
+    ctx.strokeStyle = 'rgba(110,220,255,0.55)';
+    ctx.lineWidth = 16;
+    ctx.setLineDash([90, 70]);
+    ctx.beginPath(); ctx.arc(0, 0, d.cam, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
-    // Tiến độ đứng chờ (1,5s)
-    const tien = Math.max(c.tramSt[0] ?? 0, c.tramSt[1] ?? 0);
-    if (tien > 0) {
-      ctx.strokeStyle = '#5be36b';
-      ctx.lineWidth = 22;
-      ctx.beginPath(); ctx.arc(0, 0, R + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, tien / 1.5)); ctx.stroke();
-    }
-    ctx.restore();
-    ctx.save();
-    ctx.translate(tr.x, tr.y - 40 + Math.sin(c.t * 2) * 10);
-    ctx.globalAlpha = dong ? 0.5 : 1;
-    ctx.fillStyle = dong ? '#999' : '#ff6b3b';
-    ctx.beginPath(); ctx.ellipse(0, -150, 120, 70, 0, Math.PI, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.beginPath(); ctx.ellipse(0, -155, 40, 66, 0, Math.PI, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#eee';
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(-115, -150); ctx.lineTo(0, -30); ctx.lineTo(115, -150); ctx.stroke();
-    ctx.fillStyle = '#6b4a2b';
-    ctx.fillRect(-26, -40, 52, 44);
-    ctx.font = `900 44px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 9;
-    ctx.strokeStyle = 'rgba(0,0,0,0.8)';
-    const ten = dong ? '🪂 ĐẢO SINH TỒN (ĐÃ ĐÓNG)' : '🪂 ĐẢO SINH TỒN';
-    ctx.strokeText(ten, 0, -260);
-    ctx.fillStyle = dong ? '#ccc' : '#ffd23f';
-    ctx.fillText(ten, 0, -260);
-    if (!dong) {
-      ctx.font = `800 30px ${FONT}`;
-      const phu = `Cả đội đứng vào vòng · còn ${Math.max(0, c.stConLuot)} lượt`;
-      ctx.lineWidth = 7;
-      ctx.strokeText(phu, 0, -214);
-      ctx.fillStyle = '#fff';
-      ctx.fillText(phu, 0, -214);
+    if (c.trongView(d.x, d.y, d.canh / 2)) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = dong ? 0.55 : 1;
+      ctx.drawImage(this.veSt.layDaoTheGioi(), -d.canh / 2, -d.canh / 2, d.canh, d.canh);
+      ctx.imageSmoothingEnabled = true;
+      ctx.globalAlpha = 1;
+      if (!dong) {
+        // Vòng nhảy dù: bay vào trong là vào trận
+        ctx.strokeStyle = '#ffd23f';
+        ctx.lineWidth = 18;
+        ctx.setLineDash([60, 45]);
+        ctx.lineDashOffset = -c.t * 60;
+        ctx.beginPath(); ctx.arc(0, 0, d.vao, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      this.chuSan(ctx, dong ? '🪂 ĐẢO SINH TỒN (ĐÃ ĐÓNG)' : '🪂 ĐẢO SINH TỒN', 150, dong ? '#ccc' : '#ffd23f', '#000', 26, 0, -d.vao - 260);
+      if (!dong) this.chuSan(ctx, `Bay vào vòng vàng để nhảy dù · còn ${Math.max(0, c.stConLuot)} lượt`, 84, '#fff', '#000', 18, 0, -d.vao - 110);
     }
     ctx.restore();
   }
