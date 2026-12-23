@@ -364,6 +364,8 @@ const THANG_CHO = 3;
 /** Đua rồng: viên ngọc thưởng cho người chơi về đích trước; bán kính đứng vào tượng thì nhập; thời gian bay lên từ tượng / bay về */
 const DUA_NGOC_SAO = 6;
 const TUONG_BK = 150;
+/** Tượng rồng bị người đang nhập phá vỡ (nút Y) thì chừng này giây sau mọc lại (như máy bay nổ, MB_HOI) */
+const TUONG_HOI = 15;
 /**
  * Link test đua rồng (`?duaRong`, `?duaRong=ngay`): tượng rồng / map đua rồng có ở cả link chính; link test chỉ để thử nhanh: vào thẳng ván 2 người, đã có ngọc 2 sao (Cell đỏ đảo 0 bỏ đi cho khỏi quấy), đứng trước 6 tượng; `=ngay` thì
  * nhập tượng luôn, bay thẳng sang map đua.
@@ -1373,6 +1375,10 @@ export class Game {
   nhapRong: number[] = [-1, -1];
   /** Người phải bước ra khỏi vùng tượng mới nhập được (vừa thoát / vừa bay về / vừa tải ván) */
   private choTuong: boolean[] = [true, true];
+  /** Vừa bấm B / Y thoát khỏi tượng: phải thả nút ra rồi mới ra đòn được (không thì khung sau bắn luôn chiêu của nút đó) */
+  private choNha: boolean[] = [false, false];
+  /** Tượng rồng i đã bị phá vỡ: số giây còn lại tới lúc mọc lại, 0 = còn nguyên (không lưu ván) */
+  tuongVo: number[] = TUONG_RONG.map(() => 0);
   /** Điều khiển của từng người trong map đua (docTayCam() ghi, capNhatDua() dùng) */
   private duaNhap: (NhapDua | null)[] = [null, null];
   /** Đang ở Đảo Sinh Tồn (dừng cả thế giới): 'vao' = bay sang (màn trắng dần) · 'choi' · 'ket' = hiện kết quả · 'ra' = bay về; null = không (không lưu ván) */
@@ -1842,6 +1848,7 @@ export class Game {
     this.choSt = this.trongSt = false;
     this.nhapRong = [-1, -1];
     this.choTuong = [true, true];
+    this.tuongVo.fill(0);
     // Quả cầu trốn nằm trong vườn gà (giữa thế giới mở)
     this.cauTron = taoCauTron();
     this.dungHinh = 0;
@@ -2265,7 +2272,7 @@ export class Game {
     this.chanMeCung(truoc);
     this.capNhatHamSap(dt);
     if (this.biGiam) this.nguoi.forEach((n, p) => { if (!n.vang && !this.trongMb(p)) giamThan(n, !!n.bay); });
-    this.capNhatTuongRong();
+    this.capNhatTuongRong(dt);
     HN.moc('cn.nhanVat');
     if (!dung) {
       this.capNhatMb(dt);
@@ -9032,11 +9039,12 @@ export class Game {
   }
 
   /**
-   * 6 tượng rồng trên đảo Cell đỏ (chỉ link test, sau khi lấy ngọc 2 sao): nhân vật (chưa gục, không bay / mây / máy bay / quả cầu, không hợp thể) bước vào TUONG_BK quanh chân tượng
-   * thì nhập vào con rồng đó (ẩn, không bị đánh, đứng yên ở tượng; B thoát). Mọi người có mặt đã nhập (mỗi người một tượng) thì bay sang
+   * 6 tượng rồng trên đảo Cell đỏ (sau khi lấy ngọc 2 sao): nhân vật (chưa gục, không bay / mây / máy bay / quả cầu, không hợp thể) bước vào TUONG_BK quanh chân tượng
+   * thì nhập vào con rồng đó (ẩn, không bị đánh, đứng yên ở tượng; B thoát, Y phá vỡ tượng). Mọi người có mặt đã nhập (mỗi người một tượng) thì bay sang
    * map đua rồng. Đã lấy ngọc 6 sao thì đường đua đóng, tượng không nhận nữa.
    */
-  private capNhatTuongRong(): void {
+  private capNhatTuongRong(dt: number): void {
+    for (let i = 0; i < this.tuongVo.length; i++) if (this.tuongVo[i]! > 0) this.tuongVo[i] = Math.max(0, this.tuongVo[i]! - dt);
     // Đang bị giam trên thần điện / trong mê cung bom lần cuối: không còn ai ở trong tượng
     if (this.biGiam || this.giamMc || !this.tuongRongHien) { this.nhapRong = [-1, -1]; return; }
     for (let p = 0; p < this.nguoi.length; p++) {
@@ -9058,11 +9066,12 @@ export class Game {
       if (this.duaDong) { this.baoTuong(n, '🐉 ĐÃ LẤY NGỌC 6 SAO: ĐƯỜNG ĐUA RỒNG ĐÃ ĐÓNG!'); continue; }
       if (this.hopThe) { this.baoTuong(n, '🐉 TÁCH HỢP THỂ MỚI NHẬP RỒNG ĐƯỢC!'); continue; }
       if (n.het || n.bay || n.nv.laMay || this.trongMb(p) || this.trongCau(p)) continue;
+      if (this.tuongVo[gan]! > 0) { this.baoTuong(n, `🐉 TƯỢNG ĐÃ VỠ: CHỜ ${Math.ceil(this.tuongVo[gan]!)}s MỌC LẠI!`); continue; }
       if (this.nhapRong.includes(gan)) { this.baoTuong(n, '🐉 ĐỒNG ĐỘI ĐÃ NHẬP TƯỢNG NÀY!'); continue; }
       this.nhapRong[p] = gan;
       this.vet.push({ id: this.id++, x: TUONG_RONG[gan]!.x, y: TUONG_RONG[gan]!.y - 120, t: 0, loai: 'chay', co: 0.8 });
       const conCho = this.nguoi.some((m, q) => q !== p && !m.vang && this.nhapRong[q]! < 0);
-      this.baoTuong(n, `🐉 NHẬP VÀO ${RONG[gan]!.ten.toUpperCase()}!${conCho ? ' CHỜ ĐỒNG ĐỘI (B: THOÁT)' : ''}`);
+      this.baoTuong(n, `🐉 NHẬP VÀO ${RONG[gan]!.ten.toUpperCase()}!${conCho ? ' CHỜ ĐỒNG ĐỘI (B: THOÁT · Y: PHÁ TƯỢNG)' : ''}`);
     }
     const coMat = this.nguoi.map((n, p) => (n.vang ? -1 : p)).filter((p) => p >= 0);
     if (!this.dua && coMat.length && coMat.every((p) => this.nhapRong[p]! >= 0)) {
@@ -9081,8 +9090,26 @@ export class Game {
     const n = this.nguoi[p]!;
     this.nhapRong[p] = -1;
     this.choTuong[p] = true;
+    this.choNha[p] = true;
     n.x = TUONG_RONG[i]!.x;
     n.y = TUONG_RONG[i]!.y + 200;
+  }
+
+  /** Người p đang nhập tượng (chờ đồng đội) phá vỡ tượng để thoát ra: nổ như máy bay, đứng dậy trước tượng, tượng mọc lại sau TUONG_HOI giây */
+  private phaTuong(p: number): void {
+    const i = this.nhapRong[p]!;
+    if (i < 0 || this.dua) return;
+    const tg = TUONG_RONG[i]!;
+    this.thoatTuong(p);
+    this.tuongVo[i] = TUONG_HOI;
+    for (let k = 0; k < 3; k++) this.vet.push({ id: this.id++, x: tg.x + ngauNhien(-80, 80), y: tg.y - 130 + ngauNhien(-70, 70), t: 0, loai: 'chay', co: 1.4 + k * 0.3 });
+    this.am.noMayBay();
+    this.rungMan(0.5, 14);
+    this.dungKhung(0.12);
+    const n = this.nguoi[p]!;
+    n.combo = 0;
+    n.nv.tiepDat();
+    this.baoTuong(n, '💥 PHÁ VỠ TƯỢNG RỒNG!');
   }
 
   /** Cuộc đua: bay lên từ tượng → đua (tới khi một rồng bất kỳ về đích, hoặc cả 2 rồng người chơi cùng chết) → bay về đảo; rồng người chơi về đích đầu tiên thì người đó nhận ngọc 6 sao,
@@ -9769,9 +9796,10 @@ export class Game {
         n.cuaCan = false;
         continue;
       }
-      // Đang nhập vào tượng rồng chờ đồng đội: B thoát ra
+      // Đang nhập vào tượng rồng chờ đồng đội: B thoát ra, Y phá vỡ tượng mà ra
       if (this.nhapRong[p]! >= 0) {
         if (moi(g, 1)) this.thoatTuong(p);
+        else if (moi(g, 3)) this.phaTuong(p);
         n.dich = null;
         n.cuaCan = false;
         continue;
@@ -9811,6 +9839,10 @@ export class Game {
       }
       // Ra đòn: giữ nút thì đánh liên tục theo thời gian hồi chiêu. A đấm · X đá · Y chưởng · B: chiêu riêng.
       // Nút A / B / X / Y luôn được ưu tiên; cần phải / R3 (chiêu riêng) chỉ tính khi không bấm nút nào
+      if (this.choNha[p]) {
+        if (duoc(g, 1) || duoc(g, 3)) continue;
+        this.choNha[p] = false;
+      }
       const nhom = duoc(g, 1) ? NHOM_MAY : duoc(g, 3) ? 2 : duoc(g, 2) ? 1 : duoc(g, 0) ? 0 : phai.m > 0 || duoc(g, 11) ? NHOM_MAY : -1;
       if (nhom >= 0) this.dungChieu(p, nhom);
     }

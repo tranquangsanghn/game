@@ -2649,6 +2649,7 @@ export class VeCanvas {
   /**
    * Tượng rồng đá trên đảo Cell đỏ (6 tượng, mỗi tượng một màu theo RONG): bệ đá + rồng cuộn mình ngẩng đầu. Có người nhập thì phát sáng
    * màu người chơi (P1 xanh, P2 đỏ), lúc bay sang map đua thì rồng bay vút lên; đường đua đã đóng (đã lấy ngọc 6 sao) thì xám, nứt.
+   * Bị người nhập phá vỡ thì chỉ còn bệ nứt + đá vụn, rồng mờ và số giây đếm ngược tới lúc mọc lại.
    */
   private veTuongRong(ctx: CanvasRenderingContext2D, c: Game, i: number): void {
     const tg = TUONG_RONG[i]!, dl = RONG[i]!;
@@ -2669,6 +2670,35 @@ export class VeCanvas {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#3a342c';
     ctx.fillText(dl.ten, 0, -30);
+    const vo = c.tuongVo[i]!;
+    if (vo > 0) {
+      ctx.strokeStyle = '#3a342c';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-50, -92); ctx.lineTo(-30, -70); ctx.lineTo(-48, -48); ctx.lineTo(-34, 0);
+      ctx.moveTo(62, -88); ctx.lineTo(44, -62); ctx.lineTo(60, -44);
+      ctx.stroke();
+      // Đá vụn: [x, y, cỡ]
+      for (const [x, y, r] of [[-70, -76, 20], [-22, -68, 28], [30, -80, 22], [72, -66, 16], [-128, 6, 18], [126, 12, 22], [-86, 26, 12], [70, 28, 14]] as const) {
+        ctx.fillStyle = '#6f695f';
+        ctx.beginPath();
+        ctx.moveTo(x - r, y); ctx.lineTo(x - r * 0.6, y - r * 0.9); ctx.lineTo(x + r * 0.3, y - r * 1.1); ctx.lineTo(x + r, y - r * 0.3); ctx.lineTo(x + r * 0.7, y + r * 0.2);
+        ctx.fill();
+        ctx.fillStyle = dl.mau;
+        ctx.beginPath();
+        ctx.moveTo(x - r * 0.6, y - r * 0.9); ctx.lineTo(x + r * 0.3, y - r * 1.1); ctx.lineTo(x + r * 0.1, y - r * 0.45);
+        ctx.fill();
+      }
+      ctx.save();
+      ctx.globalAlpha = 0.3 + 0.1 * Math.sin(c.t * 4);
+      ctx.translate(0, -150);
+      ctx.scale(1.3, 1.3);
+      this.sprite(ctx, SP_RONG, (dong ? RONG_HANG_DA : i) * SP_RONG.cot + RONG_KHUNG.thang[0]!, false, true);
+      ctx.restore();
+      this.chuSan(ctx, `🐉 ${Math.ceil(vo)}`, 56, '#ffd23f', 'rgba(0,0,0,0.8)', 9, 0, -290);
+      ctx.restore();
+      return;
+    }
     // Rồng (sprite SP_RONG, màu theo từng con; đường đua đã đóng thì hàng đá xám) đậu trên bệ, đầu hướng lên;
     // có người nhập thì vỗ cánh, lúc sang map đua vỗ cánh nhanh rồi vút lên
     ctx.translate(0, -150 - bay * bay * 900);
