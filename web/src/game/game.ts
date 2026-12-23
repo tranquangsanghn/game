@@ -684,7 +684,7 @@ const VP_BAN_KINH = 90;
 // Hạt đậu thần (loai 'dau', chỉ rơi từ cây trên đảo cát): ăn +DAU_MAU máu và +DAU_MANA mana (không giới hạn, mở khoá bay), Mabu / Zinbu và Cell đều ăn được, gà không ăn
 const DAU_MAU = 300;
 // Mabu / Zinbu ăn một hạt đậu thần: +DAU_SAT sát thương cộng thẳng vào mỗi đòn (`NguoiChoi.satDau`, không giới hạn)
-const DAU_SAT = 10;
+const DAU_SAT = 5;
 // Cell tự hồi máu mỗi giây: Cell thường / Cell to nhất (đảo giữ ngọc rồng, cấp 4)
 const CELL_HOI_MAU = 10;
 const DAU_MANA = 240;
