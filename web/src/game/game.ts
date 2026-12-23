@@ -1468,10 +1468,9 @@ export class Game {
     this.trongSt = trong;
     const kc = hyp(m.x - DAO_ST.x, m.y - DAO_ST.y);
     if (kc > DAO_ST.vao + 500) this.choSt = false;
-    if (kc >= DAO_ST.vao || this.choSt) return;
+    if (kc >= DAO_ST.vao || this.choSt || this.stDong) return;
     this.choSt = true;
-    if (this.stDong) this.baoTuong(n, this.ngocNhat.includes(ST_NGOC_SAO) ? '🪂 ĐÃ CÓ NGỌC 7 SAO: ĐẢO SINH TỒN ĐÃ ĐÓNG!' : `🪂 ĐÃ VÀO ĐỦ ${ST_TOI_DA} LẦN: ĐẢO SINH TỒN ĐÃ ĐÓNG!`);
-    else this.vaoSt();
+    this.vaoSt();
   }
 
   /** Quái (Cell, gà, Frieza, bóng ma Goku, kể cả thân triệu hồi / bản sao) không vào được vùng an toàn quanh Đảo Sinh Tồn: bị đẩy ra mép */
@@ -1526,6 +1525,12 @@ export class Game {
     } else {
       const con = ST_TOI_DA - this.stLan;
       for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, con > 0 ? `🪂 THUA Ở ĐẢO SINH TỒN (HẠNG #${st.s.hangDoi}). CÒN ${con} LƯỢT THỬ LẠI` : '🪂 THUA Ở ĐẢO SINH TỒN: HẾT LƯỢT!');
+    }
+    if (this.stDong) {
+      // Đảo đóng hẳn: máy bay ở ngoài mép chặn, tự bay ra một đoạn (còn trong vùng an toàn) rồi phi công lái tiếp
+      this.mbVeSt(DAO_ST.chan + 50);
+      const m = this.mayBay, pl = this.nguoi[m.ngoi[0]!], k = (DAO_ST.cam - 100) / (DAO_ST.chan + 50);
+      if (pl) pl.dich = { x: DAO_ST.x + (m.x - DAO_ST.x) * k, y: DAO_ST.y + (m.y - DAO_ST.y) * k };
     }
   }
 
@@ -8322,6 +8327,17 @@ export class Game {
         if (this.t - this.thanBaoLuc > 3) {
           this.thanBaoLuc = this.t;
           this.chu.push({ id: this.id++, x: m.x, y: m.y - 420, text: '✈ MÁY BAY KHÔNG BAY VÀO ĐƯỢC MÊ CUNG BOM!', mau: '#ff9f43', t: 0 });
+        }
+      }
+      // Đảo Sinh Tồn đã đóng (đã thắng / hết lượt): không bay vào được nữa, chỉ bay ra
+      const kcSt = hyp(m.x - DAO_ST.x, m.y - DAO_ST.y);
+      if (this.stDong && kcSt < DAO_ST.chan && kcSt < hyp(x0 - DAO_ST.x, y0 - DAO_ST.y)) {
+        m.x = x0;
+        m.y = y0;
+        if (pl) pl.dich = null;
+        if (this.t - this.thanBaoLuc > 3) {
+          this.thanBaoLuc = this.t;
+          this.chu.push({ id: this.id++, x: m.x, y: m.y - 420, text: this.ngocNhat.includes(ST_NGOC_SAO) ? '🪂 ĐÃ THẮNG ĐẢO SINH TỒN: KHÔNG VÀO LẠI ĐƯỢC NỮA!' : `🪂 ĐÃ VÀO ĐỦ ${ST_TOI_DA} LẦN: ĐẢO SINH TỒN ĐÃ ĐÓNG!`, mau: '#ffd23f', t: 0 });
         }
       }
       if (dt > 0) { this.mbVx = (m.x - x0) / dt; this.mbVy = (m.y - y0) / dt; }
