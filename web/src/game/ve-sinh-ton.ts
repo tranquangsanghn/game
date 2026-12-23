@@ -1,5 +1,5 @@
 // Vẽ Đảo Sinh Tồn (Canvas 2D, phong cách khối vuông kiểu Minecraft): chơi 2 người thì màn hình chia đôi dọc (Mabu trái, Zinbu phải),
-// mỗi nửa một camera bám người đó; chơi 1 người thì cả màn hình. Chỉ đọc dữ liệu của SinhTon, không đổi trạng thái. Chỉ vẽ vật nằm trong
+// mỗi nửa một camera bám người đó; chơi 1 người (hoặc một người đã chết hẳn) thì cả màn hình. Chỉ đọc dữ liệu của SinhTon, không đổi trạng thái. Chỉ vẽ vật nằm trong
 // khung nhìn của từng nửa. Hình khối (gạch lát, nhà, cây, nhân vật, súng, xe) ở ve-khoi.ts.
 // Gọi từ VeCanvas.ve() thay cho thế giới khi đang ở Đảo Sinh Tồn (xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md).
 import { hyp } from './toan';
@@ -62,26 +62,26 @@ export class VeSinhTon {
     return x < this.vx1 && x + w > this.vx0 && y < this.vy1 && y + h > this.vy0;
   }
 
-  /** Người (Linh) camera của nửa p đang bám: chính người đó, chết rồi thì đồng đội còn sống */
-  private nguoiXem(st: SinhTon, p: number): Linh | undefined {
-    const l = st.nv(p);
-    if (l && l.trang !== 'chet') return l;
-    return st.linh.find((o) => o.p >= 0 && o.trang !== 'chet') ?? l;
+  /** Người chơi có phần màn hình riêng: chết hẳn thì mất phần của mình, màn chuyển sang chế độ 1 người cho người còn lại (cả đội chết: người chết sau cùng) */
+  private nguoiMan(st: SinhTon): Linh[] {
+    const ds = st.linh.filter((l) => l.p >= 0).sort((a, b) => a.p - b.p);
+    const con = ds.filter((l) => l.trang !== 'chet');
+    return con.length || !ds.length ? con : [ds.reduce((a, b) => (b.hang < a.hang ? b : a))];
   }
 
   ve(ctx: Ctx, st: SinhTon, W: number, H: number, t: number): void {
     this.conTao = MANG_TAO;
-    const ds = st.linh.filter((l) => l.p >= 0).map((l) => l.p).sort();
+    const ds = this.nguoiMan(st);
     const hai = ds.length > 1;
     const w = hai ? (W - GIUA_W) / 2 : W;
-    ds.forEach((p, i) => {
+    ds.forEach((toi, i) => {
       const x0 = hai && i === 1 ? w + GIUA_W : 0;
       ctx.save();
       ctx.beginPath();
       ctx.rect(x0, 0, w, H);
       ctx.clip();
       ctx.translate(x0, 0);
-      this.veNua(ctx, st, p, w, H, t, hai ? i : -1);
+      this.veNua(ctx, st, toi, w, H, t, hai ? i : -1);
       ctx.restore();
     });
     if (hai) {
@@ -96,17 +96,15 @@ export class VeSinhTon {
   }
 
   /** ben: nửa trái 0 / phải 1, chơi 1 người -1 (bản đồ nhỏ nằm giữa màn hình nên chữ phải hạ xuống dưới nó) */
-  private veNua(ctx: Ctx, st: SinhTon, p: number, w: number, H: number, t: number, ben: number): void {
-    const xem = this.nguoiXem(st, p);
-    const toi = st.nv(p);
-    if (!xem || !toi) return;
+  private veNua(ctx: Ctx, st: SinhTon, toi: Linh, w: number, H: number, t: number, ben: number): void {
+    const p = toi.p;
     // Trên máy bay / đang rơi dù thì lùi camera xa để chọn chỗ đáp; ngồi xe thì lùi theo tốc độ
     let k = Math.max(0.4, Math.min(0.66, w / 1400));
-    if (xem.trang === 'may') k *= 0.45;
-    else if (xem.trang === 'du') k *= 0.5 + 0.5 * (1 - xem.duT / DU_T);
-    else if (xem.xe) k *= 1 - 0.25 * Math.min(1, xem.xe.v / 900);
+    if (toi.trang === 'may') k *= 0.45;
+    else if (toi.trang === 'du') k *= 0.5 + 0.5 * (1 - toi.duT / DU_T);
+    else if (toi.xe) k *= 1 - 0.25 * Math.min(1, toi.xe.v / 900);
     const lac = st.lac[p] ?? 0;
-    const cx = xem.x + (lac > 0 ? Math.sin(t * 71) * lac * 46 : 0), cy = xem.y - NGUC + (lac > 0 ? Math.cos(t * 83) * lac * 46 : 0);
+    const cx = toi.x + (lac > 0 ? Math.sin(t * 71) * lac * 46 : 0), cy = toi.y - NGUC + (lac > 0 ? Math.cos(t * 83) * lac * 46 : 0);
     this.vx0 = cx - w / 2 / k; this.vx1 = cx + w / 2 / k;
     this.vy0 = cy - H / 2 / k; this.vy1 = cy + H / 2 / k;
     ctx.save();
@@ -116,8 +114,8 @@ export class VeSinhTon {
     ctx.translate(-cx, -cy);
     this.veNen(ctx, t);
     this.veBong(ctx, st);
-    this.veVat(ctx, st, toi, xem, t);
-    this.veTrenCao(ctx, st, xem, t, k);
+    this.veVat(ctx, st, toi, t);
+    this.veTrenCao(ctx, st, toi, t, k);
     this.veBo(ctx, st, t);
     this.veNgamNem(ctx, st, toi, t);
     // Số sát thương / đồ vừa nhặt (chỉ người đó thấy)
@@ -128,7 +126,7 @@ export class VeSinhTon {
     }
     ctx.globalAlpha = 1;
     ctx.restore();
-    this.veHudNua(ctx, st, p, toi, xem, w, H, t, ben);
+    this.veHudNua(ctx, st, toi, w, H, t, ben);
   }
 
   // ─── Nền: mỗi ô 60 × 60 là một khối gạch ───
@@ -367,10 +365,10 @@ export class VeSinhTon {
     return v === 'tuyet' ? 'thongTuyet' : v === 'rung' ? (h < 0.75 ? 'rung' : 'thong') : v === 'kho' ? (h < 0.6 ? 'bach' : 'soi') : h < 0.6 ? 'soi' : h < 0.85 ? 'bach' : 'thong';
   }
 
-  private veVat(ctx: Ctx, st: SinhTon, toi: Linh, xem: Linh, t: number): void {
+  private veVat(ctx: Ctx, st: SinhTon, toi: Linh, t: number): void {
     const bd = banDoSt();
-    const duoiDat = xem.trang === 'dat' || xem.trang === 'guc';
-    const nhaXem = duoiDat ? nhaChua(xem.x, xem.y) : -1;
+    const duoiDat = toi.trang === 'dat' || toi.trang === 'guc';
+    const nhaXem = duoiDat ? nhaChua(toi.x, toi.y) : -1;
     const nguoi = st.linh.filter((l) => l.trang !== 'chet' && l.trang !== 'may' && l.trang !== 'du' && !l.xe && this.trong(l.x, l.y, 250));
     const ds = this.ds;
     ds.length = 0;
@@ -381,8 +379,8 @@ export class VeSinhTon {
         ds.push({ y: n.y, k: 'nha', o: n, i, mo: -1 }, { y: n.y + n.h, k: 'tuongNam', o: n, i });
         return;
       }
-      // Có người đứng khuất ngay sau nhà (dải phía bắc bị mái che) mà người xem cũng ở phía bắc thì nhà mờ đi
-      const khuat = duoiDat && xem.y < n.y + 40 && nguoi.some((l) => l.x > n.x - 40 && l.x < n.x + n.w + 40 && l.y <= n.y + 10 && l.y > n.y - cao - 20);
+      // Có người đứng khuất ngay sau nhà (dải phía bắc bị mái che) mà người đang xem cũng ở phía bắc thì nhà mờ đi
+      const khuat = duoiDat && toi.y < n.y + 40 && nguoi.some((l) => l.x > n.x - 40 && l.x < n.x + n.w + 40 && l.y <= n.y + 10 && l.y > n.y - cao - 20);
       ds.push({ y: n.y + n.h, k: 'nha', o: n, i, mo: khuat ? 0.45 : 1 });
     });
     bd.tron.forEach((o, i) => {
@@ -408,7 +406,7 @@ export class VeSinhTon {
         case 'tuongNam': dan(ctx, anhTrongNha(v.o, v.i, 1), v.o.x, v.o.y); break;
         case 'cay': {
           // Có người (mình, hoặc người khác ở gần) đứng khuất sau tán cây thì cây mờ đi
-          const che = duoiDat && nguoi.some((l) => Math.abs(l.x - v.o.x) < 135 && l.y < v.o.y + 12 && l.y > v.o.y - 250 && (l === xem || hyp(l.x - xem.x, l.y - xem.y) < 1100));
+          const che = duoiDat && nguoi.some((l) => Math.abs(l.x - v.o.x) < 135 && l.y < v.o.y + 12 && l.y > v.o.y - 250 && (l === toi || hyp(l.x - toi.x, l.y - toi.y) < 1100));
           ctx.globalAlpha = che ? 0.42 : 1;
           dan(ctx, anhCay(this.kieuCay(v.o), v.i % 6), v.o.x, v.o.y);
           break;
@@ -423,7 +421,7 @@ export class VeSinhTon {
           break;
         case 'bui': {
           const la = vungDat(v.o.x, v.o.y);
-          ctx.globalAlpha = duoiDat && hyp(xem.x - v.o.x, xem.y - v.o.y) < v.o.r + 25 ? 0.5 : 1;
+          ctx.globalAlpha = duoiDat && hyp(toi.x - v.o.x, toi.y - v.o.y) < v.o.r + 25 ? 0.5 : 1;
           dan(ctx, anhBui(v.o.r, la === 'tuyet' ? 'laThong' : la === 'kho' ? 'laSang' : la === 'rung' ? 'laRung' : 'la'), v.o.x, v.o.y);
           break;
         }
@@ -800,7 +798,7 @@ export class VeSinhTon {
     ctx.fillRect(x, y + h - 3, w, 3); ctx.fillRect(x + w - 3, y, 3, h);
   }
 
-  private veHudNua(ctx: Ctx, st: SinhTon, p: number, toi: Linh, xem: Linh, w: number, H: number, t: number, ben: number): void {
+  private veHudNua(ctx: Ctx, st: SinhTon, toi: Linh, w: number, H: number, t: number, ben: number): void {
     const yChu = ben < 0 ? this.coBanDo(st) + 40 : 196;
     // Ngoài bo: phủ tím nhấp nháy
     if ((toi.trang === 'dat' || toi.trang === 'guc') && st.ngoaiBo(toi.x, toi.y)) {
@@ -831,13 +829,7 @@ export class VeSinhTon {
     // Trạng thái lớn giữa màn hình
     if (toi.trang === 'may') this.veHuongDan(ctx, st, w, H, t);
     else if (toi.trang === 'guc') this.chu(ctx, `🆘 BẠN BỊ GỤC: ĐỢI ĐỒNG ĐỘI ĐỠ DẬY (${Math.ceil(toi.gucHp)})`, w / 2, H / 2 + 150, Math.min(26, w / 28), '#ff6b6b');
-    else if (toi.trang === 'chet' && st.ketQua === 'chua') {
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.fillRect(0, H - 130, w, 90);
-      this.chu(ctx, `☠ BẠN ĐÃ BỊ HẠ · HẠNG #${toi.hang}`, w / 2, H - 100, 30, '#ff6b6b');
-      if (xem !== toi) this.chu(ctx, `Đang xem ${xem.ten} chiến đấu`, w / 2, H - 64, 19, '#fff');
-    }
-    const bao = st.bao[p];
+    const bao = st.bao[toi.p];
     if (bao && bao.t > 0 && st.ketQua === 'chua') {
       ctx.globalAlpha = Math.min(1, bao.t);
       this.chu(ctx, bao.text, w / 2, yChu + 40, Math.min(28, w / 28), '#ffe27a');

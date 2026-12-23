@@ -1289,7 +1289,11 @@ export class SinhTon {
     o.yte = 0;
     o.bua = 0;
     o.luu = 0;
-    if (o.p >= 0) this.rung.push({ p: o.p, ms: 700, manh: true });
+    if (o.p >= 0) {
+      this.rung.push({ p: o.p, ms: 700, manh: true });
+      const ban = this.linh.find((x) => x.p >= 0 && x !== o && x.trang !== 'chet' && x.trang !== 'guc');
+      if (ban) this.baoChu(ban.p, `☠ ${o.ten.toUpperCase()} ĐÃ CHẾT HẲN: BẠN CHIẾN ĐẤU MỘT MÌNH!`);
+    }
   }
 
   private capNhatGuc(l: Linh, dt: number, n: NhapSt | null): void {
