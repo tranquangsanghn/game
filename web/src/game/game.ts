@@ -215,9 +215,9 @@ const MB_LE = 260;
 const taoMayBay = (x: number, y: number): MayBay => ({ x, y, pha: 'dau', t: 0, z: 0, ngoi: [], lat: false, chay: false, goc: { x, y } });
 
 /**
- * Phi thuyền (một chiếc, không điều khiển được; lúc còn dưới đất (đậu / cất cánh) trúng chưởng thì nổ như máy bay, hồi phục sau MB_HOI giây ở bến đó): đậu cạnh máy bay trong vườn gà, chở đủ 2 nhân vật bay thẳng tới núi đá
+ * Phi thuyền (một chiếc, không điều khiển được; lúc còn dưới đất (đậu / cất cánh) trúng chưởng thì nổ như máy bay, hồi phục sau MB_HOI giây ở chỗ nổ): đậu cạnh máy bay trong vườn gà, chở đủ 2 nhân vật bay thẳng tới núi đá
  * (và ngược lại). dau = đậu (cửa mở khi có người lại gần) · cat = đóng cửa, cất cánh · bay = tự bay tới bến kia · ha = hạ cánh · ra = mở cửa, mọi người bước ra · no = đã nổ, chờ MB_HOI giây.
- * noi = bến đang đậu; vuon / nui = chỗ đậu ở vườn gà / núi đá; mo = độ mở cửa 0..1; cho = người vừa bước ra, phải đi khỏi PT_BK mới lên lại được.
+ * noi = bến đang đậu (nổ giữa đường: bến vừa rời, lần sau bay tiếp tới bến kia); vuon / nui = chỗ đậu ở vườn gà / núi đá; mo = độ mở cửa 0..1; cho = người vừa bước ra, phải đi khỏi PT_BK mới lên lại được.
  */
 export interface PhiThuyen { x: number; y: number; pha: 'dau' | 'cat' | 'bay' | 'ha' | 'ra' | 'no'; t: number; z: number; mo: number; ngoi: number[]; cho: number[]; lat: boolean; noi: 'vuon' | 'nui'; vuon: { x: number; y: number }; nui: { x: number; y: number }; }
 const SP_PT: KhungSprite = { atlas: 'assets/game/phi_thuyen.png', atlasW: 1800, atlasH: 480, w: 300, h: 240, cot: 6, neoX: 150, neoY: 230 };
@@ -1979,11 +1979,10 @@ export class Game {
       else if (n.may.dang) n.nv.vaoMay();
       return n;
     });
-    // Phi thuyền đang đi dở: coi như đã tới nơi (cất cánh dở thì vẫn ở bến cũ), mọi người bước ra
+    // Phi thuyền đang đi dở: coi như đã tới nơi (cất cánh dở thì vẫn ở chỗ cũ), mọi người bước ra
     const pt = this.phiThuyen;
     if (pt.pha !== 'dau' && pt.pha !== 'no') {
       if (pt.pha !== 'cat') { pt.noi = pt.noi === 'vuon' ? 'nui' : 'vuon'; Object.assign(pt, pt[pt.noi]); }
-      else Object.assign(pt, pt[pt.noi]);
       this.ptXuong();
     }
     this.chonNguoiDau();
@@ -8562,8 +8561,8 @@ export class Game {
   // ─── Phi thuyền ───
 
   // Đậu: có người lại gần thì mở cửa, đi vào là lên; mọi người chơi đang có mặt (chơi 1 người: 1 người) đã vào thì tự cất cánh bay thẳng tới bến kia (vườn gà ↔ núi đá), hạ cánh, mở cửa cho mọi người bước ra.
-  // Còn dưới đất (đậu / cất cánh) mà trúng chưởng của Mabu / Zinbu thì nổ (danTrungPt), hồi phục sau MB_HOI giây ở bến đó. Đang chở người thì Cell / Frieza / bóng ma Goku
-  // chưởng vào được cả lúc bay (`chumTrungXe()`): nổ giữa trời thì người rơi xuống (vực là chết), hồi phục ở bến vừa rời.
+  // Còn dưới đất (đậu / cất cánh) mà trúng chưởng của Mabu / Zinbu thì nổ (danTrungPt), hồi phục sau MB_HOI giây ở chỗ đó. Đang chở người thì Cell / Frieza / bóng ma Goku
+  // chưởng vào được cả lúc bay (`chumTrungXe()`): nổ giữa trời thì người rơi xuống (vực là chết), hồi phục ở đúng chỗ nổ (nổ trên vực: ở bến vừa rời).
   // Người bên trong không ra đòn và không lái được.
   private capNhatPt(dt: number): void {
     const m = this.phiThuyen;
@@ -8748,7 +8747,7 @@ export class Game {
     }
   }
 
-  // Phi thuyền nổ (dưới đất): ba vụ nổ, mọi người bên trong văng ra đứng dậy tại chỗ; hồi phục ở đúng bến đó sau MB_HOI giây
+  // Phi thuyền nổ (dưới đất): ba vụ nổ, mọi người bên trong văng ra đứng dậy tại chỗ; hồi phục ở đúng chỗ đó sau MB_HOI giây
   private noPt(): void {
     const m = this.phiThuyen;
     const cy = m.y - PT_TAM - PT_NANG * m.z;
@@ -8760,7 +8759,7 @@ export class Game {
     const ra = m.ngoi;
     if (m.pha === 'bay') {
       // Nổ giữa đường bay (quái bắn): người bên trong rơi xuống đúng chỗ dưới phi thuyền: đất liền thì đứng dậy, vực thì chết;
-      // phi thuyền hồi phục ở bến vừa rời đi (không hiện xác mờ giữa trời)
+      // nổ trên đất liền thì phi thuyền hồi phục ngay ở đó (rồi bay tiếp tới bến đang đi tới), trên vực thì về bến vừa rời đi (không hiện xác mờ giữa trời)
       const dat = trongVuon(m.x, m.y) || doSau(m.x, m.y) > 0;
       m.ngoi = [];
       ra.forEach((p, i) => {
@@ -8779,11 +8778,21 @@ export class Game {
           this.chetNv(n);
         }
       });
-      const ben = m[m.noi];
-      m.x = ben.x;
-      m.y = ben.y;
+      if (dat) {
+        if (trongVuon(m.x, m.y)) {
+          m.x = kep(m.x, TUONG + MB_LE, MAP - TUONG - MB_LE);
+          m.y = kep(m.y, TUONG + MB_LE, MAP - TUONG - MB_LE);
+          m.noi = 'vuon';
+        } else {
+          veDat(m);
+          if (trongNui(m.x, m.y)) m.noi = 'nui';
+        }
+      } else {
+        m.x = m[m.noi].x;
+        m.y = m[m.noi].y;
+      }
       m.pha = 'no';
-      m.t = MB_NO_HINH;
+      m.t = dat ? 0 : MB_NO_HINH;
       m.z = 0;
       m.mo = 0;
       m.lat = false;
