@@ -1881,7 +1881,7 @@ export class Game {
       vuon: { ngu: this.vuonNgu },
       cayDo: this.trangTri.flatMap((c, i) => (c.doLuc === undefined ? [] : [[i, c.doLuc, c.huongDo ?? 1, c.mat ? 1 : 0]])),
       thanVo: thanVo.flatMap((v, i) => (v ? [i] : [])),
-      frieza: { hp: Math.min(fzHpGoc(this.frieza), Math.max(1, this.frieza.hp / fzMauGap(this.frieza))), chet: this.frieza.chet, hoiLan: this.frieza.hoiLan, tronLan: this.frieza.tronLan, hpThem: this.frieza.hpThem, satThem: this.frieza.satThem },
+      frieza: { hp: Math.min(fzHpGoc(this.frieza), Math.max(1, (this.frieza.hp + (this.frieza.doHut ?? 0)) / fzMauGap(this.frieza))), chet: this.frieza.chet, hoiLan: this.frieza.hoiLan, tronLan: this.frieza.tronLan, hpThem: this.frieza.hpThem, satThem: this.frieza.satThem },
       truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, csT: this.cellSaoMoc, dl: this.duaLan },
       nguoi: this.nguoi.map((n, p) => {
         const { nv, cuaCan, dich, bay, ...r } = n;
@@ -5074,6 +5074,8 @@ export class Game {
     // đòn của con Bư thì phản vào con Bư đó, không phản vào Super Bư / nhân vật khác (mây không bị phản)
     if (fzDo(f)) {
       const phan = (sat * (n?.suc ?? 1) + (n?.satDau ?? 0)) * this.heCombo(f);
+      // Dồn sát thương lại, hết dạng đỏ thì chuyển hết thành máu
+      f.doHut = (f.doHut ?? 0) + Math.round(phan);
       if (conId !== undefined) {
         const cb = this.conBu.find((c) => c.id === conId);
         if (cb) this.conBuNhan(cb, phan);
@@ -5597,6 +5599,7 @@ export class Game {
     f.doMoc = moc;
     if (!moi) return;
     f.doT = FZ_DO_T;
+    f.doHut = 0;
     f.nap = undefined;
     this.vetGa({ id: this.id++, x: f.x, y: f.y - 120, t: 0, loai: 'chay', co: 1.8 });
     if (this.nvThay(f.x, f.y - 120, 300, 60)) this.rungMan(0.35, 10);

@@ -16,7 +16,7 @@ export const FZ_TEN_DO = 'Frieza đỏ';
 
 /**
  * Frieza đỏ: máu xuống dưới mỗi mốc FZ_DO_MOC (tỉ lệ máu tối đa của dạng đang có) thì biến thành Frieza đỏ FZ_DO_T giây (sprite Frieza trắng nhuộm đỏ,
- * dùng chiêu của Frieza trắng): không nhận sát thương, mọi đòn đánh vào bị phản lại 100% cho người đánh, sức tấn công gấp FZ_DO_SAT lần Golden Frieza;
+ * dùng chiêu của Frieza trắng): không nhận sát thương, mọi đòn đánh vào bị phản lại 100% cho người đánh và dồn lại (`doHut`), hết dạng đỏ thì cộng hết vào máu (không giới hạn), sức tấn công gấp FZ_DO_SAT lần Golden Frieza;
  * hết giờ thì về lại dạng trước đó (đang Golden Frieza thì đồng hồ dạng vàng tạm dừng trong lúc đỏ; đang dở biến hình Golden thì biến đỏ được, biến hình tạm dừng rồi chạy tiếp). Mỗi mốc dùng lại được khi máu hồi lên trên mốc + FZ_DO_LAI.
  */
 export const FZ_DO_MOC = [0.7, 0.4, 0.1];
@@ -170,6 +170,8 @@ export interface Frieza {
   /** Giây còn ở dạng Frieza đỏ (> 0 là đang đỏ, không lưu ván); mốc máu đã dùng (bit k = FZ_DO_MOC[k]) */
   doT?: number;
   doMoc?: number;
+  /** Tổng sát thương đã trúng trong lượt Frieza đỏ này: hết dạng đỏ thì chuyển hết thành máu (`capNhatFrieza()`) */
+  doHut?: number;
   /** Chiến đấu (không lưu ván trừ hp / chet): đang ra đòn (giây còn lại), chờ đòn / chưởng kế tiếp (giây), đang vận chưởng (giây đã vận, mục tiêu) */
   danh: number; choDanh: number; choChuong: number;
   /** Đang vận chưởng: t = giây đã vận, (x, y) = chỗ nhắm; xe = nhắm máy bay / phi thuyền (lúc phóng nhắm lại đón đầu) */
@@ -227,10 +229,10 @@ function khungBien(t: number): number {
 export function capNhatFrieza(f: Frieza, dt: number, thay = false, huongX?: number): SuKienFz {
   f.t += dt;
   let su: SuKienFz = null;
-  // Frieza đỏ: đếm giờ, đồng hồ dạng vàng / hồi biến hình tạm dừng; hết giờ về dạng trước
+  // Frieza đỏ: đếm giờ, đồng hồ dạng vàng / hồi biến hình tạm dừng; hết giờ thì sát thương đã trúng chuyển hết thành máu (không giới hạn) rồi về dạng trước
   if (fzDo(f)) {
     f.doT! -= dt;
-    if (f.doT! <= 0) { f.doT = 0; su = 'hetDo'; }
+    if (f.doT! <= 0) { f.doT = 0; f.hp += f.doHut ?? 0; f.doHut = 0; su = 'hetDo'; }
   } else if (f.hoiVang > 0) f.hoiVang -= dt;
   // Đang biến hình: đứng yên chạy hết các khung (đang Frieza đỏ thì biến hình tạm dừng, hết đỏ chạy tiếp)
   if (f.bien >= 0 && !fzDo(f)) {
