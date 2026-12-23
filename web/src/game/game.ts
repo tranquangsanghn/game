@@ -1475,7 +1475,7 @@ export class Game {
   }
 
   private vaoSt(): void {
-    const ds = this.nguoi.map((n, p) => ({ n, p })).filter((o) => !o.n.vang).map((o) => ({ p: o.p, ten: NHAN_VAT[o.n.ki]?.ten ?? 'Bạn' }));
+    const ds = this.nguoi.map((n, p) => ({ n, p })).filter((o) => !o.n.vang).map((o) => ({ p: o.p, ten: NHAN_VAT[o.n.ki]?.ten ?? 'Bạn', ki: o.n.ki }));
     if (!ds.length) return;
     this.st = { s: new SinhTon(ds), pha: 'vao', t: 0 };
     this.stLan++;
@@ -1491,7 +1491,7 @@ export class Game {
     if (st.pha === 'choi') {
       st.s.capNhat(dt, this.stNhap);
       // Nút vừa bấm chỉ tính một lần; cần / nút giữ vẫn giữ tới khung sau
-      for (const n of this.stNhap) if (n) { n.a = false; n.nap = false; n.doi = false; n.yte = false; }
+      for (const n of this.stNhap) if (n) { n.a = false; n.bang = false; n.b = false; }
       for (const r of st.s.rung) this.rungTayCam(r.p, r.ms, r.manh ? 0.9 : 0.4);
       st.s.rung.length = 0;
       for (const a of st.s.am) this.am.sung(a.loai, a.to);
@@ -9640,9 +9640,11 @@ export class Game {
       if (this.man !== 'play' || !g) {
         if (n.cuaCan) n.dich = null;
         n.cuaCan = false;
+        // Đảo Sinh Tồn: không có tay cầm thì máy đánh thay
+        this.stNhap[p] = null;
         continue;
       }
-      // Đảo Sinh Tồn: chữ thập / cần trái chạy · cần phải ngắm (không gạt thì tự ngắm) · A bắn (giữ) / nhảy dù · X nạp đạn · Y đổi súng · B hộp y tế
+      // Đảo Sinh Tồn: chữ thập / cần trái chạy · cần phải ngắm (không gạt thì tự ngắm) · A bắn (giữ) / nhảy dù · X keo băng · Y đổi súng (giữ rồi thả: ném lựu đạn) · B lên / xuống xe hoặc hộp y tế
       if (this.st) {
         const can = this.canGat(g, 0, 1);
         const ngam = g.mapping === 'standard' ? this.canGat(g, 2, 3, 0.35) : { x: 0, y: 0, m: 0 };
@@ -9650,7 +9652,7 @@ export class Game {
         const cu = this.stNhap[p];
         this.stNhap[p] = {
           x: can.x || dx, y: can.y || dy, ax: ngam.x, ay: ngam.y, ban: duoc(g, 0),
-          a: moi(g, 0) || !!cu?.a, nap: moi(g, 2) || !!cu?.nap, doi: moi(g, 3) || !!cu?.doi, yte: moi(g, 1) || !!cu?.yte,
+          a: moi(g, 0) || !!cu?.a, bang: moi(g, 2) || !!cu?.bang, y2: duoc(g, 3), b: moi(g, 1) || !!cu?.b,
         };
         n.dich = null;
         n.cuaCan = false;

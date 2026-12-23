@@ -15,7 +15,6 @@ import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN,
 import { DAO, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongHam, trongMeCung, trongThan } from './ban-do';
 import { RONG } from './dua-rong';
 import { VeSinhTon } from './ve-sinh-ton';
-import type { LoaiBot } from './sinh-ton';
 import { VeDuaRong, MAU_NGUOI, SP_RONG, RONG_HANG_DA, RONG_KHUNG, rongTheoBen } from './ve-dua-rong';
 
 /** Con ma của chiêu Bóng ma (Super Bư), tách nền bằng tools/tao-atlas-super-buu.py */
@@ -358,8 +357,7 @@ export class VeCanvas {
       ctx.beginPath();
       ctx.rect(0, 0, W, H);
       ctx.clip();
-      this.veSt.ve(ctx, c.st!.s, W, H, c.t, (cx, p, dang, t, lat) => this.veNvSt(cx, c, p, dang, t, lat), (cx, loai, dang, t, lat) => this.veBotSt(cx, loai, dang, t, lat),
-        (cx, lat) => this.sprite(cx, c.SP_MB, 1, lat, true));
+      this.veSt.ve(ctx, c.st!.s, W, H, c.t);
       ctx.restore();
       HN.moc('ve.sinhTon');
     } else {
@@ -2657,40 +2655,6 @@ export class VeCanvas {
     ctx.restore();
   }
 
-  /** Đảo Sinh Tồn: hình Mabu / Zinbu (đứng, chạy, nằm gục, rơi dù), chân ở gốc toạ độ */
-  private veNvSt(ctx: CanvasRenderingContext2D, c: Game, p: number, dang: 'dung' | 'chay' | 'nam' | 'roi', t: number, lat: boolean): void {
-    const n = c.nguoi[p];
-    if (!n) return;
-    const sp = n.nv.sp;
-    const ten = dang === 'chay' ? 'run' : dang === 'nam' ? 'lie' : dang === 'roi' ? 'fall' : 'idle';
-    const a = sp.anim[ten] ?? sp.anim['idle']!;
-    const f = a.f[Math.floor((t * 1000) / a.ms) % a.f.length]!;
-    const k = (n.ki === 1 ? 2.6 : 2) / (sp.to ?? 1);
-    ctx.save();
-    ctx.scale(k, k);
-    this.sprite(ctx, sp, f, lat, !!sp.muot);
-    ctx.restore();
-  }
-
-  /** Đảo Sinh Tồn: hình bot (Cell các cấp, Số 19, Frieza giả), chân ở gốc toạ độ */
-  private veBotSt(ctx: CanvasRenderingContext2D, loai: LoaiBot, dang: 'dung' | 'chay' | 'nam', t: number, lat: boolean): void {
-    ctx.save();
-    if (loai === 'so19') {
-      const ds = [0, 1, 0, 2];
-      ctx.scale(0.72, 0.72);
-      this.sprite(ctx, SP_QUAI, dang === 'nam' ? 6 : dang === 'chay' ? ds[Math.floor(t * 8) % 4]! : 0, lat, false);
-    } else if (loai === 'frieza') {
-      ctx.scale(1.6, 1.6);
-      this.sprite(ctx, SP_FRIEZA, dang === 'chay' ? FZ_KHUNG.di[Math.floor(t * 9) % 4]! : FZ_KHUNG.dung[Math.floor(t * 2) % 2]!, lat, false);
-    } else {
-      const cap = Number(loai.slice(4));
-      ctx.scale(2.1, 2.1);
-      const k = dang === 'nam' ? CELL_KHUNG.chet : dang === 'chay' ? CELL_KHUNG.chay[Math.floor(t * 9) % 4]! : CELL_KHUNG.dung[Math.floor(t * 2) % 2]!;
-      this.sprite(ctx, SP_CELL, cap * SP_CELL.cot + k, lat, false);
-    }
-    ctx.restore();
-  }
-
   /**
    * Tượng rồng đá trên đảo Cell đỏ (6 tượng, mỗi tượng một màu theo RONG): bệ đá + rồng cuộn mình ngẩng đầu. Có người nhập thì phát sáng
    * màu người chơi (P1 xanh, P2 đỏ), lúc bay sang map đua thì rồng bay vút lên; đường đua đã đóng (đã lấy ngọc 6 sao) thì xám, nứt.
@@ -3023,8 +2987,8 @@ export class VeCanvas {
       ctx.beginPath();
       ctx.rect(-45, -115, 90, 115);
       ctx.clip();
-      ctx.scale(0.55, 0.55);
-      this.veNvSt(ctx, c, p, 'dung', c.t, p === 1);
+      ctx.scale(0.72, 0.72);
+      this.veSt.veChanDung(ctx, c.st!.s, p, c.t);
       ctx.restore();
       this.veSt.veThanhBen(ctx, c.st!.s, p, xt, c.H, c.R_NUT * 0.8);
       return;
