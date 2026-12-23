@@ -2150,7 +2150,7 @@ export class Game {
     }
     // Đang ở trong ván (chơi / tạm dừng / màn chọn) thì giữ màn hình sáng, không cho hệ điều hành làm tối / khoá
     this.giuMan.capNhat(this.man === 'play' || this.man === 'pause' || this.man === 'start', now);
-    this.am.nhacNen(this.man === 'play', this.trenNui || this.trenThan || this.trenMeCung ? 'ma' : this.trenDao ? 'dao' : 'thuong');
+    this.am.nhacNen(this.man === 'play', this.st ? 'sinhTon' : this.trenMeCung ? 'meCung' : this.trenNui || this.trenThan ? 'ma' : this.trenDao ? 'dao' : 'thuong');
     if (this.ctx) this.ve.ve(this.ctx, this, this.dpr, this.ctxNen, NEN_TL);
     // Màn chơi chỉ vẽ canvas; phần HTML (màn bắt đầu / tạm dừng / kết thúc, nút) chỉ cập nhật khi cần
     if (this.man !== 'play' || this.manDaVe !== this.man) this.onManPhu();

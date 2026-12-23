@@ -15,24 +15,27 @@ const FILE: Record<TenAm, string> = {
 };
 const DUONG_DAN = 'assets/am-thanh/';
 const AM_LUONG: Record<TenAm, number> = { dam: 0.7, da: 0.7, chuong: 0.7, anTao: 0.8, deTrung: 0.6, meChet: 0.9, nvChet: 0.9, gokuMa: 0.9 };
-const AM_LUONG_NHAC = 0.12;
-const AM_LUONG_NHAC_DAO = 0.3;
-const AM_LUONG_NHAC_MA = 0.35;
 
-/** Nhạc nền theo vùng: thường (vườn gà) · đảo Cell (sinh nhật) · núi đá bóng ma Goku + thần điện Frieza (piano u buồn) */
-export type VungNhac = 'thuong' | 'dao' | 'ma';
+/** Nhạc nền theo vùng: thường (vườn gà) · đảo Cell (sinh nhật) · núi đá bóng ma Goku + thần điện Frieza (piano u buồn) · mê cung bom · Đảo Sinh Tồn */
+export type VungNhac = 'thuong' | 'dao' | 'ma' | 'meCung' | 'sinhTon';
+/** File và âm lượng nhạc từng vùng (âm lượng bù độ to của file để các bài nghe ngang nhau) */
+const NHAC: Record<VungNhac, { file: string; am: number }> = {
+  thuong: { file: 'nhac-nen.mp3', am: 0.12 },
+  dao: { file: 'happy-birthday.mp3', am: 0.3 },
+  ma: { file: 'nhac-ma.mp3', am: 0.35 },
+  meCung: { file: 'me-cung-bom.mp3', am: 0.14 },
+  sinhTon: { file: 'dao-sinh-ton.mp3', am: 0.18 },
+};
 const GIAN_CACH = 0.06; // giây: cùng một tiếng không phát lại dày hơn mức này
 const TOI_DA_CHONG = 4; // số bản phát chồng tối đa của một tiếng
 
 export class AmThanh {
   private mau = new Map<TenAm, HTMLAudioElement[]>();
   private lanCuoi = new Map<TenAm, number>();
-  private nhac: HTMLAudioElement | null = null;
+  private nhac = new Map<VungNhac, HTMLAudioElement>();
   private muonNhac = false;
   private tat = false;
   private ac: AudioContext | null = null;
-  private nhacDao: HTMLAudioElement | null = null;
-  private nhacMa: HTMLAudioElement | null = null;
   private vung: VungNhac = 'thuong';
 
   constructor() {
@@ -42,20 +45,15 @@ export class AmThanh {
       a.preload = 'auto';
       this.mau.set(ten, [a]);
     }
-    this.nhac = new Audio(DUONG_DAN + 'nhac-nen.mp3');
-    this.nhac.loop = true;
-    this.nhac.volume = AM_LUONG_NHAC;
-    this.nhac.preload = 'auto';
-    // Nhạc khu đảo (Cell nhảy múa trên thanh đen): thay hẳn nhạc nền
-    this.nhacDao = new Audio(DUONG_DAN + 'happy-birthday.mp3');
-    this.nhacDao.loop = true;
-    this.nhacDao.volume = AM_LUONG_NHAC_DAO;
-    this.nhacDao.preload = 'auto';
-    // Nhạc núi đá (bóng ma Goku) và thần điện (Frieza)
-    this.nhacMa = new Audio(DUONG_DAN + 'nhac-ma.mp3');
-    this.nhacMa.loop = true;
-    this.nhacMa.volume = AM_LUONG_NHAC_MA;
-    this.nhacMa.preload = 'auto';
+    for (const vung of Object.keys(NHAC) as VungNhac[]) {
+      const a = new Audio();
+      // Nhạc mê cung bom / Đảo Sinh Tồn nặng và không phải ván nào cũng tới: chỉ tải khi vào map đó
+      a.preload = vung === 'meCung' || vung === 'sinhTon' ? 'none' : 'auto';
+      a.src = DUONG_DAN + NHAC[vung].file;
+      a.loop = true;
+      a.volume = NHAC[vung].am;
+      this.nhac.set(vung, a);
+    }
     // Sau cú bấm đầu tiên của người chơi, thử lại nhạc nền nếu trước đó bị chặn
     const mo = () => { if (this.muonNhac) this.nhacNen(true, this.vung); this.ac?.resume().catch(() => { /* chưa được phép */ }); };
     for (const s of ['pointerdown', 'keydown']) window.addEventListener(s, mo, { capture: true });
@@ -157,12 +155,12 @@ export class AmThanh {
     bum.stop(now + 0.65);
   }
 
-  /** Bật / dừng nhạc nền theo trạng thái ván (gọi mỗi khung hình đều được). `dao`: đang ở khu đảo thì phát bài sinh nhật thay nhạc nền thường */
+  /** Bật / dừng nhạc nền theo trạng thái ván (gọi mỗi khung hình đều được). `vung`: vùng đang đứng, mỗi vùng một bài (`NHAC`) */
   nhacNen(bat: boolean, vung: VungNhac = 'thuong'): void {
     this.muonNhac = bat;
     this.vung = vung;
-    const dung = vung === 'dao' ? this.nhacDao : vung === 'ma' ? this.nhacMa : this.nhac;
-    for (const tat of [this.nhac, this.nhacDao, this.nhacMa]) if (tat && tat !== dung && !tat.paused) tat.pause();
+    const dung = this.nhac.get(vung);
+    for (const tat of this.nhac.values()) if (tat !== dung && !tat.paused) tat.pause();
     if (!dung) return;
     if (bat && !this.tat) {
       if (dung.paused) dung.play().catch(() => { /* chờ lần bấm đầu tiên */ });
