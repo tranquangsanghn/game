@@ -944,18 +944,16 @@ export class VeCanvas {
     ctx.restore();
   }
 
-  /** Đảo Sinh Tồn trên bản đồ nhỏ: hình thu nhỏ của đảo (cạnh `canh`) + tên bên dưới; đã đóng thì mờ */
+  /** Đảo Sinh Tồn trên bản đồ nhỏ: hình thu nhỏ của đảo (cạnh `canh`), không ghi tên; đã đóng thì mờ */
   private veStBanDo(ctx: CanvasRenderingContext2D, c: Game, x: number, y: number, canh: number): void {
-    const dong = c.stDong;
     ctx.save();
-    ctx.globalAlpha = dong ? 0.5 : 1;
+    ctx.globalAlpha = c.stDong ? 0.5 : 1;
     ctx.translate(x, y);
     this.sanHop(ctx, 'stBanDo', -canh / 2, -canh / 2, canh, canh, (k) => {
       k.imageSmoothingQuality = 'high';
       k.drawImage(this.veSt.layDaoTheGioi(), -canh / 2, -canh / 2, canh, canh);
     });
     ctx.restore();
-    this.chuSan(ctx, dong ? 'Sinh Tồn (đóng)' : 'Đảo Sinh Tồn', 12, dong ? '#ccc' : '#ffd23f', '#000', 3, x - 8, y + canh / 2 + 9);
   }
 
   /** Nền cát / biển vẽ ở canvas riêng nằm dưới canvas chính, độ phân giải thấp (dprNen × điểm ảnh CSS) rồi trình duyệt phóng lên: phủ kín màn hình bằng ảnh phóng rất tốn ở độ phân giải cao, nền vốn mịn nên không mất nét */
