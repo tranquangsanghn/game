@@ -919,6 +919,7 @@ export class VeCanvas {
       ctx.fillText(so, tx, ty);
     });
     ctx.lineJoin = 'miter';
+    this.veStBanDo(ctx, c, x0 + ((c.TRAM_ST.x - TG.x0) / RX) * W, y0 + ((c.TRAM_ST.y - TG.y0) / RY) * H);
     // Máy bay: vòng nhấp nháy + mũi máy bay theo hướng bay
     const px = x0 + ((b.x - TG.x0) / RX) * W, py = y0 + ((b.y - TG.y0) / RY) * H;
     const t = performance.now() / 1000;
@@ -941,6 +942,30 @@ export class VeCanvas {
     ctx.fill();
     ctx.stroke();
     ctx.restore();
+  }
+
+  /** Chỗ vào Đảo Sinh Tồn (bệ nhảy dù) trên bản đồ nhỏ: cái dù cam nhấp nhô + tên bên dưới; đã đóng thì xám, mờ */
+  private veStBanDo(ctx: CanvasRenderingContext2D, c: Game, x: number, y: number): void {
+    const dong = c.stDong;
+    ctx.save();
+    ctx.globalAlpha = dong ? 0.6 : 1;
+    ctx.translate(x, y - (dong ? 0 : 1.5 + 1.5 * Math.sin(performance.now() / 250)));
+    this.sanHop(ctx, `stBanDo|${dong}`, -13, -15, 26, 28, (k) => {
+      k.lineJoin = 'round';
+      k.strokeStyle = '#fff';
+      k.lineWidth = 1.5;
+      k.beginPath(); k.moveTo(-10, -3); k.lineTo(0, 8); k.lineTo(10, -3); k.moveTo(0, -3); k.lineTo(0, 8); k.stroke();
+      k.fillStyle = dong ? '#999' : '#ff6b3b';
+      k.strokeStyle = '#000';
+      k.beginPath(); k.ellipse(0, -3, 11, 10, 0, Math.PI, Math.PI * 2); k.closePath(); k.fill(); k.stroke();
+      k.fillStyle = dong ? '#ccc' : '#ffe14d';
+      k.beginPath(); k.ellipse(0, -3, 4, 9.2, 0, Math.PI, Math.PI * 2); k.fill();
+      k.fillStyle = '#6b4a2b';
+      k.fillRect(-3, 6, 6, 5);
+      k.strokeRect(-3, 6, 6, 5);
+    });
+    ctx.restore();
+    this.chuSan(ctx, dong ? 'Đã đóng' : 'Đảo Sinh Tồn', 13, dong ? '#ccc' : '#ffd23f', '#000', 3, x, y + 25);
   }
 
   /** Nền cát / biển vẽ ở canvas riêng nằm dưới canvas chính, độ phân giải thấp (dprNen × điểm ảnh CSS) rồi trình duyệt phóng lên: phủ kín màn hình bằng ảnh phóng rất tốn ở độ phân giải cao, nền vốn mịn nên không mất nét */
@@ -977,7 +1002,7 @@ export class VeCanvas {
     if (c.thayVuon) {
       this.veNen(ctx, c);
       this.veTuong(ctx, c);
-      if (c.tramStHien) this.veTramSt(ctx, c);
+      this.veTramSt(ctx, c);
     }
     if (c.thayThan) this.veThan(ctx, c);
     if (c.thayDao) this.veMeCung(ctx, c);

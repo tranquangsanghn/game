@@ -377,7 +377,7 @@ export const THU_DUA_MOT: boolean = (() => {
   try { return !!THU_DUA_RONG && new URLSearchParams(location.search).get('nguoi') === '1'; } catch { return false; }
 })();
 /**
- * Link test Đảo Sinh Tồn (`?sinhTon`, `?sinhTon=ngay`): vào thẳng ván, đứng cạnh trạm nhảy dù trong vườn gà; `=ngay` thì vào đảo luôn.
+ * Link test Đảo Sinh Tồn (`?sinhTon`, `?sinhTon=ngay`; link chính cũng có bệ nhảy dù, link test chỉ để thử nhanh): vào thẳng ván, đứng cạnh trạm nhảy dù trong vườn gà; `=ngay` thì vào đảo luôn.
  * `&nguoi=1` chơi 1 người. Không lưu ván, có bàn phím laptop như link test đua rồng.
  */
 export const THU_SINH_TON: '' | 'tram' | 'ngay' = (() => {
@@ -391,8 +391,6 @@ const THU_ST_MOT: boolean = (() => {
 })();
 /** Link test (đua rồng / sinh tồn): bàn phím laptop giả tay cầm, không lưu ván */
 export const LINK_THU = !!THU_DUA_RONG || !!THU_SINH_TON;
-/** Đảo Sinh Tồn chỉ mở ở link test (`?sinhTon`): link chính chưa có bệ nhảy dù, chờ người dùng duyệt */
-const ST_MO = !!THU_SINH_TON;
 /** Đảo Sinh Tồn: trạm nhảy dù giữa vườn gà (đứng vào TRAM_ST_BK là vào), viên ngọc thưởng cho đội sống sót cuối cùng,
  *  số lần vào tối đa mỗi ván, thời gian bay sang / màn kết quả / bay về */
 const TRAM_ST_BK = 230;
@@ -1400,10 +1398,6 @@ export class Game {
     const k = this.khungNhin;
     return x > k.x0 - le && x < k.x1 + le && y > k.y0 - le && y < k.y1 + le;
   }
-  /** Bệ nhảy dù có mặt trong vườn gà (chỉ ở link test) */
-  get tramStHien(): boolean {
-    return ST_MO;
-  }
   get stDong(): boolean {
     return this.ngocNhat.includes(ST_NGOC_SAO) || this.stLan >= ST_TOI_DA;
   }
@@ -1455,7 +1449,7 @@ export class Game {
 
   /** Mọi người chơi có mặt (chưa gục, đi bộ) cùng đứng trên trạm nhảy dù 1,5s thì bay sang đảo */
   private capNhatTramSt(dt: number): void {
-    if (!ST_MO || this.st || this.dua) return;
+    if (this.st || this.dua) return;
     const coMat = this.nguoi.map((n, p) => (n.vang ? -1 : p)).filter((p) => p >= 0);
     let du = coMat.length > 0;
     for (const p of [0, 1]) {
