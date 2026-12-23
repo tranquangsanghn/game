@@ -1366,7 +1366,7 @@ export class Game {
   /** Phút 20 mà 4 trùm (Cell đỏ, Frieza, bóng ma Goku, vua gà) đều đã chết: thay vì triệu hồi về thần điện, cả đội bị triệu hồi vào đường hầm
    *  mê cung bom chơi lượt cuối (kiemTraTrieuHoi() → trieuVeMc()); đã xảy ra thì không triệu hồi nữa */
   trieuMc = false;
-  /** Lượt cuối mê cung bom (trieuMc) đang diễn ra: không ai ra khỏi map mê cung bằng đường hầm, chỉ ra được bằng lối thoát (tắt trong mcRaNui()) */
+  /** Lượt cuối mê cung bom (trieuMc) đang diễn ra: không ai ra khỏi map mê cung bằng đường hầm, chỉ ra được bằng lối thoát (tắt trong mcRaDao()) */
   mcCuoi = false;
   ngocBay: { x: number; y: number; t: number; slot: number; sao: number }[] = [];
   readonly NGOC_BAY_T = 1.1;
@@ -3693,7 +3693,7 @@ export class Game {
         return;
       }
       // Chơi 2 người: không được đi ra khỏi map mê cung (ra đoạn hầm gần đảo 1) khi đồng đội còn nằm trong lưới mê cung (kể cả đã gục):
-      // phải cùng ra bằng cổng thoát (mcRaNui đưa cả đội đi) hoặc quay lại cứu
+      // phải cùng ra bằng cổng thoát (mcRaDao đưa cả đội đi) hoặc quay lại cứu
       if (!mot && !n.vang && !this.trongMb(p) && this.vungMc(truoc[p]!) && !this.vungMc(n)) {
         const q = this.nguoi[1 - p]!;
         if (!q.vang && !this.trongMb(1 - p) && !this.biNhap(1 - p) && trongMeCung(q.x, q.y, 300)) {
@@ -7426,7 +7426,7 @@ export class Game {
   }
 
   /** Phút 20 mà 4 trùm đều đã chết: cả đội (cả người gục) bị triệu hồi vào đường hầm mê cung bom (đoạn đã ra khỏi đảo 1, sát cửa vào) chơi lượt cuối;
-   *  không ai ra khỏi map mê cung bằng đường hầm được (chanMeCung(), hầm sập sau lưng), chỉ ra bằng lối thoát góc dưới trái (mcRaNui() tắt mcCuoi) */
+   *  không ai ra khỏi map mê cung bằng đường hầm được (chanMeCung(), hầm sập sau lưng), chỉ ra bằng lối thoát góc dưới trái (mcRaDao() tắt mcCuoi) */
   private trieuVeMc(): void {
     this.trieuMc = true;
     this.mcCuoi = true;
@@ -10551,15 +10551,16 @@ export class Game {
 
   /** Lối ra mê cung: mọi người đang đi bộ (kể cả người gục) dịch chuyển tới núi đá, chỗ bóng ma Goku; ra khỏi lưới mê cung
    *  nên máu / mana trả lại đúng như lúc bước vào (người gục thì trả lại khi được cứu sống) */
-  private mcRaNui(raT: { x: number; y: number }, veDao = false): void {
+  private mcRaDao(raT: { x: number; y: number }): void {
     this.mcCuoi = false;
     const dung = this.nguoi.map((n, p) => ({ n, p })).filter(({ n, p }) => !n.vang && !this.trongMb(p) && !this.trongCau(p));
     this.vet.push({ id: this.id++, x: raT.x, y: raT.y - 120, t: 0, loai: 'chay', co: 1.2 });
-    // veDao (đã lấy ngọc 4 sao): về đảo 1, ngay ngoài đầu đường hầm như lúc mới vào; không thì tới núi đá
-    const dx = veDao ? MC_HAM.x1 + 260 : NUI.x, dy = veDao ? MC_HAM.y : NUI.y + NUI.ry * 0.5;
+    // Về đảo 1 (đảo Cell), ngay ngoài đầu đường hầm như lúc mới vào
+    const dx = MC_HAM.x1 + 260, dy = MC_HAM.y;
+    const daLay = this.ngocNhat.includes(MC_NGOC_SAO);
     dung.forEach(({ n, p }, i) => {
-      n.x = dx + (dung.length > 1 ? (veDao ? 0 : i === 0 ? -170 : 170) : 0);
-      n.y = dy + (dung.length > 1 && veDao ? (i === 0 ? -170 : 170) : 0);
+      n.x = dx;
+      n.y = dy + (dung.length > 1 ? (i === 0 ? -170 : 170) : 0);
       n.bay = null;
       n.dich = null;
       n.dangDi = false;
@@ -10579,7 +10580,7 @@ export class Game {
       if (n.het) this.batDauCuu(n);
     });
     this.vet.push({ id: this.id++, x: dx, y: dy - 200, t: 0, loai: 'chay', co: 1.6 });
-    this.chu.push({ id: this.id++, x: dx, y: dy - 600, text: veDao ? '🧨 ĐÃ LẤY NGỌC 4 SAO: MÊ CUNG BOM KẾT THÚC, VỀ ĐẢO!' : '👻 RA KHỎI MÊ CUNG: TỚI NÚI ĐÁ CỦA BÓNG MA GOKU!', mau: veDao ? '#ffd23f' : '#c9a2ff', t: 0 });
+    this.chu.push({ id: this.id++, x: dx, y: dy - 600, text: daLay ? '🧨 ĐÃ LẤY NGỌC 4 SAO: MÊ CUNG BOM KẾT THÚC, VỀ ĐẢO!' : '🧨 RA KHỎI MÊ CUNG: VỀ ĐẢO CELL!', mau: '#ffd23f', t: 0 });
     this.am.phat('chuong');
     this.rungMan(0.3, 8);
     this.camNgay = true;
@@ -10598,15 +10599,15 @@ export class Game {
   private capNhatMeCung(dt: number): void {
     if (banDoHt !== 'sa') return;
     // Mỗi lần cả đội bước vào mê cung / đường hầm (từ lúc không còn ai ở đó) thì mọi thứ làm mới lại (bố cục, quái, bà phù thuỷ, đồ, kho xô / kim / bom),
-    // trừ khi đã nhặt ngọc rồng 4 sao: giữ nguyên hiện trạng
+    // trừ khi đã nhặt ngọc rồng 4 sao, hoặc bà phù thuỷ đã bị hạ hẳn mà ngọc còn nằm trên đất (ra rồi vào lại vẫn nhặt được): giữ nguyên hiện trạng
     const coNguoi = this.nguoi.some((n, p) => !n.vang && !this.trongMb(p) && this.vungMc(n));
-    if (coNguoi && !this.mcCoNguoi && !this.ngocNhat.includes(MC_NGOC_SAO)) this.lamMoiMeCung();
+    if (coNguoi && !this.mcCoNguoi && !this.ngocNhat.includes(MC_NGOC_SAO) && !this.mc.ba.chet) this.lamMoiMeCung();
     this.mcCoNguoi = coNguoi;
     // Đã nhặt ngọc 4 sao (hạ bà phù thuỷ lần cuối): kết thúc map mê cung bom, chờ MC_XONG_CHO giây cho thấy ngọc bay lên rồi cả đội về đảo 1
     // đúng chỗ đầu đường hầm như lúc mới vào (đủ 5 viên thì để màn thắng chạy, không dịch chuyển)
     if (coNguoi && this.ngocNhat.includes(MC_NGOC_SAO) && this.tThang < 0) {
       this.mcXong += dt;
-      if (this.mcXong >= MC_XONG_CHO) { this.mcXong = 0; this.mcRaNui(tamO(O_RA_MC.i, O_RA_MC.j), true); return; }
+      if (this.mcXong >= MC_XONG_CHO) { this.mcXong = 0; this.mcRaDao(tamO(O_RA_MC.i, O_RA_MC.j)); return; }
     } else this.mcXong = 0;
     const mc = this.mc;
     for (const d of mc.doCuu) d.cho = Math.max(0, d.cho - dt);
@@ -10640,11 +10641,11 @@ export class Game {
       const dich = !n.vang && !this.trongMb(p) && (this.vungMc(n) || trongHam(n.x, n.y, 200)) ? MC_TO_NV : 1;
       this.toMc[p] = this.toMc[p]! + (dich - this.toMc[p]!) * Math.min(1, dt * 4);
     });
-    // Lối ra góc dưới trái: ai (còn sống, không bị cháy / bong bóng / lưới) tới tâm ô lối ra thì cả đội dịch chuyển tới núi đá
+    // Lối ra góc dưới trái: ai (còn sống, không bị cháy / bong bóng / lưới) tới tâm ô lối ra thì cả đội dịch chuyển về đảo 1, đầu đường hầm
     const raT = tamO(O_RA_MC.i, O_RA_MC.j);
     if (this.nguoi.some((n, p) => this.oMeCung(p) && !n.het && !mc.nv[p]!.trang && hyp(n.x - raT.x, n.y - raT.y) < MC_O * 0.3)) {
       // Mê cung bom lần cuối: lối thoát khoá tới khi nhặt được ngọc 4 sao
-      if (!this.giamMc) this.mcRaNui(raT);
+      if (!this.giamMc) this.mcRaDao(raT);
       else if (this.t - this.mcBaoLuc > 3) {
         this.mcBaoLuc = this.t;
         this.chu.push({ id: this.id++, x: raT.x, y: raT.y - 300, text: '🧨 LỐI THOÁT KHOÁ: LẤY NGỌC 4 SAO ĐÃ!', mau: '#ffd27a', t: 0 });
@@ -10904,8 +10905,8 @@ export class Game {
       const w = this.viTriBa(sao);
       this.vet.push({ id: this.id++, x: w.x, y: w.y - 300, t: 0, loai: 'chay', co: 1.4 });
     }
-    // Viên ngọc 4 sao rơi xuống ô bà bị hạ
-    const o = oCua(ba.x, ba.y), t = tamO(o.i, o.j);
+    // Viên ngọc 4 sao rơi xuống ô bà bị hạ (ô lối ra thì sang ô kế bên)
+    const o = this.oRoiNgocMc(), t = tamO(o.i, o.j);
     // Bà bị hạ khi đang bay trên thùng / ô bí ẩn: ô đó vỡ luôn để nhặt được ngọc
     const c = oMc(o.i, o.j);
     if (c === 'w' || c === '?') this.mcPha(o.i, o.j);
@@ -10913,6 +10914,21 @@ export class Game {
     if (ng) { ng.x = t.x; ng.y = t.y + 60; }
     this.chu.push({ id: this.id++, x: v.x, y: v.y - 700, text: '💥 BÀ PHÙ THUỶ ĐÃ BỊ HẠ! NHẶT NGỌC 4 SAO!', mau: '#ffd23f', t: 0 });
     this.nguoi.forEach((_, q) => this.chuongLenTroi(q));
+  }
+
+  /** Ô viên ngọc 4 sao rơi xuống khi bà bị hạ hẳn: ô bà đang bay; bà ở ngay ô lối ra (mạng cuối canh lối ra) thì lấy ô gần nhất không phải gạch / hang,
+   *  ưu tiên ô trống. Ngọc nằm ở ô lối ra thì bị cổng xoáy che mất, bước tới nhặt lại bị dịch chuyển ra ngoài trước khi nhặt được */
+  private oRoiNgocMc(): { i: number; j: number } {
+    const o = oCua(this.mc.ba.x, this.mc.ba.y);
+    if (o.i !== O_RA_MC.i || o.j !== O_RA_MC.j) return o;
+    let kq = o, gan = Infinity;
+    for (let j = 0; j < MC_HANG; j++) for (let i = 0; i < MC_COT; i++) {
+      const c = oMc(i, j);
+      if (c === '#' || c === 'H' || (i === o.i && j === o.j)) continue;
+      const d = Math.abs(i - o.i) + Math.abs(j - o.j) + (oCung(c) ? 0.5 : 0);
+      if (d < gan) { gan = d; kq = { i, j }; }
+    }
+    return kq;
   }
 
   /** Mỗi khung (khi có người ở mê cung): bay theo ô (xuyên thùng, không xuyên gạch) đuổi người gần nhất tới khi cách ≤ BA_GAN ô, né bom người chơi;

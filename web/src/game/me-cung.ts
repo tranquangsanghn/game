@@ -311,7 +311,7 @@ const oTheo = (k: string) => {
 };
 export const HANG_MC = oTheo('H');
 export const O_NGOC_MC = oTheo('D')[0]!;
-/** Lối ra (góc dưới trái): bước tới tâm ô này thì cả đội dịch chuyển tới núi đá (chỗ bóng ma Goku) */
+/** Lối ra (góc dưới trái): bước tới tâm ô này thì cả đội dịch chuyển về đảo 1, đầu đường hầm như lúc mới vào */
 export const O_RA_MC = oTheo('E')[0]!;
 
 const taoNvMc = (): NvMc => ({ nap: null, bom: { lua: MC_BOM_DAU, nuoc: MC_BOM_DAU, no: MC_BOM_DAU }, mang: MC_MANG_DAU, xo: MC_XO_DAU, kim: MC_KIM_DAU, trang: null, guc: null, gucCon: 0, luu: null, toi: null, di: null });
