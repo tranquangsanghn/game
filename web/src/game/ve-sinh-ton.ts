@@ -893,7 +893,7 @@ export class VeSinhTon {
     ctx.fillRect(0, 0, w, H);
     this.khung(ctx, x, y, cw, h, thang ? '#ffd23f' : '#ff8a65');
     this.chu(ctx, thang ? '🏆 SỐNG SÓT CUỐI CÙNG!' : `HẠNG #${st.hangDoi}`, w / 2, y + 48, Math.min(48, cw / 16), thang ? '#ffd23f' : '#ff8a65');
-    this.chu(ctx, thang ? 'Nhận ngọc rồng 7 sao!' : 'Cả đội bị loại: THUA CẢ GAME!', w / 2, y + 92, 22, '#fff');
+    this.chu(ctx, thang ? `Nhận ngọc rồng 7 sao!${ng.some((l) => l.trang !== 'dat') ? ' Đồng đội sống lại!' : ''}` : 'Cả đội bị loại: THUA CẢ GAME!', w / 2, y + 92, 22, '#fff');
     const cot = [0.06, 0.42, 0.62, 0.84];
     ['Người chơi', 'Hạ', 'Sát thương', 'Sống'].forEach((s, i) => this.chu(ctx, s, x + cw * cot[i]!, y + 130, 15, '#b8bcc6', i ? 'center' : 'left'));
     ng.forEach((l, i) => {

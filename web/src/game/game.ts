@@ -134,6 +134,8 @@ export interface NguoiChoi {
   chamMay?: number;
   /** Bị đồng đội đánh chết: chết hẳn (không cứu, không hồi sinh), xác hoá thanh socola, từ đó coi như vắng (`vang`), ván chơi tiếp như 1 người; lưu ván */
   chetHan?: boolean;
+  /** Chết hẳn trong mê cung bom: máu / mana lúc bước vào, để sống lại khi đồng đội lấy được ngọc 4 sao rồi ra ngoài (mcSongLai()); lưu ván */
+  chetMc?: { hp: number; mana: number };
   /** Số lần đã được đồng đội cứu sống lại (mây / socola) sau khi bị quái hạ; tối đa HOI_SINH_TOI_DA cả ván, lưu ván */
   hoiSinhLan?: number;
 }
@@ -10544,8 +10546,37 @@ export class Game {
     this.cuu = this.cuu.filter((c) => c.p !== p);
     n.chetHan = true;
     n.vang = true;
+    n.chetMc = this.mauVaoMc(p);
     this.vet.push({ id: this.id++, x: n.x, y: n.y - 100, t: 0, loai: 'chay', co: 1.4 });
-    this.chu.push({ id: this.id++, x: n.x, y: n.y - 320, text: `💀 ${n.ten.toUpperCase()} KHÔNG ĐƯỢC CỨU KỊP: CHẾT HẲN!`, mau: '#ff4d4d', t: 0 });
+  }
+
+  /** Máu / mana của p lúc bước vào mê cung */
+  private mauVaoMc(p: number): { hp: number; mana: number } {
+    const n = this.nguoi[p]!;
+    return this.mc.nv[p]!.luu ?? { hp: Math.max(CUU_MAU, n.hpMax), mana: n.mana };
+  }
+
+  /** Đã lấy ngọc 4 sao, cả đội sắp ra khỏi mê cung: người đã chết / đang gục trong mê cung sống lại với máu / mana lúc bước vào,
+   *  không tốn lượt hồi sinh */
+  private mcSongLai(): void {
+    this.nguoi.forEach((n, p) => {
+      const s = this.mc.nv[p]!;
+      if (!n.chetMc && !(n.het && s.guc)) return;
+      const luu = n.chetMc ?? this.mauVaoMc(p);
+      delete n.chetMc;
+      n.chetHan = false;
+      n.vang = false;
+      n.het = false;
+      n.hp = Math.max(1, luu.hp);
+      n.mana = luu.mana;
+      n.thuongLuc = this.tGame;
+      n.hoiChieu = 0.5;
+      n.nv.hoiSinh();
+      s.luu = null;
+      s.guc = null;
+      s.gucCon = 0;
+      this.chu.push({ id: this.id++, x: MC_HAM.x1 + 260, y: MC_HAM.y - 480, text: `✨ ${n.ten.toUpperCase()} SỐNG LẠI, CÙNG CHƠI TIẾP!`, mau: '#7ee787', t: 0 });
+    });
   }
 
   /** Đồng đội cứu được p (đang cháy / bong bóng, hoặc đã gục chờ cứu): người gục đứng dậy tại chỗ */
@@ -10570,11 +10601,12 @@ export class Game {
    *  nên máu / mana trả lại đúng như lúc bước vào (người gục thì trả lại khi được cứu sống) */
   private mcRaDao(raT: { x: number; y: number }): void {
     this.mcCuoi = false;
+    const daLay = this.ngocNhat.includes(MC_NGOC_SAO);
+    if (daLay) this.mcSongLai();
     const dung = this.nguoi.map((n, p) => ({ n, p })).filter(({ n, p }) => !n.vang && !this.trongMb(p) && !this.trongCau(p));
     this.vet.push({ id: this.id++, x: raT.x, y: raT.y - 120, t: 0, loai: 'chay', co: 1.2 });
     // Về đảo 1 (đảo Cell), ngay ngoài đầu đường hầm như lúc mới vào
     const dx = MC_HAM.x1 + 260, dy = MC_HAM.y;
-    const daLay = this.ngocNhat.includes(MC_NGOC_SAO);
     dung.forEach(({ n, p }, i) => {
       n.x = dx;
       n.y = dy + (dung.length > 1 ? (i === 0 ? -170 : 170) : 0);
@@ -10595,6 +10627,8 @@ export class Game {
       if (!s.guc) return;
       s.guc = null;
       if (n.het) this.batDauCuu(n);
+      // Hết lượt hồi sinh nên chết hẳn vì gục trong mê cung: đồng đội quay lại lấy được ngọc 4 sao thì vẫn sống lại
+      if (n.chetHan) n.chetMc = this.mauVaoMc(p);
     });
     this.vet.push({ id: this.id++, x: dx, y: dy - 200, t: 0, loai: 'chay', co: 1.6 });
     this.chu.push({ id: this.id++, x: dx, y: dy - 600, text: daLay ? '🧨 ĐÃ LẤY NGỌC 4 SAO: MÊ CUNG BOM KẾT THÚC, VỀ ĐẢO!' : '🧨 RA KHỎI MÊ CUNG: VỀ ĐẢO CELL!', mau: '#ffd23f', t: 0 });
