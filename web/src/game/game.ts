@@ -314,7 +314,7 @@ export interface TrangThaiLuu {
   /** Sức mạnh Cell đỏ lúc vừa chết (Super Bư giả triệu hồi lại với sức này) */
   cellDoChet?: { suc?: number; satDau?: number; hpThem?: number };
   /** Đã có người ra khỏi vườn gà / ở lì vườn gà 5 phút (on: máy bay thôi hồi máu) / Cell đỏ, Frieza, bóng ma Goku đang truy sát (thiếu = ván lưu cũ: coi như đã ra vườn) */
-  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean; cs?: number; csT?: number; dl?: number; };
+  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean; cs?: number; csT?: number; };
   nguoi: (Omit<NguoiChoi, 'nv' | 'cuaCan' | 'dich' | 'bay'> & { nhom: number; lat: boolean; huong: 'ngang' | 'len' | 'xuong' })[];
 }
 
@@ -410,10 +410,8 @@ const PHIM_NUT: Record<string, number> = {
 const PHIM_CHI_SO = 99;
 const DUA_VAO_T = 1.4;
 const DUA_RA_T = 1.2;
-/** Mỗi ván chỉ vào map đua rồng tối đa từng này lần */
-const DUA_TOI_DA = 2;
 /** Số viên ngọc rồng (1 sao → n sao) phải nhặt đủ để thắng (kiemTraThang(), duNgoc()) */
-const NGOC_THANG = 5;
+const NGOC_THANG = 7;
 /** Chơi tới chừng này giây thì Frieza (còn sống) rời thần điện bay đi truy sát mọi nơi (kiemTraFzTruy()) */
 const FZ_TRUY_T = 600;
 /** Từ FZ_TRUY_T, mỗi giây Frieza (còn sống) tăng chừng này máu (cả máu tối đa) và sát thương mỗi đòn, không giới hạn (fzTangSuc()) */
@@ -1397,11 +1395,9 @@ export class Game {
   get stMan(): boolean {
     return !!this.st && this.st.pha !== 'vao';
   }
-  /** Số lần đã vào map đua rồng trong ván (tối đa DUA_TOI_DA, lưu ván `truyVuon.dl`) */
-  duaLan = 0;
-  /** Đường đua rồng đã đóng (đã lấy ngọc 6 sao hoặc đã đua đủ DUA_TOI_DA lần) */
+  /** Đường đua rồng đã đóng (đã lấy ngọc 6 sao); chưa lấy thì đua lại bao nhiêu lần cũng được vì ngọc 6 sao cần để thắng */
   get duaDong(): boolean {
-    return this.ngocNhat.includes(DUA_NGOC_SAO) || this.duaLan >= DUA_TOI_DA;
+    return this.ngocNhat.includes(DUA_NGOC_SAO);
   }
   /** 6 tượng rồng trên đảo Cell đỏ: hiện ra sau khi lấy ngọc 2 sao của Cell (link chính và link test) */
   get tuongRongHien(): boolean {
@@ -1842,7 +1838,6 @@ export class Game {
     this.ngocBay = [];
     this.cuu = [];
     this.dua = null;
-    this.duaLan = 0;
     this.st = null;
     this.choSt = this.trongSt = false;
     this.nhapRong = [-1, -1];
@@ -1882,7 +1877,7 @@ export class Game {
       cayDo: this.trangTri.flatMap((c, i) => (c.doLuc === undefined ? [] : [[i, c.doLuc, c.huongDo ?? 1, c.mat ? 1 : 0]])),
       thanVo: thanVo.flatMap((v, i) => (v ? [i] : [])),
       frieza: { hp: Math.min(fzHpGoc(this.frieza), Math.max(1, (this.frieza.hp + (this.frieza.doHut ?? 0)) / fzMauGap(this.frieza))), chet: this.frieza.chet, hoiLan: this.frieza.hoi ? (this.frieza.hoiLan ?? 1) - 1 : this.frieza.hoiLan, tronLan: this.frieza.tronLan, doMoc: this.frieza.doMoc, hpThem: this.frieza.hpThem, satThem: this.frieza.satThem },
-      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, csT: this.cellSaoMoc, dl: this.duaLan },
+      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, csT: this.cellSaoMoc },
       nguoi: this.nguoi.map((n, p) => {
         const { nv, cuaCan, dich, bay, ...r } = n;
         void cuaCan; void dich;
@@ -1956,7 +1951,6 @@ export class Game {
     this.trieuMc = d.truyVuon?.tmc ?? false;
     this.mcCuoi = this.trieuMc && (d.truyVuon?.mcc ?? false);
     this.cellCuuDo = d.truyVuon?.cdo ?? false;
-    this.duaLan = d.truyVuon?.dl ?? 0;
     this.choSt = true;
     // Ván lưu cũ chỉ có `cs` (số mốc đã xét, nhịp cũ 3 phút) thì quy ra mốc thời gian
     this.cellSaoMoc = d.truyVuon?.csT ?? Math.max(CELL_SAO_T + (d.truyVuon?.cs ?? 0) * 180, (d.truyVuon?.cs ?? 0) > 0 ? this.tGame : 0);
@@ -2270,7 +2264,7 @@ export class Game {
     this.nguoi.forEach((n, p) => { if (!this.trongMb(p)) giuTrongMap(n, leNhanVat(n.nv.heSoTo * this.toNv(p)), !!n.bay, vungCua(truoc[p])); });
     this.chanMeCung(truoc);
     this.capNhatHamSap(dt);
-    if (this.trieuHoi && !this.sangMc) this.nguoi.forEach((n, p) => { if (!n.vang && !this.trongMb(p)) giamThan(n, !!n.bay); });
+    if (this.biGiam) this.nguoi.forEach((n, p) => { if (!n.vang && !this.trongMb(p)) giamThan(n, !!n.bay); });
     this.capNhatTuongRong();
     HN.moc('cn.nhanVat');
     if (!dung) {
@@ -2367,7 +2361,7 @@ export class Game {
   /** Nhân vật m nhặt viên ngọc rồng `sao` sao ở (x, y): chữ bay, nổ sáng, chưởng lên trời, viên ngọc bay lên hàng ngọc trên thanh đen */
   private nhatNgoc(m: NguoiChoi, x: number, y: number, sao: number): void {
     this.am.phat('anTao');
-    this.chu.push({ id: this.id++, x: m.x, y: m.y - 220, text: sao > NGOC_THANG ? `⭐ NGỌC RỒNG ${sao} SAO!` : `⭐ NGỌC RỒNG ${sao} SAO! (${this.ngocNhat.filter((x) => x <= NGOC_THANG).length + 1}/${NGOC_THANG})`, mau: '#ffb347', t: 0 });
+    this.chu.push({ id: this.id++, x: m.x, y: m.y - 220, text: `⭐ NGỌC RỒNG ${sao} SAO! (${this.ngocNhat.length + 1}/${NGOC_THANG})`, mau: '#ffb347', t: 0 });
     this.vet.push({ id: this.id++, x, y, t: 0, loai: 'chay', co: 1.2 });
     this.chuongLenTroi(this.nguoi.indexOf(m));
     this.ngocBay.push({ x, y: y - 40, t: 0, slot: this.ngocNhat.length, sao });
@@ -3472,7 +3466,7 @@ export class Game {
     this.banhView = this.tiec.filter((tc) => !tc.vo && trong(tc.x, tc.y - 250 * tc.to, 400 * tc.to) && this.doRo(tc.x, tc.y) > 0);
     for (const tc of this.banhView) xep.push({ loai: 'banh', y: tc.y, tc });
     // Cổng luôn hiện (không bị sương mù), chỉ lọc theo khung nhìn / khối đất
-    this.congView = trong(this.cong.x, this.cong.y - 150 * CONG_TO, 260 * CONG_TO);
+    this.congView = !this.trieuHoi && trong(this.cong.x, this.cong.y - 150 * CONG_TO, 260 * CONG_TO);
     if (this.congView) xep.push({ loai: 'cong', y: this.cong.y });
     this.congThanView = !this.trieuHoi && trong(THAN_CONG.x, THAN_CONG.y - 150 * CONG_TO, 260 * CONG_TO);
     if (this.congThanView) xep.push({ loai: 'cong', y: THAN_CONG.y, than: true });
@@ -5011,7 +5005,7 @@ export class Game {
   /** Nhân vật p là mục tiêu hợp lệ: đang chơi, không gục / mây / trong cầu / trên máy bay, đứng trong núi đá (cộng lề GY_NUI_LE) */
   private gyHopLe(p: number): boolean {
     const n = this.nguoi[p];
-    return !!n && !n.vang && !this.khuat(n) && (this.gyTruy || trongNui(n.x, n.y, GY_NUI_LE));
+    return !!n && !n.vang && !this.khuat(n) && !this.ngoaiTamTrum(n) && (this.gyTruy || trongNui(n.x, n.y, GY_NUI_LE));
   }
 
   /** Bản sao / bóng ma được đứng ở (x, y): trên núi đá; đang truy sát thì mọi chỗ trên đất (đảo, vườn gà, thần điện) */
@@ -5051,7 +5045,7 @@ export class Game {
     const f = this.frieza;
     let kq: NguoiChoi | null = null, dMin = Infinity;
     for (const n of this.nguoi) {
-      if (n.vang || this.khuat(n) || (!this.fzTruyHt && !trongThan(n.x, n.y))) continue;
+      if (n.vang || this.khuat(n) || this.ngoaiTamTrum(n) || (!this.fzTruyHt && !trongThan(n.x, n.y))) continue;
       const d = hyp(n.x - f.x, n.y - f.y);
       if (d < dMin) { dMin = d; kq = n; }
     }
@@ -7382,7 +7376,11 @@ export class Game {
   private kiemTraTrieuHoi(): void {
     if (this.trieuHoi || this.trieuMc || this.tGame < TRIEU_HOI_T || banDoHt !== 'sa' || this.tThang >= 0) return;
     if (!this.nguoi.some((m) => !m.vang && !m.het)) return;
-    if (this.hetTrum() && !this.ngocNhat.includes(MC_NGOC_SAO)) { this.trieuVeMc(); return; }
+    if (this.hetTrum()) {
+      // Đã có cả ngọc 4 sao thì không còn gì để triệu hồi: cả đội cứ tự do đi lấy ngọc còn thiếu (6 sao đua rồng, 7 sao Đảo Sinh Tồn)
+      if (!this.ngocNhat.includes(MC_NGOC_SAO)) this.trieuVeMc();
+      return;
+    }
     this.trieuHoi = true;
     this.cellTruyT = true;
     if (!this.frieza.chet) this.fzTruy = true;
@@ -7445,6 +7443,7 @@ export class Game {
 
   /** Mọi người chơi ra khỏi máy bay / phi thuyền / quả cầu trốn (lúc bị triệu hồi) */
   private raKhoiXe(): void {
+    this.nhapRong = [-1, -1];
     const m = this.mayBay;
     if (m.ngoi.length) { m.ngoi = []; m.pha = 'dau'; m.t = 0; m.z = 0; m.x = m.goc.x; m.y = m.goc.y; }
     const pt = this.phiThuyen;
@@ -7508,7 +7507,8 @@ export class Game {
 
   /** Phút 25 (SANG_MC_T, đã triệu hồi): còn người sống thì cả đội được thưởng 4 viên ngọc rồng của các đảo (1 sao vua gà · 2 sao Cell đỏ ·
    *  3 sao bóng ma Goku · 5 sao Frieza; trùm còn sống cũng vậy), rồi chưa có ngọc 4 sao thì cả đội (cả người gục) bị dịch chuyển vào cửa mê cung bom
-   *  chơi lần cuối: không ra khỏi map mê cung được (chanMeCung(), lối thoát khoá) cho tới khi nhặt ngọc 4 sao (đủ 5 viên là thắng) */
+   *  chơi lần cuối: không ra khỏi map mê cung được (chanMeCung(), lối thoát khoá) cho tới khi nhặt ngọc 4 sao, sau đó về đảo 1 đi lấy nốt ngọc 6 / 7 sao.
+   *  Đã có ngọc 4 sao thì về thẳng đảo 1 */
   private kiemTraSangMc(): void {
     if (!this.trieuHoi || this.sangMc || banDoHt !== 'sa' || this.tThang >= 0) return;
     if (this.hetTrumT < 0 && this.hetTrum()) this.hetTrumT = this.tGame;
@@ -7525,8 +7525,12 @@ export class Game {
       const dau = this.tGame < SANG_MC_T ? '🏆 HẠ HẾT TRÙM THẦN ĐIỆN!' : '🏆 PHÚT 25: TRỤ VỮNG!';
       this.chu.push({ id: this.id++, x: song.x, y: song.y - 420, text: `${dau} THƯỞNG ${thuong.length} VIÊN NGỌC RỒNG!`, mau: '#ffd23f', t: 0 });
     }
-    if (this.ngocNhat.includes(MC_NGOC_SAO)) return;
     if (this.hopThe) this.tachHopThe(false);
+    if (this.ngocNhat.includes(MC_NGOC_SAO)) {
+      // Đã có ngọc 4 sao: thả cả đội về đảo 1 đi lấy nốt ngọc còn thiếu (trùm vẫn bị giam trên thần điện)
+      this.mcRaDao(song, '🏝 RỜI THẦN ĐIỆN: ĐI TÌM NỐT NGỌC RỒNG CÒN THIẾU!');
+      return;
+    }
     const ds = this.nguoi.map((n, p) => ({ n, p })).filter(({ n }) => !n.vang);
     ds.forEach(({ n, p }, i) => {
       const o = tamO(MC_COT - 1 - i, 0);
@@ -7557,9 +7561,29 @@ export class Game {
     return [1, NGOC_TIEC_SAO, GY_NGOC_SAO, FZ_NGOC_SAO].filter((s) => !this.ngocNhat.includes(s));
   }
 
-  /** Mê cung bom lần cuối (phút 25): chưa nhặt đủ ngọc thì không ai ra khỏi map mê cung được */
+  /** Mê cung bom lần cuối (phút 25): chưa nhặt ngọc 4 sao thì không ai ra khỏi map mê cung được */
   private get giamMc(): boolean {
-    return this.sangMc && !this.duNgoc();
+    return this.sangMc && !this.ngocNhat.includes(MC_NGOC_SAO);
+  }
+
+  /** Người chơi đang bị giam trên thần điện (phút 20 → phút 25): không ra được, máy bay / phi thuyền khoá */
+  private get biGiam(): boolean {
+    return this.trieuHoi && !this.sangMc;
+  }
+
+  /** Sau phút 25 trùm vẫn bị giam trên thần điện còn người chơi được đi lấy ngọc 6 / 7 sao: trùm chỉ nhắm người đang ở trên thần điện */
+  private ngoaiTamTrum(o: { x: number; y: number }): boolean {
+    return this.sangMc && !trongThan(o.x, o.y);
+  }
+
+  /** Bị triệu hồi rồi được thả về đảo 1: đưa máy bay (không ai ngồi) tới đậu cạnh đầu đường hầm, không thì máy bay còn nằm trong vườn gà,
+   *  đi bộ không tới được nên không bao giờ bay sang Đảo Sinh Tồn lấy ngọc 7 sao được */
+  private mayBayVeDao1(): void {
+    const m = this.mayBay;
+    if (m.ngoi.length) return;
+    const g = { x: MC_HAM.x1 + 750, y: MC_HAM.y };
+    veDat(g);
+    this.mayBay = taoMayBay(g.x, g.y);
   }
 
   /** Đã triệu hồi: mọi quái còn sống (Cell, Frieza, bóng ma Goku, gà, trứng) không ra khỏi thần điện (dịch chuyển / bay ra thì bị kéo lại) */
@@ -7570,6 +7594,7 @@ export class Game {
     for (const g of this.ga) if (!g.chet) giamThan(g, !!g.truyBay);
     for (const tr of this.trungDe) giamThan(tr, false);
     if (!this.frieza.chet && !this.frieza.hoi) giamThan(this.frieza, false);
+    if (this.fzSao) giamThan(this.fzSao.f, false);
     if (!this.ginyu.chet) giamThan(this.ginyu, true);
   }
 
@@ -7578,25 +7603,33 @@ export class Game {
     if (banDoHt !== 'sa' || this.tThang >= 0) return null;
     const mmss = (s: number) => { const g = Math.max(0, Math.ceil(s)); return `${Math.floor(g / 60)}:${String(g % 60).padStart(2, '0')}`; };
     if (this.trieuHoi) {
-      if (this.sangMc) return this.giamMc ? { chu: '🧨 Mê cung bom lần cuối: lấy ngọc 4 sao!', mau: '#ffb347' } : null;
-      if (this.hetTrumT >= 0 && this.hetTrumT + HET_TRUM_MC_T < SANG_MC_T) return { chu: `🧨 Hết trùm: sang mê cung bom sau ${mmss(this.hetTrumT + HET_TRUM_MC_T - this.tGame)}`, mau: '#ffb347' };
+      if (this.sangMc) return this.giamMc ? { chu: '🧨 Mê cung bom lần cuối: lấy ngọc 4 sao!', mau: '#ffb347' } : this.chuNgocThieu();
+      const toi = this.ngocNhat.includes(MC_NGOC_SAO) ? '🏝 rời thần điện' : '🧨 sang mê cung bom';
+      if (this.hetTrumT >= 0 && this.hetTrumT + HET_TRUM_MC_T < SANG_MC_T) return { chu: `Hết trùm: ${toi} sau ${mmss(this.hetTrumT + HET_TRUM_MC_T - this.tGame)}`, mau: '#ffb347' };
       const k = this.ngocThuong().length;
-      return { chu: k ? `⭐ Trụ tới thưởng ${k} ngọc: ${mmss(SANG_MC_T - this.tGame)}` : `🧨 Trụ tới mê cung bom: ${mmss(SANG_MC_T - this.tGame)}`, mau: '#ffb347' };
+      return { chu: k ? `⭐ Trụ tới thưởng ${k} ngọc: ${mmss(SANG_MC_T - this.tGame)}` : `Trụ tới lúc ${toi}: ${mmss(SANG_MC_T - this.tGame)}`, mau: '#ffb347' };
     }
     if (this.mcCuoi) return { chu: '🧨 Mê cung bom lượt cuối: ra bằng lối thoát!', mau: '#ffb347' };
-    if (this.trieuMc) return null;
-    if (this.tGame >= TRIEU_HOI_T - TRIEU_HOI_BAO && this.hetTrum() && !this.ngocNhat.includes(MC_NGOC_SAO)) return { chu: `⚠ Triệu hồi vào mê cung bom: ${mmss(TRIEU_HOI_T - this.tGame)}`, mau: '#ffb347' };
+    if (this.trieuMc) return this.chuNgocThieu();
+    if (this.tGame >= TRIEU_HOI_T - TRIEU_HOI_BAO && this.hetTrum()) return this.ngocNhat.includes(MC_NGOC_SAO) ? this.chuNgocThieu() : { chu: `⚠ Triệu hồi vào mê cung bom: ${mmss(TRIEU_HOI_T - this.tGame)}`, mau: '#ffb347' };
     if (this.tGame >= TRIEU_HOI_T - TRIEU_HOI_BAO) return { chu: `⚠ Triệu hồi về thần điện: ${mmss(TRIEU_HOI_T - this.tGame)}`, mau: '#d9b3ff' };
     return null;
   }
 
-  /** Đã nhặt đủ NGOC_THANG viên ngọc rồng (1 sao vua gà · 2 sao Cell đỏ · 3 sao bóng ma Goku · 4 sao mê cung bom · 5 sao Frieza) chưa */
+  /** Chữ nhắc các viên ngọc còn thiếu (sau khi hết các đợt triệu hồi) */
+  private chuNgocThieu(): { chu: string; mau: string } | null {
+    const thieu: number[] = [];
+    for (let s = 1; s <= NGOC_THANG; s++) if (!this.ngocNhat.includes(s)) thieu.push(s);
+    return thieu.length ? { chu: `⭐ Còn thiếu ngọc: ${thieu.join(', ')} sao`, mau: '#ffd23f' } : null;
+  }
+
+  /** Đã nhặt đủ NGOC_THANG viên ngọc rồng (1 sao vua gà · 2 sao Cell đỏ · 3 sao bóng ma Goku · 4 sao mê cung bom · 5 sao Frieza · 6 sao đua rồng · 7 sao Đảo Sinh Tồn) chưa */
   private duNgoc(): boolean {
     for (let s = 1; s <= NGOC_THANG; s++) if (!this.ngocNhat.includes(s)) return false;
     return true;
   }
 
-  /** Nhặt đủ 5 viên ngọc rồng (phải hạ 4 trùm và thắng mê cung bom) thì thắng sau THANG_CHO giây (cho hoạt ảnh chạy xong) */
+  /** Nhặt đủ NGOC_THANG viên ngọc rồng (hạ 4 trùm, thắng mê cung bom, đua rồng và Đảo Sinh Tồn) thì thắng sau THANG_CHO giây (cho hoạt ảnh chạy xong) */
   private kiemTraThang(dt: number): void {
     if (banDoHt !== 'sa') return;
     if (this.tThang < 0) {
@@ -7661,11 +7694,12 @@ export class Game {
     }
     let gan = Infinity, chon = -1;
     this.nguoi.forEach((n, p) => {
-      if (n.vang || this.khuat(n)) return;
+      if (n.vang || this.khuat(n) || this.ngoaiTamTrum(n)) return;
       const d = hyp(n.x - c.x, n.y - c.y);
       if (d < gan) { gan = d; chon = p; }
     });
-    const mb = !!this.xeQuai();
+    const xe = this.xeQuai();
+    const mb = !!xe && !this.ngoaiTamTrum({ x: xe.gx, y: xe.gy });
     this.cellRaTran(c, chon >= 0 || mb ? 'tach' : undefined, chon >= 0 ? chon : mb ? MUC_MB : undefined);
   }
 
@@ -8288,7 +8322,7 @@ export class Game {
     const co = this.nguoi.filter((n) => !n.vang).length;
     if (m.pha === 'dau') {
       this.nguoi.forEach((n, p) => {
-        if (this.trieuHoi || n.vang || this.hopThe || m.ngoi.includes(p) || this.trongPt(p) || n.het || n.nv.laMay || n.bay || n.nv.khoa || this.trongCau(p) || this.dangCuu(p)) return;
+        if (this.biGiam || n.vang || this.hopThe || m.ngoi.includes(p) || this.trongPt(p) || n.het || n.nv.laMay || n.bay || n.nv.khoa || this.trongCau(p) || this.dangCuu(p)) return;
         if (hyp(n.x - m.x, (n.y - m.y) / EP_GA) >= MB_BK) return;
         m.ngoi.push(p);
         n.dich = null;
@@ -8579,7 +8613,7 @@ export class Game {
     // Chơi 1 người cũng lên được: đủ mọi người chơi đang có mặt (không vang) ngồi vào là cất cánh
     const dung = this.nguoi.filter((n) => !n.vang);
     const coNguoi = dung.length > 0;
-    const lenDuoc = (n: NguoiChoi, p: number) => !this.trieuHoi && !n.vang && !this.hopThe && !n.het && !n.nv.laMay && !n.bay && !n.nv.khoa && !this.trongMb(p) && !this.trongCau(p) && !this.dangCuu(p);
+    const lenDuoc = (n: NguoiChoi, p: number) => !this.biGiam && !n.vang && !this.hopThe && !n.het && !n.nv.laMay && !n.bay && !n.nv.khoa && !this.trongMb(p) && !this.trongCau(p) && !this.dangCuu(p);
     const cach = (n: NguoiChoi) => hyp(n.x - m.x, (n.y - m.y) / EP_GA);
     m.cho = m.cho.filter((p) => !this.nguoi[p] || cach(this.nguoi[p]) < PT_BK * 1.5);
     if (m.pha === 'dau') {
@@ -8933,7 +8967,7 @@ export class Game {
     this.chu.push({ id: this.id++, x, y, text, mau: this.nguoi[p].mau, t: 0 });
   }
 
-  // nguoiThang: true = đã nhặt đủ 5 viên ngọc rồng; false = cả hai nhân vật cùng gục, quái vật thắng
+  // nguoiThang: true = đã nhặt đủ NGOC_THANG viên ngọc rồng; false = cả hai nhân vật cùng gục, quái vật thắng
   private ketThuc(nguoiThang: boolean): void {
     this.nguoiThangTran = nguoiThang;
     this.man = 'over';
@@ -9003,8 +9037,8 @@ export class Game {
    * map đua rồng. Đã lấy ngọc 6 sao thì đường đua đóng, tượng không nhận nữa.
    */
   private capNhatTuongRong(): void {
-    // Phút 25 cả đội bị đưa sang mê cung bom: không còn ai ở trong tượng
-    if (this.sangMc || !this.tuongRongHien) { this.nhapRong = [-1, -1]; return; }
+    // Đang bị giam trên thần điện / trong mê cung bom lần cuối: không còn ai ở trong tượng
+    if (this.biGiam || this.giamMc || !this.tuongRongHien) { this.nhapRong = [-1, -1]; return; }
     for (let p = 0; p < this.nguoi.length; p++) {
       const n = this.nguoi[p]!;
       if (n.vang) continue;
@@ -9021,8 +9055,7 @@ export class Game {
       if (gan < 0) { this.choTuong[p] = false; continue; }
       if (this.choTuong[p]) continue;
       this.choTuong[p] = true;
-      if (this.ngocNhat.includes(DUA_NGOC_SAO)) { this.baoTuong(n, '🐉 ĐÃ LẤY NGỌC 6 SAO: ĐƯỜNG ĐUA RỒNG ĐÃ ĐÓNG!'); continue; }
-      if (this.duaDong) { this.baoTuong(n, `🐉 ĐÃ ĐUA ĐỦ ${DUA_TOI_DA} LẦN: ĐƯỜNG ĐUA RỒNG ĐÃ ĐÓNG!`); continue; }
+      if (this.duaDong) { this.baoTuong(n, '🐉 ĐÃ LẤY NGỌC 6 SAO: ĐƯỜNG ĐUA RỒNG ĐÃ ĐÓNG!'); continue; }
       if (this.hopThe) { this.baoTuong(n, '🐉 TÁCH HỢP THỂ MỚI NHẬP RỒNG ĐƯỢC!'); continue; }
       if (n.het || n.bay || n.nv.laMay || this.trongMb(p) || this.trongCau(p)) continue;
       if (this.nhapRong.includes(gan)) { this.baoTuong(n, '🐉 ĐỒNG ĐỘI ĐÃ NHẬP TƯỢNG NÀY!'); continue; }
@@ -9036,7 +9069,6 @@ export class Game {
       const chon = this.nguoi.map((n, p) => (n.vang ? -1 : this.nhapRong[p]!));
       const ten = this.nguoi.map((n) => NHAN_VAT[n.ki]?.ten ?? '');
       this.dua = { d: new DuaRong(chon, ten), pha: 'vao', t: 0 };
-      this.duaLan++;
       this.duaNhap = [null, null];
       this.duaSan = [false, false];
     }
@@ -9096,8 +9128,7 @@ export class Game {
       if (m && !this.ngocNhat.includes(DUA_NGOC_SAO)) this.nhatNgoc(m, m.x, m.y - 120, DUA_NGOC_SAO);
     } else if (ketQua === 'thua') {
       // Rồng máy về đích trước: thua cuộc, không có ngọc 6 sao, vẫn nhập tượng đua lại được
-      const con = DUA_TOI_DA - this.duaLan;
-      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, con > 0 ? `🐉 RỒNG MÁY VỀ ĐÍCH TRƯỚC: THUA CUỘC, KHÔNG CÓ NGỌC! CÒN ${con} LƯỢT ĐUA` : '🐉 RỒNG MÁY VỀ ĐÍCH TRƯỚC: THUA CUỘC! HẾT LƯỢT ĐUA RỒNG');
+      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '🐉 RỒNG MÁY VỀ ĐÍCH TRƯỚC: THUA CUỘC, KHÔNG CÓ NGỌC! NHẬP TƯỢNG ĐỂ ĐUA LẠI');
     } else if (ketQua === 'chet') {
       // Rồng người chơi hết tim (bị loại) / cả hai cùng chết trong đua rồng: thua cả ván
       for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '💀 RỒNG HẾT TIM / CÙNG CHẾT TRONG ĐUA RỒNG: THUA CUỘC!');
@@ -10635,8 +10666,9 @@ export class Game {
 
   /** Lối ra mê cung: mọi người đang đi bộ (kể cả người gục) dịch chuyển tới núi đá, chỗ bóng ma Goku; ra khỏi lưới mê cung
    *  nên máu / mana trả lại đúng như lúc bước vào (người gục thì trả lại khi được cứu sống) */
-  private mcRaDao(raT: { x: number; y: number }): void {
+  private mcRaDao(raT: { x: number; y: number }, chu?: string): void {
     this.mcCuoi = false;
+    if (this.sangMc || this.trieuMc) this.mayBayVeDao1();
     const daLay = this.ngocNhat.includes(MC_NGOC_SAO);
     if (daLay) this.mcSongLai();
     const dung = this.nguoi.map((n, p) => ({ n, p })).filter(({ n, p }) => !n.vang && !this.trongMb(p) && !this.trongCau(p));
@@ -10667,7 +10699,7 @@ export class Game {
       if (n.chetHan) n.chetMc = this.mauVaoMc(p);
     });
     this.vet.push({ id: this.id++, x: dx, y: dy - 200, t: 0, loai: 'chay', co: 1.6 });
-    this.chu.push({ id: this.id++, x: dx, y: dy - 600, text: daLay ? '🧨 ĐÃ LẤY NGỌC 4 SAO: MÊ CUNG BOM KẾT THÚC, VỀ ĐẢO!' : '🧨 RA KHỎI MÊ CUNG: VỀ ĐẢO CELL!', mau: '#ffd23f', t: 0 });
+    this.chu.push({ id: this.id++, x: dx, y: dy - 600, text: chu ?? (daLay ? '🧨 ĐÃ LẤY NGỌC 4 SAO: MÊ CUNG BOM KẾT THÚC, VỀ ĐẢO!' : '🧨 RA KHỎI MÊ CUNG: VỀ ĐẢO CELL!'), mau: '#ffd23f', t: 0 });
     this.am.phat('chuong');
     this.rungMan(0.3, 8);
     this.camNgay = true;
@@ -10691,7 +10723,7 @@ export class Game {
     if (coNguoi && !this.mcCoNguoi && !this.ngocNhat.includes(MC_NGOC_SAO) && !this.mc.ba.chet) this.lamMoiMeCung();
     this.mcCoNguoi = coNguoi;
     // Đã nhặt ngọc 4 sao (hạ bà phù thuỷ lần cuối): kết thúc map mê cung bom, chờ MC_XONG_CHO giây cho thấy ngọc bay lên rồi cả đội về đảo 1
-    // đúng chỗ đầu đường hầm như lúc mới vào (đủ 5 viên thì để màn thắng chạy, không dịch chuyển)
+    // đúng chỗ đầu đường hầm như lúc mới vào (đủ NGOC_THANG viên thì để màn thắng chạy, không dịch chuyển)
     if (coNguoi && this.ngocNhat.includes(MC_NGOC_SAO) && this.tThang < 0) {
       this.mcXong += dt;
       if (this.mcXong >= MC_XONG_CHO) { this.mcXong = 0; this.mcRaDao(tamO(O_RA_MC.i, O_RA_MC.j)); return; }
