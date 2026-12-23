@@ -501,6 +501,8 @@ const MB_MC_LE = 300;
 const HOP_THE_GAP = 3;
 /** Chơi 1 người: bấm A và B cách nhau tối đa HOP_SOLO_CUA giây thì biến Super Bư (ngắn để đánh A rồi B bình thường không biến nhầm) */
 const HOP_SOLO_CUA = 0.5;
+/** Chơi 1 người, đang hợp thể được: vừa bấm B thì chờ chừng này giây (xem có bấm A không) rồi mới ra chiêu riêng */
+const HOP_SOLO_DOI = 0.15;
 /** Sát thương mỗi đòn của Super Bư = HOP_THE_SAT_GAP × (đòn Mabu + đòn Zinbu) (máu vẫn HOP_THE_GAP × tổng máu) */
 const HOP_THE_SAT_GAP = 4.5;
 /**
@@ -1870,7 +1872,7 @@ export class Game {
   }
 
 
-  // ─── Lưu / tải ván (gửi lên máy chủ Java + MySQL, xem server/) ───
+  // ─── Lưu / tải ván (localStorage, xem luu-tru.ts) ───
 
   /** Ảnh chụp trạng thái ván đang chơi (JSON thuần) để lưu; null nếu chưa chơi / đã kết thúc */
   chupTrangThai(): TrangThaiLuu | null {
@@ -1911,7 +1913,8 @@ export class Game {
     this.ga = d.ga; this.trungDe = d.trungDe; this.vatPham = d.vatPham; this.ngocNhat = d.ngocNhat ?? []; this.ngocBay = []; this.cuu = d.cuu ?? [];
     this.cauTron = d.cauTron?.length ? d.cauTron.map((q, i) => ({ ...q, cua: q.cua ?? i })) : taoCauTron();
     if (d.vuon) this.vuonNgu = d.vuon.ngu;
-    if (d.cell?.length) this.cell = d.cell.map((c) => ({ ...c, hp: c.suc === undefined ? Math.min(c.hp, CELL_HP[c.cap]!) : c.hp }));
+    // Mảng rỗng = đã hạ hết Cell (giữ rỗng); chỉ ván lưu cũ thiếu hẳn trường này mới dùng Cell mới tạo
+    if (Array.isArray(d.cell)) this.cell = d.cell;
     this.tiec = Array.isArray(d.tiec) ? d.tiec : [];
     this.chuongTiec = [];
     // Tiệc không còn tan hẳn (ván lưu cũ có thể có on = false): Cell về vòng tiệc, đội hình dựng lại từ đầu
@@ -2769,7 +2772,7 @@ export class Game {
         // Gọi gà con bảo vệ khi máu dưới GOI_MAU
         g.hoiGoi = Math.max(0, (g.hoiGoi ?? 0) - dt);
         g.dangGoi = Math.max(0, (g.dangGoi ?? 0) - dt);
-        if (g.hp < hpToiDa(g) * GOI_MAU && g.hoiGoi <= 0 && !g.chieu && !this.dayCon && this.gaTrenCam(g)) this.goiGaCon(g);
+        if (g.hp < hpToiDa(g) * GOI_MAU && g.hoiGoi <= 0 && !g.chieu && this.choGaCon() > 0 && this.gaTrenCam(g)) this.goiGaCon(g);
         if (g.goc) { if (!this.gaBayTruy(g)) this.dieuTuongGoc(g, dt); }
         else if (!this.gaBayTruy(g)) this.dieuTuong(g, dt);
       }
@@ -3913,12 +3916,16 @@ export class Game {
     }
   }
 
+  /** Còn chỗ cho bao nhiêu gà con nữa (giới hạn GA_CON_TOI_DA, tính cả trứng thường đang ấp) */
+  private choGaCon(): number {
+    return Math.max(0, GA_CON_TOI_DA - this.soGaCon - this.trungDe.filter((e) => !e.db).length);
+  }
+
   // Gà tướng đẻ một lượt trứng quanh mình
   private deTrung(boss: { id: number; x: number; y: number }): void {
     if (this.nvThay(boss.x, boss.y, 450, 150)) this.am.phat('deTrung');
     // Đủ GA_CON_TOI_DA gà con (tính cả trứng thường đang ấp) thì không đẻ trứng thường
-    const choCon = GA_CON_TOI_DA - this.soGaCon - this.trungDe.filter((e) => !e.db).length;
-    for (const loai of DAN_TRUNG.slice(0, Math.max(0, choCon))) {
+    for (const loai of DAN_TRUNG.slice(0, this.choGaCon())) {
       const v = { x: boss.x + ngauNhien(-110, 110), y: boss.y + ngauNhien(-60, 90) };
       giuTrongMap(v, LE_TRUNG, false, this.vungTrung(v));
       this.trungDe.push({ id: this.id++, loai, t: 0, x: v.x, y: v.y });
@@ -4016,7 +4023,8 @@ export class Game {
   private goiGaCon(g: Ga): void {
     g.hoiGoi = GOI_HOI;
     g.dangGoi = GOI_HIEN;
-    const dan = GOI_DAN;
+    // Không vượt giới hạn gà con
+    const dan = GOI_DAN.slice(0, this.choGaCon());
     dan.forEach((loai, i) => {
       const goc = (i / dan.length) * Math.PI * 2 + ngauNhien(0, 0.5);
       const bay = loai === 'flyer';
@@ -4047,7 +4055,7 @@ export class Game {
 
   // Trứng đỏ nở gà con ở nhịp k (0 → gà con thường, 1 → x2 to gấp đôi, 2 → x3, 3 → x4)
   private nuaGaDb(e: TrungGa, k: number): void {
-    if (this.soGaCon >= GA_CON_TOI_DA) return;
+    if (this.choGaCon() <= 0) return;
     const loai = (['hen', 'rooster', 'flyer'] as const)[Math.floor(Math.random() * 3)];
     const bay = loai === 'flyer';
     const huong = ngauNhien(0, Math.PI * 2);
@@ -9211,7 +9219,7 @@ export class Game {
     const p = this.nguoi.findIndex((n) => !n.vang);
     const n = this.nguoi[p];
     if (!n || n.het || n.bay || n.nv.laMay || n.may.dang || n.nv.khoa || this.trongMb(p) || this.trongCau(p) || this.quanhMc(n)) return -1;
-    // Như hợp thể 2 người: chỉ trên thần điện hoặc từ phút 8 (hopTheMo()); chơi 1 người không vào được thần điện nên thực tế là từ phút 8
+    // Như hợp thể 2 người: chỉ trên thần điện hoặc từ phút 8 (hopTheMo())
     return this.hopTheCho(n, n) ? p : -1;
   }
 
@@ -9268,7 +9276,7 @@ export class Game {
     if (this.hopTheDuoc()) this.batDauHopThe();
   }
 
-  /** Chơi 1 người: bấm A và B cùng lúc (cách nhau ≤ HOP_THE_CUA giây) thì biến Super Bư */
+  /** Chơi 1 người: bấm A và B cùng lúc (cách nhau ≤ HOP_SOLO_CUA giây) thì biến Super Bư */
   private thuHopTheSolo(): void {
     const p = this.nguoi.findIndex((n) => !n.vang);
     const nut = this.hopNutSolo;
@@ -9818,6 +9826,13 @@ export class Game {
         if (moi(g, 0)) s2[0] = this.t;
         if (moi(g, 1)) s2[1] = this.t;
         this.hopNutSolo = s2;
+      }
+      // Bấm A + B để biến Super Bư: xét trước khi ra đòn (không thì B biến mây / socola luôn, đang là mây thì không hợp thể được);
+      // vừa bấm B thì chờ HOP_SOLO_DOI xem có bấm A không rồi mới ra chiêu riêng
+      if (this.soNguoi === 1 && this.hopTheHoi <= 0 && this.hopTheSolo() === p) {
+        this.thuHopTheSolo();
+        if (this.hopThe) continue;
+        if (duoc(g, 1) && this.t - (this.hopNutSolo?.[1] ?? -1e9) < HOP_SOLO_DOI) continue;
       }
       // Đang hợp thể: người bị nhập chỉ đi lại / bay (điều khiển thân Super Bư), người mang thân chỉ ra đòn
       const h = this.hopThe;
@@ -10441,7 +10456,7 @@ export class Game {
   }
 
   /** Tay cầm trong mê cung: A hoặc X ném bom (giữ để nạp, thả ra thì ném theo hướng đang nhìn; loại bom tự chọn ngẫu nhiên;
-   *  bom tự nổ ngẫu nhiên sau 2 / 3 / 4 giây, không kích nổ bằng tay) · B hoặc Y cứu đồng đội ở ô bên cạnh
+   *  bom tự nổ ngẫu nhiên sau 1 / 2 giây, không kích nổ bằng tay) · B hoặc Y cứu đồng đội ở ô bên cạnh
    *  (tự dùng đúng đồ: đang cháy thì đổ xô nước, sặc trong bong bóng thì chọc kim châm) */
   private mcTayCam(p: number, moi: (i: number) => boolean, giu: (i: number) => boolean): void {
     const s = this.mc.nv[p]!;

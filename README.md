@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Mở http://localhost:5173, nhập **tên người chơi** ở màn bắt đầu. Bấm ❚❚ **Tạm dừng → 💾 Lưu game** để lưu; lần sau mở lại (cùng trình duyệt), màn bắt đầu có nút **▶ Chơi tiếp ván đã lưu**. Hết ván thì điểm được ghi vào bảng điểm cao nhất (của trình duyệt đó).
+Mở http://localhost:5173. Bấm ❚❚ **Tạm dừng → 💾 Lưu game** để lưu; lần sau mở lại (cùng trình duyệt), màn bắt đầu có nút **▶ Chơi tiếp ván đã lưu**. Hết ván thì điểm được ghi vào bảng điểm cao nhất (của trình duyệt đó).
 
 ## Đưa lên GitHub Pages
 
@@ -28,52 +28,51 @@ hai người không đi xa nhau quá mức camera chứa nổi (màn hình hiệ
 
 **🎮 Tay cầm** (Gamepad API, mapping "standard" kiểu Xbox; dành cho trẻ em nên chỉ dùng các nút đơn giản). Tay cầm thứ nhất điều khiển Mabu (thanh đen bên trái), tay cầm thứ hai điều khiển Zinbu (bên phải). Nối tay cầm rồi bấm một nút bất kỳ để trình duyệt nhận ra nó:
 - **Mũi tên (chữ thập)**: chạy
-- **Cần trái**: bay (gạt hướng nào bay hướng đó, tốn mana, bay xong nghỉ 5 giây; hết mana hoặc đang nghỉ thì chạy)
+- **Cần trái**: bay (gạt hướng nào bay hướng đó, tốn mana, bay xong nghỉ 2 giây; hết mana hoặc đang nghỉ thì chạy)
 - **A**: đấm · **X**: đá · **Y**: chưởng (chiêu đặc biệt) — giữ để đánh liên tục, đánh theo hướng đang quay mặt (không có tâm ngắm)
 - **B hoặc cần phải** (đẩy đâu cũng được): chiêu riêng — Mabu biến thành mây, Zinbu biến gà thành socola
 - **Menu**: bắt đầu / tạm dừng / tiếp tục · **View**: khi chỉ có 1 tay cầm, chuyển tay cầm sang nhân vật kia
 - Tay cầm rung khi nhân vật bị đánh / gục; rút tay cầm hoặc chuyển sang cửa sổ khác thì ván tự tạm dừng; 2 tay cầm giữ cố định vai (rút / cắm lại không đổi người)
 
-Chọn nhân vật xong sẽ vào màn hướng dẫn (ảnh `web/public/assets/game/huong-dan-tay-cam.svg`): chọn Chuột + Tab hoặc Tay cầm, xem cách dùng Đấm / Đá / Chiêu đặc biệt / chiêu riêng rồi bấm Vào chơi (A).
+Màn chọn có 3 thẻ (Mabu · Zinbu · Mabu + Zinbu): ◀ ▶ chọn, bấm **X rồi B** để xác nhận, sang màn mục tiêu bấm **A** để vào chơi. Màn chọn cũng hiện tên các tay cầm đã nối và nút vừa bấm.
 
-Màn bắt đầu (chế độ tay cầm) hiện tên các tay cầm đã nối và nút vừa bấm (để dò tay cầm lạ có gửi đúng chỉ số nút không).
+## Mục tiêu
 
-**Hợp thể Super Bư** (đội Mabu + Zinbu, tay cầm): hai người đứng gần nhau (≤ 300) và **cùng bấm một nút đánh** (A, B, X hoặc Y) thì hợp thể thành Super Bư trong **50 giây** (đếm ngược trên đầu), mạnh gấp 3 lần Mabu + Zinbu cộng lại (máu, đấm, đá, chưởng; nút B bắn bóng ma nổ to). Người **ít máu hơn** lúc hợp thể chỉ điều khiển **đi lại / bay**, người **nhiều máu hơn** chỉ điều khiển **ra đòn**. Hết 50 giây thì tách ra (máu chia lại theo phần còn lại), **15 giây** sau mới hợp thể lại được. Chỉ hợp thể được trên thần điện của Frieza (đi qua cổng dịch chuyển ở đảo 4), ra khỏi thần điện thì tự tách ra. Chưởng và bóng ma của Super Bư hồi 0,5 giây.
+Khám phá một thế giới mở duy nhất và nhặt đủ **7 viên ngọc rồng**. Cả hai nhân vật cùng gục là thua.
 
-**💣 Mê cung bom** (đi bộ qua đường hầm ở phía tây đảo 1, đảo có 3 con Cell): trong mê cung không có chiêu thường, chỉ có 3 loại bom. **Tay cầm**: **X ném bom** (LB / RB đổi loại: lửa · nước · nổ); **giữ nút càng lâu ném càng xa** (1–4 ô), thả ra là ném theo hướng đang nhìn; bom lửa / nước nằm chờ, **bấm A để nổ**, chờ càng lâu tia nổ càng dài (tối đa 4 ô, 4 giây thì tự nổ). Bom nổ tự nổ sau 2 giây, nổ vùng 5 × 5 ô, núp sau gạch thì không sao. Quái ăn thịt chui ra từ các hang, cắn khi chạm. Cuối mê cung có **ngọc rồng 4 sao**. Trong mê cung và đường hầm không bay được.
+| Ngọc | Ở đâu |
+| --- | --- |
+| 1 sao | Vua gà rơi ra (vườn gà) |
+| 2 sao | Cell bạo nộ ngồi giữ giữa đảo lớn phía dưới |
+| 3 sao | Bóng ma Goku hoá thành khi chết (núi đá) |
+| 4 sao | Bà phù thuỷ trong mê cung bom |
+| 5 sao | Frieza rơi ra (thần điện, qua cổng dịch chuyển ở đảo 4) |
+| 6 sao | Về đích đầu tiên ở đua rồng (6 tượng rồng trên đảo Cell bạo nộ, hiện sau khi lấy ngọc 2 sao) |
+| 7 sao | Đội sống sót cuối cùng ở Đảo Sinh Tồn (bay máy bay tới) |
 
-**🐉 Đua rồng Long Mạch** (thần điện của Frieza, 2 người): trên sân thần điện có **6 tượng rồng** sáu màu. Mỗi người đi vào một tượng để nhập vào con rồng đó (đang chờ đồng đội thì bấm **B** để thoát ra). Cả hai đã nhập thì rồng bay sang map đua: 6 rồng (2 người + 4 rồng máy) bay trên thân Cổ Long từ đuôi lên đầu qua 6 luồng, màn hình chia đôi dọc (Mabu trái, Zinbu phải). Thế giới bên ngoài đứng yên trong lúc đua. **Tay cầm**: đẩy cần trái / mũi tên **lên** để tăng tốc, **xuống** để giảm tốc, **trái / phải** để đổi luồng · **A** dùng vật phẩm · **X / Y / B** dùng 3 skill của rồng. Mỗi hàng vật phẩm có 6 ô, mỗi rồng chỉ lấy được ô ở luồng mình, ô đã bị lấy thì vỡ. Đâm vật chắn khi đang trên 50% tốc độ là chết; chết thì hồi sinh sau 5 giây. Người chơi về đích trước nhận **ngọc rồng 6 sao**, cả đội bay về thần điện, và đường đua đóng lại.
+Càng chơi lâu trùm càng nguy hiểm: phút 5 Cell bạo nộ, phút 10 Frieza, phút 15 bóng ma Goku và đàn gà bay đi truy sát. **Phút 20** quái còn sống và cả đội bị triệu hồi về thần điện (4 trùm đã chết thì vào mê cung bom lượt cuối; đã có cả ngọc 4 sao thì chơi tự do). Trụ tới **phút 25** thì được thưởng các viên 1 / 2 / 3 / 5 sao còn thiếu.
 
-**Vegeta**: nhân vật chọn chơi thứ 3 (chơi 1 người, hoặc 2 người cùng Mabu / Zinbu; màn chọn có 6 thẻ, tay cầm ◀ ▶ ▲ ▼ để chọn). Sức mạnh giữa Mabu và Zinbu (Đấm 50 · Đá 85 · Chưởng 160), chỉ có Đấm / Đá / Chiêu đặc biệt; nút B tự dùng chưởng. Chưởng là quả cầu sáng có đuôi, nổ thành đám lửa lớn.
+## Các vùng
 
-**Biến socola (chỉ Zinbu)**: ném chưởng socola nổ diện rộng (tốn 40 mana). Gà con dính thì chết luôn và thành thanh socola, Mabu / Zinbu chạm vào là ăn được: +100 máu và +100 mana. Gà mẹ dính thì chịu sát thương rồi hoá socola 5 giây (đứng yên, không né); lúc đó nếu Mabu đang ở dạng mây quét trúng thì gà mẹ mất 30% máu (một lần mỗi lần hoá socola), từ 30% trở xuống thì chết luôn. Tướng gà đang hoá socola thì Mabu / Zinbu chạm vào là ăn luôn (vua gà thì không ăn được). Hồi chiêu 3 giây; trong lúc hồi Zinbu vẫn đấm / đá / chưởng bình thường.
+- **Vườn gà**: vua gà, tướng gà, gà con; có 2 quả cầu trốn (10 giây, hồi máu và mana), máy bay và phi thuyền.
+- **5 đảo cát** quanh vườn gà, nối nhau bằng dải cát: Cell canh đảo. Cây trên đảo đổ thì rơi 2 hạt đậu thần.
+- **Máy bay**: mọi người lên đủ mới cất cánh, người lên trước lái; bị chưởng trúng thì nổ, rơi xuống vực là chết. **Phi thuyền** tự bay giữa vườn gà và núi đá.
+- **Mê cung bom** (đường hầm phía tây đảo 1): không có chiêu thường, chỉ có bom lửa / nước / nổ (chọn ngẫu nhiên). Giữ **A hoặc X** càng lâu ném càng xa (1–4 ô), bom tự nổ sau 1 / 2 giây. **B hoặc Y** cứu đồng đội ở ô bên cạnh (xô nước khi cháy, kim châm khi trong bong bóng). Trong lúc này thế giới bên ngoài đứng yên.
+- **Đua rồng**: mỗi người đi vào một tượng (**B** thoát, **Y** phá tượng). Cần trái / chữ thập lên tăng tốc, xuống giảm tốc, trái / phải đổi luồng · **A** vật phẩm · **X / Y / B** 3 skill. Hồi sinh 7 lần; rồng máy về trước thì được đua lại, mọi người hết lượt hồi sinh thì thua cả ván.
+- **Đảo Sinh Tồn**: 2 người đấu 15 quái, mỗi người 4 mạng. **A** nhảy dù / giữ để bắn · **X** dựng tường · **Y** đổi súng, giữ rồi thả để ném lựu đạn · **B** lên xuống xe / dùng hộp y tế. Cả đội bị loại là thua cả ván.
 
-**Biến mây (chỉ Mabu)**: chọn nút đám mây trên bảng chiêu rồi ra đòn (tốn 40 mana). Mabu biến thành đám mây to gấp 2 trong 7 giây, không nhận sát thương, mọi con gà mây quét qua đều trúng đòn. Sau đó phải chờ 25 giây mới dùng lại.
+## Máu, mana và chiêu
 
-## Máu, mana và chiêu (cân bằng mới)
+- **Máu**: vào ván 150, tự hồi tới 150 khi 5 giây không bị đánh. Táo đỏ +100 (từ phút 10: +300). Cộng không giới hạn.
+- **Mana**: vào ván 200, tự hồi tới 100. Bay tốn 15 / giây, chưởng 30, Biến mây / Biến socola 40; Đấm / Đá trúng hồi 5. Táo xanh +80.
+- **Đậu thần**: +300 máu, +240 mana, +5 sát thương mỗi đòn.
+- **Combo**: đánh liên tiếp vào cùng một con (cách nhau không quá 4 giây) thì sát thương nhân dần tới ×10.
+- **Biến mây** (Mabu): 7 giây không nhận sát thương, quét trúng quái; hồi 25 giây. **Biến socola** (Zinbu): chưởng nổ, quái bị hạ thành thanh socola (ăn nhận một phần máu của nó vào cả máu lẫn mana, thêm sức mạnh), chưa chết thì đứng yên vài giây; quái đang hoá socola mà dính mây thì mất thêm 30% máu. Hồi 3 giây.
+- **Đánh trúng nhau vẫn mất máu**; bị đồng đội hạ thì chết hẳn.
+- **Cứu đồng đội**: người còn lại sống đủ 15 giây thì người ngã hồi sinh với một nửa máu tối đa, mỗi người 2 lần cả ván.
+- **Hợp thể Super Bư** (trên thần điện, hoặc mọi nơi từ phút 8): hai người đứng gần nhau **cùng bấm A**; còn một người thì bấm **A + B**. Kéo dài 50 giây, máu gấp 3, sát thương gấp 4,5; người ít máu hơn lái, người nhiều máu hơn ra đòn (**A** đấm / đá · **X** đẻ con Bư · **Y** chưởng · **B** bóng ma). Cùng bấm **Y** để tách; chờ 20 giây mới hợp thể lại.
 
-- **Máu**: vào ván 150. Ăn máu (táo đỏ +100, socola +100, hạ vua gà +60) cộng không giới hạn (bình máu đầy ở mốc 300). Không bị thương 5 giây thì tự hồi 2 máu/giây tới 150.
-- **Mana**: vào ván 200, cộng không giới hạn (bình đầy ở mốc 200), tự hồi 2/giây tới 100. Bay tốn 15/giây, **chưởng tốn 30**, **Biến mây / socola tốn 40**. **Đấm / Đá trúng hồi 5 mana** (đánh gần để gom mana, xả chưởng khi gà đông). Táo xanh +30 mana.
-- **Đá** hất lùi và làm choáng gà con 0,7s; **chưởng** xuyên qua mọi gà trên đường bay rồi nổ; combo 10+ thì chưởng hồi nhanh gấp đôi (hiện COMBO trên đầu nhân vật).
-- **Cứu đồng đội**: một người ngã mà người kia còn sống thì Mabu phủ **mây** lên Zinbu / Zinbu phủ **cục socola** lên Mabu; mây / socola bám theo người còn sống (nối bằng dây), đếm ngược 15 giây, người cứu sống sót đủ 15s thì người ngã hồi sinh (100 máu).
-- **Bản đồ**: ở màn mục tiêu (trước khi Vào chơi) chọn **Đồng cỏ** hoặc **Đảo sa mạc** (tay cầm ◀ ▶). Đảo sa mạc: map đồng cỏ (vườn gà) nằm giữa biển, quanh nó là 5 đảo cát xếp thành vòng tròn nối nhau bằng dải cát (đảo lớn nhất phía dưới là chỗ xuất phát). Gà chỉ ở trong vườn, nhân vật không vào được vườn; đi bộ không xuống được biển, bay qua biển giữa các đảo được. Trên đảo không có gà, không có quả cầu trốn, mỗi đảo chỉ 1–2 cây.
-- **Quả cầu trốn**: giữa map có 2 quả cầu, mỗi quả có avatar của chủ (trái của Mabu, phải của Zinbu), chỉ đúng chủ mới chui vào được. Chạm vào là chui vào trốn 10 giây: gà không nhìn thấy (đi lang thang tìm), không bị đánh, hồi 20 máu/giây tới đầy bình (300) và mana được hồi đầy. Hết 10 giây quả cầu vỡ ra khói hồng và nhân vật bước ra; 20 giây sau mới có quả cầu mới ở chỗ đó.
-- **Gà mẹ**: ngoài thế phòng thủ giảm 40% sát thương (mỗi đòn tối đa 60); lúc **sơ hở** sau Lao / Bay nhận ×2 ("CƠ HỘI x2!"). Gà mẹ gốc dưới 50% máu vào **giai đoạn 2**, đẻ trứng nhanh hơn.
-- **Gà con**: gà trắng đi thành đàn và vây quanh; gà đỏ lao 1,5s rồi khựng 1s (nhận thêm 50% sát thương); gà đen bay vòng quanh, báo hiệu bằng vệt đỏ rồi nhào xuống.
-
-## Gà
-
-Sprite gà lấy từ `tools/ga-goc.png`; chạy `python3 tools/tao-atlas-ga.py` để sinh lại các atlas trong `public/assets/game/` (cần Pillow + numpy).
-
-- **Gà trắng** (10đ): đi bộ · **Gà đỏ** (20đ): đi nhanh, nhảy · **Gà đen** (30đ): bay và thả trứng
-- **Gà tướng / gà mẹ** (500đ): to gấp 5 lần, đẻ trứng ra gà con. Có chiêu Lao (500 px/s, sát thương ×2, 12s/lần) và Bay (700 px/s, sát thương ×3, 15s/lần) kèm vệt đỏ báo hiệu, rồi lộ sơ hở 3s; cứ 20s lại đổi màu 5s: đen (phản đòn), vàng (miễn đòn), đỏ (đốt cháy xung quanh). Chiêu của gà mẹ nằm trên thanh đen phía trên màn hình. Có 3 mạng (hồi sinh tối đa 2 lần), mỗi lần sát thương +50%, thế phòng thủ dài thêm 0,5s và đẻ thêm 1 trứng. Hạ được vua gà thì cả đội hồi 60 máu
-- **Gà mẹ gốc** (có vương miện): chỉ chạy trốn và đẻ trứng. Máu 100, mỗi lần hồi sinh thêm 100 (100 → 200 → 300), tự hồi 2 máu mỗi giây tới đầy. Dưới 20% máu thì bỏ canh trứng, chỉ lo chạy trốn, và mỗi mạng có 1 lần **trốn chạy** nhanh gấp 4 lần, xa gấp 2 lần quãng bay của Zinbu. Mỗi lượt (10 giây một lượt khi có tối đa 10 tướng gà đang sống, từ 11 con trở lên thì 15 giây) đẻ 4 trứng thường rồi quả thứ 5 là **trứng đỏ** to gấp 5 lần, gà mẹ canh quanh nó; trứng đỏ ấp 5 giây (tối đa 5 tướng gà), 10 giây (6–10 con) hoặc 15 giây (từ 11 con), trong lúc ấp nở đều 4 gà con mạnh dần (thường → x2 → x3 → x4, to dần), hết thời gian ấp thì nở ra một **gà mẹ phụ** đi đánh nhân vật thay gà mẹ gốc (không giới hạn số lượng). Muốn thắng phải diệt hết gà mẹ gốc (3 mạng), gà mẹ phụ, gà con và trứng
-- **Thế phòng thủ**: gà mẹ không né ngẫu nhiên nữa; cứ 6 giây vào thế 2 giây (có khiên xanh) né mọi đòn, ngoài thế thì đánh trúng được. **Gọi gà con**: máu dưới 40% thì gọi gà con ra bảo vệ (hồi 30s). Gà mẹ phụ chuyên mỗi con một kiểu (chỉ Lao / chỉ Bay / chỉ màu đen / vàng / đỏ), mỗi con một màu
-- Trứng đỏ: mũi tên chỉ hướng chỉ về phía trứng, cuối mũi tên là dấu X đỏ nhấp nháy đếm ngược tới lúc nở
-- Chưởng cháy nổ tự bắn lên trời khi ăn socola hoặc hạ được gà mẹ
-- **Táo**: chỉ rơi từ cây bị đánh đổ (30% một quả; cây to chắc chắn rơi 2 táo đỏ + 2 táo xanh). Táo đỏ +100 máu, táo xanh +30 mana. Gà đi qua cũng mổ ăn táo đỏ
-
-Kỷ lục lưu trong `localStorage` của trình duyệt.
+Luật và số liệu đầy đủ nằm trong `CLAUDE.md`.
 
 ## Đo hiệu năng
 
@@ -85,7 +84,7 @@ Khi người chơi bấm Đóng, game gửi `postMessage('chicken-shooting-game:
 
 ## Cấu trúc
 
-- `src/app/chicken-shooting-game/` — toàn bộ game: component (logic), `ve-canvas.ts` (vẽ bằng Canvas 2D), sprite, dữ liệu nhân vật
-- `public/assets/game/` — ảnh sprite atlas Mabu, Zinbu và các loại gà
-- `tools/` — ảnh gà gốc và script tô màu / ghép atlas
-- `src/app/app.ts` — vỏ app: mở game, xử lý nút Đóng
+- `web/src/game/`: toàn bộ game (`game.ts` logic, `ve-canvas.ts` vẽ bằng Canvas 2D, dữ liệu nhân vật / quái / bản đồ)
+- `web/src/giao-dien.ts`: các màn phủ (chọn nhân vật, tạm dừng, kết thúc) · `web/src/luu-tru.ts`: lưu ván
+- `web/public/assets/`: ảnh và âm thanh
+- `tools/`: ảnh gốc và script dựng atlas (cần Python, Pillow, numpy)

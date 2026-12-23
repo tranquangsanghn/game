@@ -267,7 +267,7 @@ kbd {
 .anh-nv { display: block; background-repeat: no-repeat; image-rendering: pixelated; }
 .the-chu { font-size: 24px; font-weight: 700; }
 .luoi-the { display: grid; grid-template-columns: repeat(3, auto); gap: clamp(10px, 2vw, 24px) clamp(14px, 3vw, 36px); }
-.luoi-the .the-chon { width: clamp(150px, 20vw, 230px); height: clamp(150px, 30vh, 230px); padding: 10px 8px 10px; }
+.luoi-the .the-chon { width: clamp(150px, 20vw, 230px); height: clamp(215px, 34vh, 260px); padding: 10px 8px 10px; }
 .luoi-the .the-chu { font-size: clamp(14px, 1.6vw, 19px); text-align: center; }
 .luoi-the .the-anh { padding-bottom: 8px; min-height: 0; overflow: hidden; }
 

@@ -196,7 +196,7 @@ export class GiaoDien {
   /** Ảnh nhân vật (khung đứng yên đầu tiên của animation idle, cắt sát hình) để hiện trên thẻ chọn */
   private anhNv(i: number, tiLe: number): string {
     const sp = NHAN_VAT[i]!;
-    const [x0, y0, x1, y1] = i === 0 ? [54, 22, 89, 83] : i === 1 ? [29, 24, 66, 70] : [32, 26, 82, 91];
+    const [x0, y0, x1, y1] = i === 0 ? [52, 14, 89, 80] : i === 1 ? [29, 24, 66, 70] : [32, 26, 82, 91];
     tiLe /= sp.to ?? 1; // sprite logic to gấp `to` lần thì thu lại cho thẻ bằng cỡ các nhân vật khác
     const k = sp.anim['idle'].f[0];
     const gx = (k % sp.cot) * sp.w + x0;
@@ -221,7 +221,7 @@ export class GiaoDien {
       const [a, b] = DOI_HINH[c];
       const ds = [a, b].filter((k): k is number => k !== null);
       const ten = ds.map((k) => NHAN_VAT[k]!.ten).join(' + ');
-      return the(c, ds.length > 1 ? '#38bdf8' : mauThe[ds[0]!]!, ds.map((k) => this.anhNv(k, ds.length > 1 ? 2 : 2.8)).join(''), ds.length > 1 ? `2 người · ${ten}` : `1 người · ${ten}`);
+      return the(c, ds.length > 1 ? '#38bdf8' : mauThe[ds[0]!]!, ds.map((k) => this.anhNv(k, ds.length > 1 ? 2 : 2.2)).join(''), ds.length > 1 ? `2 người · ${ten}` : `1 người · ${ten}`);
     };
     return `<div class="man-phu man-chon"><div class="hang-the luoi-the co-chon">
       ${THE_CHON.map(theChon).join('')}
