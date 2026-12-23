@@ -205,12 +205,12 @@ export class VeSinhTon {
         continue;
       }
       if (CO.has(ten)) {
-        // Hoa, cỏ cao, sỏi, nấm rải rác
+        // Cỏ cao, hoa, sỏi: rất thưa cho nền thoáng mắt
         const h = bam(i, j, 21);
         const px = 2 + Math.floor(bam(i, j, 22) * 9), py = 4 + Math.floor(bam(i, j, 23) * 8);
-        if (ten !== 'tuyet' && h < 0.24) { const la = ten === 'co' ? '#4d8a31' : ten === 'coKho' ? '#8f8036' : '#2f6d24'; cham(la, px, py, 1, 3); cham(la, px + 2, py - 2, 1, 5); cham(la, px + 4, py - 1, 1, 4); cham('rgba(255,255,255,0.18)', px + 2, py - 2, 1, 1); }
-        else if (ten !== 'tuyet' && h < 0.3) { const m = ['#f2d13b', '#e8483c', '#f3f1ff', '#c06be0'][Math.floor(bam(i, j, 24) * 4)]!; cham('#3f7a2a', px + 1, py + 1, 1, 3); cham(m, px, py - 1, 3, 1); cham(m, px + 1, py - 2, 1, 3); cham('#fff3a0', px + 1, py - 1, 1, 1); }
-        else if (h < 0.33) { cham('#8a8c8f', px, py, 3, 2); cham('#b1b3b6', px, py, 2, 1); }
+        if (ten !== 'tuyet' && h < 0.05) { const la = ten === 'co' ? '#4d8a31' : ten === 'coKho' ? '#8f8036' : '#2f6d24'; cham(la, px, py, 1, 3); cham(la, px + 2, py - 2, 1, 5); cham(la, px + 4, py - 1, 1, 4); cham('rgba(255,255,255,0.18)', px + 2, py - 2, 1, 1); }
+        else if (ten !== 'tuyet' && h < 0.065) { const m = ['#f2d13b', '#e8483c', '#f3f1ff', '#c06be0'][Math.floor(bam(i, j, 24) * 4)]!; cham('#3f7a2a', px + 1, py + 1, 1, 3); cham(m, px, py - 1, 3, 1); cham(m, px + 1, py - 2, 1, 3); cham('#fff3a0', px + 1, py - 1, 1, 1); }
+        else if (h < 0.075) { cham('#8a8c8f', px, py, 3, 2); cham('#b1b3b6', px, py, 2, 1); }
       } else {
         // Cỏ mọc lấn mép vào đường / cát / ruộng
         for (const [di, dj] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {

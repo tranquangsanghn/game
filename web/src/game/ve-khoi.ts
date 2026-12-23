@@ -43,11 +43,12 @@ export function sangMau(m: string, k: number): string {
 
 export type Gach = 'phuTuyet' | 'co' | 'coKho' | 'coRung' | 'tuyet' | 'cat' | 'dat' | 'duong' | 'nhua' | 'betong' | 'gachda' | 'cuoi' | 'van' | 'ruong' | 'nuoc' | 'nuocSau' | 'da'
   | 'gach' | 'go' | 'goTrang' | 'la' | 'laSang' | 'laThong' | 'laRung' | 'laDua' | 'rom' | 'thung' | 'cat2' | 'bang' | 'thach';
+/** Màu 4 hạt của mỗi gạch; nền rộng (cỏ, tuyết, cát) để các hạt gần như cùng màu cho đỡ rối mắt */
 const LAT: Partial<Record<Gach, string[]>> = {
-  co: ['#6fb04a', '#67a644', '#77b951', '#62a03f'], coKho: ['#b9a955', '#b0a04d', '#c3b45f', '#a89747'], coRung: ['#4c9a3b', '#459035', '#54a542', '#3e8630'],
+  co: ['#6fae4b', '#6cab49', '#72b14e', '#6aa847'], coKho: ['#b9a955', '#b6a652', '#bcac58', '#b3a350'], coRung: ['#4c983c', '#49953a', '#4f9b3f', '#479237'],
   phuTuyet: ['#d9e6f3', '#cfdeee', '#e4eef8', '#c5d6e9'],
-  tuyet: ['#f2f7fb', '#e9f1f7', '#ffffff', '#e2ecf4'], cat: ['#e6d59a', '#decb8d', '#ecdea8', '#d8c485'], dat: ['#8a6242', '#7f593b', '#95694a', '#745034'],
-  duong: ['#b89a62', '#ae905a', '#c2a56d', '#a58752'], nhua: ['#55575c', '#4f5156', '#5b5d63', '#4a4c51'], betong: ['#a3a59f', '#9b9d97', '#abada7', '#94968f'],
+  tuyet: ['#eff5fa', '#ecf3f8', '#f2f7fb', '#eaf1f7'], cat: ['#e6d59a', '#e3d196', '#e9d99f', '#e0ce92'], dat: ['#8a6242', '#7f593b', '#95694a', '#745034'],
+  duong: ['#b59860', '#b1935d', '#ba9c65', '#ad8f59'], nhua: ['#55575c', '#4f5156', '#5b5d63', '#4a4c51'], betong: ['#a3a59f', '#9b9d97', '#abada7', '#94968f'],
   nuoc: ['#3f8fd0', '#3b89ca', '#4596d6', '#3f8fd0'], nuocSau: ['#2c6db0', '#2968a9', '#3073b7', '#2c6db0'], da: ['#8b8d90', '#828487', '#949699', '#797b7e'],
   la: ['#3f8a34', '#367c2c', '#48983c', '#2c6a24'], laSang: ['#79b548', '#6da73e', '#86c253', '#5d9434'], laThong: ['#2f6b4a', '#285f41', '#377855', '#204e35'],
   laRung: ['#2f8a3a', '#267a30', '#3a9a45', '#1d6426'], laDua: ['#58a83a', '#4c9930', '#66b746', '#3f8427'], rom: ['#dcb63f', '#d0a932', '#e6c350', '#bd9727'],
@@ -73,8 +74,8 @@ export function lat(ten: Gach, bien = 0): HTMLCanvasElement {
     vien('#cbb9a8', [[0, 3, 16, 1], [0, 7, 16, 1], [0, 11, 16, 1], [0, 15, 16, 1], [3, 0, 1, 3], [11, 0, 1, 3], [7, 4, 1, 3], [15, 4, 1, 3], [3, 8, 1, 3], [11, 8, 1, 3], [7, 12, 1, 3], [15, 12, 1, 3]]);
   } else if (ten === 'gachda') {
     nhieu(['#9b9a94', '#93928c', '#a3a29c']);
-    vien('#6f6e69', [[0, 7, 16, 1], [0, 15, 16, 1], [7, 0, 1, 7], [15, 8, 1, 7]]);
-    vien('#b5b4ae', [[0, 0, 7, 1], [8, 0, 8, 1], [0, 8, 15, 1]]);
+    vien('#8b8a84', [[0, 7, 16, 1], [0, 15, 16, 1], [7, 0, 1, 7], [15, 8, 1, 7]]);
+    vien('#a3a29b', [[0, 0, 7, 1], [8, 0, 8, 1], [0, 8, 15, 1]]);
   } else if (ten === 'cuoi') {
     nhieu(['#7c7c7c', '#747474', '#848484']);
     vien('#565656', [[0, 4, 5, 1], [5, 0, 1, 5], [6, 6, 6, 1], [11, 1, 1, 6], [12, 9, 4, 1], [3, 5, 1, 6], [0, 11, 8, 1], [8, 7, 1, 9], [13, 10, 1, 6]]);

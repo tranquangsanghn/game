@@ -27,9 +27,9 @@ const DAM_SAT = 22;
 const DAM_TAM = 150;
 const DAM_HOI = 0.45;
 /** Bot bắn người chơi chỉ gây chừng này phần sát thương (game cho trẻ em); bot bắn bot thì đủ */
-const BOT_SAT_NV = 0.55;
+const BOT_SAT_NV = 0.48;
 /** Bot bắn bot cũng nhẹ tay hơn (đầu trận khỏi chết quá nhanh, đảo còn đông) */
-const BOT_SAT_BOT = 0.32;
+const BOT_SAT_BOT = 0.24;
 /** Gục (chơi 2 người): máu gục chảy dần GUC_HP trong GUC_T giây, đồng đội đứng gần CUU_BK đủ CUU_T giây thì đỡ dậy với CUU_MAU máu */
 const GUC_HP = 100;
 const GUC_T = 25;
@@ -106,7 +106,7 @@ const LOAI_BOT: LoaiBot[] = ['cell0', 'cell1', 'cell2', 'cell3', 'so19', 'frieza
 const TEN_BOT: Record<LoaiBot, string> = { cell0: 'Cell nhí', cell1: 'Cell xanh', cell2: 'Cell gai', cell3: 'Cell vàng', so19: 'Số 19', frieza: 'Frieza giả' };
 const BOT_NHIN = 1450;
 /** Bot chỉ để ý bot khác trong tầm này (thấy người chơi thì tầm BOT_NHIN), để cả đảo không lao vào bắn nhau từ đầu trận */
-const BOT_NHIN_BOT = 850;
+const BOT_NHIN_BOT = 700;
 const BOT_LECH = 0.13;
 const BOT_PHAN_UNG = 0.45;
 
@@ -257,13 +257,13 @@ function dungBanDo() {
       san.push({ x: k.x - 700, y: k.y + 350, w: 1600, h: 500, mau: '#7b6a55' });
     }
     // Nhà thường quanh tâm khu
-    const so = k.kieu === 'radar' ? 2 : k.kieu === 'sanBay' || k.kieu === 'nhaMay' ? 2 : k.kieu === 'cho' ? 6 : 4;
+    const so = k.kieu === 'radar' || k.kieu === 'sanBay' || k.kieu === 'nhaMay' ? 1 : k.kieu === 'cho' ? 3 : 2;
     let dat = 0;
     for (let thu = 0; thu < 500 && dat < so; thu++) {
       const w = 360 + r() * 260, h = 330 + r() * 200;
       const a = r() * Math.PI * 2, d = 250 + r() * 900;
       const x = k.x + Math.cos(a) * d - w / 2, y = k.y + Math.sin(a) * d - h / 2;
-      if (cham(x, y, w, h, 230) || hopChamDuong(x, y, w, h, 60) || tron.some((t) => t.x > x - 150 && t.x < x + w + 150 && t.y > y - 150 && t.y < y + h + 150)) continue;
+      if (cham(x, y, w, h, 420) || hopChamDuong(x, y, w, h, 60) || tron.some((t) => t.x > x - 150 && t.x < x + w + 150 && t.y > y - 150 && t.y < y + h + 150)) continue;
       if (!trenDaoSt(x, y, 300) || !trenDaoSt(x + w, y + h, 300) || !trenDaoSt(x + w, y, 300) || !trenDaoSt(x, y + h, 300)) continue;
       themNha(x, y, w, h, i);
       dat++;
@@ -281,10 +281,10 @@ function dungBanDo() {
     }
     return null;
   };
-  // Cây (thân cản đạn, tán che), đá, bụi rậm (núp vào thì khó bị thấy), thùng gỗ quanh khu
-  for (let i = 0; i < 300; i++) { const p = diemTrong(140); if (p) tron.push({ x: p.x, y: p.y, r: 30 + r() * 10, loai: 'cay' }); }
-  for (let i = 0; i < 110; i++) { const p = diemTrong(160); if (p) tron.push({ x: p.x, y: p.y, r: 50 + r() * 55, loai: 'da' }); }
-  for (let i = 0; i < 170; i++) { const p = diemTrong(60); if (p) bui.push({ x: p.x, y: p.y, r: 75 + r() * 25 }); }
+  // Cây (thân cản đạn, tán che), đá, bụi rậm (núp vào thì khó bị thấy): để thưa, cách xa nhau cho đỡ rối mắt
+  for (let i = 0; i < 100; i++) { const p = diemTrong(330); if (p) tron.push({ x: p.x, y: p.y, r: 30 + r() * 10, loai: 'cay' }); }
+  for (let i = 0; i < 32; i++) { const p = diemTrong(330); if (p) tron.push({ x: p.x, y: p.y, r: 50 + r() * 55, loai: 'da' }); }
+  for (let i = 0; i < 45; i++) { const p = diemTrong(240); if (p) bui.push({ x: p.x, y: p.y, r: 75 + r() * 25 }); }
   // Vật núp quanh khu: thùng gỗ, công-ten-nơ, rơm, bao cát, quầy chợ; thùng phuy nổ; xe jeep đậu cạnh đường
   const trongVat = (x: number, y: number, w: number, h: number, le: number) =>
     vat.some((v) => x < v.x + v.w + le && x + w + le > v.x && y < v.y + v.h + le && y + h + le > v.y) ||
@@ -294,7 +294,7 @@ function dungBanDo() {
       const a = r() * Math.PI * 2, d = 250 + r() * (xa - 250);
       const x = tron60(k.x + Math.cos(a) * d - w / 2), y = tron60(k.y + Math.sin(a) * d - h / 2);
       const cx = x + w / 2, cy = y + h / 2, R = Math.max(w, h) / 2;
-      if (!trenDaoSt(cx, cy, 300) || cham(x, y, w, h, 110) || trongVat(x, y, w, h, 100) || hopChamDuong(x, y, w, h, 20)) continue;
+      if (!trenDaoSt(cx, cy, 300) || cham(x, y, w, h, 110) || trongVat(x, y, w, h, 260) || hopChamDuong(x, y, w, h, 20)) continue;
       if (tron.some((t) => hyp(t.x - cx, t.y - cy) < t.r + R + 90)) continue;
       vat.push({ x, y, w, h, z, loai, mau: mau[Math.floor(r() * mau.length)]! });
       n++;
@@ -302,13 +302,13 @@ function dungBanDo() {
   };
   const SON = ['#b5453a', '#2f6fb0', '#3f8f4c', '#d08a2e'];
   KHU.forEach((k) => {
-    dat(k, 6, 90, 90, 90, 'thung', ['#a87b45']);
-    dat(k, 3, 180, 60, 60, 'cat', ['#c9b483'], 1100);
-    if (k.kieu === 'cang') dat(k, 9, 300, 120, 150, 'cont', SON);
-    if (k.kieu === 'nhaMay' || k.kieu === 'sanBay') dat(k, 4, 300, 120, 150, 'cont', SON, 1700);
-    if (k.kieu === 'trai') dat(k, 9, 120, 90, 90, 'rom', ['#d9b23c'], 1600);
-    if (k.kieu === 'cho') dat(k, 7, 180, 90, 60, 'quay', ['#c0392b', '#2f6fb0', '#e2a52e', '#3f8f4c'], 900);
-    for (let n = 0, thu = 0; n < (k.kieu === 'nhaMay' || k.kieu === 'cang' ? 7 : 3) && thu < 120; thu++) {
+    dat(k, 2, 90, 90, 90, 'thung', ['#a87b45']);
+    dat(k, 1, 180, 60, 60, 'cat', ['#c9b483'], 1100);
+    if (k.kieu === 'cang') dat(k, 4, 300, 120, 150, 'cont', SON);
+    if (k.kieu === 'nhaMay' || k.kieu === 'sanBay') dat(k, 2, 300, 120, 150, 'cont', SON, 1700);
+    if (k.kieu === 'trai') dat(k, 4, 120, 90, 90, 'rom', ['#d9b23c'], 1600);
+    if (k.kieu === 'cho') dat(k, 3, 180, 90, 60, 'quay', ['#c0392b', '#2f6fb0', '#e2a52e', '#3f8f4c'], 900);
+    for (let n = 0, thu = 0; n < (k.kieu === 'nhaMay' || k.kieu === 'cang' ? 3 : 1) && thu < 120; thu++) {
       const a = r() * Math.PI * 2, d = 250 + r() * 1050;
       const x = k.x + Math.cos(a) * d, y = k.y + Math.sin(a) * d;
       if (!trenDaoSt(x, y, 300) || trongNha(x, y, 60) || ganDuong(x, y, 40) || trongVat(x - 30, y - 30, 60, 60, 60) || tron.some((t) => hyp(t.x - x, t.y - y) < t.r + 90)) continue;
@@ -622,18 +622,18 @@ export class SinhTon {
     else if (k < 0.84) this.themDo(x, y, 'luu');
     else this.themDo(x, y, 'yte');
   }
-  /** Rải đồ khắp đảo: trong mỗi nhà 2–4 món, quanh khu và rải rác ngoài đồng */
+  /** Rải đồ khắp đảo: trong mỗi nhà 3–6 món, quanh khu và rải rác ngoài đồng */
   private raiDo(): void {
     const bd = banDoSt();
     for (const n of bd.nha) {
-      const so = (n.to ? 4 : 2) + Math.floor(this.rnd() * 2);
+      const so = (n.to ? 5 : 3) + Math.floor(this.rnd() * 2);
       for (let i = 0; i < so; i++) this.doNgauNhien(n.x + 80 + this.rnd() * (n.w - 160), n.y + 80 + this.rnd() * (n.h - 160));
     }
-    for (const k of KHU) for (let i = 0; i < 6; i++) {
+    for (const k of KHU) for (let i = 0; i < 4; i++) {
       const a = this.rnd() * Math.PI * 2, d = 200 + this.rnd() * 1000;
       this.doNgauNhien(k.x + Math.cos(a) * d, k.y + Math.sin(a) * d);
     }
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 45; i++) {
       const a = this.rnd() * Math.PI * 2, d = Math.sqrt(this.rnd()) * DAO_R;
       const x = ST_TAM + Math.cos(a) * d, y = ST_TAM + Math.sin(a) * d;
       if (trenDaoSt(x, y, 200)) this.doNgauNhien(x, y);
