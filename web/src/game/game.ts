@@ -312,7 +312,7 @@ export interface TrangThaiLuu {
   /** Sức mạnh Cell đỏ lúc vừa chết (Super Bư giả triệu hồi lại với sức này) */
   cellDoChet?: { suc?: number; satDau?: number; hpThem?: number };
   /** Đã có người ra khỏi vườn gà / ở lì vườn gà 5 phút (on: máy bay thôi hồi máu) / Cell đỏ, Frieza, bóng ma Goku đang truy sát (thiếu = ván lưu cũ: coi như đã ra vườn) */
-  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean; cs?: number; csT?: number; dl?: number; /** số lần đã vào Đảo Sinh Tồn */ sl?: number };
+  truyVuon?: { ra: boolean; on: boolean; cell?: boolean; fz?: boolean; gy?: boolean; th?: boolean; mc?: boolean; cdo?: boolean; tmc?: boolean; mcc?: boolean; cs?: number; csT?: number; dl?: number; };
   nguoi: (Omit<NguoiChoi, 'nv' | 'cuaCan' | 'dich' | 'bay'> & { nhom: number; lat: boolean; huong: 'ngang' | 'len' | 'xuong' })[];
 }
 
@@ -391,10 +391,9 @@ const THU_ST_MOT: boolean = (() => {
 })();
 /** Link test (đua rồng / sinh tồn): bàn phím laptop giả tay cầm, không lưu ván */
 export const LINK_THU = !!THU_DUA_RONG || !!THU_SINH_TON;
-/** Đảo Sinh Tồn (bay máy bay tới DAO_ST là nhảy dù): viên ngọc thưởng cho đội sống sót cuối cùng,
- *  số lần vào tối đa mỗi ván, thời gian bay sang / màn kết quả / bay về */
+/** Đảo Sinh Tồn (bay máy bay tới DAO_ST là nhảy dù; thua trận là thua cả ván): viên ngọc thưởng cho đội sống sót cuối cùng,
+ *  thời gian bay sang / màn kết quả / bay về */
 const ST_NGOC_SAO = 7;
-const ST_TOI_DA = 3;
 const ST_VAO_T = 1.2;
 const ST_KET_T = 4.5;
 const ST_RA_T = 1.2;
@@ -1378,24 +1377,19 @@ export class Game {
   private duaNhap: (NhapDua | null)[] = [null, null];
   /** Đang ở Đảo Sinh Tồn (dừng cả thế giới): 'vao' = bay sang (màn trắng dần) · 'choi' · 'ket' = hiện kết quả · 'ra' = bay về; null = không (không lưu ván) */
   st: { s: SinhTon; pha: 'vao' | 'choi' | 'ket' | 'ra'; t: number } | null = null;
-  /** Số lần đã vào Đảo Sinh Tồn trong ván (tối đa ST_TOI_DA, lưu ván `truyVuon.sl`) */
-  stLan = 0;
   /** Máy bay vừa rời đảo / vừa báo đảo đóng: phải bay ra xa rồi quay lại mới vào được */
   private choSt = false;
   /** Máy bay đang ở trong vùng an toàn quanh đảo (để báo một lần lúc bay vào) */
   private trongSt = false;
   private stNhap: (NhapSt | null)[] = [null, null];
-  /** Số lượt vào Đảo Sinh Tồn còn lại */
-  get stConLuot(): number {
-    return ST_TOI_DA - this.stLan;
-  }
   /** (x, y) nằm trong khung nhìn camera hiện tại (cộng lề) */
   trongView(x: number, y: number, le: number): boolean {
     const k = this.khungNhin;
     return x > k.x0 - le && x < k.x1 + le && y > k.y0 - le && y < k.y1 + le;
   }
+  /** Đảo Sinh Tồn đã đóng (đã thắng, có ngọc 7 sao) */
   get stDong(): boolean {
-    return this.ngocNhat.includes(ST_NGOC_SAO) || this.stLan >= ST_TOI_DA;
+    return this.ngocNhat.includes(ST_NGOC_SAO);
   }
   /** Đang vẽ màn Đảo Sinh Tồn thay cho thế giới */
   get stMan(): boolean {
@@ -1493,11 +1487,10 @@ export class Game {
     const ds = this.nguoi.map((n, p) => ({ n, p })).filter((o) => !o.n.vang).map((o) => ({ p: o.p, ten: NHAN_VAT[o.n.ki]?.ten ?? 'Bạn', ki: o.n.ki }));
     if (!ds.length) return;
     this.st = { s: new SinhTon(ds), pha: 'vao', t: 0 };
-    this.stLan++;
     this.stNhap = [null, null];
   }
 
-  /** Trận sinh tồn: bay sang → chơi tới khi có kết quả → hiện kết quả → về lại máy bay cạnh đảo; thắng thì người hạ nhiều nhất nhận ngọc 7 sao */
+  /** Trận sinh tồn: bay sang → chơi tới khi có kết quả → hiện kết quả → về lại máy bay cạnh đảo; thắng thì người hạ nhiều nhất nhận ngọc 7 sao, thua (cả đội bị loại) thì thua cả ván */
   private capNhatSt(dt: number): void {
     const st = this.st!;
     st.t += dt;
@@ -1523,8 +1516,9 @@ export class Game {
       const m = this.nguoi[thang] ?? this.nguoi.find((n) => !n.vang);
       if (m && !this.ngocNhat.includes(ST_NGOC_SAO)) this.nhatNgoc(m, m.x, m.y - 120, ST_NGOC_SAO);
     } else {
-      const con = ST_TOI_DA - this.stLan;
-      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, con > 0 ? `🪂 THUA Ở ĐẢO SINH TỒN (HẠNG #${st.s.hangDoi}). CÒN ${con} LƯỢT THỬ LẠI` : '🪂 THUA Ở ĐẢO SINH TỒN: HẾT LƯỢT!');
+      // Cả đội bị loại ở Đảo Sinh Tồn: thua cả ván
+      this.ketThuc(false);
+      return;
     }
     if (this.stDong) {
       // Đảo đóng hẳn: máy bay ở ngoài mép chặn, tự bay ra một đoạn (còn trong vùng an toàn) rồi phi công lái tiếp
@@ -1848,7 +1842,6 @@ export class Game {
     this.dua = null;
     this.duaLan = 0;
     this.st = null;
-    this.stLan = 0;
     this.choSt = this.trongSt = false;
     this.nhapRong = [-1, -1];
     this.choTuong = [true, true];
@@ -1887,7 +1880,7 @@ export class Game {
       cayDo: this.trangTri.flatMap((c, i) => (c.doLuc === undefined ? [] : [[i, c.doLuc, c.huongDo ?? 1, c.mat ? 1 : 0]])),
       thanVo: thanVo.flatMap((v, i) => (v ? [i] : [])),
       frieza: { hp: Math.min(fzHpGoc(this.frieza), Math.max(1, this.frieza.hp / fzMauGap(this.frieza))), chet: this.frieza.chet, hoiLan: this.frieza.hoiLan, tronLan: this.frieza.tronLan, hpThem: this.frieza.hpThem, satThem: this.frieza.satThem },
-      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, csT: this.cellSaoMoc, dl: this.duaLan, sl: this.stLan },
+      truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, csT: this.cellSaoMoc, dl: this.duaLan },
       nguoi: this.nguoi.map((n, p) => {
         const { nv, cuaCan, dich, bay, ...r } = n;
         void cuaCan; void dich;
@@ -1962,7 +1955,6 @@ export class Game {
     this.mcCuoi = this.trieuMc && (d.truyVuon?.mcc ?? false);
     this.cellCuuDo = d.truyVuon?.cdo ?? false;
     this.duaLan = d.truyVuon?.dl ?? 0;
-    this.stLan = d.truyVuon?.sl ?? 0;
     this.choSt = true;
     // Ván lưu cũ chỉ có `cs` (số mốc đã xét, nhịp cũ 3 phút) thì quy ra mốc thời gian
     this.cellSaoMoc = d.truyVuon?.csT ?? Math.max(CELL_SAO_T + (d.truyVuon?.cs ?? 0) * 180, (d.truyVuon?.cs ?? 0) > 0 ? this.tGame : 0);
@@ -8329,7 +8321,7 @@ export class Game {
           this.chu.push({ id: this.id++, x: m.x, y: m.y - 420, text: '✈ MÁY BAY KHÔNG BAY VÀO ĐƯỢC MÊ CUNG BOM!', mau: '#ff9f43', t: 0 });
         }
       }
-      // Đảo Sinh Tồn đã đóng (đã thắng / hết lượt): không bay vào được nữa, chỉ bay ra
+      // Đảo Sinh Tồn đã đóng (đã thắng): không bay vào được nữa, chỉ bay ra
       const kcSt = hyp(m.x - DAO_ST.x, m.y - DAO_ST.y);
       if (this.stDong && kcSt < DAO_ST.chan && kcSt < hyp(x0 - DAO_ST.x, y0 - DAO_ST.y)) {
         m.x = x0;
@@ -8337,7 +8329,7 @@ export class Game {
         if (pl) pl.dich = null;
         if (this.t - this.thanBaoLuc > 3) {
           this.thanBaoLuc = this.t;
-          this.chu.push({ id: this.id++, x: m.x, y: m.y - 420, text: this.ngocNhat.includes(ST_NGOC_SAO) ? '🪂 ĐÃ THẮNG ĐẢO SINH TỒN: KHÔNG VÀO LẠI ĐƯỢC NỮA!' : `🪂 ĐÃ VÀO ĐỦ ${ST_TOI_DA} LẦN: ĐẢO SINH TỒN ĐÃ ĐÓNG!`, mau: '#ffd23f', t: 0 });
+          this.chu.push({ id: this.id++, x: m.x, y: m.y - 420, text: '🪂 ĐÃ THẮNG ĐẢO SINH TỒN: KHÔNG VÀO LẠI ĐƯỢC NỮA!', mau: '#ffd23f', t: 0 });
         }
       }
       if (dt > 0) { this.mbVx = (m.x - x0) / dt; this.mbVy = (m.y - y0) / dt; }

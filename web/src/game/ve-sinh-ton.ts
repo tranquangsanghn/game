@@ -880,6 +880,7 @@ export class VeSinhTon {
       this.chu(ctx, n, x + 33, yy, 18, '#fff');
       this.chu(ctx, s, x + 62, yy, Math.min(17, cw / 32), '#fff', 'left');
     });
+    this.chu(ctx, '⚠ Cả đội bị loại là THUA CẢ GAME', w / 2, y - 76, Math.min(22, w / 28), '#ff8a65');
     this.chu(ctx, 'Đi qua đồ là tự nhặt · Núp bụi khó bị thấy · Bắn thùng phuy đỏ là nổ', w / 2, y + 206, Math.min(16, cw / 34), '#cfe8ff');
     this.thanh(ctx, w / 2, y + 236, cw - 60, 12, st.mb.k, '#ffd23f');
   }
@@ -892,7 +893,7 @@ export class VeSinhTon {
     ctx.fillRect(0, 0, w, H);
     this.khung(ctx, x, y, cw, h, thang ? '#ffd23f' : '#ff8a65');
     this.chu(ctx, thang ? '🏆 SỐNG SÓT CUỐI CÙNG!' : `HẠNG #${st.hangDoi}`, w / 2, y + 48, Math.min(48, cw / 16), thang ? '#ffd23f' : '#ff8a65');
-    this.chu(ctx, thang ? 'Nhận ngọc rồng 7 sao!' : 'Thua rồi, lần sau cố lên!', w / 2, y + 92, 22, '#fff');
+    this.chu(ctx, thang ? 'Nhận ngọc rồng 7 sao!' : 'Cả đội bị loại: THUA CẢ GAME!', w / 2, y + 92, 22, '#fff');
     const cot = [0.06, 0.42, 0.62, 0.84];
     ['Người chơi', 'Hạ', 'Sát thương', 'Sống'].forEach((s, i) => this.chu(ctx, s, x + cw * cot[i]!, y + 130, 15, '#b8bcc6', i ? 'center' : 'left'));
     ng.forEach((l, i) => {

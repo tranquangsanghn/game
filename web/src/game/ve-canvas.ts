@@ -2641,7 +2641,7 @@ export class VeCanvas {
         ctx.setLineDash([]);
       }
       this.chuSan(ctx, dong ? '🪂 ĐẢO SINH TỒN (ĐÃ ĐÓNG)' : '🪂 ĐẢO SINH TỒN', 150, dong ? '#ccc' : '#ffd23f', '#000', 26, 0, -d.vao - 260);
-      if (!dong) this.chuSan(ctx, `Bay vào vòng vàng để nhảy dù · còn ${Math.max(0, c.stConLuot)} lượt`, 84, '#fff', '#000', 18, 0, -d.vao - 110);
+      if (!dong) this.chuSan(ctx, 'Bay vào vòng vàng để nhảy dù · thua trận là thua cả game!', 84, '#fff', '#000', 18, 0, -d.vao - 110);
     }
     ctx.restore();
   }
