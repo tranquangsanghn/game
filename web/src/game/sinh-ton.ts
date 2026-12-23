@@ -1,5 +1,5 @@
-// Đảo Sinh Tồn: chế độ bắn súng sinh tồn (kiểu game sinh tồn trên điện thoại, đơn giản hơn): 20 người nhảy dù xuống một hòn đảo,
-// nhặt súng / búa / lựu đạn / hộp y tế, vòng an toàn (bo) co dần, người (đội) sống cuối cùng thắng. Mabu / Zinbu là một đội (mỗi người ST_MANG mạng), 18–19 bot còn lại là một phe quái, không đánh nhau.
+// Đảo Sinh Tồn: chế độ bắn súng sinh tồn (kiểu game sinh tồn trên điện thoại, đơn giản hơn): ST_QUAI quái + người chơi nhảy dù xuống một hòn đảo,
+// nhặt súng / búa / lựu đạn / hộp y tế, vòng an toàn (bo) co dần, người (đội) sống cuối cùng thắng. Mabu / Zinbu là một đội (mỗi người ST_MANG mạng), ST_QUAI bot là một phe quái, không đánh nhau.
 // Chỉ logic, không đụng canvas (vẽ ở ve-sinh-ton.ts). Xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md.
 import { hyp } from './toan';
 
@@ -7,11 +7,13 @@ import { hyp } from './toan';
 
 /** Một khối vuông = O_ST đơn vị (người cao 2 khối); mọi thứ xếp theo lưới khối này. Thế giới đảo: hình vuông ST_TG, tâm đảo ở giữa, bán kính đảo gốc DAO_R (bờ lượn sóng, banKinhDao()) */
 export const O_ST = 60;
-export const ST_TG = 216 * O_ST;
+/** Đảo rộng gấp HE lần bản đầu (mỗi chiều): vị trí khu, vùng đất, bo, máy bay, dù đều nhân theo; nhà / người / súng giữ nguyên cỡ */
+const HE = 1.5;
+export const ST_TG = 216 * HE * O_ST;
 export const ST_TAM = ST_TG / 2;
-const DAO_R = 5300;
-/** Tổng số người trong trận (người chơi + bot) */
-export const ST_SO = 20;
+const DAO_R = 5300 * HE;
+/** Số quái (bot) trong trận, chơi 1 hay 2 người đều vậy */
+const ST_QUAI = 15;
 /** Máu tối đa, bán kính va chạm, tốc độ chạy (đơn vị / giây) */
 export const ST_HP = 200;
 export const ST_BK = 38;
@@ -39,10 +41,10 @@ export const CUU_BK = 170;
 export const CUU_T = 4;
 const CUU_MAU = 70;
 /** Máy bay: tốc độ, quãng thêm ngoài đảo mỗi đầu; dù: thời gian rơi, tốc độ lượn */
-const MB_TOC = 700;
-const MB_NGOAI = 1400;
+const MB_TOC = 700 * HE;
+const MB_NGOAI = 1400 * HE;
 export const DU_T = 6;
-const DU_TOC = 420;
+const DU_TOC = 420 * HE;
 /** Hệ số sát thương khi bị bắn trúng đầu (tỉ lệ DAU_TI_LE mỗi viên trúng) */
 const DAU_HE = 2;
 const DAU_TI_LE = 0.12;
@@ -101,13 +103,15 @@ export const MAU_HIEM = ['#e8e8e8', '#5be36b', '#4da3ff', '#c27bff', '#ffb02e'];
 /** Tỉ lệ súng rơi trên đất (độ hiếm cao thì ít) */
 const SUNG_RAI: [LoaiSung, number][] = [['luc', 30], ['tieuLien', 22], ['san', 18], ['truong', 18], ['lienThanh', 7], ['tia', 5]];
 
-/** Vòng bo: mỗi giai đoạn chờ / co (giây), bán kính vòng mới, sát thương / giây ngoài bo */
-const BO_CHO = [70, 45, 40, 32, 25, 20];
-const BO_CO = [40, 35, 30, 25, 20, 20];
+/** Vòng bo: mỗi giai đoạn chờ / co (giây), bán kính vòng mới, sát thương / giây ngoài bo.
+ *  Bo chậm hơn bản đầu BO_CHAM lần: chờ lâu gấp BO_CHAM, mép bo chạy chậm đi BO_CHAM lần (quãng co dài gấp HE nên giây co × HE × BO_CHAM) */
+const BO_CHAM = 1.5;
+const BO_CHO = [70, 45, 40, 32, 25, 20].map((t) => t * BO_CHAM);
+const BO_CO = [40, 35, 30, 25, 20, 20].map((t) => t * HE * BO_CHAM);
 /** Vòng cuối không khép kín: quái không tự diệt nhau nên phải còn chỗ đánh tới cùng, không thắng bằng cách chờ bo giết hết quái */
-const BO_R = [3700, 2600, 1800, 1250, 850, 600];
+const BO_R = [3700, 2600, 1800, 1250, 850, 600].map((v) => v * HE);
 const BO_SAT = [3, 5, 8, 13, 20, 30];
-const BO_R0 = 7800;
+const BO_R0 = 7800 * HE;
 /** Giai đoạn có hòm tiếp tế (rơi lúc bắt đầu chờ, trong vòng kế tiếp) */
 const BO_THINH = [1, 3];
 
@@ -152,14 +156,14 @@ function veDaoSt(o: { x: number; y: number }, le: number): void {
 export interface KhuSt { ten: string; x: number; y: number; kieu: 'lang' | 'nhaMay' | 'sanBay' | 'radar' | 'cho' | 'truong' | 'cang' | 'trai' }
 /** Các khu có tên (bản đồ tự nghĩ ra, không theo map của game nào) */
 export const KHU: KhuSt[] = [
-  { ten: 'Sân Bay Hoang', x: ST_TAM - 2700, y: ST_TAM - 2550, kieu: 'sanBay' },
-  { ten: 'Đồi Radar', x: ST_TAM + 300, y: ST_TAM - 3000, kieu: 'radar' },
-  { ten: 'Nhà Máy Cũ', x: ST_TAM + 3000, y: ST_TAM - 1200, kieu: 'nhaMay' },
+  { ten: 'Sân Bay Hoang', x: ST_TAM - 2700 * HE, y: ST_TAM - 2550 * HE, kieu: 'sanBay' },
+  { ten: 'Đồi Radar', x: ST_TAM + 300 * HE, y: ST_TAM - 3000 * HE, kieu: 'radar' },
+  { ten: 'Nhà Máy Cũ', x: ST_TAM + 3000 * HE, y: ST_TAM - 1200 * HE, kieu: 'nhaMay' },
   { ten: 'Chợ Phiên', x: ST_TAM, y: ST_TAM, kieu: 'cho' },
-  { ten: 'Trường Học', x: ST_TAM - 3200, y: ST_TAM + 250, kieu: 'truong' },
-  { ten: 'Kho Cảng', x: ST_TAM + 2650, y: ST_TAM + 2500, kieu: 'cang' },
-  { ten: 'Làng Chài', x: ST_TAM - 150, y: ST_TAM + 3550, kieu: 'lang' },
-  { ten: 'Trang Trại', x: ST_TAM - 2750, y: ST_TAM + 2700, kieu: 'trai' },
+  { ten: 'Trường Học', x: ST_TAM - 3200 * HE, y: ST_TAM + 250 * HE, kieu: 'truong' },
+  { ten: 'Kho Cảng', x: ST_TAM + 2650 * HE, y: ST_TAM + 2500 * HE, kieu: 'cang' },
+  { ten: 'Làng Chài', x: ST_TAM - 150 * HE, y: ST_TAM + 3550 * HE, kieu: 'lang' },
+  { ten: 'Trang Trại', x: ST_TAM - 2750 * HE, y: ST_TAM + 2700 * HE, kieu: 'trai' },
 ];
 const MAU_MAI: Record<KhuSt['kieu'], string[]> = {
   sanBay: ['#7d8791', '#6a747e'], radar: ['#8a8f6a', '#767a58'], nhaMay: ['#6f6f78', '#5d5d66'], cho: ['#c0573d', '#d6893a', '#3f8fa6'],
@@ -169,10 +173,12 @@ const MAU_MAI: Record<KhuSt['kieu'], string[]> = {
 /** Vùng khí hậu của đảo (chỉ đổi hình đất / cây): cỏ, tuyết quanh Đồi Radar, đồng khô phía tây, rừng rậm phía đông nam */
 export type VungDat = 'co' | 'tuyet' | 'kho' | 'rung';
 export function vungDat(x: number, y: number): VungDat {
-  const g = Math.sin(x * 0.0021 + 1.3) * 190 + Math.sin(y * 0.0027 + 0.5) * 190 + Math.sin((x + y) * 0.0061) * 70;
-  if (hyp(x - ST_TAM - 300, y - ST_TAM + 3300) + g < 1750) return 'tuyet';
-  if (hyp(x - ST_TAM + 3500, y - ST_TAM - 100) + g < 1700) return 'kho';
-  if (hyp(x - ST_TAM - 2100, y - ST_TAM - 1500) + g < 1500) return 'rung';
+  // Quy về toạ độ bản đầu (chưa phóng HE) rồi mới so
+  const u = (x - ST_TAM) / HE, v = (y - ST_TAM) / HE;
+  const g = Math.sin(u * 0.0021 + 2.3) * 190 + Math.sin(v * 0.0027 + 5.4) * 190 + Math.sin((u + v) * 0.0061 + 3.7) * 70;
+  if (hyp(u - 300, v + 3300) + g < 1750) return 'tuyet';
+  if (hyp(u + 3500, v - 100) + g < 1700) return 'kho';
+  if (hyp(u - 2100, v - 1500) + g < 1500) return 'rung';
   return 'co';
 }
 
@@ -266,11 +272,11 @@ function dungBanDo() {
       san.push({ x: k.x - 700, y: k.y + 350, w: 1600, h: 500, mau: '#7b6a55' });
     }
     // Nhà thường quanh tâm khu
-    const so = k.kieu === 'radar' || k.kieu === 'sanBay' || k.kieu === 'nhaMay' ? 1 : k.kieu === 'cho' ? 3 : 2;
+    const so = k.kieu === 'radar' || k.kieu === 'sanBay' || k.kieu === 'nhaMay' ? 2 : k.kieu === 'cho' ? 4 : 3;
     let dat = 0;
     for (let thu = 0; thu < 500 && dat < so; thu++) {
       const w = 360 + r() * 260, h = 330 + r() * 200;
-      const a = r() * Math.PI * 2, d = 250 + r() * 900;
+      const a = r() * Math.PI * 2, d = 250 + r() * 1300;
       const x = k.x + Math.cos(a) * d - w / 2, y = k.y + Math.sin(a) * d - h / 2;
       if (cham(x, y, w, h, 420) || hopChamDuong(x, y, w, h, 60) || tron.some((t) => t.x > x - 150 && t.x < x + w + 150 && t.y > y - 150 && t.y < y + h + 150)) continue;
       if (!trenDaoSt(x, y, 300) || !trenDaoSt(x + w, y + h, 300) || !trenDaoSt(x + w, y, 300) || !trenDaoSt(x, y + h, 300)) continue;
@@ -291,14 +297,14 @@ function dungBanDo() {
     return null;
   };
   // Cây (thân cản đạn, tán che), đá, bụi rậm (núp vào thì khó bị thấy): để thưa, cách xa nhau cho đỡ rối mắt
-  for (let i = 0; i < 45; i++) { const p = diemTrong(480); if (p) tron.push({ x: p.x, y: p.y, r: 30 + r() * 10, loai: 'cay' }); }
-  for (let i = 0; i < 16; i++) { const p = diemTrong(480); if (p) tron.push({ x: p.x, y: p.y, r: 50 + r() * 55, loai: 'da' }); }
-  for (let i = 0; i < 20; i++) { const p = diemTrong(360); if (p) bui.push({ x: p.x, y: p.y, r: 75 + r() * 25 }); }
+  for (let i = 0; i < 100; i++) { const p = diemTrong(480); if (p) tron.push({ x: p.x, y: p.y, r: 30 + r() * 10, loai: 'cay' }); }
+  for (let i = 0; i < 36; i++) { const p = diemTrong(480); if (p) tron.push({ x: p.x, y: p.y, r: 50 + r() * 55, loai: 'da' }); }
+  for (let i = 0; i < 45; i++) { const p = diemTrong(360); if (p) bui.push({ x: p.x, y: p.y, r: 75 + r() * 25 }); }
   // Vật núp quanh khu: thùng gỗ, công-ten-nơ, rơm, bao cát, quầy chợ; thùng phuy nổ; xe jeep đậu cạnh đường
   const trongVat = (x: number, y: number, w: number, h: number, le: number) =>
     vat.some((v) => x < v.x + v.w + le && x + w + le > v.x && y < v.y + v.h + le && y + h + le > v.y) ||
     phuy.some((p) => p.x > x - le - 30 && p.x < x + w + le + 30 && p.y > y - le - 30 && p.y < y + h + le + 30);
-  const dat = (k: KhuSt, so: number, w: number, h: number, z: number, loai: VatSt['loai'], mau: string[], xa = 1400) => {
+  const dat = (k: KhuSt, so: number, w: number, h: number, z: number, loai: VatSt['loai'], mau: string[], xa = 1700) => {
     for (let n = 0, thu = 0; n < so && thu < 200; thu++) {
       const a = r() * Math.PI * 2, d = 250 + r() * (xa - 250);
       const x = tron60(k.x + Math.cos(a) * d - w / 2), y = tron60(k.y + Math.sin(a) * d - h / 2);
@@ -311,8 +317,8 @@ function dungBanDo() {
   };
   const SON = ['#b5453a', '#2f6fb0', '#3f8f4c', '#d08a2e'];
   KHU.forEach((k) => {
-    dat(k, 1, 90, 90, 90, 'thung', ['#a87b45']);
-    dat(k, 1, 180, 60, 60, 'cat', ['#c9b483'], 1100);
+    dat(k, 2, 90, 90, 90, 'thung', ['#a87b45']);
+    dat(k, 2, 180, 60, 60, 'cat', ['#c9b483'], 1500);
     if (k.kieu === 'cang') dat(k, 2, 300, 120, 150, 'cont', SON);
     if (k.kieu === 'nhaMay' || k.kieu === 'sanBay') dat(k, 1, 300, 120, 150, 'cont', SON, 1700);
     if (k.kieu === 'trai') dat(k, 2, 120, 90, 90, 'rom', ['#d9b23c'], 1600);
@@ -581,12 +587,12 @@ export class SinhTon {
     this.soNguoi = nguoi.length;
     // Máy bay bay ngang qua đảo theo hướng ngẫu nhiên, lệch tâm một chút
     const a = this.rnd() * Math.PI * 2;
-    const lech = (this.rnd() - 0.5) * 2600;
+    const lech = (this.rnd() - 0.5) * 2600 * HE;
     const R = DAO_R + MB_NGOAI;
     const cx = ST_TAM + Math.cos(a + Math.PI / 2) * lech, cy = ST_TAM + Math.sin(a + Math.PI / 2) * lech;
     this.mb = { x1: cx - Math.cos(a) * R, y1: cy - Math.sin(a) * R, x2: cx + Math.cos(a) * R, y2: cy + Math.sin(a) * R, k: 0, xong: false };
     for (const n of nguoi) { const l = this.taoLinh(n.p, n.ten, 'nv'); l.ki = n.ki; l.bua = 1; l.ai = this.taoAi(); this.linh.push(l); }
-    for (let i = this.linh.length; i < ST_SO; i++) {
+    for (let i = 1; i <= ST_QUAI; i++) {
       const loai = LOAI_BOT[Math.floor(this.rnd() * LOAI_BOT.length)]!;
       const b = this.taoLinh(-1, `${TEN_BOT[loai]} #${i}`, loai);
       b.ai = this.taoAi();
@@ -644,7 +650,7 @@ export class SinhTon {
       const a = this.rnd() * Math.PI * 2, d = 200 + this.rnd() * 1000;
       this.doNgauNhien(k.x + Math.cos(a) * d, k.y + Math.sin(a) * d, i === 0);
     }
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 22; i++) {
       const a = this.rnd() * Math.PI * 2, d = Math.sqrt(this.rnd()) * DAO_R;
       const x = ST_TAM + Math.cos(a) * d, y = ST_TAM + Math.sin(a) * d;
       if (trenDaoSt(x, y, 200)) this.doNgauNhien(x, y);
@@ -665,7 +671,7 @@ export class SinhTon {
     for (let thu = 0; thu < 40; thu++) {
       const a = this.rnd() * Math.PI * 2, d = Math.sqrt(this.rnd()) * Math.max(0, b.r - b.r1) * 0.75;
       x = b.x + Math.cos(a) * d; y = b.y + Math.sin(a) * d;
-      if (trenDaoSt(x, y, Math.min(b.r1, 900) + 200)) break;
+      if (trenDaoSt(x, y, Math.min(b.r1, 900 * HE) + 200)) break;
     }
     b.x1 = x; b.y1 = y;
     if (BO_THINH.includes(k)) {
@@ -1481,7 +1487,7 @@ export class SinhTon {
         const doTot = this.doCanNhat(l);
         if (doTot) ai.dich = { x: doTot.x, y: doTot.y };
         else {
-          const a = this.rnd() * Math.PI * 2, r = this.rnd() * Math.min(bo.r, 2500);
+          const a = this.rnd() * Math.PI * 2, r = this.rnd() * Math.min(bo.r, 2500 * HE);
           ai.dich = { x: bo.x + Math.cos(a) * r * 0.7, y: bo.y + Math.sin(a) * r * 0.7 };
         }
         ai.dichT = 3 + this.rnd() * 3;

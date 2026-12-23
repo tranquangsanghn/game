@@ -4,7 +4,7 @@
 // Gọi từ VeCanvas.ve() thay cho thế giới khi đang ở Đảo Sinh Tồn (xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md).
 import { hyp } from './toan';
 import {
-  SUNG, MAU_HIEM, ST_TG, O_ST, ST_HP, ST_MANG, ST_SO, KHU, CUU_T, YTE_T, DU_T, THINH_T, XAC_T, TUONG_BUA_T, XE_HP, HU_T, CUA_RONG, banDoSt, cachDuong, nhaChua, trenDaoSt, trongBui, vungDat,
+  SUNG, MAU_HIEM, ST_TG, O_ST, ST_HP, ST_MANG, KHU, CUU_T, YTE_T, DU_T, THINH_T, XAC_T, TUONG_BUA_T, XE_HP, HU_T, CUA_RONG, banDoSt, cachDuong, nhaChua, trenDaoSt, trongBui, vungDat,
   type SinhTon, type Linh, type DoSt, type ChanSt, type XeSt, type XacSt, type NhaSt, type VatSt, type TronSt, type LoaiSung, type HieuUng,
 } from './sinh-ton';
 import {
@@ -270,7 +270,7 @@ export class VeSinhTon {
   /** Ảnh cả đảo đặt trên bản đồ thế giới (nhìn từ máy bay) và bản đồ nhỏ: gạch khối + cây + nhà, biển quanh bờ mờ dần vào vực. Dựng một lần */
   layDaoTheGioi(): HTMLCanvasElement {
     if (this.daoTheGioi) return this.daoTheGioi;
-    const S = 6;
+    const S = 4;
     const c = document.createElement('canvas');
     c.width = c.height = SO_O * S;
     const g = c.getContext('2d')!;
@@ -909,7 +909,7 @@ export class VeSinhTon {
     const bc = st.boCon();
     const g = Math.floor(Math.max(0, bc.giay));
     const mm = `${Math.floor(g / 60)}:${String(g % 60).padStart(2, '0')}`;
-    return { chu: `👥 Còn ${st.conSong}/${ST_SO}   ·   ${st.bo.xong ? 'Bo cuối cùng!' : bc.co ? `⚠ Bo đang co ${mm}` : `⏱ Bo co sau ${mm}`}`, mau: bc.co ? '#ff7ad0' : '#ffd27a' };
+    return { chu: `👥 Còn ${st.conSong}/${st.linh.length}   ·   ${st.bo.xong ? 'Bo cuối cùng!' : bc.co ? `⚠ Bo đang co ${mm}` : `⏱ Bo co sau ${mm}`}`, mau: bc.co ? '#ff7ad0' : '#ffd27a' };
   }
 
   /** Bản đồ nhỏ: đảo (dựng sẵn thành ảnh), bo hiện tại / kế tiếp, đường máy bay, hòm tiếp tế, xe, đồng đội */

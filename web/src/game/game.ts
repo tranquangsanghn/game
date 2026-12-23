@@ -1435,7 +1435,7 @@ export class Game {
     if (THU_SINH_TON === 'ngay') this.vaoSt();
   }
 
-  // ─── Đảo Sinh Tồn (bay máy bay tới đảo giữa đảo 0 và núi đá → trận bắn súng sinh tồn 20 người) ───
+  // ─── Đảo Sinh Tồn (bay máy bay tới đảo giữa đảo 0 và núi đá → trận bắn súng sinh tồn với 15 quái) ───
 
   /** Đặt máy bay (và người ngồi trên) cách tâm Đảo Sinh Tồn `r` về phía đảo 0 */
   private mbVeSt(r: number): void {
