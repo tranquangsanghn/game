@@ -17,9 +17,10 @@ export const FZ_TEN_DO = 'Frieza đỏ';
 /**
  * Frieza đỏ: máu xuống dưới mỗi mốc FZ_DO_MOC (tỉ lệ máu tối đa của dạng đang có) thì biến thành Frieza đỏ FZ_DO_T giây (sprite Frieza trắng nhuộm đỏ,
  * dùng chiêu của Frieza trắng): không nhận sát thương, mọi đòn đánh vào bị phản lại 100% cho người đánh và dồn lại (`doHut`), hết dạng đỏ thì cộng hết vào máu (không giới hạn), sức tấn công gấp FZ_DO_SAT lần Golden Frieza;
- * hết giờ thì về lại dạng trước đó (đang Golden Frieza thì đồng hồ dạng vàng tạm dừng trong lúc đỏ; đang dở biến hình Golden thì biến đỏ được, biến hình tạm dừng rồi chạy tiếp). Mỗi mốc dùng lại được khi máu hồi lên trên mốc + FZ_DO_LAI.
+ * hết giờ thì về lại dạng trước đó (đang Golden Frieza thì đồng hồ dạng vàng tạm dừng trong lúc đỏ; đang dở biến hình Golden thì biến đỏ được, biến hình tạm dừng rồi chạy tiếp). Mỗi mốc chỉ dùng một lần cả ván, máu hồi lên rồi tụt lại cũng không tính nữa.
  */
-export const FZ_DO_MOC = [0.7, 0.4, 0.1];
+/** Mốc biến đỏ: `an` false = trước khi trốn đi ăn hồi máu, true = sau khi ăn xong; tổng cộng 5 lần cả ván */
+export const FZ_DO_MOC = [{ m: 0.8, an: false }, { m: 0.4, an: false }, { m: 0.8, an: true }, { m: 0.4, an: true }, { m: 0.2, an: true }];
 export const FZ_DO_T = 5;
 const FZ_DO_SAT = 3;
 /** Frieza đỏ: tốc độ tấn công (hồi đấm / chưởng, vận chưởng nhanh hơn) gấp FZ_DO_TOC_DANH lần Golden Frieza, tầm chưởng gấp FZ_DO_TAM lần dạng thường (2000, giữ nguyên khi nâng Golden Frieza) */
@@ -27,7 +28,6 @@ const FZ_DO_TOC_DANH = 2;
 const FZ_DO_TAM = 4;
 /** Frieza đỏ: tốc độ chạy / đi gấp FZ_DO_TOC_CHAY lần Golden Frieza */
 const FZ_DO_TOC_CHAY = 1.5;
-export const FZ_DO_LAI = 0.1;
 /** Bộ lọc nhuộm đỏ sprite Frieza trắng (ve-canvas `nguon()`, kiểu 'do:') */
 export const LOC_FZ_DO = 'do:fz';
 
@@ -167,7 +167,7 @@ export interface Frieza {
   vang: number;
   /** Giây còn hồi chiêu biến hình */
   hoiVang: number;
-  /** Giây còn ở dạng Frieza đỏ (> 0 là đang đỏ, không lưu ván); mốc máu đã dùng (bit k = FZ_DO_MOC[k]) */
+  /** Giây còn ở dạng Frieza đỏ (> 0 là đang đỏ, không lưu ván); mốc máu đã dùng (bit k = FZ_DO_MOC[k], lưu ván) */
   doT?: number;
   doMoc?: number;
   /** Tổng sát thương đã trúng trong lượt Frieza đỏ này: hết dạng đỏ thì chuyển hết thành máu (`capNhatFrieza()`) */
