@@ -4,11 +4,11 @@
 // Gọi từ VeCanvas.ve() thay cho thế giới khi đang ở Đảo Sinh Tồn (xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md).
 import { hyp } from './toan';
 import {
-  SUNG, MAU_HIEM, ST_TG, O_ST, ST_HP, ST_SO, KHU, CUU_T, YTE_T, DU_T, THINH_T, XAC_T, BANG_T, XE_HP, HU_T, CUA_RONG, banDoSt, cachDuong, nhaChua, trenDaoSt, trongBui, vungDat,
+  SUNG, MAU_HIEM, ST_TG, O_ST, ST_HP, ST_SO, KHU, CUU_T, YTE_T, DU_T, THINH_T, XAC_T, TUONG_BUA_T, XE_HP, HU_T, CUA_RONG, banDoSt, cachDuong, nhaChua, trenDaoSt, trongBui, vungDat,
   type SinhTon, type Linh, type DoSt, type ChanSt, type XeSt, type XacSt, type NhaSt, type VatSt, type TronSt, type LoaiSung, type HieuUng,
 } from './sinh-ton';
 import {
-  DV, PX, MAU_XE, anhBang, anhBui, anhCay, anhDa, anhNha, anhPhuy, anhThap, anhTrongNha, anhVat, bam, caoNha, dan, lat, sangMau,
+  DV, PX, MAU_XE, anhTuongBua, anhBui, anhCay, anhDa, anhNha, anhPhuy, anhThap, anhTrongNha, anhVat, bam, caoNha, dan, lat, sangMau,
   veChao, veDo3, veDu, veHom, veLuuDan, veMayBay, veNguoi, veXe, type DangNguoi, type Gach, type HinhDo, type KieuCay,
 } from './ve-khoi';
 
@@ -473,7 +473,7 @@ export class VeSinhTon {
     return l.loai === 'nv' ? TEN_DA[l.ki] ?? 'mabu' : l.loai;
   }
   private dang(d: Partial<DangNguoi>): DangNguoi {
-    return { goc: 0, t: 0, chay: false, nhay: false, tu: 'dung', nga: 0, sung: null, dam: 0, nem: false, giap: 0, mu: 0, ...d };
+    return { goc: 0, t: 0, chay: false, nhay: false, tu: 'dung', nga: 0, sung: null, dam: 0, nem: false, ...d };
   }
 
   private veChan(ctx: Ctx, c: ChanSt, t: number): void {
@@ -482,9 +482,9 @@ export class VeSinhTon {
       if (c.nhay > 0) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(c.x - 26, c.y - 100, 52, 126); }
       return;
     }
-    // Keo băng: mọc lên từ mặt đất, sắp tan thì nhấp nháy, càng ít máu càng trong
-    const a = anhBang(c.hw * 2, c.hh * 2), moc = Math.min(1, c.t / 0.16);
-    const con = BANG_T - c.t;
+    // Tường gỗ (búa): mọc lên từ mặt đất, sắp tan thì nhấp nháy, càng ít máu càng trong
+    const a = anhTuongBua(c.hw * 2, c.hh * 2), moc = Math.min(1, c.t / 0.16);
+    const con = TUONG_BUA_T - c.t;
     ctx.globalAlpha = (0.55 + 0.45 * Math.max(0, c.hp / 320)) * (con < 3 && Math.floor(t * 8) % 2 ? 0.55 : 1);
     const h = a.c.height * DV, day = c.y + c.hh;
     ctx.drawImage(a.c, c.x - c.hw - a.nx * DV, day - (h - 2 * DV) * moc, a.c.width * DV, h * moc);
@@ -494,7 +494,7 @@ export class VeSinhTon {
 
   private veDo(ctx: Ctx, d: DoSt, t: number): void {
     const nho = Math.sin(t * 2.6 + d.id) * 7;
-    const mau = d.loai === 'sung' ? MAU_HIEM[SUNG[d.sung!].hiem]! : d.cap ? ['', '#c9d3dc', '#4da3ff', '#c27bff'][d.cap]! : d.loai === 'yte' ? '#7dffa0' : d.loai === 'bang' ? '#9fe0ff' : '#ffb05a';
+    const mau = d.loai === 'sung' ? MAU_HIEM[SUNG[d.sung!].hiem]! : d.loai === 'yte' ? '#7dffa0' : d.loai === 'bua' ? '#e0b070' : '#ff8a5a';
     // Ô vuông phát sáng + cột sáng nhạt theo độ hiếm
     const r = 40 + Math.sin(t * 4 + d.id) * 3;
     ctx.globalAlpha = 0.3;
@@ -504,7 +504,7 @@ export class VeSinhTon {
     ctx.strokeStyle = mau;
     ctx.lineWidth = 4;
     ctx.strokeRect(d.x - r, d.y - r * 0.6, r * 2, r * 1.2);
-    if ((d.sung && SUNG[d.sung].hiem >= 3) || d.cap === 3) {
+    if (d.sung && SUNG[d.sung].hiem >= 3) {
       ctx.globalAlpha = 0.16;
       ctx.fillRect(d.x - 26, d.y - 420, 52, 420);
       ctx.globalAlpha = 0.22;
@@ -514,7 +514,7 @@ export class VeSinhTon {
     veDo3(ctx, this.hinhDo(d), d.x, d.y - 34 + nho, t * 1.3 + d.id);
   }
   private hinhDo(d: DoSt): HinhDo {
-    return d.loai === 'sung' ? d.sung! : d.loai === 'giap' ? (`giap${d.cap ?? 1}` as HinhDo) : d.loai === 'mu' ? (`mu${d.cap ?? 1}` as HinhDo) : d.loai;
+    return d.loai === 'sung' ? d.sung! : d.loai;
   }
 
   private veXeNguoi(ctx: Ctx, st: SinhTon, x: XeSt, t: number): void {
@@ -534,7 +534,7 @@ export class VeSinhTon {
       ctx.translate(Math.cos(x.huong) * a, Math.sin(x.huong) * a - 44);
       const sc = l!.sung[l!.cam] ?? l!.sung[1 - l!.cam];
       const lai = x.nguoi[0] === l!.id;
-      veNguoi(ctx, this.tenDa(l!), this.dang({ goc: lai ? x.huong : l!.huong, t: l!.ph, tu: 'ngoi', nhay: l!.nhay > 0, sung: lai ? null : sc?.loai ?? null, giap: l!.giap, mu: l!.mu }));
+      veNguoi(ctx, this.tenDa(l!), this.dang({ goc: lai ? x.huong : l!.huong, t: l!.ph, tu: 'ngoi', nhay: l!.nhay > 0, sung: lai ? null : sc?.loai ?? null }));
       ctx.restore();
     }
     ctx.restore();
@@ -611,7 +611,7 @@ export class VeSinhTon {
     }
     const sc = l.sung[l.cam] ?? l.sung[1 - l.cam];
     const nem = st.mucNem(l) > 0;
-    veNguoi(ctx, da, this.dang({ goc: l.huong, t: l.ph, chay: l.di, nhay: l.nhay > 0, sung: nem ? null : sc?.loai ?? null, dam: sc ? 0 : l.chop, nem, giap: l.giap, mu: l.mu }));
+    veNguoi(ctx, da, this.dang({ goc: l.huong, t: l.ph, chay: l.di, nhay: l.nhay > 0, sung: nem ? null : sc?.loai ?? null, dam: sc ? 0 : l.chop, nem }));
     // Chớp lửa đầu nòng: ô vuông vàng trắng
     if (l.chop > 0 && sc && !nem) {
       const xa = SUNG[sc.loai].dai * 0.72 + 42;
@@ -648,9 +648,9 @@ export class VeSinhTon {
       const mau = h.loai === 'toe' ? ['#fff3c0', '#c9b48a', '#8a8078'] : ['#ff5a4a', '#d8281e', '#9c1610'];
       if (h.loai === 'toe' && k < 0.3) o(h.x, y0, 26, '#fff6c8');
       for (let i = 0; i < 6; i++) { const g = i * 1.05 + h.x, d = 12 + k * 72; o(h.x + Math.cos(g) * d, y0 + Math.sin(g) * d * 0.7 + k * k * 46, 11 * (1 - k * 0.5), mau[i % 3]!); }
-    } else if (h.loai === 'bang') {
+    } else if (h.loai === 'bua') {
       ctx.globalAlpha = 1 - k;
-      for (let i = 0; i < 16; i++) { const g = i * 0.4 * TAU, d = 30 + k * 170 * (0.5 + bam(i, 2)); o(h.x + Math.cos(g) * d, h.y - 40 + Math.sin(g) * d * 0.6 - Math.sin(k * 3) * 50, 18 * (1 - k * 0.6), i % 2 ? '#c8ecff' : '#ffffff'); }
+      for (let i = 0; i < 16; i++) { const g = i * 0.4 * TAU, d = 30 + k * 170 * (0.5 + bam(i, 2)); o(h.x + Math.cos(g) * d, h.y - 40 + Math.sin(g) * d * 0.6 - Math.sin(k * 3) * 50, 18 * (1 - k * 0.6), i % 2 ? '#c99a5b' : '#8a5a2c'); }
     } else if (h.loai === 'no') {
       // Nổ khối: chớp trắng → cầu lửa ô vuông → khói xám, mảnh đất văng
       if (k < 0.16) { ctx.globalAlpha = 0.9; o(h.x, y0 + 20, 300, '#fff7d6'); }
@@ -871,7 +871,7 @@ export class VeSinhTon {
     ctx.globalAlpha = 1;
     this.khung(ctx, x, y, cw, 270, '#ffd23f');
     const NUT: [string, string, string][] = [
-      ['A', '#5be36b', 'Giữ để bắn (tự ngắm kẻ địch gần nhất, tự nạp đạn)'], ['X', '#4da3ff', 'Dựng tường keo băng chắn đạn trước mặt'],
+      ['A', '#5be36b', 'Giữ để bắn (tự ngắm kẻ địch gần nhất, tự nạp đạn)'], ['X', '#4da3ff', 'Dùng búa dựng tường gỗ chắn đạn trước mặt'],
       ['Y', '#ffd23f', 'Bấm: đổi súng · Giữ rồi thả: ném lựu đạn'], ['B', '#ff5a5a', 'Lên / xuống xe · Dùng hộp y tế hồi máu'],
     ];
     NUT.forEach(([n, m, s], i) => {
@@ -975,7 +975,7 @@ export class VeSinhTon {
     ctx.restore();
   }
 
-  // ─── Thanh đen bên: máu, giáp, súng, đồ mang theo (thay nút chiêu của Mabu / Zinbu) ───
+  // ─── Thanh đen bên: máu, súng, đồ mang theo (thay nút chiêu của Mabu / Zinbu) ───
 
   /** Chân dung khối của người chơi trong nửa vòng tròn góc dưới (chân ở gốc toạ độ) */
   veChanDung(ctx: Ctx, st: SinhTon, p: number, t: number): void {
@@ -984,7 +984,7 @@ export class VeSinhTon {
     ctx.save();
     if (l.trang === 'chet') ctx.globalAlpha = 0.35;
     const sc = l.sung[l.cam] ?? l.sung[1 - l.cam];
-    veNguoi(ctx, this.tenDa(l), this.dang({ goc: Math.PI / 2 + (p === 0 ? -0.5 : 0.5), t, sung: sc?.loai ?? null, giap: l.giap, mu: l.mu, nhay: l.nhay > 0 }));
+    veNguoi(ctx, this.tenDa(l), this.dang({ goc: Math.PI / 2 + (p === 0 ? -0.5 : 0.5), t, sung: sc?.loai ?? null, nhay: l.nhay > 0 }));
     ctx.restore();
   }
 
@@ -995,7 +995,7 @@ export class VeSinhTon {
     ctx.save();
     ctx.globalAlpha = mo;
     ctx.imageSmoothingEnabled = false;
-    // Ô từ dưới lên: A súng đang cầm · Y súng thứ hai / lựu đạn · X keo băng · B hộp y tế
+    // Ô từ dưới lên: A súng đang cầm · Y súng thứ hai / lựu đạn · X búa · B hộp y tế
     const o = (i: number, chu: string, mau: string, sang: boolean, so: string, hinh: HinhDo | null, to: number) => {
       const y = H - 50 - i * 72;
       this.khung(ctx, xt - r, y - r, r * 2, r * 2, sang ? mau : '#4a4d55');
@@ -1011,9 +1011,9 @@ export class VeSinhTon {
     const dan = l.sung[l.cam] ?? l.sung[1 - l.cam];
     o(0, 'A', '#5be36b', true, dan ? `${dan.dan}` : '', cam, 0.44);
     o(1, 'Y', '#ffd23f', !!phu || l.luu > 0, `💣×${l.luu}`, phu ? phu.loai : 'luu', phu ? 0.4 : 0.55);
-    o(2, 'X', '#4da3ff', l.bang > 0, `×${l.bang}`, 'bang', 0.55);
+    o(2, 'X', '#4da3ff', l.bua > 0, `×${l.bua}`, 'bua', 0.55);
     o(3, 'B', '#ff5a5a', l.yte > 0, `×${l.yte}`, 'yte', 0.55);
-    // Bình máu, giáp / mũ, số hạ
+    // Bình máu, số hạ
     const y = H - 50 - 4 * 72;
     const hp = l.trang === 'guc' ? l.gucHp : l.hp;
     this.khung(ctx, xt - r, y - r, r * 2, r * 2, '#d8dce6');
@@ -1021,11 +1021,7 @@ export class VeSinhTon {
     const cao = (r * 2 - 8) * Math.max(0, Math.min(1, hp / (l.trang === 'guc' ? 100 : ST_HP)));
     ctx.fillRect(xt - r + 4, y + r - 4 - cao, r * 2 - 8, cao);
     this.chu(ctx, `${Math.ceil(hp)}`, xt, y, 17, '#fff');
-    [['giap', l.giap, -1], ['mu', l.mu, 1]].forEach(([ten, cap, s]) => {
-      if (cap) veDo3(ctx, `${ten}${cap}` as HinhDo, xt + (s as number) * r * 0.55, y - r - 18, 1.15, 0.36);
-      else { ctx.strokeStyle = '#4a4d55'; ctx.lineWidth = 2; ctx.strokeRect(xt + (s as number) * r * 0.55 - 8, y - r - 26, 16, 16); }
-    });
-    this.chu(ctx, `☠ ${l.ha}`, xt, y - r - 46, 15, '#ffe27a');
+    this.chu(ctx, `☠ ${l.ha}`, xt, y - r - 16, 15, '#ffe27a');
     ctx.restore();
   }
 }

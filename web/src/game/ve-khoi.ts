@@ -42,7 +42,7 @@ export function sangMau(m: string, k: number): string {
 // ─── Gạch lát 16 × 16 ───
 
 export type Gach = 'phuTuyet' | 'co' | 'coKho' | 'coRung' | 'tuyet' | 'cat' | 'dat' | 'duong' | 'nhua' | 'betong' | 'gachda' | 'cuoi' | 'van' | 'ruong' | 'nuoc' | 'nuocSau' | 'da'
-  | 'gach' | 'go' | 'goTrang' | 'la' | 'laSang' | 'laThong' | 'laRung' | 'laDua' | 'rom' | 'thung' | 'cat2' | 'bang' | 'thach';
+  | 'gach' | 'go' | 'goTrang' | 'la' | 'laSang' | 'laThong' | 'laRung' | 'laDua' | 'rom' | 'thung' | 'cat2' | 'thach';
 /** Màu 4 hạt của mỗi gạch; nền rộng (cỏ, tuyết, cát) để các hạt gần như cùng màu cho đỡ rối mắt */
 const LAT: Partial<Record<Gach, string[]>> = {
   co: ['#6fae4b', '#6cab49', '#72b14e', '#6aa847'], coKho: ['#b9a955', '#b6a652', '#bcac58', '#b3a350'], coRung: ['#4c983c', '#49953a', '#4f9b3f', '#479237'],
@@ -52,7 +52,7 @@ const LAT: Partial<Record<Gach, string[]>> = {
   nuoc: ['#3f8fd0', '#3b89ca', '#4596d6', '#3f8fd0'], nuocSau: ['#2c6db0', '#2968a9', '#3073b7', '#2c6db0'], da: ['#8b8d90', '#828487', '#949699', '#797b7e'],
   la: ['#3f8a34', '#367c2c', '#48983c', '#2c6a24'], laSang: ['#79b548', '#6da73e', '#86c253', '#5d9434'], laThong: ['#2f6b4a', '#285f41', '#377855', '#204e35'],
   laRung: ['#2f8a3a', '#267a30', '#3a9a45', '#1d6426'], laDua: ['#58a83a', '#4c9930', '#66b746', '#3f8427'], rom: ['#dcb63f', '#d0a932', '#e6c350', '#bd9727'],
-  bang: ['#9fd6f5', '#93cdf0', '#b1e0fa', '#c8ecff'], thach: ['#d8dadd', '#ced0d4', '#e2e4e7', '#c6c8cc'], cat2: ['#cbb887', '#c0ad7b', '#d5c394', '#b09d6b'],
+  thach: ['#d8dadd', '#ced0d4', '#e2e4e7', '#c6c8cc'], cat2: ['#cbb887', '#c0ad7b', '#d5c394', '#b09d6b'],
 };
 const gachLat = new Map<string, HTMLCanvasElement>();
 /** Gạch lát (dựng một lần); bien = biến thể 0..3 cho đỡ lặp */
@@ -94,7 +94,6 @@ export function lat(ten: Gach, bien = 0): HTMLCanvasElement {
   } else nhieu(LAT[ten]!);
   if (ten === 'nuoc' || ten === 'nuocSau') for (let i = 0; i < 3; i++) vien(ten === 'nuoc' ? '#66acdf' : '#3b7dbf', [[Math.floor(bam(i, bien, 3) * 11), Math.floor(bam(i, bien, 4) * 16), 4, 1]]);
   if (ten === 'rom') vien('#8f6a1e', [[0, 4, 16, 1], [0, 11, 16, 1]]);
-  if (ten === 'bang') vien('#e8f8ff', [[2, 3, 5, 1], [3, 4, 1, 3], [9, 9, 5, 1], [11, 10, 1, 3]]);
   if (ten === 'cat2') vien('#8f7d50', [[0, 5, 16, 1], [0, 11, 16, 1], [0, 15, 16, 1], [6, 0, 1, 5], [13, 6, 1, 5], [4, 12, 1, 3]]);
   gachLat.set(khoa, c);
   return c;
@@ -250,7 +249,7 @@ export function anhVat(v: VatSt): AnhSan {
     for (let i = 0; i < w + 8; i += 6) hopSon(g, i - 4, -2, 6, d - 6, z + 16, 4, Math.floor(i / 6) % 2 ? '#f4f1e8' : v.mau);
   });
 }
-/** Thùng phuy đỏ (neo giữa đáy), tháp radar (neo giữa đáy, chưa có chảo), khối keo băng w × d */
+/** Thùng phuy đỏ (neo giữa đáy), tháp radar (neo giữa đáy, chưa có chảo), tường gỗ dựng bằng búa w × d */
 export function anhPhuy(): AnhSan {
   return dung('phuy', 20, 40, 10, 28, (g) => {
     hopSon(g, -7, -7, 14, 14, 0, 20, '#d23b2e');
@@ -268,15 +267,18 @@ export function anhThap(): AnhSan {
     hop(g, -16, -14, 32, 28, 122, 5, 'betong');
   });
 }
-export function anhBang(w: number, h: number): AnhSan {
+export function anhTuongBua(w: number, h: number): AnhSan {
   const W = Math.round(w / DV), D = Math.round(h / DV), Z = 34;
-  return dung(`bang${W}x${D}`, W + 2, D + Z + 8, 1, Z + 6, (g) => {
-    g.globalAlpha = 0.86;
-    hop(g, 0, 0, W, D, 0, Z, 'bang', 'bang', 0.9);
-    g.globalAlpha = 1;
-    g.fillStyle = '#ffffff';
-    for (let i = 0; i < W; i += 7) g.fillRect(i, D - Z, 4, 2 + (i % 3) * 2);
-    g.strokeStyle = 'rgba(40,110,170,0.75)';
+  return dung(`tuongbua${W}x${D}`, W + 2, D + Z + 8, 1, Z + 6, (g) => {
+    hop(g, 0, 0, W, D, 0, Z, 'van', 'van', 0.9);
+    // Hai nẹp ngang đóng đinh ở mặt trước
+    for (const y of [D - Z + 6, D - 11]) {
+      g.fillStyle = '#6f4a1f';
+      g.fillRect(0, y, W, 5);
+      g.fillStyle = '#d5d9df';
+      for (let i = 3; i < W; i += 9) g.fillRect(i, y + 2, 1, 1);
+    }
+    g.strokeStyle = 'rgba(60,35,12,0.8)';
     g.strokeRect(0.5, D - Z + 0.5, W - 1, Z - 1);
     g.strokeRect(0.5, -Z + 0.5, W - 1, D - 1);
   });
@@ -606,10 +608,8 @@ function layDa(ten: TenDa): { da: Da; mo: DaMo } {
 export interface DangNguoi {
   goc: number; /** pha hoạt ảnh (giây) */ t: number; chay: boolean; nhay: boolean;
   tu: 'dung' | 'du' | 'nam' | 'ngoi'; /** ngả người (0 đứng .. π/2 nằm) */ nga: number;
-  sung: LoaiSung | null; /** đang đấm (0..1) */ dam: number; /** giơ tay ném lựu đạn */ nem: boolean; giap: number; mu: number; dk?: number;
+  sung: LoaiSung | null; /** đang đấm (0..1) */ dam: number; /** giơ tay ném lựu đạn */ nem: boolean; dk?: number;
 }
-const MAU_GIAP = ['', '#7f8b96', '#3a7fd0', '#a04ff0'];
-const MAU_GIAP2 = ['', '#5d6771', '#275a99', '#7431b8'];
 /** Vẽ người bằng khối, chân ở gốc toạ độ, cao 32 điểm ảnh da × DV = 120 đơn vị */
 export function veNguoi(ctx: Ctx, ten: string, d: DangNguoi): void {
   const { da, mo } = layDa(ten as TenDa);
@@ -638,26 +638,13 @@ export function veNguoi(ctx: Ctx, ten: string, d: DangNguoi): void {
   them(p['tay']!, co, w2 - co, 23.5 + nay, tay(1), 0, true);
   them(p['tay']!, co, -(w2 - co), 23.5 + nay, tay(-1) + (d.sung ? -0.1 : 0), 0, true);
   // Phụ kiện từng nhân vật
-  const m = d.mu > 0;
-  if (ten === 'mabu') { if (!m) them(p['rau']!, -1.5, 0, 32 + nay, -0.35); them(p['ao']!, -mo.than[1] / 2 - 0.7, 0, 24 + nay, -0.12 - (d.chay ? 0.3 + nhip * 0.08 : 0), 0, true, -0.5); }
-  if (ten === 'zinbu' && !m) { them(p['rau']!, -1, 0, 32 + nay, -0.4); them(p['rau2']!, -4.5, 0, 34.5 + nay, 0.3 * nhip); }
-  if (ten === 'vegeta' && !m) them(p['rau']!, -0.6, 0, 32 + nay, -0.1);
-  if (ten === 'so19' && !m) { them(p['vanh']!, 0.4, 0, 31 + nay, 0, 0, false, 1); them(p['mu']!, 0.4, 0, 33 + nay, 0, 0, false, 2); }
-  if (p['sung1'] && !m) for (const s of [-1, 1]) them(p['sung1'], -1, s * 3, 31 + nay, -0.35);
+  if (ten === 'mabu') { them(p['rau']!, -1.5, 0, 32 + nay, -0.35); them(p['ao']!, -mo.than[1] / 2 - 0.7, 0, 24 + nay, -0.12 - (d.chay ? 0.3 + nhip * 0.08 : 0), 0, true, -0.5); }
+  if (ten === 'zinbu') { them(p['rau']!, -1, 0, 32 + nay, -0.4); them(p['rau2']!, -4.5, 0, 34.5 + nay, 0.3 * nhip); }
+  if (ten === 'vegeta') them(p['rau']!, -0.6, 0, 32 + nay, -0.1);
+  if (ten === 'so19') { them(p['vanh']!, 0.4, 0, 31 + nay, 0, 0, false, 1); them(p['mu']!, 0.4, 0, 33 + nay, 0, 0, false, 2); }
+  if (p['sung1']) for (const s of [-1, 1]) them(p['sung1'], -1, s * 3, 31 + nay, -0.35);
   if (p['canh']) for (const s of [-1, 1]) them(p['canh'], -mo.than[1] / 2 - 0.6, s * 3, 24 + nay, -0.2 - (d.chay ? 0.25 : 0), 0, true, -0.5);
   if (p['duoi']) them(p['duoi'], -8, 0, 12 + nay, 0.25 + Math.sin(d.t * 3) * 0.12);
-  // Áo giáp, mũ: hộp màu ôm ngoài thân / đầu
-  if (d.giap > 0) {
-    const [tw, td] = mo.than, g = MAU_GIAP[d.giap]!;
-    ds.push(mauHop(-td / 2 - 0.8, td / 2 + 0.8, -tw / 2 - 0.3, tw / 2 + 0.3, 14.5 + nay, 22.5 + nay, g, 0.4));
-    ds.push(mauHop(td / 2 + 0.8, td / 2 + 1.6, -tw / 2 + 1, tw / 2 - 1, 15.5 + nay, 18.5 + nay, MAU_GIAP2[d.giap]!, 0.9));
-  }
-  if (m) {
-    const g = MAU_GIAP[d.mu]!;
-    ds.push(mauHop(-4.4, 5, -4.7, 4.7, 28.6 + nay, 33.6 + nay, g, 2));
-    ds.push(mauHop(5, 5.7, -3.4, 3.4, 28.4 + nay, 29.8 + nay, MAU_GIAP2[d.mu]!, 2.6));
-    if (d.mu === 3) ds.push(mauHop(-1, 2, -1, 1, 33.6 + nay, 35 + nay, '#f2d13b', 3));
-  }
   if (d.sung && d.tu !== 'du') for (const h of hopSung(d.sung, 9.5, 2.2, 21.2 + nay, 1 / DV)) ds.push(h);
   veHop(ctx, t, ds, DV, da, d.nhay);
 }
@@ -678,20 +665,13 @@ function hopSung(loai: LoaiSung, a: number, b: number, z: number, k: number): Ho
   };
   return DL[loai].map(([a0, a1, bn, z0, z1, mau]) => mauHop(a + a0 * k, a + a1 * k, b - bn * k, b + bn * k, z + z0 * k, z + z1 * k, mau, 3));
 }
-export type HinhDo = LoaiSung | 'yte' | 'bang' | 'luu' | 'giap1' | 'giap2' | 'giap3' | 'mu1' | 'mu2' | 'mu3';
+export type HinhDo = LoaiSung | 'yte' | 'bua' | 'luu';
 function hopDo(h: HinhDo): HopVe[] {
   if (h === 'yte') return [mauHop(-20, 20, -26, 26, -16, 16, '#f7f7f4'), mauHop(20, 21, -5, 5, -11, 11, '#e2322e', 9), mauHop(20, 21, -13, 13, -4, 4, '#e2322e', 9), mauHop(-21, -20, -5, 5, -11, 11, '#e2322e'), mauHop(-21, -20, -13, 13, -4, 4, '#e2322e'),
     mauHop(-5, 5, -17, 17, 16, 17, '#e2322e', 20), mauHop(-14, 14, -5, 5, 16, 17, '#e2322e', 20)];
-  if (h === 'bang') return [mauHop(-20, 20, -20, 20, -20, 20, '#9fd6f5'), mauHop(-12, 8, -14, 4, 20, 21, '#e8f8ff', 20)];
+  // Búa: cán gỗ dựng đứng, đầu thép nằm ngang
+  if (h === 'bua') return [mauHop(-5, 5, -5, 5, -34, 14, GO), mauHop(-6, 6, -6, 6, -34, -22, '#c0392b', 1), mauHop(-11, 11, -26, 20, 12, 32, '#8b9097', 6), mauHop(-13, 13, 20, 28, 10, 34, '#c9ccd1', 9)];
   if (h === 'luu') return [mauHop(-14, 14, -14, 14, -18, 14, '#4c6b33'), mauHop(-7, 7, -7, 7, 14, 24, '#8b9097', 9), mauHop(-3, 16, -3, 3, 22, 26, '#c9ccd1', 14)];
-  if (h.startsWith('giap')) {
-    const m = MAU_GIAP[Number(h[4])]!, q = MAU_GIAP2[Number(h[4])]!;
-    return [mauHop(-11, 11, -24, 24, -26, 14, m), mauHop(-11, 11, -22, -10, 14, 26, m, 4), mauHop(-11, 11, 10, 22, 14, 26, m, 4), mauHop(11, 15, -17, 17, -18, -4, q, 12)];
-  }
-  if (h.startsWith('mu')) {
-    const m = MAU_GIAP[Number(h[2])]!, q = MAU_GIAP2[Number(h[2])]!;
-    return [mauHop(-22, 22, -22, 22, -8, 18, m), mauHop(22, 30, -18, 18, -8, -2, q, 9), mauHop(-22, 0, -23, 23, -18, -8, m)];
-  }
   return hopSung(h as LoaiSung, -14, 0, 0, 1.15);
 }
 const XOAY = 16;

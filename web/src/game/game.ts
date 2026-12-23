@@ -1505,7 +1505,7 @@ export class Game {
     if (st.pha === 'choi') {
       st.s.capNhat(dt, this.stNhap);
       // Nút vừa bấm chỉ tính một lần; cần / nút giữ vẫn giữ tới khung sau
-      for (const n of this.stNhap) if (n) { n.a = false; n.bang = false; n.b = false; }
+      for (const n of this.stNhap) if (n) { n.a = false; n.bua = false; n.b = false; }
       for (const r of st.s.rung) this.rungTayCam(r.p, r.ms, r.manh ? 0.9 : 0.4);
       st.s.rung.length = 0;
       for (const a of st.s.am) this.am.sung(a.loai, a.to);
@@ -9684,7 +9684,7 @@ export class Game {
         const cu = this.stNhap[p];
         this.stNhap[p] = {
           x: can.x || dx, y: can.y || dy, ax: ngam.x, ay: ngam.y, ban: duoc(g, 0),
-          a: moi(g, 0) || !!cu?.a, bang: moi(g, 2) || !!cu?.bang, y2: duoc(g, 3), b: moi(g, 1) || !!cu?.b,
+          a: moi(g, 0) || !!cu?.a, bua: moi(g, 2) || !!cu?.bua, y2: duoc(g, 3), b: moi(g, 1) || !!cu?.b,
         };
         n.dich = null;
         n.cuaCan = false;
