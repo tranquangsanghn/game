@@ -40,7 +40,7 @@ export const BA_CUOI_TOC = 2;
 export const BA_CUOI_NEM = 1.5;
 /** Mạng cuối (đang canh lối ra): cứ BA_SAO_CHO giây bà đẻ được 1 bản sao của mình (chỉ 1 bản sao cùng lúc, 1 mạng, không hồi sinh,
  *  đi tìm đánh Mabu / Zinbu như bà ở các mạng trước); bản sao bị hạ thì BA_SAO_CHO giây sau mới đẻ được bản mới */
-export const BA_SAO_CHO = 60;
+export const BA_SAO_CHO = 30;
 /** Bản sao bay nhanh gấp BA_SAO_TOC so với bà mạng đầu; ném nhanh bằng 1/3 bà thật ở lần hồi sinh thứ 2 (BA_HOI_TANG² / 3 = 0,75 × bà mạng đầu) */
 export const BA_SAO_TOC = 2;
 export const BA_SAO_NEM = BA_HOI_TANG ** (BA_HOI_SINH - 1) / 3;
@@ -145,7 +145,7 @@ export const VP_MC_BK = 130;
 export const DO_MC_HOI = 15;
 
 /** Ô bí ẩn '?' đã vỡ mọc lại sau chừng này giây (thùng gỗ vỡ thì mất hẳn) */
-export const O_BI_AN_HOI = 40;
+export const O_BI_AN_HOI = 55;
 /** Kho đồ lúc mới vào ván (mỗi nhân vật): xô nước, kim châm, và mỗi loại bom. Dùng hết thì phải đi nhặt thêm */
 const MC_XO_DAU = 3;
 const MC_KIM_DAU = 3;
