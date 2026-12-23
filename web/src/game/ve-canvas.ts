@@ -3282,8 +3282,7 @@ export class VeCanvas {
     let ten: string;
     let mo: boolean;
     let so: number | string | null = null;
-    if (c.stMan) { ten = '🪂 Đảo Sinh Tồn'; so = `👥 Còn ${c.st!.s.conSong} / 20 · Sống sót cuối cùng nhận ngọc rồng 7 sao`; mo = false; }
-    else if (c.dua && c.dua.pha !== 'vao') { ten = '🐉 Đua rồng Long Mạch'; so = 'Về đích trước nhận ngọc rồng 6 sao'; mo = false; }
+    if (c.dua && c.dua.pha !== 'vao') { ten = '🐉 Đua rồng Long Mạch'; so = 'Về đích trước nhận ngọc rồng 6 sao'; mo = false; }
     else if (c.trenMeCung) { ten = c.baSong ? BA_TEN : MC_TEN; so = c.baSong ? `🔁 ${BA_HOI_SINH - c.mc.ba.hoiSinh}${c.baCuoi() ? (c.mc.baSao && !c.mc.baSao.chet ? ' · 🧬 Có bản sao' : ` · 🧬 Bản sao sau ${Math.ceil(Math.max(0, c.mc.baSaoCho))}s`) : ''}` : null; mo = false; }
     else if (c.trumBang === 'fz') {
       ten = fzDo(c.frieza) ? FZ_TEN_DO : fzVang(c.frieza) ? FZ_TEN_VANG : FZ_TEN; mo = c.frieza.chet;
@@ -3330,9 +3329,27 @@ export class VeCanvas {
     ctx.restore();
   }
 
+  /** Đảo Sinh Tồn: chỗ avatar là bản đồ nhỏ, nên viên ngọc 7 sao (phần thưởng) và thông tin trận nằm trên thanh đen */
+  private veBangSt(ctx: CanvasRenderingContext2D, c: Game): void {
+    const tt = this.veSt.thongTin(c.st!.s);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `800 24px ${FONT}`;
+    ctx.fillStyle = '#ffd27a';
+    ctx.fillText('🪂 Đảo Sinh Tồn', c.GIUA, -c.BAR + 24);
+    ctx.font = `700 19px ${FONT}`;
+    ctx.fillStyle = tt.mau;
+    ctx.fillText(tt.chu, c.GIUA, -c.BAR + 57);
+    const rong = ctx.measureText(tt.chu).width;
+    ctx.restore();
+    this.veNgoc(ctx, c.SP_NGOC, c.GIUA - rong / 2 - 40, -c.BAR / 2, c.t, 0.2, 7);
+  }
+
   // ─── Thanh đen phía trên: chiêu của gà mẹ ───
 
   private veThanhTuong(ctx: CanvasRenderingContext2D, c: Game): void {
+    if (c.stMan) { this.veBangSt(ctx, c); return; }
     const tg = c.tuongSong;
     duongTron(ctx, c.R_TUONG, c.GIUA, 0);
     ctx.fillStyle = '#000';
@@ -3344,11 +3361,7 @@ export class VeCanvas {
     ctx.beginPath();
     ctx.rect(-35, 0, 70, 70);
     ctx.clip();
-    if (c.stMan) {
-      // Đảo Sinh Tồn: avatar là viên ngọc rồng 7 sao (phần thưởng)
-      ctx.globalAlpha = 1;
-      this.veNgoc(ctx, c.SP_NGOC, 0, 38, c.t, 0.2, 7);
-    } else if (c.dua && c.dua.pha !== 'vao') {
+    if (c.dua && c.dua.pha !== 'vao') {
       // Đua rồng: avatar là viên ngọc rồng 6 sao (phần thưởng)
       ctx.globalAlpha = 1;
       this.veNgoc(ctx, c.SP_NGOC, 0, 38, c.t, 0.2, 6);
@@ -3403,8 +3416,8 @@ export class VeCanvas {
     ctx.restore();
     this.veBangTen(ctx, c, tg);
 
-    // Ở đảo / núi / Đảo Sinh Tồn: không có số lượng gà
-    if (c.trenDao || c.stMan) return;
+    // Ở đảo / núi: không có số lượng gà
+    if (c.trenDao) return;
     ctx.font = `700 18px ${FONT}`;
     ctx.fillStyle = '#ffd27a';
     ctx.fillText('Gà con', c.GIUA + 175, -42);

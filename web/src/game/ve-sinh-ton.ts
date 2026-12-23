@@ -4,7 +4,7 @@
 // Gọi từ VeCanvas.ve() thay cho thế giới khi đang ở Đảo Sinh Tồn (xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md).
 import { hyp } from './toan';
 import {
-  SUNG, MAU_HIEM, ST_TG, O_ST, ST_HP, KHU, CUU_T, YTE_T, DU_T, THINH_T, XAC_T, BANG_T, XE_HP, HU_T, CUA_RONG, banDoSt, cachDuong, nhaChua, trenDaoSt, trongBui, vungDat,
+  SUNG, MAU_HIEM, ST_TG, O_ST, ST_HP, ST_SO, KHU, CUU_T, YTE_T, DU_T, THINH_T, XAC_T, BANG_T, XE_HP, HU_T, CUA_RONG, banDoSt, cachDuong, nhaChua, trenDaoSt, trongBui, vungDat,
   type SinhTon, type Linh, type DoSt, type ChanSt, type XeSt, type XacSt, type NhaSt, type VatSt, type TronSt, type LoaiSung, type HieuUng,
 } from './sinh-ton';
 import {
@@ -20,8 +20,8 @@ const GIUA_W = 10;
 /** Màu người chơi: P1 xanh, P2 đỏ */
 /** Màu người chơi 1 / 2 (không dùng đỏ: đỏ là màu của kẻ địch) */
 const MAU_NGUOI = ['#4da3ff', '#ffe23b'];
-/** Bản đồ nhỏ góc trên mỗi nửa (px màn hình); lúc ở trên máy bay phóng to để chọn chỗ nhảy */
-const BD_CO = 190;
+/** Bản đồ nhỏ duy nhất, chung cả đội, sát thanh đen trên ở giữa màn hình (chỗ avatar); lúc còn người chơi trên máy bay thì phóng to để chọn chỗ nhảy */
+const BD_CO = 210;
 const BD_TO = 330;
 /** Ngang ngực: súng / đạn vẽ cao hơn mặt đất chừng này */
 const NGUC = 58;
@@ -88,9 +88,14 @@ export class VeSinhTon {
       ctx.fillStyle = '#000';
       ctx.fillRect(w, 0, GIUA_W, H);
     }
+    const co = this.coBanDo(st);
+    this.veBanDo(ctx, st, (W - co) / 2, 4, co, t);
+  }
+  private coBanDo(st: SinhTon): number {
+    return st.linh.some((l) => l.p >= 0 && l.trang === 'may') ? BD_TO : BD_CO;
   }
 
-  /** ben: nửa trái 0 / phải 1, chơi 1 người -1 (để chữ góc trên không bị nửa vòng tròn avatar giữa thanh đen che) */
+  /** ben: nửa trái 0 / phải 1, chơi 1 người -1 (bản đồ nhỏ nằm giữa màn hình nên chữ phải hạ xuống dưới nó) */
   private veNua(ctx: Ctx, st: SinhTon, p: number, w: number, H: number, t: number, ben: number): void {
     const xem = this.nguoiXem(st, p);
     const toi = st.nv(p);
@@ -788,28 +793,17 @@ export class VeSinhTon {
   }
 
   private veHudNua(ctx: Ctx, st: SinhTon, p: number, toi: Linh, xem: Linh, w: number, H: number, t: number, ben: number): void {
-    // Nửa trái: bản đồ nhỏ góc trên trái, chữ bên phải nó; nửa phải / 1 người: bản đồ góc trên phải, chữ bên trái (nửa phải lùi khỏi avatar)
-    const co = xem.trang === 'may' ? BD_TO : BD_CO;
-    const bdX = ben === 0 ? 12 : w - co - 12;
-    const L = ben === 0 ? co + 24 : ben === 1 ? 100 : 14;
+    const yChu = ben < 0 ? this.coBanDo(st) + 40 : 196;
     // Ngoài bo: phủ tím nhấp nháy
     if ((toi.trang === 'dat' || toi.trang === 'guc') && st.ngoaiBo(toi.x, toi.y)) {
       ctx.fillStyle = `rgba(150,40,220,${0.18 + 0.1 * Math.sin(t * 6)})`;
       ctx.fillRect(0, 0, w, H);
-      this.chu(ctx, '⚠ NGOÀI BO! CHẠY VÀO VÒNG TRẮNG', w / 2, 196, 28, '#ff9de2');
+      this.chu(ctx, '⚠ NGOÀI BO! CHẠY VÀO VÒNG TRẮNG', w / 2, yChu, 28, '#ff9de2');
     }
-    this.veBanDo(ctx, st, p, bdX, 12, co, t);
-    // Góc trên trái: số người còn sống, số hạ, đồng hồ bo
-    const bc = st.boCon();
-    const mm = (g: number) => `${Math.floor(Math.max(0, g) / 60)}:${String(Math.floor(Math.max(0, g) % 60)).padStart(2, '0')}`;
-    this.khung(ctx, L, 12, 212, 66);
-    this.chu(ctx, `👥 ${st.conSong}`, L + 14, 32, 23, '#fff', 'left');
-    this.chu(ctx, `☠ ${toi.ha}`, L + 116, 32, 23, '#ffe27a', 'left');
-    this.chu(ctx, st.bo.xong ? 'Bo cuối cùng!' : bc.co ? `⚠ Bo đang co ${mm(bc.giay)}` : `⏱ Bo co sau ${mm(bc.giay)}`, L + 14, 60, 17, bc.co && Math.floor(t * 4) % 2 ? '#ff7ad0' : '#d9b3ff', 'left');
-    // Tin hạ gục
-    st.tin.forEach((x, i) => {
+    // Tin hạ gục (chung cả đội: chỉ hiện một lần, góc trên trái)
+    if (ben < 1) st.tin.forEach((x, i) => {
       ctx.globalAlpha = Math.min(1, 6 - x.t);
-      this.chu(ctx, x.text, L + 2, 98 + i * 23, 15, x.ta ? '#ffe27a' : '#e8e8e8', 'left');
+      this.chu(ctx, x.text, 16, 24 + i * 23, 15, x.ta ? '#ffe27a' : '#e8e8e8', 'left');
     });
     ctx.globalAlpha = 1;
     // Bị bắn: viền đỏ + vạch chỉ hướng kẻ bắn
@@ -838,7 +832,7 @@ export class VeSinhTon {
     const bao = st.bao[p];
     if (bao && bao.t > 0 && st.ketQua === 'chua') {
       ctx.globalAlpha = Math.min(1, bao.t);
-      this.chu(ctx, bao.text, w / 2, 236, Math.min(28, w / 28), '#ffe27a');
+      this.chu(ctx, bao.text, w / 2, yChu + 40, Math.min(28, w / 28), '#ffe27a');
       ctx.globalAlpha = 1;
     }
     if (st.ketQua !== 'chua') this.veKetQua(ctx, st, toi, w, H);
@@ -909,8 +903,16 @@ export class VeSinhTon {
     });
   }
 
+  /** Thông tin trận trên thanh đen trên (thay khung thông tin từng nửa): số người còn sống, giờ bo */
+  thongTin(st: SinhTon): { chu: string; mau: string } {
+    const bc = st.boCon();
+    const g = Math.floor(Math.max(0, bc.giay));
+    const mm = `${Math.floor(g / 60)}:${String(g % 60).padStart(2, '0')}`;
+    return { chu: `👥 Còn ${st.conSong}/${ST_SO}   ·   ${st.bo.xong ? 'Bo cuối cùng!' : bc.co ? `⚠ Bo đang co ${mm}` : `⏱ Bo co sau ${mm}`}`, mau: bc.co ? '#ff7ad0' : '#ffd27a' };
+  }
+
   /** Bản đồ nhỏ: đảo (dựng sẵn thành ảnh), bo hiện tại / kế tiếp, đường máy bay, hòm tiếp tế, xe, đồng đội */
-  private veBanDo(ctx: Ctx, st: SinhTon, p: number, x: number, y: number, S: number, t: number): void {
+  private veBanDo(ctx: Ctx, st: SinhTon, x: number, y: number, S: number, t: number): void {
     const f = S / ST_TG;
     this.khung(ctx, x - 4, y - 4, S + 8, S + 8, '#d8dce6');
     ctx.save();
@@ -927,14 +929,15 @@ export class VeSinhTon {
     ctx.strokeStyle = '#d58bff';
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(x + b.x * f, y + b.y * f, Math.max(0.5, b.r * f), 0, TAU); ctx.stroke();
-    const l = this.nguoiXem(st, p);
     if (!b.xong) {
       ctx.strokeStyle = '#fff';
       ctx.beginPath(); ctx.arc(x + b.x1 * f, y + b.y1 * f, Math.max(0.5, b.r1 * f), 0, TAU); ctx.stroke();
       // Đang ở ngoài vòng kế tiếp: vạch chỉ đường vào
-      if (l && l.trang === 'dat') {
+      for (const l of st.linh) {
+        if (l.p < 0 || l.trang !== 'dat') continue;
         const d = hyp(l.x - b.x1, l.y - b.y1);
         if (d > b.r1) {
+          ctx.strokeStyle = MAU_NGUOI[l.p]!;
           ctx.setLineDash([4, 3]);
           ctx.beginPath(); ctx.moveTo(x + l.x * f, y + l.y * f); ctx.lineTo(x + (b.x1 + ((l.x - b.x1) / d) * b.r1) * f, y + (b.y1 + ((l.y - b.y1) / d) * b.r1) * f); ctx.stroke();
           ctx.setLineDash([]);

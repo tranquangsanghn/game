@@ -27,9 +27,9 @@ const DAM_SAT = 22;
 const DAM_TAM = 150;
 const DAM_HOI = 0.45;
 /** Bot bắn người chơi chỉ gây chừng này phần sát thương (game cho trẻ em); bot bắn bot thì đủ */
-const BOT_SAT_NV = 0.48;
+const BOT_SAT_NV = 0.4;
 /** Bot bắn bot cũng nhẹ tay hơn (đầu trận khỏi chết quá nhanh, đảo còn đông) */
-const BOT_SAT_BOT = 0.24;
+const BOT_SAT_BOT = 0.18;
 /** Gục (chơi 2 người): máu gục chảy dần GUC_HP trong GUC_T giây, đồng đội đứng gần CUU_BK đủ CUU_T giây thì đỡ dậy với CUU_MAU máu */
 const GUC_HP = 100;
 const GUC_T = 25;
@@ -282,9 +282,9 @@ function dungBanDo() {
     return null;
   };
   // Cây (thân cản đạn, tán che), đá, bụi rậm (núp vào thì khó bị thấy): để thưa, cách xa nhau cho đỡ rối mắt
-  for (let i = 0; i < 100; i++) { const p = diemTrong(330); if (p) tron.push({ x: p.x, y: p.y, r: 30 + r() * 10, loai: 'cay' }); }
-  for (let i = 0; i < 32; i++) { const p = diemTrong(330); if (p) tron.push({ x: p.x, y: p.y, r: 50 + r() * 55, loai: 'da' }); }
-  for (let i = 0; i < 45; i++) { const p = diemTrong(240); if (p) bui.push({ x: p.x, y: p.y, r: 75 + r() * 25 }); }
+  for (let i = 0; i < 45; i++) { const p = diemTrong(480); if (p) tron.push({ x: p.x, y: p.y, r: 30 + r() * 10, loai: 'cay' }); }
+  for (let i = 0; i < 16; i++) { const p = diemTrong(480); if (p) tron.push({ x: p.x, y: p.y, r: 50 + r() * 55, loai: 'da' }); }
+  for (let i = 0; i < 20; i++) { const p = diemTrong(360); if (p) bui.push({ x: p.x, y: p.y, r: 75 + r() * 25 }); }
   // Vật núp quanh khu: thùng gỗ, công-ten-nơ, rơm, bao cát, quầy chợ; thùng phuy nổ; xe jeep đậu cạnh đường
   const trongVat = (x: number, y: number, w: number, h: number, le: number) =>
     vat.some((v) => x < v.x + v.w + le && x + w + le > v.x && y < v.y + v.h + le && y + h + le > v.y) ||
@@ -302,13 +302,13 @@ function dungBanDo() {
   };
   const SON = ['#b5453a', '#2f6fb0', '#3f8f4c', '#d08a2e'];
   KHU.forEach((k) => {
-    dat(k, 2, 90, 90, 90, 'thung', ['#a87b45']);
+    dat(k, 1, 90, 90, 90, 'thung', ['#a87b45']);
     dat(k, 1, 180, 60, 60, 'cat', ['#c9b483'], 1100);
-    if (k.kieu === 'cang') dat(k, 4, 300, 120, 150, 'cont', SON);
-    if (k.kieu === 'nhaMay' || k.kieu === 'sanBay') dat(k, 2, 300, 120, 150, 'cont', SON, 1700);
-    if (k.kieu === 'trai') dat(k, 4, 120, 90, 90, 'rom', ['#d9b23c'], 1600);
-    if (k.kieu === 'cho') dat(k, 3, 180, 90, 60, 'quay', ['#c0392b', '#2f6fb0', '#e2a52e', '#3f8f4c'], 900);
-    for (let n = 0, thu = 0; n < (k.kieu === 'nhaMay' || k.kieu === 'cang' ? 3 : 1) && thu < 120; thu++) {
+    if (k.kieu === 'cang') dat(k, 2, 300, 120, 150, 'cont', SON);
+    if (k.kieu === 'nhaMay' || k.kieu === 'sanBay') dat(k, 1, 300, 120, 150, 'cont', SON, 1700);
+    if (k.kieu === 'trai') dat(k, 2, 120, 90, 90, 'rom', ['#d9b23c'], 1600);
+    if (k.kieu === 'cho') dat(k, 2, 180, 90, 60, 'quay', ['#c0392b', '#2f6fb0', '#e2a52e', '#3f8f4c'], 900);
+    for (let n = 0, thu = 0; n < (k.kieu === 'nhaMay' || k.kieu === 'cang' ? 2 : 1) && thu < 120; thu++) {
       const a = r() * Math.PI * 2, d = 250 + r() * 1050;
       const x = k.x + Math.cos(a) * d, y = k.y + Math.sin(a) * d;
       if (!trenDaoSt(x, y, 300) || trongNha(x, y, 60) || ganDuong(x, y, 40) || trongVat(x - 30, y - 30, 60, 60, 60) || tron.some((t) => hyp(t.x - x, t.y - y) < t.r + 90)) continue;
@@ -614,26 +614,25 @@ export class SinhTon {
     dayRa(o, 30);
     this.do.push({ id: this.id++, x: o.x, y: o.y, loai, cap, sung });
   }
-  private doNgauNhien(x: number, y: number): void {
-    const k = this.rnd();
+  private doNgauNhien(x: number, y: number, sung = false): void {
+    const k = sung ? 0 : this.rnd();
     if (k < 0.4) this.themDo(x, y, 'sung', undefined, this.sungNgauNhien());
     else if (k < 0.64) { const c = this.rnd(); this.themDo(x, y, k < 0.52 ? 'giap' : 'mu', c < 0.55 ? 1 : c < 0.88 ? 2 : 3); }
     else if (k < 0.75) this.themDo(x, y, 'bang');
     else if (k < 0.84) this.themDo(x, y, 'luu');
     else this.themDo(x, y, 'yte');
   }
-  /** Rải đồ khắp đảo: trong mỗi nhà 3–6 món, quanh khu và rải rác ngoài đồng */
+  /** Rải đồ khắp đảo, để thưa cho đỡ rối: mỗi nhà 2 món (nhà to 3), luôn có 1 súng; quanh khu 2 món (1 súng); rải rác ngoài đồng */
   private raiDo(): void {
     const bd = banDoSt();
     for (const n of bd.nha) {
-      const so = (n.to ? 5 : 3) + Math.floor(this.rnd() * 2);
-      for (let i = 0; i < so; i++) this.doNgauNhien(n.x + 80 + this.rnd() * (n.w - 160), n.y + 80 + this.rnd() * (n.h - 160));
+      for (let i = 0; i < (n.to ? 3 : 2); i++) this.doNgauNhien(n.x + 80 + this.rnd() * (n.w - 160), n.y + 80 + this.rnd() * (n.h - 160), i === 0);
     }
-    for (const k of KHU) for (let i = 0; i < 4; i++) {
+    for (const k of KHU) for (let i = 0; i < 2; i++) {
       const a = this.rnd() * Math.PI * 2, d = 200 + this.rnd() * 1000;
-      this.doNgauNhien(k.x + Math.cos(a) * d, k.y + Math.sin(a) * d);
+      this.doNgauNhien(k.x + Math.cos(a) * d, k.y + Math.sin(a) * d, i === 0);
     }
-    for (let i = 0; i < 45; i++) {
+    for (let i = 0; i < 16; i++) {
       const a = this.rnd() * Math.PI * 2, d = Math.sqrt(this.rnd()) * DAO_R;
       const x = ST_TAM + Math.cos(a) * d, y = ST_TAM + Math.sin(a) * d;
       if (trenDaoSt(x, y, 200)) this.doNgauNhien(x, y);
@@ -1227,13 +1226,13 @@ export class SinhTon {
     if (ke && ke !== o) ke.ha++;
     this.tin.push({ text: `${ke ? ke.ten : bo ? 'Bo độc' : 'Vụ nổ'} ☠ ${o.ten}`, t: 0, ta: o.p >= 0 || (ke?.p ?? -1) >= 0 });
     if (ke && ke.p >= 0) this.baoChu(ke.p, `☠ HẠ ${o.ten.toUpperCase()}! CÒN ${this.conSong} NGƯỜI`);
-    // Rơi đồ: súng, giáp, hộp y tế
-    for (const s of o.sung) if (s) this.themDo(o.x + (this.rnd() - 0.5) * 160, o.y + (this.rnd() - 0.5) * 160, 'sung', undefined, s.loai);
-    if (o.giap > 0) this.themDo(o.x + (this.rnd() - 0.5) * 160, o.y + (this.rnd() - 0.5) * 160, 'giap', o.giap);
-    if (o.mu > 0) this.themDo(o.x + (this.rnd() - 0.5) * 160, o.y + (this.rnd() - 0.5) * 160, 'mu', o.mu);
-    if (o.bang > 0) this.themDo(o.x + (this.rnd() - 0.5) * 160, o.y + (this.rnd() - 0.5) * 160, 'bang');
-    if (o.luu > 0) this.themDo(o.x + (this.rnd() - 0.5) * 160, o.y + (this.rnd() - 0.5) * 160, 'luu');
-    for (let i = 0; i < Math.min(2, o.yte); i++) this.themDo(o.x + (this.rnd() - 0.5) * 160, o.y + (this.rnd() - 0.5) * 160, 'yte');
+    // Rơi đồ, tối đa 3 món cho đỡ rối: súng xịn nhất, giáp hoặc mũ (cái cấp cao hơn), 1 hộp y tế
+    const roi = (loai: DoSt['loai'], cap?: number, sung?: LoaiSung) => this.themDo(o.x + (this.rnd() - 0.5) * 160, o.y + (this.rnd() - 0.5) * 160, loai, cap, sung);
+    const xin = o.sung.reduce((a, s) => (s && (!a || SUNG[s.loai].hiem > SUNG[a.loai].hiem) ? s : a), null);
+    if (xin) roi('sung', undefined, xin.loai);
+    if (o.giap > 0 && o.giap >= o.mu) roi('giap', o.giap);
+    else if (o.mu > 0) roi('mu', o.mu);
+    if (o.yte > 0) roi('yte');
     o.sung = [null, null];
     o.giap = 0;
     o.mu = 0;
@@ -1276,7 +1275,6 @@ export class SinhTon {
       else if (d.loai === 'luu') { if (l.luu < LUU_MAX) { l.luu++; lay = true; } }
       else if (d.loai === 'giap' || d.loai === 'mu') {
         if ((d.cap ?? 1) > l[d.loai]) {
-          if (l[d.loai] > 0) this.do.push({ id: this.id++, x: d.x, y: d.y + 60, loai: d.loai, cap: l[d.loai] });
           l[d.loai] = d.cap ?? 1;
           lay = true;
         }
@@ -1319,7 +1317,7 @@ export class SinhTon {
       this.themDo(h.x, h.y - 80, 'mu', 3);
       this.themDo(h.x - 80, h.y - 80, 'bang');
       this.themDo(h.x + 80, h.y - 80, 'luu');
-      for (let i = 0; i < 3; i++) this.themDo(h.x - 80 + i * 80, h.y + 90, 'yte');
+      this.themDo(h.x, h.y + 90, 'yte');
       this.hu.push({ x: h.x, y: h.y, t: 0, loai: 'dat' });
     }
   }
