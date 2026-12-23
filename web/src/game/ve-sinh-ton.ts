@@ -4,7 +4,7 @@
 // Gọi từ VeCanvas.ve() thay cho thế giới khi đang ở Đảo Sinh Tồn (xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md).
 import { hyp } from './toan';
 import {
-  SUNG, MAU_HIEM, ST_TG, O_ST, ST_HP, ST_SO, KHU, CUU_T, YTE_T, DU_T, THINH_T, XAC_T, TUONG_BUA_T, XE_HP, HU_T, CUA_RONG, banDoSt, cachDuong, nhaChua, trenDaoSt, trongBui, vungDat,
+  SUNG, MAU_HIEM, ST_TG, O_ST, ST_HP, ST_MANG, ST_SO, KHU, CUU_T, YTE_T, DU_T, THINH_T, XAC_T, TUONG_BUA_T, XE_HP, HU_T, CUA_RONG, banDoSt, cachDuong, nhaChua, trenDaoSt, trongBui, vungDat,
   type SinhTon, type Linh, type DoSt, type ChanSt, type XeSt, type XacSt, type NhaSt, type VatSt, type TronSt, type LoaiSung, type HieuUng,
 } from './sinh-ton';
 import {
@@ -609,6 +609,14 @@ export class VeSinhTon {
       ctx.lineWidth = 5;
       ctx.strokeRect(-40, -24, 80, 48);
     }
+    // Vừa nhảy dù xuống lại: khung sáng nhấp nháy = đang bất tử
+    if (l.batTu > 0) {
+      ctx.fillStyle = `rgba(120,220,255,${0.22 + 0.14 * Math.sin(t * 12)})`;
+      ctx.fillRect(-58, -150, 116, 170);
+      ctx.strokeStyle = '#9fe8ff';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(-58, -150, 116, 170);
+    }
     const sc = l.sung[l.cam] ?? l.sung[1 - l.cam];
     const nem = st.mucNem(l) > 0;
     veNguoi(ctx, da, this.dang({ goc: l.huong, t: l.ph, chay: l.di, nhay: l.nhay > 0, sung: nem ? null : sc?.loai ?? null, dam: sc ? 0 : l.chop, nem }));
@@ -880,7 +888,7 @@ export class VeSinhTon {
       this.chu(ctx, n, x + 33, yy, 18, '#fff');
       this.chu(ctx, s, x + 62, yy, Math.min(17, cw / 32), '#fff', 'left');
     });
-    this.chu(ctx, '⚠ Cả đội bị loại là THUA CẢ GAME', w / 2, y - 76, Math.min(22, w / 28), '#ff8a65');
+    this.chu(ctx, `❤ Mỗi người ${ST_MANG} mạng · Cả đội hết mạng là THUA CẢ GAME`, w / 2, y - 76, Math.min(22, w / 28), '#ff8a65');
     this.chu(ctx, 'Đi qua đồ là tự nhặt · Núp bụi khó bị thấy · Bắn thùng phuy đỏ là nổ', w / 2, y + 206, Math.min(16, cw / 34), '#cfe8ff');
     this.thanh(ctx, w / 2, y + 236, cw - 60, 12, st.mb.k, '#ffd23f');
   }
@@ -893,7 +901,7 @@ export class VeSinhTon {
     ctx.fillRect(0, 0, w, H);
     this.khung(ctx, x, y, cw, h, thang ? '#ffd23f' : '#ff8a65');
     this.chu(ctx, thang ? '🏆 SỐNG SÓT CUỐI CÙNG!' : `HẠNG #${st.hangDoi}`, w / 2, y + 48, Math.min(48, cw / 16), thang ? '#ffd23f' : '#ff8a65');
-    this.chu(ctx, thang ? `Nhận ngọc rồng 7 sao!${ng.some((l) => l.trang !== 'dat') ? ' Đồng đội sống lại!' : ''}` : 'Cả đội bị loại: THUA CẢ GAME!', w / 2, y + 92, 22, '#fff');
+    this.chu(ctx, thang ? `Nhận ngọc rồng 7 sao!${ng.some((l) => l.trang === 'chet' || l.trang === 'guc') ? ' Đồng đội sống lại!' : ''}` : 'Cả đội bị loại: THUA CẢ GAME!', w / 2, y + 92, 22, '#fff');
     const cot = [0.06, 0.42, 0.62, 0.84];
     ['Người chơi', 'Hạ', 'Sát thương', 'Sống'].forEach((s, i) => this.chu(ctx, s, x + cw * cot[i]!, y + 130, 15, '#b8bcc6', i ? 'center' : 'left'));
     ng.forEach((l, i) => {
@@ -1023,6 +1031,7 @@ export class VeSinhTon {
     ctx.fillRect(xt - r + 4, y + r - 4 - cao, r * 2 - 8, cao);
     this.chu(ctx, `${Math.ceil(hp)}`, xt, y, 17, '#fff');
     this.chu(ctx, `☠ ${l.ha}`, xt, y - r - 16, 15, '#ffe27a');
+    this.chu(ctx, `❤ ${l.mang}/${ST_MANG}`, xt, y - r - 40, 17, l.mang > 1 ? '#ff8a8a' : '#ff3b3b');
     ctx.restore();
   }
 }
