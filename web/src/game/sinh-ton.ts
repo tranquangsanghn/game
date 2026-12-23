@@ -39,7 +39,7 @@ const MB_TOC = 700;
 const MB_NGOAI = 1400;
 export const DU_T = 6;
 const DU_TOC = 420;
-/** Mũ cấp 0..3: hệ số sát thương khi bị bắn trúng đầu (tỉ lệ DAU_TI_LE mỗi viên trúng) */
+/** Hệ số sát thương khi bị bắn trúng đầu (tỉ lệ DAU_TI_LE mỗi viên trúng) */
 const DAU_HE = 2;
 const DAU_TI_LE = 0.12;
 /** Búa: mỗi cây dựng một bức tường gỗ ngay trước mặt (cách TUONG_BUA_CACH, dài TUONG_BUA_DAI, dày TUONG_BUA_DAY), chắn đạn, tan sau TUONG_BUA_T giây hoặc hết máu */
@@ -67,6 +67,14 @@ const XE_TOC = 1050;
 const XE_BK = 78;
 const XE_LEN = 175;
 const XE_DAM = 150;
+/** Bot lái xe: tối đa BOT_XE_TOI_DA bot lái cùng lúc (chừa xe cho người chơi), chỉ lên xe khi đích xa hơn BOT_XE_DICH và xe trong BOT_XE_GAN, không lấy xe
+ *  có người chơi đứng trong BOT_XE_NHUONG; gặp địch thì húc tối đa BOT_XE_HUC giây (húc trúng một phát là thôi) rồi xuống bắn; xuống xe nghỉ BOT_XE_NGHI giây */
+const BOT_XE_TOI_DA = 3;
+const BOT_XE_DICH = 1100;
+const BOT_XE_GAN = 1000;
+const BOT_XE_NHUONG = 600;
+const BOT_XE_HUC = 3.5;
+const BOT_XE_NGHI = 12;
 /** Hòm tiếp tế rơi chừng này giây */
 export const THINH_T = 7;
 
@@ -488,6 +496,9 @@ export interface AiSt {
   muc: number; thayT: number; phan: number; lech: number; lechT: number;
   dich: { x: number; y: number } | null; dichT: number; neT: number; neHuong: number; keT: number; keX: number; keY: number;
   cuX: number; cuY: number; cuT: number; nhayLuc: number; duX: number; duY: number;
+  /** chờ đổi súng tiếp / chờ lên xe tiếp (giây) */ doiT: number; xeNghi: number;
+  /** đang lái xe: hướng đẩy cần (null = phanh), giây tới lần dò đường kế, giây còn được húc, giây đã lái, giây bị kẹt, đang phanh để xuống */
+  xe: { lai: { x: number; y: number } | null; doT: number; huc: number; t: number; ket: number; xuong: boolean } | null;
 }
 export interface Linh {
   id: number;
@@ -586,7 +597,7 @@ export class SinhTon {
   private taoAi(): AiSt {
     return {
       muc: -1, thayT: this.rnd() * 0.3, phan: BOT_PHAN_UNG, lech: 0, lechT: 0, dich: null, dichT: 0, neT: 0, neHuong: 1, keT: 0, keX: 0, keY: 0,
-      cuX: 0, cuY: 0, cuT: 0, nhayLuc: 0.07 + this.rnd() * 0.8, duX: 0, duY: 0,
+      cuX: 0, cuY: 0, cuT: 0, nhayLuc: 0.07 + this.rnd() * 0.8, duX: 0, duY: 0, doiT: 0, xeNghi: 0, xe: null,
     };
   }
   private taoLinh(p: number, ten: string, loai: LoaiBot | 'nv'): Linh {
@@ -961,19 +972,21 @@ export class SinhTon {
   /** Xe còn chỗ ở sát l (để hiện gợi ý "B: lên xe") */
   xeGan(l: Linh): XeSt | null {
     if (l.xe || l.trang !== 'dat') return null;
-    return this.xe.find((x) => x.nguoi.length < 2 && hyp(x.x - l.x, x.y - l.y) < XE_LEN) ?? null;
+    // Xe đang có địch ngồi thì không lên chung được
+    return this.xe.find((x) => x.nguoi.length < 2 && this.linh.every((o) => o.xe !== x || this.cungDoi(o, l)) && hyp(x.x - l.x, x.y - l.y) < XE_LEN) ?? null;
   }
   private lenXe(l: Linh, x: XeSt): void {
     x.nguoi.push(l.id);
     l.xe = x;
     l.dungYte = 0;
     l.di = false;
-    this.baoChu(l.p, x.nguoi.length === 1 ? '🚙 BẠN LÁI XE: ĐẨY CẦN ĐỂ CHẠY, B ĐỂ XUỐNG' : '🚙 BẠN NGỒI SAU: GIỮ A ĐỂ BẮN, B ĐỂ XUỐNG');
+    if (l.p >= 0) this.baoChu(l.p, x.nguoi.length === 1 ? '🚙 BẠN LÁI XE: ĐẨY CẦN ĐỂ CHẠY, B ĐỂ XUỐNG' : '🚙 BẠN NGỒI SAU: GIỮ A ĐỂ BẮN, B ĐỂ XUỐNG');
   }
   private xuongXe(l: Linh): void {
     const x = l.xe;
     if (!x) return;
     l.xe = null;
+    if (l.ai) l.ai.xe = null;
     x.nguoi = x.nguoi.filter((i) => i !== l.id);
     // Bước ra bên hông xe, bên nào bị chắn thì bên kia
     for (const g of [Math.PI / 2, -Math.PI / 2, Math.PI, 0]) {
@@ -1000,7 +1013,7 @@ export class SinhTon {
       if (x.hp <= 0) { this.xe.splice(i, 1); continue; }
       x.nhay = Math.max(0, x.nhay - dt);
       const lai = x.nguoi.length ? this.linh.find((o) => o.id === x.nguoi[0]) : undefined;
-      const n = lai && lai.p >= 0 ? nhap[lai.p] : null;
+      const n = lai ? (lai.p >= 0 ? nhap[lai.p] : lai.ai?.xe?.lai) : null;
       const m = n ? Math.min(1, hyp(n.x, n.y)) : 0;
       if (n && m > 0.2) {
         const g = gocLech(Math.atan2(n.y, n.x), x.huong);
@@ -1028,6 +1041,7 @@ export class SinhTon {
           if (o.xe || o.xeDung > 0 || (o.trang !== 'dat' && o.trang !== 'guc') || o === lai || this.cungDoi(o, lai)) continue;
           if (hyp(o.x - x.x, o.y - x.y) > XE_BK + ST_BK) continue;
           o.xeDung = 0.7;
+          if (lai.ai?.xe) lai.ai.xe.huc = 0;
           this.trung(o, (XE_DAM * x.v) / XE_TOC, lai);
           o.x += cx * 120; o.y += cy * 120;
           dayRa(o, ST_BK);
@@ -1332,11 +1346,13 @@ export class SinhTon {
     ai.neT -= dt;
     ai.keT -= dt;
     ai.dichT -= dt;
-    const s = this.sungDang(l);
+    ai.doiT -= dt;
+    ai.xeNghi -= dt;
+    let s = this.sungDang(l);
     // Tìm mục tiêu mỗi 0,35s
     if (ai.thayT <= 0) {
       ai.thayT = 0.3 + this.rnd() * 0.1;
-      const m = this.ganNhatThay(l, s ? Math.min(BOT_NHIN, s.tam * 1.15) : 600, l.p >= 0 ? undefined : this.bo.pha >= 3 ? BOT_NHIN : BOT_NHIN_BOT);
+      const m = this.ganNhatThay(l, s ? Math.min(BOT_NHIN, this.tamXaNhat(l) * 1.15) : 600, l.p >= 0 ? undefined : this.bo.pha >= 3 ? BOT_NHIN : BOT_NHIN_BOT);
       const cu = ai.muc;
       ai.muc = m ? m.id : -1;
       // Thấy mục tiêu mới thì phản ứng chậm một nhịp (thấy người chơi thì chậm hơn nữa, cho kịp chạy / bắn trả)
@@ -1344,6 +1360,14 @@ export class SinhTon {
     }
     if (ai.lechT <= 0) { ai.lechT = 0.4 + this.rnd() * 0.4; ai.lech = (this.rnd() - 0.5) * 2 * BOT_LECH; }
     const muc = ai.muc >= 0 ? this.linh.find((x) => x.id === ai.muc && (x.trang === 'dat' || x.trang === 'guc')) : undefined;
+    if (l.xe) {
+      // Bot lái xe; người chơi mất tay cầm giữa chừng thì xuống xe để máy đánh hộ
+      if (ai.xe) this.laiXeBot(l, ai.xe, dt, muc);
+      else this.xuongXe(l);
+      return;
+    }
+    this.chonSung(l, muc ? hyp(muc.x - l.x, muc.y - l.y) : -1);
+    s = this.sungDang(l);
     let vx = 0, vy = 0, toc = TOC * 0.92;
     const bo = this.bo;
     const ngoai = this.ngoaiBo(l.x, l.y);
@@ -1393,7 +1417,15 @@ export class SinhTon {
         ai.dichT = 3 + this.rnd() * 3;
       }
       if (ai.dich) {
-        const dx = ai.dich.x - l.x, dy = ai.dich.y - l.y, d = hyp(dx, dy);
+        // Đích ở xa mà gần đó có xe trống thì ra lấy xe đi
+        const xe = this.xeChoBot(l);
+        if (xe && hyp(xe.x - l.x, xe.y - l.y) < XE_LEN) {
+          this.lenXe(l, xe);
+          ai.xe = { lai: null, doT: 0, huc: BOT_XE_HUC, t: 0, ket: 0, xuong: false };
+          return;
+        }
+        const toi = xe ?? ai.dich;
+        const dx = toi.x - l.x, dy = toi.y - l.y, d = hyp(dx, dy);
         if (d > 50) { vx = dx / d; vy = dy / d; l.huong = Math.atan2(dy, dx); l.lat = vx < 0; }
         else ai.dichT = 0;
       }
@@ -1412,9 +1444,93 @@ export class SinhTon {
       }
       ai.cuX = l.x; ai.cuY = l.y; ai.cuT = 0;
     }
-    // Hết đạn thì nạp
+    // Hết đạn thì nạp; yên tĩnh mà băng đạn vơi nửa thì cũng nạp
     const sc = this.sungCam(l);
-    if (sc && sc.dan <= 0) this.batDauNap(l);
+    if (sc && (sc.dan <= 0 || (!muc && l.biBanT > 2 && sc.dan < SUNG[sc.loai].bang * 0.5))) this.batDauNap(l);
+  }
+  /** Tầm xa nhất trong các súng đang mang */
+  private tamXaNhat(l: Linh): number {
+    let t = 0;
+    for (const q of l.sung) if (q) t = Math.max(t, SUNG[q.loai].tam);
+    return t;
+  }
+  /** Bot đổi súng cho hợp khoảng cách d tới địch (súng săn sát người, bắn tỉa ở xa), súng đang cầm hết đạn thì rút khẩu kia; d < 0 = không có địch: rút khẩu gần hết đạn ra nạp */
+  private chonSung(l: Linh, d: number): void {
+    const a = l.sung[l.cam], b = l.sung[1 - l.cam], ai = l.ai!;
+    if (!a || !b || ai.doiT > 0) return;
+    const voi = (q: SungCam) => q.dan < SUNG[q.loai].bang * 0.5;
+    let doi: boolean;
+    if (d < 0) doi = l.nap <= 0 && l.biBanT > 2 && voi(b) && !voi(a);
+    else {
+      const diem = (q: SungCam) => {
+        const g = SUNG[q.loai];
+        if (d > g.tam * 0.95) return 0;
+        const trung = Math.min(1, (ST_BK * 1.4) / Math.max(1, d * g.lech));
+        const hop = q.loai === 'san' && d < 280 ? 1.8 : q.loai === 'tia' ? (d > 900 ? 1.8 : 0.6) : 1;
+        return ((g.sat * g.chum) / g.hoi) * trung * hop * (q.dan > 0 ? 1 : 0.1);
+      };
+      doi = diem(b) > diem(a) * 1.25;
+    }
+    if (!doi) return;
+    l.cam = 1 - l.cam;
+    l.nap = 0;
+    ai.doiT = 1.2;
+  }
+  /** Xe trống mà bot nên lấy để đi tới ai.dich (null = đi bộ) */
+  private xeChoBot(l: Linh): XeSt | null {
+    const ai = l.ai!;
+    if (l.p >= 0 || ai.xeNghi > 0 || l.hp < 80 || l.dungYte > 0 || !this.sungCam(l) || hyp(ai.dich!.x - l.x, ai.dich!.y - l.y) < BOT_XE_DICH) return null;
+    let dangLai = 0;
+    for (const o of this.linh) if (o.ai?.xe) dangLai++;
+    if (dangLai >= BOT_XE_TOI_DA) return null;
+    let tot: XeSt | null = null, dMin = BOT_XE_GAN;
+    for (const x of this.xe) {
+      const d = hyp(x.x - l.x, x.y - l.y);
+      if (d >= dMin || x.nguoi.length || x.hp < XE_HP * 0.4 || this.ngoaiBo(x.x, x.y)) continue;
+      if (this.linh.some((o) => o.p >= 0 && !o.xe && (o.trang === 'dat' || o.trang === 'guc') && hyp(o.x - x.x, o.y - x.y) < BOT_XE_NHUONG)) continue;
+      dMin = d;
+      tot = x;
+    }
+    return tot;
+  }
+  /** Bot lái xe: tới ai.dich, tự lách vật cản; gặp địch đi bộ thì húc một phát rồi xuống bắn; tới nơi / kẹt / xe sắp nổ thì xuống */
+  private laiXeBot(l: Linh, lx: NonNullable<AiSt['xe']>, dt: number, muc: Linh | undefined): void {
+    const x = l.xe!, ai = l.ai!, bo = this.bo;
+    l.huong = x.huong;
+    l.di = false;
+    lx.t += dt;
+    lx.doT -= dt;
+    lx.ket = x.v < 110 ? lx.ket + dt : 0;
+    // Bo dời thì đổi đích vào vòng kế
+    if (!ai.dich || hyp(ai.dich.x - bo.x1, ai.dich.y - bo.y1) > bo.r1 * 0.9) {
+      const a = this.rnd() * Math.PI * 2, q = this.rnd() * bo.r1 * 0.5;
+      ai.dich = { x: bo.x1 + Math.cos(a) * q, y: bo.y1 + Math.sin(a) * q };
+    }
+    const dMuc = muc ? hyp(muc.x - x.x, muc.y - x.y) : Infinity;
+    const huc = !!muc && !muc.xe && lx.huc > 0 && dMuc < 1000;
+    if (huc) lx.huc -= dt;
+    if ((!huc && dMuc < 800) || (!huc && hyp(ai.dich.x - x.x, ai.dich.y - x.y) < 320) || x.hp < XE_HP * 0.3 || lx.ket > 1.5 || lx.t > 20) lx.xuong = true;
+    if (lx.xuong) {
+      lx.lai = null;
+      if (x.v < 320) { this.xuongXe(l); ai.xeNghi = BOT_XE_NGHI; ai.dichT = 0; }
+      return;
+    }
+    if (lx.doT > 0) return;
+    lx.doT = 0.12;
+    const toi = huc ? muc! : ai.dich;
+    const g0 = Math.atan2(toi.y - x.y, toi.x - x.x);
+    const xa = Math.min(huc ? dMuc : 460, 460);
+    // Dò hướng thông thoáng gần hướng đích nhất (hai tia ở hai hông xe), ưu tiên phía đang quay đầu
+    const phia = gocLech(x.huong, g0) >= 0 ? 1 : -1;
+    let g = g0;
+    for (const lech of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.5, -1.5, 2.1, -2.1]) {
+      const a = g0 + lech * phia, cx = Math.cos(a), cy = Math.sin(a), nx = -cy * XE_BK, ny = cx * XE_BK;
+      if (!trenDaoSt(x.x + cx * xa, x.y + cy * xa, 150)) continue;
+      if (!thayNhau(x.x + nx, x.y + ny, x.x + nx + cx * xa, x.y + ny + cy * xa) || !thayNhau(x.x - nx, x.y - ny, x.x - nx + cx * xa, x.y - ny + cy * xa)) continue;
+      g = a;
+      break;
+    }
+    lx.lai = { x: Math.cos(g), y: Math.sin(g) };
   }
   /** Món đồ gần nhất có ích cho bot (trong 2200, trong bo) */
   private doCanNhat(l: Linh): DoSt | null {

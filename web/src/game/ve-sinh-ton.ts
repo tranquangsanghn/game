@@ -541,7 +541,7 @@ export class VeSinhTon {
     // Khói bụi sau xe, bốc cháy khi sắp nổ
     if (x.v > 250) this.khoi(ctx, x.x - Math.cos(x.huong) * 110, x.y - Math.sin(x.huong) * 110, t * 2, '#cbb48a', 4, 60);
     if (x.hp < XE_HP * 0.35) this.khoi(ctx, x.x + Math.cos(x.huong) * 60, x.y + Math.sin(x.huong) * 60 - 50, t * 1.5, x.hp < XE_HP * 0.18 ? '#ff7a2b' : '#4a4a4a', 6, 150);
-    if (x.nguoi.length || x.hp < XE_HP) this.thanh(ctx, x.x, x.y - 175, 130, 12, x.hp / XE_HP, '#ffb02e');
+    if (x.nguoi.length || x.hp < XE_HP) this.thanh(ctx, x.x, x.y - 175, 130, 12, x.hp / XE_HP, cho.some((o) => o.l!.p < 0) ? '#ff3b3b' : '#ffb02e');
   }
 
   /** Cụm khói ô vuông bay lên từ (x, y) */
