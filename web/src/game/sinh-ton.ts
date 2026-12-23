@@ -1,5 +1,5 @@
 // Đảo Sinh Tồn: chế độ bắn súng sinh tồn (kiểu game sinh tồn trên điện thoại, đơn giản hơn): 20 người nhảy dù xuống một hòn đảo,
-// nhặt súng / búa / lựu đạn / hộp y tế, vòng an toàn (bo) co dần, người (đội) sống cuối cùng thắng. Mabu / Zinbu là một đội, 18–19 bot còn lại.
+// nhặt súng / búa / lựu đạn / hộp y tế, vòng an toàn (bo) co dần, người (đội) sống cuối cùng thắng. Mabu / Zinbu là một đội (mỗi người ST_MANG mạng), 18–19 bot còn lại là một phe quái, không đánh nhau.
 // Chỉ logic, không đụng canvas (vẽ ở ve-sinh-ton.ts). Xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md.
 import { hyp } from './toan';
 
@@ -24,10 +24,14 @@ const YTE_MAX = 6;
 const DAM_SAT = 22;
 const DAM_TAM = 150;
 const DAM_HOI = 0.45;
-/** Bot bắn người chơi chỉ gây chừng này phần sát thương (game cho trẻ em); bot bắn bot thì đủ */
-const BOT_SAT_NV = 0.4;
-/** Bot bắn bot cũng nhẹ tay hơn (đầu trận khỏi chết quá nhanh, đảo còn đông) */
-const BOT_SAT_BOT = 0.18;
+/** Quái (bot) là một phe: không bắn / không làm đau nhau, chỉ đánh người chơi; bắn người chơi chỉ gây chừng này phần sát thương [chơi 1 người, 2 người] */
+const BOT_SAT_NV = [0.22, 0.32];
+/** Mỗi người chơi chỉ bị tối đa chừng này quái đánh cùng lúc [chơi 1 người, 2 người] (quái vừa bị bắn thì luôn được đánh trả) */
+const BOT_VAY = [2, 3];
+/** Mỗi người chơi có ST_MANG mạng trong trận: hết máu mà còn mạng thì nhảy dù xuống lại (rơi HOI_DU_T giây, giữ súng / đồ), bất tử tới BAT_TU_T giây sau khi chạm đất */
+export const ST_MANG = 4;
+const HOI_DU_T = 3.5;
+const BAT_TU_T = 3;
 /** Gục (chơi 2 người): máu gục chảy dần GUC_HP trong GUC_T giây, đồng đội đứng gần CUU_BK đủ CUU_T giây thì đỡ dậy với CUU_MAU máu */
 const GUC_HP = 100;
 const GUC_T = 25;
@@ -100,7 +104,8 @@ const SUNG_RAI: [LoaiSung, number][] = [['luc', 30], ['tieuLien', 22], ['san', 1
 /** Vòng bo: mỗi giai đoạn chờ / co (giây), bán kính vòng mới, sát thương / giây ngoài bo */
 const BO_CHO = [70, 45, 40, 32, 25, 20];
 const BO_CO = [40, 35, 30, 25, 20, 20];
-const BO_R = [3700, 2300, 1350, 750, 320, 0];
+/** Vòng cuối không khép kín: quái không tự diệt nhau nên phải còn chỗ đánh tới cùng, không thắng bằng cách chờ bo giết hết quái */
+const BO_R = [3700, 2600, 1800, 1250, 850, 600];
 const BO_SAT = [3, 5, 8, 13, 20, 30];
 const BO_R0 = 7800;
 /** Giai đoạn có hòm tiếp tế (rơi lúc bắt đầu chờ, trong vòng kế tiếp) */
@@ -111,8 +116,6 @@ export type LoaiBot = 'cell0' | 'cell1' | 'cell2' | 'cell3' | 'so19' | 'frieza';
 const LOAI_BOT: LoaiBot[] = ['cell0', 'cell1', 'cell2', 'cell3', 'so19', 'frieza'];
 const TEN_BOT: Record<LoaiBot, string> = { cell0: 'Cell nhí', cell1: 'Cell xanh', cell2: 'Cell gai', cell3: 'Cell vàng', so19: 'Số 19', frieza: 'Frieza giả' };
 const BOT_NHIN = 1450;
-/** Bot chỉ để ý bot khác trong tầm này (thấy người chơi thì tầm BOT_NHIN), để cả đảo không lao vào bắn nhau từ đầu trận */
-const BOT_NHIN_BOT = 700;
 const BOT_LECH = 0.13;
 const BOT_PHAN_UNG = 0.45;
 
@@ -509,6 +512,7 @@ export interface Linh {
   /** giây còn lại của lần hồi máu đang dùng (0 = không dùng) */ dungYte: number;
   hoiBan: number; nap: number; chop: number; nhay: number;
   trang: TrangLinh;
+  /** số mạng còn lại kể cả mạng đang chơi (bot = 1); giây còn bất tử sau khi nhảy dù lại */ mang: number; batTu: number;
   /** dù: giây còn rơi */ duT: number;
   /** gục: máu gục còn lại, tiến độ được đỡ dậy (0..1), id kẻ hạ gục (-1 = bo độc / tự nổ) */ gucHp: number; cuu: number; gucBoi: number; /** gục vì bo độc */ gucBo: boolean;
   ha: number; hang: number;
@@ -604,7 +608,7 @@ export class SinhTon {
     return {
       id: this.id++, p, ten, loai, x: this.mb.x1, y: this.mb.y1, huong: 0, lat: false, di: false, ph: this.rnd() * 10,
       hp: ST_HP, bua: 0, luu: 0, sung: [null, null], cam: 0, yte: 0, dungYte: 0, hoiBan: 0, nap: 0, chop: 0, nhay: 0,
-      trang: 'may', duT: 0, gucHp: 0, cuu: 0, gucBoi: -1, gucBo: false, ha: 0, hang: 0, biBanT: 99, biBanTu: 0,
+      trang: 'may', mang: p >= 0 ? ST_MANG : 1, batTu: 0, duT: 0, gucHp: 0, cuu: 0, gucBoi: -1, gucBo: false, ha: 0, hang: 0, biBanT: 99, biBanTu: 0,
       ki: -1, xe: null, xeDung: 0, yGiu: 0, yenT: 0, hoiBua: 0, satGay: 0, songT: 0, khu: -1,
     };
   }
@@ -738,6 +742,7 @@ export class SinhTon {
       l.songT = this.t;
       l.xeDung = Math.max(0, l.xeDung - dt);
       l.hoiBua = Math.max(0, l.hoiBua - dt);
+      l.batTu = Math.max(0, l.batTu - dt);
       if (l.trang === 'may') {
         l.x = mx; l.y = my;
         const n = l.p >= 0 ? nhap[l.p] : null;
@@ -812,7 +817,7 @@ export class SinhTon {
       veDaoSt(l, 150);
       dayRa(l, ST_BK);
       this.hu.push({ x: l.x, y: l.y, t: 0, loai: 'dat' });
-      if (l.p >= 0) this.baoChu(l.p, '🔫 NHẶT SÚNG ĐI! ĐI QUA LÀ TỰ NHẶT');
+      if (l.p >= 0 && !this.sungCam(l)) this.baoChu(l.p, '🔫 NHẶT SÚNG ĐI! ĐI QUA LÀ TỰ NHẶT');
     }
   }
 
@@ -998,7 +1003,8 @@ export class SinhTon {
     veDaoSt(l, 60);
   }
   private trungXe(x: XeSt, sat: number, chu: Linh | null): void {
-    if (x.hp <= 0) return;
+    // Không làm hỏng xe đang chở phe mình
+    if (x.hp <= 0 || (chu && this.linh.some((o) => o.xe === x && this.cungDoi(o, chu)))) return;
     x.hp -= sat;
     x.nhay = 0.1;
     if (x.hp > 0) return;
@@ -1125,8 +1131,9 @@ export class SinhTon {
     for (const o of this.linh) if (o.p >= 0 && o.trang !== 'chet') d = Math.min(d, hyp(o.x - l.x, o.y - l.y));
     return Math.max(0, 1 - d / 2200);
   }
+  /** Mabu / Zinbu là một đội, mọi quái là một phe */
   private cungDoi(a: Linh, b: Linh): boolean {
-    return a.p >= 0 && b.p >= 0;
+    return a.p >= 0 === b.p >= 0;
   }
 
   private capNhatDan(dt: number): void {
@@ -1164,8 +1171,7 @@ export class SinhTon {
         const hx = d.x + vx * tMin, hy = d.y + vy * tMin;
         const chu = this.linh.find((x) => x.id === d.chu) ?? null;
         if (xe) {
-          // Đạn của đồng đội không làm hỏng xe đang chở đội mình
-          if (!(chu && chu.p >= 0 && xe.nguoi.length)) this.trungXe(xe, d.sat * (chu && chu.p < 0 ? BOT_SAT_NV : 1), chu);
+          this.trungXe(xe, d.sat * (chu && chu.p < 0 ? this.botSat : 1), chu);
           this.hu.push({ x: hx, y: hy, t: 0, loai: 'toe' });
         } else if (trung) {
           const dau = this.rnd() < DAU_TI_LE;
@@ -1186,9 +1192,8 @@ export class SinhTon {
 
   /** Đạn / đấm trúng o, kẻ bắn ke (null = bo) */
   private trung(o: Linh, sat: number, ke: Linh | null, dau = false): void {
-    if (o.trang === 'chet') return;
-    let s = sat;
-    if (ke && ke.p < 0) s *= o.p >= 0 ? BOT_SAT_NV : BOT_SAT_BOT;
+    if (o.trang === 'chet' || o.batTu > 0 || (ke && ke.p < 0 && o.p < 0)) return;
+    const s = ke && ke.p < 0 ? sat * this.botSat : sat;
     o.nhay = 0.12;
     o.biBanT = 0;
     if (ke) o.biBanTu = Math.atan2(ke.y - o.y, ke.x - o.x);
@@ -1200,6 +1205,7 @@ export class SinhTon {
   }
 
   private matMau(o: Linh, s: number, keId: number, bo: boolean): void {
+    if (o.batTu > 0) return;
     if (o.trang === 'guc') {
       o.gucHp -= s;
       if (o.gucHp <= 0) this.chet(o, keId, bo);
@@ -1208,8 +1214,9 @@ export class SinhTon {
     o.hp -= s;
     if (o.hp > 0) return;
     o.hp = 0;
-    // Người chơi còn đồng đội sống thì gục (đồng đội đỡ dậy được), không thì chết hẳn
-    if (o.p >= 0 && this.linh.some((x) => x.p >= 0 && x !== o && x.trang === 'dat')) {
+    // Người chơi còn mạng thì nhảy dù xuống lại; mạng cuối mà đồng đội còn sống thì gục (đồng đội đỡ dậy được), không thì chết hẳn
+    if (o.mang > 1) { this.matMang(o, keId, bo); return; }
+    if (o.p >= 0 && this.linh.some((x) => x.p >= 0 && x !== o && x.trang !== 'chet' && x.trang !== 'guc')) {
       if (o.xe) this.xuongXe(o);
       o.trang = 'guc';
       o.gucHp = GUC_HP;
@@ -1226,9 +1233,46 @@ export class SinhTon {
     this.chet(o, keId, bo);
   }
 
+  /** Mất một mạng: để lại xác, nhảy dù xuống lại cạnh đồng đội (hoặc trong vòng bo kế), chỗ xa quái nhất; giữ súng (đạn đầy) và đồ, có ít nhất 1 hộp y tế, 1 búa */
+  private matMang(o: Linh, keId: number, bo: boolean): void {
+    if (o.xe) this.xuongXe(o);
+    o.mang--;
+    this.xac.push({ x: o.x, y: o.y, huong: o.huong, t: 0, loai: o.loai, ki: o.ki });
+    this.am.push({ loai: 'chet', to: 1 });
+    this.rung.push({ p: o.p, ms: 500, manh: true });
+    const ke = this.linh.find((x) => x.id === keId);
+    this.tin.push({ text: `${ke ? ke.ten : bo ? 'Bo độc' : 'Vụ nổ'} 💔 ${o.ten} (còn ${o.mang} mạng)`, t: 0, ta: true });
+    const b = this.bo;
+    const ban = this.linh.find((x) => x !== o && x.p >= 0 && (x.trang === 'dat' || x.trang === 'guc') && !this.ngoaiBo(x.x, x.y));
+    let tot = -1, tx = b.x1, ty = b.y1;
+    for (let thu = 0; thu < 40; thu++) {
+      const a = this.rnd() * Math.PI * 2, d = ban ? 250 + this.rnd() * 500 : Math.sqrt(this.rnd()) * b.r1 * 0.8;
+      const x = (ban ? ban.x : b.x1) + Math.cos(a) * d, y = (ban ? ban.y : b.y1) + Math.sin(a) * d;
+      if (!trenDaoSt(x, y, 250) || this.ngoaiBo(x, y)) continue;
+      let gan = 1e9;
+      for (const q of this.linh) if (q.p < 0 && q.trang === 'dat') gan = Math.min(gan, hyp(q.x - x, q.y - y));
+      if (gan > tot) { tot = gan; tx = x; ty = y; }
+    }
+    o.x = tx; o.y = ty;
+    o.trang = 'du';
+    o.duT = HOI_DU_T;
+    o.batTu = HOI_DU_T + BAT_TU_T;
+    o.hp = ST_HP;
+    o.dungYte = 0;
+    o.nap = 0;
+    o.yGiu = 0;
+    o.biBanT = 99;
+    o.yte = Math.max(1, o.yte);
+    o.bua = Math.max(1, o.bua);
+    for (const s of o.sung) if (s) s.dan = SUNG[s.loai].bang;
+    if (o.ai) { o.ai.duX = tx; o.ai.duY = ty; o.ai.muc = -1; o.ai.dich = null; }
+    this.baoChu(o.p, `💔 MẤT 1 MẠNG! CÒN ${o.mang} MẠNG: LÁI DÙ CHỌN CHỖ ĐÁP`);
+  }
+
   private chet(o: Linh, keId: number, bo: boolean): void {
     if (o.xe) this.xuongXe(o);
     o.trang = 'chet';
+    o.mang = 0;
     o.hang = this.conSong + 1;
     this.xac.push({ x: o.x, y: o.y, huong: o.huong, t: 0, loai: o.loai, ki: o.ki });
     this.am.push({ loai: 'chet', to: this.doTo(o) });
@@ -1322,19 +1366,32 @@ export class SinhTon {
   }
 
   /** Kẻ địch gần nhất trong tầm, nhìn thấy được (không bị vật cản, không núp bụi ở xa) */
-  private ganNhatThay(l: Linh, tam: number, tamBot = tam): Linh | null {
+  private ganNhatThay(l: Linh, tam: number): Linh | null {
     let tot: Linh | null = null;
     let dMin = tam;
     for (const o of this.linh) {
       if (o === l || (o.trang !== 'dat' && o.trang !== 'guc') || this.cungDoi(l, o)) continue;
       const d = hyp(o.x - l.x, o.y - l.y);
-      if (d >= dMin || (o.p < 0 && d > tamBot)) continue;
+      if (d >= dMin) continue;
+      // Đã đủ quái đánh người này: quái khác chờ lượt, trừ khi vừa bị bắn
+      if (l.p < 0 && l.biBanT > 3 && this.soVay(o, l) >= BOT_VAY[this.soNguoi - 1]!) continue;
       if (d > 380 && trongBui(o.x, o.y)) continue;
       if (!thayNhau(l.x, l.y, o.x, o.y)) continue;
       dMin = d;
       tot = o;
     }
     return tot;
+  }
+
+  /** Phần sát thương quái gây lên người chơi (chơi 1 người thì nhẹ hơn) */
+  private get botSat(): number {
+    return BOT_SAT_NV[this.soNguoi - 1]!;
+  }
+  /** Số quái (trừ l) đang đánh người chơi o */
+  private soVay(o: Linh, l: Linh): number {
+    let n = 0;
+    for (const q of this.linh) if (q !== l && q.p < 0 && q.trang === 'dat' && q.ai!.muc === o.id) n++;
+    return n;
   }
 
   // ─── Bot ───
@@ -1352,10 +1409,10 @@ export class SinhTon {
     // Tìm mục tiêu mỗi 0,35s
     if (ai.thayT <= 0) {
       ai.thayT = 0.3 + this.rnd() * 0.1;
-      const m = this.ganNhatThay(l, s ? Math.min(BOT_NHIN, this.tamXaNhat(l) * 1.15) : 600, l.p >= 0 ? undefined : this.bo.pha >= 3 ? BOT_NHIN : BOT_NHIN_BOT);
+      const m = this.ganNhatThay(l, s ? Math.min(BOT_NHIN, this.tamXaNhat(l) * 1.15) : 600);
       const cu = ai.muc;
       ai.muc = m ? m.id : -1;
-      // Thấy mục tiêu mới thì phản ứng chậm một nhịp (thấy người chơi thì chậm hơn nữa, cho kịp chạy / bắn trả)
+      // Thấy mục tiêu mới thì phản ứng chậm một nhịp (cho người chơi kịp chạy / bắn trả)
       if (m && m.id !== cu) ai.phan = BOT_PHAN_UNG + this.rnd() * 0.4 + (m.p >= 0 ? 0.35 : 0);
     }
     if (ai.lechT <= 0) { ai.lechT = 0.4 + this.rnd() * 0.4; ai.lech = (this.rnd() - 0.5) * 2 * BOT_LECH; }
@@ -1406,6 +1463,15 @@ export class SinhTon {
           ai.dich = { x: bo.x1 + Math.cos(a) * r, y: bo.y1 + Math.sin(a) * r };
           ai.dichT = 6;
         }
+      } else if (bo.xong && ai.dichT <= 0) {
+        // Bo cuối đã co xong: hai phe đi tìm nhau để trận không kéo dài mãi
+        let o: Linh | null = null, dMin = 1e9;
+        for (const q of this.linh) {
+          const k = hyp(q.x - l.x, q.y - l.y);
+          if (q.trang === 'dat' && !this.cungDoi(q, l) && k < dMin) { dMin = k; o = q; }
+        }
+        ai.dich = o ? { x: o.x, y: o.y } : { x: bo.x, y: bo.y };
+        ai.dichT = 2;
       } else if (ai.dichT <= 0 || !ai.dich) {
         // Đi nhặt đồ có ích gần nhất, không thì đi dạo trong bo
         const doTot = this.doCanNhat(l);
