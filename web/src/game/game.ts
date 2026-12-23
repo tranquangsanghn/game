@@ -1881,7 +1881,7 @@ export class Game {
       vuon: { ngu: this.vuonNgu },
       cayDo: this.trangTri.flatMap((c, i) => (c.doLuc === undefined ? [] : [[i, c.doLuc, c.huongDo ?? 1, c.mat ? 1 : 0]])),
       thanVo: thanVo.flatMap((v, i) => (v ? [i] : [])),
-      frieza: { hp: Math.min(fzHpGoc(this.frieza), Math.max(1, (this.frieza.hp + (this.frieza.doHut ?? 0)) / fzMauGap(this.frieza))), chet: this.frieza.chet, hoiLan: this.frieza.hoiLan, tronLan: this.frieza.tronLan, doMoc: this.frieza.doMoc, hpThem: this.frieza.hpThem, satThem: this.frieza.satThem },
+      frieza: { hp: Math.min(fzHpGoc(this.frieza), Math.max(1, (this.frieza.hp + (this.frieza.doHut ?? 0)) / fzMauGap(this.frieza))), chet: this.frieza.chet, hoiLan: this.frieza.hoi ? (this.frieza.hoiLan ?? 1) - 1 : this.frieza.hoiLan, tronLan: this.frieza.tronLan, doMoc: this.frieza.doMoc, hpThem: this.frieza.hpThem, satThem: this.frieza.satThem },
       truyVuon: { ra: this.daRaVuon, on: this.cellTruyVuon, cell: this.cellTruyT, fz: this.fzTruy, gy: this.gyTruy, th: this.trieuHoi, mc: this.sangMc, cdo: this.cellCuuDo, tmc: this.trieuMc, mcc: this.mcCuoi, csT: this.cellSaoMoc, dl: this.duaLan },
       nguoi: this.nguoi.map((n, p) => {
         const { nv, cuaCan, dich, bay, ...r } = n;
@@ -5082,6 +5082,8 @@ export class Game {
       } else if (n && !n.het && !n.nv.laMay) this.nhanSatThuong(n, phan, true);
       return false;
     }
+    // Máu dưới 20% chưa đi ăn / đang đi ăn hồi máu: bất tử, mọi đòn vô hiệu
+    if (this.fzBatTu()) return false;
     // MISS: không mất máu, mất combo (chuỗi trên Frieza và combo của người đánh; đòn con Bư không đổi combo người ra đòn)
     if (Math.random() < (fzVangChien(f) ? FZ_MISS_VANG : FZ_MISS)) {
       f.cb = undefined;
@@ -5091,10 +5093,27 @@ export class Game {
     const mat = Math.max(1, Math.round(((sat * (n?.suc ?? 1) + (n?.satDau ?? 0)) * this.heCombo(f) * (1 - FZ_GIAP)) / fzGap(f)));
     this.noiCombo(f, t.x, t.y);
     f.hp -= mat;
+    // Chưa trốn đi ăn lần nào: đòn mạnh cỡ nào cũng chỉ đưa máu xuống ngay dưới 20% (rồi bất tử, đi ăn), không chết luôn
+    if (!this.trieuFz && (f.hoiLan ?? 0) < FZ_HOI_LAN) f.hp = Math.max(f.hp, fzHpMax(f) * FZ_HOI_DUOI - 1);
     f.nhay = 0.15;
     if (n) { n.combo++; n.banTrung++; }
     if (f.hp <= 0) this.fzChet(p);
     return true;
+  }
+
+  /** Frieza (không tính thân triệu hồi) bất tử: đang trốn đi ăn hồi máu, hoặc máu dưới FZ_HOI_DUOI mà chưa dùng lượt đi ăn. Ăn xong quay lại thì hết */
+  fzBatTu(): boolean {
+    return !this.frieza.chet && !this.trieuFz && (!!this.frieza.hoi || this.fzCanAn());
+  }
+
+  /** Cell đỏ gốc còn lượt trốn đi ăn đậu hồi máu (bản sao / Cell triệu hồi không có) */
+  private cellConAn(c: Cell): boolean {
+    return c.cap === SO_CAP - 1 && !c.banSao && c.trieu === undefined && c.hoi === undefined;
+  }
+
+  /** Cell đỏ gốc bất tử: như `fzBatTu()` (mốc CELL_HOI_DUOI) */
+  cellBatTu(c: Cell): boolean {
+    return !c.chet && (c.hoi === 'dang' || (this.cellConAn(c) && c.hp < cellHpMax(c) * CELL_HOI_DUOI));
   }
 
   /** Frieza bị hạ: ngã mờ dần, 3 vụ nổ, rung màn, điểm, cả đội bắn chưởng lên trời. Không hồi sinh */
@@ -6659,6 +6678,11 @@ export class Game {
     this.cellBiDanh(c, p);
     const n = this.nguoi[p];
     const tam = this.tamCell(c);
+    // Cell đỏ dưới 20% máu chưa đi ăn / đang đi ăn hồi máu: bất tử, mọi đòn vô hiệu
+    if (this.cellBatTu(c)) {
+      this.chu.push({ id: this.id++, x: tam.x + ngauNhien(-40, 40), y: tam.y - 80, text: 'BẤT TỬ!', mau: '#ffd23f', t: 0 });
+      return false;
+    }
     // Né đòn (CELL_NE theo cấp): không mất máu, không tính trúng / trượt, không ngắt combo
     if (!xuyenGiap && Math.random() < CELL_NE[c.cap]!) {
       this.chu.push({ id: this.id++, x: tam.x + ngauNhien(-40, 40), y: tam.y - 40, text: 'NÉ!', mau: '#9be7ff', t: 0 });
@@ -6679,6 +6703,9 @@ export class Game {
     }
     const mat = Math.max(1, Math.round(sat * he));
     c.hp -= mat;
+    // Cell đỏ chưa trốn đi ăn: đòn mạnh cỡ nào cũng chỉ đưa máu xuống ngay dưới 20%; đang hoá socola cũng giải ngay để đi ăn liền
+    const san = cellHpMax(c) * CELL_HOI_DUOI - 1;
+    if (c.hp <= san && this.cellConAn(c)) { c.hp = san; c.socola = 0; }
     c.yen = 0; c.tang = 0;
     c.nhay = CELL_NHAY_T;
     this.chu.push({ id: this.id++, x: tam.x + ngauNhien(-40, 40), y: tam.y - 40, text: `-${mat}`, mau: '#ffffff', t: 0 });
@@ -7884,7 +7911,7 @@ export class Game {
 
   /** Cell (mọi cấp) dính Biến socola mà chưa chết: hoá socola CELL_SOCOLA_T giây (đứng yên, không giáp) */
   private socolaCell(c: Cell): void {
-    if (c.chet) return;
+    if (c.chet || this.cellBatTu(c)) return;
     c.socola = CELL_SOCOLA_T;
     c.comboSoc = false;
     c.nap = undefined;

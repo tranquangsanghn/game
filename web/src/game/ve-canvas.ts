@@ -3290,6 +3290,7 @@ export class VeCanvas {
       const f = c.frieza;
       const mau = `❤ ${Math.max(0, Math.ceil(f.hp))} / ${Math.round(Math.max(fzHpMax(f), f.hp))} · ⚔ ${c.sucFz}`;
       if (!f.chet) so = fzDo(f) ? `${mau} · 🔴 Phản 100% · 🩸 +${Math.round(f.doHut ?? 0)} · ${Math.ceil(f.doT ?? 0)}s / ${FZ_DO_T}s`
+        : c.fzBatTu() ? `${mau} · 🛡 Bất tử: đi ăn hồi máu`
         : f.vang > 0 ? `${mau} · ✨ ${Math.ceil(f.vang)}s / ${FZ_VANG_T}s · thủ x${String(fzGap(f)).replace('.', ',')}`
         : f.tron !== undefined ? `${mau} · 🏃 Bỏ chạy: Golden sau ${Math.ceil(f.hoiVang)}s`
         : f.bien >= 0 ? `${mau} · ✨ đang biến hình` : `${mau} · ${c.hopThe ? '⚔ Super Bư mạnh gấp bội!' : '⚔ Hợp thể Super Bư đánh mạnh hơn'}`;
@@ -3303,7 +3304,7 @@ export class VeCanvas {
     else if (c.trumBang === 'cell') {
       const cd = c.cellDo;
       ten = CELL_TEN[SO_CAP - 1] ?? 'Cell'; mo = !cd;
-      if (cd) so = `❤ ${Math.max(0, Math.ceil(cd.hp))} / ${Math.round(Math.max(cellHpMax(cd), cd.hp))} · ⚔ ${c.sucCell(cd)}`;
+      if (cd) so = `❤ ${Math.max(0, Math.ceil(cd.hp))} / ${Math.round(Math.max(cellHpMax(cd), cd.hp))} · ⚔ ${c.sucCell(cd)}${c.cellBatTu(cd) ? ' · 🛡 Bất tử: đi ăn hồi máu' : ''}`;
     }
     else if (c.trumBang === 'cellCon' && c.trumCell) {
       const ce = c.trumCell;
