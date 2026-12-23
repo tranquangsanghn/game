@@ -18,7 +18,8 @@ const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 /** Khe đen giữa hai nửa màn hình */
 const GIUA_W = 10;
 /** Màu người chơi: P1 xanh, P2 đỏ */
-const MAU_NGUOI = ['#4da3ff', '#ff5a5a'];
+/** Màu người chơi 1 / 2 (không dùng đỏ: đỏ là màu của kẻ địch) */
+const MAU_NGUOI = ['#4da3ff', '#ffe23b'];
 /** Bản đồ nhỏ góc trên mỗi nửa (px màn hình); lúc ở trên máy bay phóng to để chọn chỗ nhảy */
 const BD_CO = 190;
 const BD_TO = 330;
@@ -539,6 +540,10 @@ export class VeSinhTon {
     ctx.fillStyle = 'rgba(8,14,46,0.3)';
     ctx.fillRect(-30, -16, 78, 32);
     if (l.p >= 0) {
+      // Viền tối lót dưới cho rõ trên nền cát / đồng khô
+      ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+      ctx.lineWidth = 12;
+      ctx.strokeRect(-44, -27, 88, 54);
       ctx.strokeStyle = MAU_NGUOI[l.p]!;
       ctx.lineWidth = 6;
       ctx.strokeRect(-44, -27, 88, 54);
@@ -771,7 +776,7 @@ export class VeSinhTon {
       ctx.beginPath(); ctx.arc(w / 2, H / 2, Math.min(w, H) * 0.3, a - 0.3, a + 0.3); ctx.stroke();
     }
     const nguyHiem = toi.trang === 'dat' && toi.hp < 50;
-    if (toi.biBanT < 0.25 || nguyHiem) {
+    if (toi.trang !== 'chet' && (toi.biBanT < 0.25 || nguyHiem)) {
       ctx.strokeStyle = `rgba(255,0,0,${toi.biBanT < 0.25 ? 0.5 * (1 - toi.biBanT / 0.25) + 0.1 : 0.22 + 0.14 * Math.sin(t * 6)})`;
       ctx.lineWidth = 30;
       ctx.strokeRect(0, 0, w, H);
@@ -814,7 +819,7 @@ export class VeSinhTon {
     });
     if (l.nap > 0) this.chu(ctx, 'ĐANG NẠP ĐẠN…', w / 2, y - 18, 17, '#ffe27a');
     if (l.dungYte > 0) this.chu(ctx, `➕ Đang hồi máu ${l.dungYte.toFixed(1)}s`, w / 2, y - 44, 20, '#5be36b');
-    if (l.xe) this.chu(ctx, l.xe.nguoi[0] === l.id ? '🚙 Đẩy cần để lái · B xuống xe' : '🚙 Giữ A để bắn · B xuống xe', w / 2, y - 18, 19, '#ffe27a');
+    if (l.xe) this.chu(ctx, l.xe.nguoi[0] === l.id ? '🚙 Đẩy cần để lái · B xuống xe' : '🚙 Giữ A để bắn · B xuống xe', w / 2, l.nap > 0 ? y - 44 : y - 18, 19, '#ffe27a');
     else if (st.xeGan(l)) this.chu(ctx, '🚙 B: LÊN XE', w / 2, H / 2 + 110, 26, '#ffe27a');
     const g = st.linh.find((o) => o.p >= 0 && o.trang === 'guc' && o.cuu > 0 && hyp(o.x - l.x, o.y - l.y) < 200);
     if (g) this.chu(ctx, `🤝 Đang đỡ ${g.ten} dậy ${Math.round(g.cuu * 100)}%  (${Math.ceil((1 - g.cuu) * CUU_T)}s)`, w / 2, H / 2 + 150, 24, '#5be36b');
@@ -848,7 +853,7 @@ export class VeSinhTon {
     ctx.fillStyle = 'rgba(0,0,0,0.5)';
     ctx.fillRect(0, 0, w, H);
     this.khung(ctx, x, y, cw, h, thang ? '#ffd23f' : '#ff8a65');
-    this.chu(ctx, thang ? '🏆 SỐNG SÓT CUỐI CÙNG!' : `HẠNG #${st.hangDoi}`, w / 2, y + 48, Math.min(48, cw / 13), thang ? '#ffd23f' : '#ff8a65');
+    this.chu(ctx, thang ? '🏆 SỐNG SÓT CUỐI CÙNG!' : `HẠNG #${st.hangDoi}`, w / 2, y + 48, Math.min(48, cw / 16), thang ? '#ffd23f' : '#ff8a65');
     this.chu(ctx, thang ? 'Nhận ngọc rồng 7 sao!' : 'Thua rồi, lần sau cố lên!', w / 2, y + 92, 22, '#fff');
     const cot = [0.06, 0.42, 0.62, 0.84];
     ['Người chơi', 'Hạ', 'Sát thương', 'Sống'].forEach((s, i) => this.chu(ctx, s, x + cw * cot[i]!, y + 130, 15, '#b8bcc6', i ? 'center' : 'left'));

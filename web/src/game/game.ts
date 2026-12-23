@@ -408,6 +408,8 @@ const ST_RA_T = 1.2;
 const PHIM_NUT: Record<string, number> = {
   KeyA: 0, KeyB: 1, KeyX: 2, KeyY: 3, KeyQ: 2, KeyW: 3, KeyE: 1, Tab: 8, Enter: 9, Escape: 9, ArrowUp: 12, ArrowDown: 13, ArrowLeft: 14, ArrowRight: 15,
 };
+/** Chỉ số tay cầm giả của bàn phím (không trùng tay cầm thật) */
+const PHIM_CHI_SO = 99;
 const DUA_VAO_T = 1.4;
 const DUA_RA_T = 1.2;
 /** Mỗi ván chỉ vào map đua rồng tối đa từng này lần */
@@ -8071,6 +8073,8 @@ export class Game {
   // Trả về true nếu thật sự trúng (không né, không trong cầu / máy bay)
   // mcKieu: trong mê cung bom gục vì lửa (chờ xô nước) hay vì nước / quái (bong bóng, chờ kiếm / kim châm)
   private nhanSatThuong(n: NguoiChoi, sat: number, khongNe = false, mauChu = '#ff4d4d', mcKieu: 'chay' | 'bong' = 'bong'): boolean {
+    // Link test Đảo Sinh Tồn: ở vườn gà không mất máu, khỏi bị gà hạ trước khi kịp lên bệ nhảy dù
+    if (THU_SINH_TON) return false;
     if (this.trongCau(this.nguoi.indexOf(n)) || this.trongMb(this.nguoi.indexOf(n)) || this.biNhap(this.nguoi.indexOf(n)) || this.nhapRong[this.nguoi.indexOf(n)]! >= 0) return false;
     if (!khongNe && Math.random() < NE_NV) {
       this.chu.push({ id: this.id++, x: n.x, y: n.y - 220, text: 'NÉ!', mau: '#9be7ff', t: 0 });
@@ -8914,7 +8918,7 @@ export class Game {
     // Shift: mũi tên thành cần trái (bay), thả chữ thập để khỏi chạy bộ cùng lúc
     if (bay) for (const i of [12, 13, 14, 15]) nut[i] = { pressed: false, touched: false, value: 0 };
     return {
-      id: 'Bàn phím laptop', index: 99, connected: true, mapping: 'standard', timestamp: performance.now(),
+      id: 'Bàn phím laptop', index: PHIM_CHI_SO, connected: true, mapping: 'standard', timestamp: performance.now(),
       axes: bay ? [x * k, y * k, 0, 0] : [0, 0, 0, 0], buttons: nut, hapticActuators: [], vibrationActuator: null,
     } as unknown as Gamepad;
   }
@@ -9557,8 +9561,12 @@ export class Game {
     if (typeof navigator !== 'undefined' && navigator.getGamepads) {
       for (const g of navigator.getGamepads()) if (g && g.connected) ds.push(g);
     }
-    // Link test đua rồng: bàn phím laptop là tay cầm đầu tiên
-    if (LINK_THU) ds.unshift(this.taoTayCamPhim());
+    // Link test: bàn phím laptop thay tay cầm còn thiếu, luôn xếp sau tay cầm thật; đủ 2 tay cầm thật thì không dùng bàn phím
+    if (LINK_THU && ds.length < 2) {
+      ds.push(this.taoTayCamPhim());
+      // Bàn phím đang giữ người chơi 1 mà vừa cắm tay cầm thật: chia lại, tay cầm thật là người chơi 1
+      if (ds.length > 1 && this.tayCamGan[0] === PHIM_CHI_SO) this.tayCamGan = [-1, -1];
+    }
     const ten = ds.map((g) => g.id.replace(/\s*\(.*$/, '').slice(0, 40) + (g.mapping === 'standard' ? '' : ' [không chuẩn]') + (laNintendo(g) ? ' [đã chỉnh nút]' : ''));
     if (ten.join('|') !== this.tayCamTen.join('|')) this.tayCamTen = ten;
     const cu = (g: Gamepad) => this.nutCu.get(g.index) ?? [];

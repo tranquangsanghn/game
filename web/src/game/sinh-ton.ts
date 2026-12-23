@@ -501,7 +501,7 @@ export interface Linh {
   hoiBan: number; nap: number; chop: number; nhay: number;
   trang: TrangLinh;
   /** dù: giây còn rơi */ duT: number;
-  /** gục: máu gục còn lại, tiến độ được đỡ dậy (0..1) */ gucHp: number; cuu: number;
+  /** gục: máu gục còn lại, tiến độ được đỡ dậy (0..1), id kẻ hạ gục (-1 = bo độc / tự nổ) */ gucHp: number; cuu: number; gucBoi: number; /** gục vì bo độc */ gucBo: boolean;
   ha: number; hang: number;
   /** giây kể từ lần bị trúng đạn gần nhất */ biBanT: number;
   /** góc bị bắn tới (để hiện vạch đỏ chỉ hướng) */ biBanTu: number;
@@ -595,7 +595,7 @@ export class SinhTon {
     return {
       id: this.id++, p, ten, loai, x: this.mb.x1, y: this.mb.y1, huong: 0, lat: false, di: false, ph: this.rnd() * 10,
       hp: ST_HP, giap: 0, mu: 0, bang: 0, luu: 0, sung: [null, null], cam: 0, yte: 0, dungYte: 0, hoiBan: 0, nap: 0, chop: 0, nhay: 0,
-      trang: 'may', duT: 0, gucHp: 0, cuu: 0, ha: 0, hang: 0, biBanT: 99, biBanTu: 0,
+      trang: 'may', duT: 0, gucHp: 0, cuu: 0, gucBoi: -1, gucBo: false, ha: 0, hang: 0, biBanT: 99, biBanTu: 0,
       ki: -1, xe: null, xeDung: 0, yGiu: 0, yenT: 0, hoiBang: 0, satGay: 0, songT: 0, khu: -1,
     };
   }
@@ -1205,11 +1205,13 @@ export class SinhTon {
       o.trang = 'guc';
       o.gucHp = GUC_HP;
       o.cuu = 0;
+      o.gucBoi = keId;
+      o.gucBo = bo;
       o.dungYte = 0;
       o.nap = 0;
       this.baoChu(o.p, '🆘 BẠN BỊ GỤC! ĐỒNG ĐỘI ĐỨNG CẠNH ĐỂ ĐỠ DẬY');
       const ke = this.linh.find((x) => x.id === keId);
-      this.tin.push({ text: `${ke ? ke.ten : 'Bo độc'} 🔻 hạ gục ${o.ten}`, t: 0, ta: true });
+      this.tin.push({ text: `${ke ? ke.ten : bo ? 'Bo độc' : 'Vụ nổ'} 🔻 hạ gục ${o.ten}`, t: 0, ta: true });
       return;
     }
     this.chet(o, keId, bo);
@@ -1223,7 +1225,7 @@ export class SinhTon {
     this.am.push({ loai: 'chet', to: this.doTo(o) });
     const ke = this.linh.find((x) => x.id === keId);
     if (ke && ke !== o) ke.ha++;
-    this.tin.push({ text: `${ke ? ke.ten : bo ? 'Bo độc' : '?'} ☠ ${o.ten}`, t: 0, ta: o.p >= 0 || (ke?.p ?? -1) >= 0 });
+    this.tin.push({ text: `${ke ? ke.ten : bo ? 'Bo độc' : 'Vụ nổ'} ☠ ${o.ten}`, t: 0, ta: o.p >= 0 || (ke?.p ?? -1) >= 0 });
     if (ke && ke.p >= 0) this.baoChu(ke.p, `☠ HẠ ${o.ten.toUpperCase()}! CÒN ${this.conSong} NGƯỜI`);
     // Rơi đồ: súng, giáp, hộp y tế
     for (const s of o.sung) if (s) this.themDo(o.x + (this.rnd() - 0.5) * 160, o.y + (this.rnd() - 0.5) * 160, 'sung', undefined, s.loai);
@@ -1243,7 +1245,7 @@ export class SinhTon {
 
   private capNhatGuc(l: Linh, dt: number, n: NhapSt | null): void {
     l.gucHp -= (GUC_HP / GUC_T) * dt;
-    if (l.gucHp <= 0) { this.chet(l, -1, false); return; }
+    if (l.gucHp <= 0) { this.chet(l, l.gucBoi, l.gucBo); return; }
     // Bò chậm
     if (n && hyp(n.x, n.y) > 0.15) { const m = Math.max(1, hyp(n.x, n.y)); this.diChuyen(l, n.x / m, n.y / m, 110, dt); } else l.di = false;
   }
@@ -1451,7 +1453,7 @@ export class SinhTon {
     const ngSong = ng.filter((l) => l.trang === 'dat');
     if (!ngSong.length && ng.every((l) => l.trang === 'chet' || l.trang === 'guc')) {
       // Cả đội bị loại (người gục còn lại cũng chết)
-      for (const l of ng) if (l.trang === 'guc') this.chet(l, -1, false);
+      for (const l of ng) if (l.trang === 'guc') this.chet(l, l.gucBoi, l.gucBo);
       this.hangDoi = this.conSong + 1;
       this.ketQua = 'thua';
       return;
