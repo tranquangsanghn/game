@@ -10,7 +10,7 @@ import { ST_TG, trenDaoSt } from './sinh-ton';
 import { AC, LUC_DIA, TD_K, TD_MERC, TD_R, TD_SIN, UC, XICH_DAO, yVi } from './trai-dat';
 
 /** Màu trên quả địa cầu */
-const MAU_DAT: Record<Dat, string> = { cat: '#ecd592', bien: '#efe0b0', xavan: '#c9a94c', rung: '#3f9f3c', co: '#6cc24a', au: '#5cb85c', thu: '#b9a040', thao: '#9ab85c', ruong: '#86cc4a', tuyet: '#f4f8fc', bang: '#cfe6fa', nuiDa: '#9a9ea3', hem: '#cf7c42', uc: '#cf5a2c', vuon: '#7ad04a' };
+const MAU_DAT: Record<Dat, string> = { cat: '#ecd592', bien: '#efe0b0', xavan: '#c9a94c', rung: '#3f9f3c', co: '#6cc24a', au: '#5cb85c', thu: '#b9a040', thao: '#9ab85c', ruong: '#86cc4a', tuyet: '#f4f8fc', bang: '#cfe6fa', nuiDa: '#9a9ea3', hem: '#cf7c42', uc: '#cf5a2c', vuon: '#4a6138' };
 const MAU_BIEN = '#2a86c0';
 /** Bán kính quả cầu (đơn vị khung nhìn, H = 900) và y tâm cầu: đỉnh cầu nằm dưới nửa vòng tròn avatar, chỉ khoảng 1/4 quả cầu nằm trong màn hình */
 export const CAU_R = 1200;

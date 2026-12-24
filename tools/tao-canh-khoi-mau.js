@@ -274,5 +274,6 @@ const DAT = {
   nuiDa: { m: ['#a3a5a4', '#969897', '#b0b2b1'], deco: coDeco('#808281', '#7da35c'), vach: [['da', '#8a8c8e', '#a2a4a6', '#5f6163'], ['nhieu', '#7d7f82', '#6d6f72', '#8b8d90']] },
   hem: { m: ['#cf7d43', '#c27138', '#da8c53'], deco: coDeco('#b06330', '#e6b063'), vach: [['vachNgang', '#c4682f', '#d39a45'], ['vachNgang', '#a8472c', '#dcbfa6']] },
   uc: { m: ['#cf5f2b', '#c25523', '#da6e38'], deco: coDeco('#b04a1c', '#c9a74a'), vach: [['lop', '#c8652c', '#b85722', '#a34a1a'], ['min', '#a8472c', '#9a3e25']] },
-  vuon: { m: ['#8fd14f', '#85c847', '#9bd95c'], deco: coDeco('#ffffff', '#ffd23f'), vach: [['phu', '#8fd14f', '#96683f', '#835832'], ['nhieu', '#96683f', '#835832', '#a5764b']] },
+  // Lục địa Gà: cỏ sẫm, chấm rất nhạt để gà, trứng, táo nổi rõ (đừng làm sáng lại)
+  vuon: { m: ['#3d4f2f', '#394a2c', '#415433'], deco: coDeco('#4c6239', '#566a3f'), vach: [['phu', '#3d4f2f', '#5a4029', '#4d3622'], ['nhieu', '#5a4029', '#4d3622', '#654a31']] },
 };

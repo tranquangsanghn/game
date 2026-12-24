@@ -927,6 +927,7 @@ const TRANG_TRAI: [TenHinh, number, number][] = [
   ['luaMach', 2350, 1900], ['luaMach', 2350, 2200], ['biNgoRuong', 900, 2250], ['buNhin', 2150, 2080], ['rom', 1950, 1800], ['rom', 5150, 1700], ['rom', 1750, 4500],
   ['hangRao', 4300, 1720], ['hangRao', 1300, 4720], ['hangRao', 4850, 4680], ['hangRao', 3000, 5330], ['luaMach', 4100, 4600], ['biNgoRuong', 2200, 4700], ['buNhin', 4350, 4480], ['ruongLua', 5300, 2900], ['tulip', 1000, 3300],
 ];
+const VUON_BOT_CAY = 1 / 3;
 function taoTrangTri(): TrangTri[] {
   const r = taoNgau(20240611);
   const kq: TrangTri[] = TRANG_TRAI.filter(([, x, y]) => sauVuon(x, y) > 150).map(([hinh, x, y]) => ({ x, y, loai: LOAI_VAT, hinh }));
@@ -940,6 +941,18 @@ function taoTrangTri(): TrangTri[] {
     if (k < 0.45) kq.push({ x, y, loai: 0, hinh: 'tao', to: Math.floor(x * 7 + y * 13) % 5 === 0 });
     else kq.push({ x, y, loai: LOAI_VAT, hinh: k < 0.58 ? 'bui' : k < 0.68 ? 'buiHoa' : k < 0.84 ? 'hoa' : 'coXanh' });
   }
+  // Bớt VUON_BOT_CAY số cây táo và số bụi, bỏ cây mọc sát cây khác nhất trước để vườn thoáng đều
+  const boBot = (laCay: (t: TrangTri) => boolean) => {
+    const cay = kq.filter(laCay);
+    for (let n = Math.round(cay.length * VUON_BOT_CAY); n > 0; n--) {
+      let bo = 0, gan = Infinity;
+      cay.forEach((a, i) => { for (const b of cay) { const d = hyp(a.x - b.x, a.y - b.y); if (b !== a && d < gan) { gan = d; bo = i; } } });
+      kq.splice(kq.indexOf(cay[bo]!), 1);
+      cay.splice(bo, 1);
+    }
+  };
+  boBot((t) => t.loai === 0);
+  boBot((t) => t.hinh === 'bui' || t.hinh === 'buiHoa');
   return kq;
 }
 
