@@ -7,7 +7,7 @@ import {
   SUNG, MAU_HIEM, ST_TG, O_ST, ST_HP, ST_MANG, KHU, CUU_T, CUA_RONG, banDoSt, cachDuong, gocLech, thayNhau, trenDaoSt, vungDat,
   type SinhTon, type Linh, type DoSt, type LoaiSung,
 } from './sinh-ton';
-import { MAU_XE, PX, bam, lat, sangMau, veDo3, veMayBay, veNguoi, type Gach, type HinhDo } from './ve-khoi';
+import { PX, bam, lat, veDo3, veNguoi, type Gach, type HinhDo } from './ve-khoi';
 import { MAU_NGUOI, TheGioiSt, doCao, sungTay, tenDa } from './ve-the-gioi-st';
 import { trucCam, type Cam, type TrucCam } from './ve-3d';
 
@@ -22,10 +22,6 @@ const GIUA_W = 10;
 const BD_CO = 210;
 const BD_TO = 330;
 const SO_O = ST_TG / O_ST;
-const MAU_O: Partial<Record<Gach, string>> = {
-  co: '#6cab47', coKho: '#b6a652', coRung: '#4a963a', tuyet: '#eff5fa', cat: '#e3d194', duong: '#b4965e', nhua: '#53555a', betong: '#9fa19b',
-  gachda: '#97968f', cuoi: '#7c7c7c', van: '#b0854f', ruong: '#a08a3a', nuoc: '#3f8fd0', nuocSau: '#2b6bae',
-};
 /** Tên / thanh máu kẻ địch chỉ hiện trong tầm này */
 const TEN_XA = 1900;
 
@@ -89,7 +85,7 @@ export class VeSinhTon {
       ctx.fillRect(w, 0, GIUA_W, H);
     }
     const co = this.coBanDo(st);
-    this.veBanDo(ctx, st, (W - co) / 2, 4, co, t);
+    this.veBanDo(ctx, st, (W - co) / 2, 4, co);
   }
   private khungCss = '';
   /** Rời đảo: giấu canvas 3D (giữ lại để lần sau khỏi dựng) */
@@ -249,20 +245,17 @@ export class VeSinhTon {
     return i < 0 || j < 0 || i >= SO_O || j >= SO_O ? 'nuocSau' : this.tenO[o[j * SO_O + i]!]!;
   }
 
-  /** Ảnh toàn cảnh đảo (3 điểm ảnh mỗi khối) cho bản đồ nhỏ */
+  /** Hình đảo cho bản đồ nhỏ: chỉ đất một màu và biển một màu, không vẽ cây / nhà / đường */
   private layToanCanh(): HTMLCanvasElement {
     if (this.toanCanh) return this.toanCanh;
-    const S = 3;
+    const S = 3, n = SO_O * S;
     const c = document.createElement('canvas');
-    c.width = c.height = SO_O * S;
+    c.width = c.height = n;
     const g = c.getContext('2d')!;
-    for (let j = 0; j < SO_O; j++) for (let i = 0; i < SO_O; i++) {
-      g.fillStyle = sangMau(MAU_O[this.gachO(i, j)] ?? '#888888', 0.94 + 0.12 * Math.round(bam(i, j, 3) * 4) / 4);
-      g.fillRect(i * S, j * S, S, S);
-    }
-    const f = S / O_ST;
-    for (const o of banDoSt().tron) { g.fillStyle = o.loai === 'cay' ? 'rgba(25,80,25,0.75)' : '#77797c'; g.fillRect(o.x * f - 2, o.y * f - 2, 4, 4); }
-    for (const n of banDoSt().nha) { g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(n.x * f + 2, n.y * f + 2, n.w * f, n.h * f); g.fillStyle = n.mai; g.fillRect(n.x * f, n.y * f, n.w * f, n.h * f); }
+    g.fillStyle = '#1d3f5e';
+    g.fillRect(0, 0, n, n);
+    g.fillStyle = '#4c6b47';
+    for (let j = 0; j < SO_O; j++) for (let i = 0; i < SO_O; i++) if (trenDaoSt((i + 0.5) * O_ST, (j + 0.5) * O_ST)) g.fillRect(i * S, j * S, S, S);
     this.toanCanh = c;
     return c;
   }
@@ -449,8 +442,8 @@ export class VeSinhTon {
     return { chu: `👥 Còn ${st.conSong}/${st.linh.length}   ·   ${st.bo.xong ? 'Bo cuối cùng!' : bc.co ? `⚠ Bo đang co ${mm}` : `⏱ Bo co sau ${mm}`}`, mau: bc.co ? '#ff7ad0' : '#ffd27a' };
   }
 
-  /** Bản đồ nhỏ: đảo (dựng sẵn thành ảnh), bo hiện tại / kế tiếp, đường máy bay, hòm tiếp tế, xe, đồng đội */
-  private veBanDo(ctx: Ctx, st: SinhTon, x: number, y: number, S: number, t: number): void {
+  /** Bản đồ nhỏ: chỉ có hình đảo, bo hiện tại / kế tiếp và chấm Mabu / Zinbu (người dùng yêu cầu, đừng thêm vật khác) */
+  private veBanDo(ctx: Ctx, st: SinhTon, x: number, y: number, S: number): void {
     const f = S / ST_TG;
     this.khung(ctx, x - 4, y - 4, S + 8, S + 8, '#d8dce6');
     ctx.save();
@@ -470,44 +463,21 @@ export class VeSinhTon {
     if (!b.xong) {
       ctx.strokeStyle = '#fff';
       ctx.beginPath(); ctx.arc(x + b.x1 * f, y + b.y1 * f, Math.max(0.5, b.r1 * f), 0, TAU); ctx.stroke();
-      // Đang ở ngoài vòng kế tiếp: vạch chỉ đường vào
-      for (const l of st.linh) {
-        if (l.p < 0 || l.trang !== 'dat') continue;
-        const d = hyp(l.x - b.x1, l.y - b.y1);
-        if (d > b.r1) {
-          ctx.strokeStyle = MAU_NGUOI[l.p]!;
-          ctx.setLineDash([4, 3]);
-          ctx.beginPath(); ctx.moveTo(x + l.x * f, y + l.y * f); ctx.lineTo(x + (b.x1 + ((l.x - b.x1) / d) * b.r1) * f, y + (b.y1 + ((l.y - b.y1) / d) * b.r1) * f); ctx.stroke();
-          ctx.setLineDash([]);
-        }
-      }
-    }
-    if (!st.mb.xong) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.8)';
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath(); ctx.moveTo(x + st.mb.x1 * f, y + st.mb.y1 * f); ctx.lineTo(x + st.mb.x2 * f, y + st.mb.y2 * f); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.save();
-      ctx.translate(x + (st.mb.x1 + (st.mb.x2 - st.mb.x1) * st.mb.k) * f, y + (st.mb.y1 + (st.mb.y2 - st.mb.y1) * st.mb.k) * f);
-      ctx.scale(0.075, 0.075);
-      veMayBay(ctx, Math.atan2(st.mb.y2 - st.mb.y1, st.mb.x2 - st.mb.x1), t);
-      ctx.restore();
-    }
-    for (const o of st.xe) { ctx.fillStyle = '#000'; ctx.fillRect(x + o.x * f - 4, y + o.y * f - 3, 8, 6); ctx.fillStyle = MAU_XE[o.mau % MAU_XE.length]!; ctx.fillRect(x + o.x * f - 3, y + o.y * f - 2, 6, 4); }
-    for (const h of st.thinh) {
-      if (h.mo && !st.do.some((d) => hyp(d.x - h.x, d.y - h.y) < 200)) continue;
-      ctx.fillStyle = Math.floor(t * 4) % 2 ? '#ff3b3b' : '#ffd23f';
-      ctx.fillRect(x + h.x * f - 4, y + h.y * f - 4, 8, 8);
     }
     for (const o of st.linh) {
       if (o.p < 0 || o.trang === 'chet') continue;
       ctx.save();
-      ctx.translate(x + o.x * f, y + o.y * f);
-      ctx.rotate(o.trang === 'may' ? 0 : o.huong);
+      // Cùng ngồi máy bay thì hai chấm trùng chỗ: tách ra một chút cho thấy cả hai
+      const may = o.trang === 'may';
+      ctx.translate(x + o.x * f + (may ? (o.p ? 7 : -7) : 0), y + o.y * f);
+      if (!may) ctx.rotate(o.huong);
       ctx.fillStyle = MAU_NGUOI[o.p]!;
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -5); ctx.lineTo(-5, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Chấm tròn có mũi nhọn chỉ hướng đang nhìn
+      ctx.beginPath(); ctx.arc(0, 0, 6, may ? 0 : 0.6, may ? TAU : TAU - 0.6);
+      if (!may) ctx.lineTo(12, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
     ctx.restore();

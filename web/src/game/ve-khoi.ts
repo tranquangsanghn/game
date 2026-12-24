@@ -425,7 +425,7 @@ export function veDo3(ctx: Ctx, h: HinhDo, x: number, y: number, goc: number, k 
   ctx.drawImage(anhDo(h, goc), x - s / 2, y - s / 2, s, s);
 }
 
-export const MAU_XE = ['#d2452f', '#2f78c4', '#e0a52c', '#4b9a4a', '#8550b8', '#e0e0dc', '#3b8f96'];
+const MAU_XE = ['#d2452f', '#2f78c4', '#e0a52c', '#4b9a4a', '#8550b8', '#e0e0dc', '#3b8f96'];
 /** Các hộp của xe jeep (tâm đáy ở gốc) */
 export function hopXe(mau: number, t: number, dangChay: boolean): HopVe[] {
   const m = MAU_XE[mau % MAU_XE.length]!;
@@ -458,10 +458,6 @@ export function hopMayBay(t: number): HopVe[] {
   }
   ds.push(mauHop(-60, 100, 34, 35, -6, 8, '#ffd23f', 30));
   return ds;
-}
-/** Máy bay trên bản đồ nhỏ (Canvas 2D) */
-export function veMayBay(ctx: Ctx, goc: number, t: number): void {
-  veHop(ctx, truc(goc, 0.9), hopMayBay(t), 1, null, false);
 }
 /** Dù vải: 5 khối cong nằm ngang (theo trục b), màu m xen trắng */
 export function hopDu(m: string): HopVe[] {
