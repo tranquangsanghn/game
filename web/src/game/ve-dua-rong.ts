@@ -43,7 +43,7 @@ const KHI_TO = 0.85;
 const GIUA_W = 220;
 /** Bề rộng (điểm ảnh màn hình) mỗi cột mây của nền biển mây: mỗi cột một cụm mỗi hàng */
 const MAY_COT = 250;
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const FONT = 'Khoi, system-ui, sans-serif';
 /** Màu người chơi: P1 xanh, P2 đỏ */
 export const MAU_NGUOI = ['#4da3ff', '#ff5a5a'];
 /** Màu thân rồng theo vùng (Đuôi · Bụng · Lưng Vảy · Cổ · Đầu, mỗi vùng 2 chặng) và màu vảy */

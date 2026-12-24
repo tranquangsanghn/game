@@ -2,7 +2,7 @@
 // và cứ ~10s biến thành Golden Frieza 15s (mọi chỉ số ×2). Chỉ Super Bư (hợp thể) đánh Frieza mất máu.
 // Đường đi: chuỗi điểm hình chữ U ôm điện thờ (hông trái → sân trước → hông phải), đều nằm ngoài vật cản thần điện (THAN_VAT) nên đi thẳng giữa hai điểm liền nhau.
 // Mỗi lượt: đứng thở FZ_NGHI giây rồi chọn ngẫu nhiên một điểm khác trên chuỗi, đi lần lượt qua các điểm ở giữa tới đó.
-// File này chỉ có dữ liệu + hàm thuần; Game gọi `capNhatFrieza()` mỗi khung, vẽ ở ve-canvas.ts (`veFrieza()`). Không lưu ván (tải lại thì đứng ở sân trước).
+// File này chỉ có dữ liệu + hàm thuần; Game gọi `capNhatFrieza()` mỗi khung, vẽ ở ve-canvas.ts (`veFrieza()`). 
 // Sprite: web/public/assets/game/frieza_atlas.png (dựng bằng tools/tao-atlas-frieza.py từ sheet người dùng gửi), 6 khung 80×84, neo đáy giữa, quay mặt PHẢI.
 import { hyp, type ChuoiCombo } from './toan';
 import type { KhungSprite } from './sprite';
@@ -105,10 +105,10 @@ export const FZ_HOI_CHO = 2;
  *  Mỗi lần ăn hồi một phần máu tối đa: đậu thần FZ_AN_DAU, táo FZ_AN_TAO (không giới hạn). Như Cell đỏ: không có táo / đậu thì bay tới cây, vận chưởng bắn đổ cây cho rơi đậu, nhân vật lại gần thì dịch chuyển sang cây khác */
 export const FZ_HOI_DUOI = 0.2;
 export const FZ_HOI_TREN = 1.5;
-/** Cả ván Frieza chỉ trốn đi ăn hồi máu tối đa FZ_HOI_LAN lần (`Frieza.hoiLan`, lưu ván) */
+/** Cả ván Frieza chỉ trốn đi ăn hồi máu tối đa FZ_HOI_LAN lần (`Frieza.hoiLan`) */
 export const FZ_HOI_LAN = 1;
 /** Frieza trắng máu dưới FZ_TRON_DUOI (tỉ lệ máu tối đa) mà chưa hồi xong biến hình thì bỏ chạy câu giờ (chạy ra xa người gần nhất, không đi ăn)
- *  tới khi hồi xong thì biến Golden Frieza ngay, hoặc tới khi hoá Frieza đỏ; cả ván chỉ FZ_TRON_LAN lần (`Frieza.tronLan`, lưu ván) */
+ *  tới khi hồi xong thì biến Golden Frieza ngay, hoặc tới khi hoá Frieza đỏ; cả ván chỉ FZ_TRON_LAN lần (`Frieza.tronLan`) */
 export const FZ_TRON_DUOI = 0.3;
 export const FZ_TRON_LAN = 1;
 export const FZ_AN_DAU = 0.2;
@@ -169,12 +169,12 @@ export interface Frieza {
   vang: number;
   /** Giây còn hồi chiêu biến hình */
   hoiVang: number;
-  /** Giây còn ở dạng Frieza đỏ (> 0 là đang đỏ, không lưu ván); mốc máu đã dùng (bit k = FZ_DO_MOC[k], lưu ván) */
+  /** Giây còn ở dạng Frieza đỏ (> 0 là đang đỏ); mốc máu đã dùng (bit k = FZ_DO_MOC[k]) */
   doT?: number;
   doMoc?: number;
   /** Máu đang dồn trong lượt Frieza đỏ này (FZ_DO_HUT sát thương đã trúng): hết dạng đỏ thì cộng vào máu (`capNhatFrieza()`) */
   doHut?: number;
-  /** Chiến đấu (không lưu ván trừ hp / chet): đang ra đòn (giây còn lại), chờ đòn / chưởng kế tiếp (giây), đang vận chưởng (giây đã vận, mục tiêu) */
+  /** Chiến đấu : đang ra đòn (giây còn lại), chờ đòn / chưởng kế tiếp (giây), đang vận chưởng (giây đã vận, mục tiêu) */
   danh: number; choDanh: number; choChuong: number;
   /** Đang vận chưởng: t = giây đã vận, (x, y) = chỗ nhắm; xe = nhắm máy bay / phi thuyền (lúc phóng nhắm lại đón đầu) */
   nap?: { t: number; x: number; y: number; xe?: boolean };
@@ -185,11 +185,11 @@ export interface Frieza {
   chet: boolean; tChet: number;
   /** Đang bay lơ lửng (truy sát ngoài thần điện, Game đặt mỗi khung) */
   bay?: boolean;
-  /** Đang đi ăn táo / đậu thần hồi máu (không lưu ván) */
+  /** Đang đi ăn táo / đậu thần hồi máu */
   hoi?: boolean;
-  /** Số lần đã trốn đi ăn hồi máu (tối đa FZ_HOI_LAN, lưu ván) */
+  /** Số lần đã trốn đi ăn hồi máu (tối đa FZ_HOI_LAN) */
   hoiLan?: number;
-  /** Đang bỏ chạy: giây đã chạy (không lưu ván); số lần đã bỏ chạy (tối đa FZ_TRON_LAN, lưu ván); điểm đang chạy tới, giờ chọn lại điểm */
+  /** Đang bỏ chạy: giây đã chạy; số lần đã bỏ chạy (tối đa FZ_TRON_LAN); điểm đang chạy tới, giờ chọn lại điểm */
   tron?: number;
   tronLan?: number;
   tronX?: number; tronY?: number; tronDoi?: number;
@@ -197,11 +197,11 @@ export interface Frieza {
   cayI?: number; choDich?: number;
   /** Mây của Mabu chạm lần kế tiếp sau thời điểm này */
   chamMay?: number;
-  /** Từ phút 10 (FZ_TRUY_T): máu tối đa cộng thêm (đơn vị dạng thường) và sát thương cộng thẳng mỗi đòn, không giới hạn (lưu ván); giây dồn chưa cộng */
+  /** Từ phút 10 (FZ_TRUY_T): máu tối đa cộng thêm (đơn vị dạng thường) và sát thương cộng thẳng mỗi đòn, không giới hạn; giây dồn chưa cộng */
   hpThem?: number;
   satThem?: number;
   tangT?: number;
-  /** Giây kể từ lần bị đánh trúng gần nhất (kể cả MISS / phản đòn; thiếu = lâu rồi): dưới FZ_HOI_CHO thì không tự hồi máu, không +máu theo thời gian (không lưu ván) */
+  /** Giây kể từ lần bị đánh trúng gần nhất (kể cả MISS / phản đòn; thiếu = lâu rồi): dưới FZ_HOI_CHO thì không tự hồi máu, không +máu theo thời gian */
   biDanh?: number;
 }
 

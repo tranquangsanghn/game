@@ -1,4 +1,4 @@
-// Mê cung bom (phía tây đảo 1, đi qua đường hầm): dữ liệu và hằng số. Địa hình / lưới ô nằm trong ban-do.ts (MC, mcO…),
+// Mê cung bom (trong kim tự tháp ở châu Phi): dữ liệu và hằng số. Địa hình / lưới ô nằm trong ban-do.ts (MC, mcO…),
 // logic trong game.ts (capNhatMeCung() và các hàm mc*), vẽ trong ve-canvas.ts (veMeCung(), veVatMc()…).
 // Trong mê cung Mabu / Zinbu / Vegeta không dùng chiêu thường: chỉ có 3 loại bom.
 
@@ -84,21 +84,14 @@ export interface BaMc {
 /** Số sao của viên ngọc ở cuối mê cung */
 export const MC_NGOC_SAO = 4;
 
-/** Trong / quanh mê cung và đường hầm: nhân vật vẽ to gấp MC_TO_NV; trên đường hầm camera lùi xa (zoom × MC_ZOOM_HE),
+/** Trong / quanh mê cung: nhân vật vẽ to gấp MC_TO_NV,
  *  mọi người đã vào lưới mê cung thì camera đặt ở tâm mê cung, zoom vừa đủ thấy toàn bộ (cộng lề MC_CAM_LE mỗi bên) */
 export const MC_TO_NV = 1.8;
-/** Đường hầm sập dần: mép sập cách người đi sau nhất (về phía đảo 1) và tốc độ mép sập đuổi theo (đơn vị / giây) */
-export const HAM_SAP_SAU = 260;
-export const HAM_SAP_TOC = 1800;
-/** Đường hầm là băng chuyền (như thang cuốn): khi cả đội đã vào đường hầm / mê cung thì nền hầm tự đẩy người đứng trên đó về phía mê cung,
- *  đứng yên thì mất khoảng HAM_DAY_T giây từ đầu (phía đảo 1) tới cuối (ô cửa vào) — chống đứng mãi ở hầm không chịu vào */
-export const HAM_DAY_T = 10;
-/** Trong mê cung / đường hầm chân nhân vật vẽ hạ xuống MC_HA_Y (gần đáy ô) để cả người nằm gọn trong ô của mình,
+/** Trong mê cung chân nhân vật vẽ hạ xuống MC_HA_Y (gần đáy ô) để cả người nằm gọn trong ô của mình,
  *  đầu không đè lên tường trên / hàng ô phía trên (chỉ dời hình vẽ, vị trí logic vẫn là tâm ô) */
 export const MC_HA_Y = 150;
-/** Sprite Zinbu nhỏ hơn Mabu nhiều: trong mê cung / đường hầm Zinbu vẽ to thêm gấp MC_TO_ZINBU */
+/** Sprite Zinbu nhỏ hơn Mabu nhiều: trong mê cung Zinbu vẽ to thêm gấp MC_TO_ZINBU */
 export const MC_TO_ZINBU = 1.5;
-export const MC_ZOOM_HE = 0.75;
 export const MC_CAM_LE = 160;
 /** Camera nhìn toàn mê cung: chừa MC_CAM_TREN điểm ảnh phía trên map (nửa vòng tròn avatar R_TUONG + chỗ cho đồ / chữ trên đầu người ở hàng trên cùng) */
 export const MC_CAM_TREN = 90;
@@ -264,7 +257,7 @@ export interface QuaiMc {
 export interface TiaMc { loai: LoaiQuai; x0: number; y0: number; x1: number; y1: number; t: number; }
 export interface VpMc { id: number; i: number; j: number; loai: LoaiVpMc; }
 export interface DoMc { i: number; j: number; loai: DoCuuMc; cho: number; }
-/** Trạng thái riêng từng nhân vật trong mê cung (không lưu ván) */
+/** Trạng thái riêng từng nhân vật trong mê cung */
 export interface NvMc {
   /** đang giữ nút ném: loại bom và lúc bắt đầu giữ (this.t) */
   nap: { loai: LoaiBom; t0: number } | null;
@@ -312,7 +305,7 @@ const oTheo = (k: string) => {
 };
 export const HANG_MC = oTheo('H');
 export const O_NGOC_MC = oTheo('D')[0]!;
-/** Lối ra (góc dưới trái): bước tới tâm ô này thì cả đội dịch chuyển về đảo 1, đầu đường hầm như lúc mới vào */
+/** Lối ra (góc dưới trái): bước tới tâm ô này thì cả đội dịch chuyển về châu Phi, trước cửa kim tự tháp */
 export const O_RA_MC = oTheo('E')[0]!;
 
 const taoNvMc = (): NvMc => ({ nap: null, bom: { lua: MC_BOM_DAU, nuoc: MC_BOM_DAU, no: MC_BOM_DAU }, mang: MC_MANG_DAU, xo: MC_XO_DAU, kim: MC_KIM_DAU, trang: null, guc: null, gucCon: 0, luu: null, toi: null, di: null });

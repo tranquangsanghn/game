@@ -1,4 +1,4 @@
-// Bóng ma Goku (tên biến / ván lưu vẫn là `ginyu`): quái canh núi đá (đảo hình elip phía nam đảo 0). Một con duy nhất, lơ lửng giữa núi.
+// Bóng ma Goku (tên biến vẫn là `ginyu`): quái canh núi đá (châu Úc). Một con duy nhất, lơ lửng giữa núi.
 // Vòng lặp: dạng BÓNG MA (không đánh ai, không ai đánh được) gặp Mabu / Zinbu thì đứng khiêu khích `GY_KHIEU_T` giây → lao (bám theo, tốc độ `GY_LAO_TOC`,
 // quãng tối đa `GY_LAO_QUANG` = 3 × quãng bay của nhân vật) vào người nhiều máu × sức mạnh nhất → trúng thì thành BẢN SAO y hệt người đó `GY_SAO_T` giây
 // (sprite / animation / thanh máu như nhân vật thật, máu = `GY_SAO_TI_LE_DAU` = 120% lần nhập đầu, `GY_SAO_TI_LE` = 80% từ lần sau, sát thương = `GY_SAO_SAT` = 100% người đó, nhận sát thương như nhân vật), cứ 0,5–1s ngẫu nhiên đánh Mabu hoặc Zinbu

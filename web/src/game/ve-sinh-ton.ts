@@ -13,7 +13,7 @@ import { trucCam, type Cam, type TrucCam } from './ve-3d';
 
 type Ctx = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const FONT = 'Khoi, system-ui, sans-serif';
 /** Trần hệ số điểm ảnh của canvas 3D (cho nhẹ máy) */
 const DPR_3D = 1.5;
 /** Khe đen giữa hai nửa màn hình */

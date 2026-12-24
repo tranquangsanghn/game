@@ -177,7 +177,7 @@ export interface Cell {
   loaiChuong?: number;
   /** Chiến đấu theo đội: 'tach' = con tách đàn (đuổi một người), 'dan' = cả đàn (đuổi người còn lại), 'an' = con đi bắn cây ăn đậu thần (trốn, không đánh); không có = dự tiệc / về tiệc */
   vai?: 'tach' | 'dan' | 'an';
-  /** đã từng là con đi ăn đậu thần (giữ cả khi đổi vai, vd. thành con tách đàn lúc chỉ còn mình nó trên đảo; lưu ván theo `cell`) */
+  /** đã từng là con đi ăn đậu thần (giữ cả khi đổi vai, vd. thành con tách đàn lúc chỉ còn mình nó trên đảo) */
   tungAn?: boolean;
   /** con 'an': chỉ số cây (trong `trangTri`) đang nhắm bắn */
   cay?: number;
@@ -199,13 +199,13 @@ export interface Cell {
   hoi?: 'dang' | 'xong';
   /** Đang ăn đàn: số giây đã trôi, mốc (theo `anT`) ăn con kế tiếp, id con đó */
   anT?: number; anMoc?: number; anCon?: number;
-  /** Cell đỏ: máu tối đa tăng thêm (đầy máu và không bị đánh thì +CELL_DO_TANG mỗi giây, không giới hạn; lưu ván theo `cell`) */
+  /** Cell đỏ: máu tối đa tăng thêm (đầy máu và không bị đánh thì +CELL_DO_TANG mỗi giây, không giới hạn) */
   hpThem?: number;
-  /** Cell đỏ do Super Bư giả (bóng ma Goku) triệu hồi: giây còn sống (không lưu ván, chết / hết giờ thì tan, không thưởng) */
+  /** Cell đỏ do Super Bư giả (bóng ma Goku) triệu hồi: giây còn sống (chết / hết giờ thì tan, không thưởng) */
   trieu?: number;
   /** Cell đỏ: số giây từ lần mất máu gần nhất, và giây dồn lại khi đang đầy máu (đủ 1s thì tăng máu tối đa) */
   yen?: number; tang?: number;
-  /** Bản sao do Cell đỏ gốc tạo ra từ phút 7 (giống y hệt, nhưng không ăn đàn Cell con, không giữ ngọc, không tính là trùm; lưu ván theo `cell`) */
+  /** Bản sao do Cell đỏ gốc tạo ra từ phút 7 (giống y hệt, nhưng không ăn đàn Cell con, không giữ ngọc, không tính là trùm) */
   banSao?: boolean;
   /** Giây dồn lại để tăng sát thương từ phút 5 (đủ một nhịp thì +CELL_SAT_TANG) */
   tangSat?: number;

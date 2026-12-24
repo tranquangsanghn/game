@@ -7,7 +7,7 @@ Game 2 nhân vật, chơi bằng tay cầm kiểu Xbox, viết bằng TypeScript
 
 ## Chạy trên máy
 
-Cần Node 20+. Chỉ có giao diện (`web/`), không có máy chủ: ván đang chơi và bảng điểm lưu trong `localStorage` của trình duyệt.
+Cần Node 20+. Chỉ có giao diện (`web/`), không có máy chủ. Không có chức năng lưu ván: mỗi lần vào là ván mới.
 
 ```bash
 cd web
@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Mở http://localhost:5173. Bấm ❚❚ **Tạm dừng → 💾 Lưu game** để lưu; lần sau mở lại (cùng trình duyệt), màn bắt đầu có nút **▶ Chơi tiếp ván đã lưu**. Hết ván thì điểm được ghi vào bảng điểm cao nhất (của trình duyệt đó).
+Mở http://localhost:5173.
 
 ## Đưa lên GitHub Pages
 
@@ -42,22 +42,24 @@ Khám phá một thế giới mở duy nhất và nhặt đủ **7 viên ngọc 
 
 | Ngọc | Ở đâu |
 | --- | --- |
-| 1 sao | Vua gà rơi ra (vườn gà) |
-| 2 sao | Cell bạo nộ ngồi giữ giữa đảo lớn phía dưới |
-| 3 sao | Bóng ma Goku hoá thành khi chết (núi đá) |
-| 4 sao | Bà phù thuỷ trong mê cung bom |
-| 5 sao | Frieza rơi ra (thần điện, qua cổng dịch chuyển ở đảo 4) |
-| 6 sao | Về đích đầu tiên ở đua rồng (6 tượng rồng trên đảo Cell bạo nộ, hiện sau khi lấy ngọc 2 sao) |
+| 1 sao | Vua gà rơi ra (Lục địa Gà) |
+| 2 sao | Cell bạo nộ ngồi giữ giữa châu Á |
+| 3 sao | Bóng ma Goku hoá thành khi chết (châu Úc) |
+| 4 sao | Bà phù thuỷ trong mê cung bom (kim tự tháp ở châu Phi) |
+| 5 sao | Frieza rơi ra (thần điện, qua cổng dịch chuyển ở châu Âu) |
+| 6 sao | Về đích đầu tiên ở đua rồng (6 tượng rồng ở châu Á, hiện sau khi lấy ngọc 2 sao) |
 | 7 sao | Đội sống sót cuối cùng ở Đảo Sinh Tồn (bay máy bay tới) |
 
 Càng chơi lâu trùm càng nguy hiểm: phút 5 Cell bạo nộ, phút 10 Frieza, phút 15 bóng ma Goku và đàn gà bay đi truy sát. **Phút 20** quái còn sống và cả đội bị triệu hồi về thần điện (4 trùm đã chết thì vào mê cung bom lượt cuối; đã có cả ngọc 4 sao thì chơi tự do). Trụ tới **phút 25** thì được thưởng các viên 1 / 2 / 3 / 5 sao còn thiếu.
 
 ## Các vùng
 
-- **Vườn gà**: vua gà, tướng gà, gà con; có 2 quả cầu trốn (10 giây, hồi máu và mana), máy bay và phi thuyền.
-- **5 đảo cát** quanh vườn gà, nối nhau bằng dải cát: Cell canh đảo. Cây trên đảo đổ thì rơi 2 hạt đậu thần.
-- **Máy bay**: mọi người lên đủ mới cất cánh, người lên trước lái; bị chưởng trúng thì nổ, rơi xuống vực là chết. **Phi thuyền** tự bay giữa vườn gà và núi đá.
-- **Mê cung bom** (đường hầm phía tây đảo 1): không có chiêu thường, chỉ có bom lửa / nước / nổ (chọn ngẫu nhiên). Giữ **A hoặc X** càng lâu ném càng xa (1–4 ô), bom tự nổ sau 1 / 2 giây. **B hoặc Y** cứu đồng đội ở ô bên cạnh (xô nước khi cháy, kim châm khi trong bong bóng). Trong lúc này thế giới bên ngoài đứng yên.
+Bản đồ là Trái Đất vẽ bằng khối vuông: mỗi châu lục có nền đất, cây cối, nhà cửa và kỳ quan riêng, độ rộng tương đối như thật. Chưởng phá được mọi nhà cửa, cây cối.
+
+- **Lục địa Gà** (giữa Đại Tây Dương): vua gà, tướng gà, gà con; có 2 quả cầu trốn (10 giây, hồi máu và mana).
+- **5 châu lục có Cell**: Á – Âu – Phi liền nhau, Bắc Mỹ – Nam Mỹ liền nhau; sang nơi khác phải đi máy bay hoặc phi thuyền. Cây có hạt đậu xanh sáng thì rơi 2 hạt đậu thần.
+- **Máy bay**: mọi người lên đủ mới cất cánh, người lên trước lái; bị chưởng trúng thì nổ, rơi xuống biển là chết. **Phi thuyền** tự bay vòng qua mọi châu lục, mỗi lần lên là tới châu lục kế tiếp.
+- **Mê cung bom** (bước vào cửa kim tự tháp ở châu Phi, ra bằng lối thoát góc dưới trái): không có chiêu thường, chỉ có bom lửa / nước / nổ (chọn ngẫu nhiên). Giữ **A hoặc X** càng lâu ném càng xa (1–4 ô), bom tự nổ sau 1 / 2 giây. **B hoặc Y** cứu đồng đội ở ô bên cạnh (xô nước khi cháy, kim châm khi trong bong bóng). Trong lúc này thế giới bên ngoài đứng yên.
 - **Đua rồng**: mỗi người đi vào một tượng (**B** thoát, **Y** phá tượng). Cần trái / chữ thập lên tăng tốc, xuống giảm tốc, trái / phải đổi luồng · **A** vật phẩm · **X / Y / B** 3 skill. Hồi sinh 7 lần; rồng máy về trước thì được đua lại, mọi người hết lượt hồi sinh thì thua cả ván.
 - **Đảo Sinh Tồn**: 2 người đấu 15 quái, mỗi người 4 mạng. **A** nhảy dù / giữ để bắn · **X** dựng tường · **Y** đổi súng, giữ rồi thả để ném lựu đạn · **B** lên xuống xe / dùng hộp y tế. Cả đội bị loại là thua cả ván.
 
@@ -85,6 +87,6 @@ Khi người chơi bấm Đóng, game gửi `postMessage('chicken-shooting-game:
 ## Cấu trúc
 
 - `web/src/game/`: toàn bộ game (`game.ts` logic, `ve-canvas.ts` vẽ bằng Canvas 2D, dữ liệu nhân vật / quái / bản đồ)
-- `web/src/giao-dien.ts`: các màn phủ (chọn nhân vật, tạm dừng, kết thúc) · `web/src/luu-tru.ts`: lưu ván
+- `web/src/giao-dien.ts`: các màn phủ (chọn nhân vật, tạm dừng, kết thúc)
 - `web/public/assets/`: ảnh và âm thanh
-- `tools/`: ảnh gốc và script dựng atlas (cần Python, Pillow, numpy)
+- `tools/`: ảnh gốc và script dựng atlas (cần Python, Pillow, numpy); cảnh vật khối vuông dựng bằng `node tools/tao-canh-khoi.cjs`
