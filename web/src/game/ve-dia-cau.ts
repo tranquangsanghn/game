@@ -3,11 +3,11 @@
 // (đo: gần như toàn bộ thời gian vẽ màn bay), nên chỉ chép lúc đang chuyển cảnh cất / hạ cánh. Tên lục địa, ảnh quái, xe bay do VeCanvas vẽ ở canvas chính.
 // Thế giới coi như bản đồ Mercator: cả bề ngang TG là 360 độ kinh, xích đạo ở y = XICH_DAO.
 
-import { DAO, DAO_ST, doSau, loaiDat, VUON, NUI, sauVuon, TG, THAN, trongMeCung, trongThan, trongVuon } from './ban-do';
+import { AI_CAP, DAO, DAO_ST, doSau, loaiDat, VUON, NUI, sauVuon, TG, THAN, trongMeCung, trongThan, trongVuon } from './ban-do';
 import { CELL_NGOI_DAO, CELL_SO_DAO } from './cell';
 import type { Dat } from './khoi-hinh';
 import { ST_TG, trenDaoSt } from './sinh-ton';
-import { LUC_DIA, UC } from './trai-dat';
+import { AC, LUC_DIA, UC } from './trai-dat';
 
 /** Màu trên quả địa cầu */
 const MAU_DAT: Record<Dat, string> = { cat: '#ecd592', bien: '#efe0b0', xavan: '#c9a94c', rung: '#3f9f3c', co: '#6cc24a', au: '#5cb85c', thu: '#b9a040', thao: '#9ab85c', ruong: '#86cc4a', tuyet: '#f4f8fc', bang: '#cfe6fa', nuiDa: '#9a9ea3', hem: '#cf7c42', uc: '#cf5a2c', vuon: '#7ad04a' };
@@ -27,10 +27,11 @@ const kinh = (x: number) => (x - TG.x0) / S;
 const vi = (y: number) => 2 * Math.atan(Math.exp((XICH_DAO - y) / S)) - Math.PI / 2;
 
 /** Nơi có tên trên quả cầu (nhãn châu Á dời xuống phía nam cho máy bay khỏi che); `quai` = ảnh đại diện (cap = cấp Cell), so = số con */
-export interface NoiCau { ten: string; x: number; y: number; quai: 'cell' | 'gy' | 'fz' | 'vua' | 'ngoc'; cap: number; so: number; dao: number; /** quái ở đó, ghi trên bảng dưới đáy */ moTa: string }
+export interface NoiCau { ten: string; x: number; y: number; quai: 'cell' | 'gy' | 'fz' | 'vua' | 'ba' | 'ngoc'; cap: number; so: number; dao: number; /** quái ở đó, ghi trên bảng dưới đáy */ moTa: string }
 export const NOI_CAU: NoiCau[] = [
   ...DAO.map((d, i): NoiCau => ({ ten: LUC_DIA[i]!.ten, x: d.x, y: d.y + (i === CELL_NGOI_DAO ? 1800 : 0), quai: 'cell', cap: i === CELL_NGOI_DAO ? 4 : i - 1, so: CELL_SO_DAO[i] ?? 1, dao: i, moTa: i === CELL_NGOI_DAO ? 'Cell bạo nộ' : `${CELL_SO_DAO[i]} Cell` })),
   { ten: LUC_DIA[UC]!.ten, x: NUI.x, y: NUI.y, quai: 'gy', cap: 0, so: 1, dao: UC, moTa: 'bóng ma Goku' },
+  { ten: LUC_DIA[AC]!.ten, x: AI_CAP.x, y: AI_CAP.y, quai: 'ba', cap: 0, so: 1, dao: AC, moTa: 'mê cung boom' },
   { ten: 'Lục địa Gà', x: VUON / 2, y: VUON / 2, quai: 'vua', cap: 0, so: 1, dao: -1, moTa: 'vua gà' },
   { ten: 'Thần điện', x: (THAN.x0 + THAN.x1) / 2, y: (THAN.y0 + THAN.y1) / 2, quai: 'fz', cap: 0, so: 1, dao: -2, moTa: 'Frieza' },
   { ten: 'Đảo Sinh Tồn', x: DAO_ST.x, y: DAO_ST.y, quai: 'ngoc', cap: 0, so: 1, dao: -3, moTa: '' },

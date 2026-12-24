@@ -7,7 +7,7 @@ import { hyp } from './toan';
 import { THAN_ANH_H, THAN_ANH_W, THAN_VIEN } from './than-dien-vien';
 import { THAN_VAT } from './than-dien-vat';
 import type { Dat } from './khoi-hinh';
-import { datTai, DUONG_NOI, LUC_DIA, sauVung, tamVung, UC } from './trai-dat';
+import { AC, datTai, DUONG_NOI, LUC_DIA, sauVung, tamVung, UC } from './trai-dat';
 
 /** Khung vuông chứa Lục địa Gà, đặt ở 0..VUON */
 export const VUON = 6400;
@@ -23,6 +23,9 @@ export const NUI = (() => {
   const v = LUC_DIA[UC]!, t = tamVung(v);
   return { x: t.x, y: t.y, rx: (v.x1 - v.x0) / 2, ry: (v.y1 - v.y0) / 2 };
 })();
+/** Ai Cập (lục địa của kim tự tháp mê cung bom): tâm, và điểm nằm trong đó (nới thêm `le`) */
+export const AI_CAP = tamVung(LUC_DIA[AC]!);
+export const trongAiCap = (x: number, y: number, le = 0) => sauVung(LUC_DIA[AC]!, x, y, -le - 1) >= -le;
 /** Khung bao châu Úc (để rải đá) */
 export const NUI_KHUNG = { x0: LUC_DIA[UC]!.x0, y0: LUC_DIA[UC]!.y0, x1: LUC_DIA[UC]!.x1, y1: LUC_DIA[UC]!.y1 };
 /** Điểm nằm trong châu Úc (nới thêm `le`) */
@@ -142,12 +145,13 @@ export function raKhoiChanThan(o: { x: number; y: number }, le = 30): { cx: bool
   return r;
 }
 
-/** Mê cung bom: căn hầm trong lòng kim tự tháp ở Ai Cập (KIM_TU_CUA), lưới MC_COT × MC_HANG ô vuông cạnh MC_O.
+/** Mê cung bom: lăng mộ trong lòng kim tự tháp ở Ai Cập (KIM_TU_CUA), lưới MC_COT × MC_HANG ô vuông cạnh MC_O.
  *  Trên thế giới nó nằm riêng phía bắc bản đồ (cạnh thần điện), chỉ người ở trong mới thấy; ra vào bằng cách dịch chuyển qua cửa kim tự tháp.
- *  Ký hiệu ô (MC_BO): '#' gạch (không phá được, che bom nổ) · 'w' thùng gỗ (bom phá được) · '?' ô bí ẩn (bom phá được, rơi vật phẩm / bẫy)
- *  · 'H' hang quái · 'S' chỗ vào (góc trên phải) · 'E' lối ra (góc dưới trái, dịch chuyển về đảo 1) · 'D' ngọc rồng 4 sao (cuối mê cung) · 'K' kiếm · 'X' xô nước · '.' nền trống. */
+ *  Bố cục: hành lang rộng một ô giữa các bức tường dài, đối xứng qua tâm, giữa là đại sảnh cột (MC_SANH) có quan tài.
+ *  Ký hiệu ô: '#' tường / cột đá (không phá được, che bom nổ) · 'w' chum gốm (bom phá được) · '?' rương vàng bí ẩn (bom phá được, rơi vật phẩm / bẫy)
+ *  · 'H' quan tài (quái chui ra) · 'S' chỗ vào (góc trên phải) · 'E' lối ra (góc dưới trái, dịch chuyển ra trước kim tự tháp) · 'D' ngọc rồng 4 sao · 'K' kim châm · 'X' bình nước · '.' nền trống. */
 export const MC_O = 360;
-/** Khung cố định: chỉ các ô đặc biệt (cửa vào, ngọc, kiếm, xô nước, 5 hang); '.' là ô sinh ngẫu nhiên mỗi ván (datLaiMeCung) */
+/** Khung cố định: chỉ các ô đặc biệt, đều nằm ở cột chẵn + hàng chẵn (ô hành lang) trừ quan tài giữa sảnh; '.' là ô sinh mỗi lần vào (datLaiMeCung) */
 export const MC_BO = [
   '..................S',
   '...................',
@@ -155,11 +159,11 @@ export const MC_BO = [
   '...................',
   '......K............',
   '...................',
-  'D.........H........',
+  'D........H.........',
+  '...................',
   '............X......',
   '...................',
-  '...................',
-  '......H.....H......',
+  '....H.........H....',
   '...................',
   'E..................',
 ];
@@ -172,10 +176,13 @@ export const MC = (() => {
 })();
 /** Ô hiện tại của mê cung (thùng / ô ? bị bom phá thành '.'); Game đặt lại khi tạo ván / nạp ván */
 export const mcO: string[][] = MC_BO.map((r) => [...r]);
-/** Tỉ lệ ô ngẫu nhiên: gạch · thùng gỗ · ô bí ẩn (còn lại là nền trống) */
-const MC_TI_LE_GACH = 0.3;
-const MC_TI_LE_THUNG = 0.32;
-const MC_TI_LE_BI_AN = 0.09;
+/** Đại sảnh cột giữa lăng mộ (ô i0..i1 × j0..j1) */
+const MC_SANH = { i0: 6, i1: 12, j0: 4, j1: 8 };
+export const oSanhMc = (i: number, j: number) => i >= MC_SANH.i0 && i <= MC_SANH.i1 && j >= MC_SANH.j0 && j <= MC_SANH.j1;
+/** Tỉ lệ chum gốm · rương bí ẩn trên ô hành lang và trong đại sảnh (còn lại là nền trống) */
+const MC_TI_LE = { duong: [0.4, 0.17], sanh: [0.14, 0.08] } as const;
+/** Tỉ lệ bức tường còn lại được đục thêm lối thông (để ít ngõ cụt) */
+const MC_TI_LE_THONG = 0.2;
 /** Ô cửa vào ('S') */
 export const MC_VAO = (() => { for (let j = 0; j < MC_HANG; j++) { const i = MC_BO[j]!.indexOf('S'); if (i >= 0) return { i, j }; } return { i: MC_COT - 1, j: 0 }; })();
 /** Ô luôn để trống ở góc cửa vào: khối 4 × 4 ô, chỗ đứng ném bom đầu tiên */
@@ -185,68 +192,61 @@ export const oTrongVao = (i: number, j: number) => {
   const v = MC_VAO;
   return MC_TRONG_VAO.some(([a, b]) => v.i + a === i && v.j + b === j);
 };
-/** Sinh mê cung mới (mỗi ván): ô '.' của MC_BO rải ngẫu nhiên gạch / thùng gỗ / ô bí ẩn / nền trống, không có khối gạch 2 × 2;
- *  rồi đập bớt gạch (thành thùng gỗ) cho tới khi mọi ô không phải gạch đều tới được từ cửa vào (thùng / ô bí ẩn phá được bằng bom),
- *  mỗi hang có ít nhất một ô trống cạnh bên cho quái chui ra. */
+/** Sinh mê cung mới: ô cột chẵn + hàng chẵn là chỗ đứng, ô xen giữa là tường hoặc lối thông, ô cột lẻ + hàng lẻ luôn là cột / góc tường.
+ *  Đục tường ngẫu nhiên theo cặp đối xứng qua tâm cho tới khi mọi chỗ nối liền nhau, rồi đục thêm vài lối; sau đó rải chum gốm / rương bí ẩn.
+ *  Quan tài ('H') chắn đường nên không tính là lối đi, mỗi quan tài ngoài sảnh mở ra 2 phía và có ít nhất một ô trống cạnh bên cho quái chui ra. */
 export function datLaiMeCung(rnd: () => number = Math.random): void {
-  const vao = MC_VAO;
-  const trongVao = new Set(MC_TRONG_VAO.map(([a, b]) => `${vao.i + a},${vao.j + b}`));
-  const gach = (i: number, j: number) => i >= 0 && j >= 0 && i < MC_COT && j < MC_HANG && mcO[j]![i] === '#';
+  const vao = new Set(MC_TRONG_VAO.map(([a, b]) => `${MC_VAO.i + a},${MC_VAO.j + b}`));
+  const doi = (i: number, j: number): [number, number] => [MC_COT - 1 - i, MC_HANG - 1 - j];
+  const laVao = (i: number, j: number) => vao.has(`${i},${j}`);
+  // Khoảng sân trống ở cửa vào và chỗ đối xứng với nó ở lối ra
+  const laSan = (i: number, j: number) => laVao(i, j) || laVao(...doi(i, j));
+  const hang = (i: number, j: number) => MC_BO[j]?.[i] === 'H';
+  const tron = <T,>(ds: T[]): T[] => { for (let k = ds.length - 1; k > 0; k--) { const q = Math.floor(rnd() * (k + 1)); [ds[k], ds[q]] = [ds[q]!, ds[k]!]; } return ds; };
   for (let j = 0; j < MC_HANG; j++) {
     mcO[j] = [...MC_BO[j]!];
-    for (let i = 0; i < MC_COT; i++) {
-      if (MC_BO[j]![i] !== '.' || trongVao.has(`${i},${j}`)) continue;
-      const r = rnd();
-      let c = r < MC_TI_LE_GACH ? '#' : r < MC_TI_LE_GACH + MC_TI_LE_THUNG ? 'w' : r < MC_TI_LE_GACH + MC_TI_LE_THUNG + MC_TI_LE_BI_AN ? '?' : '.';
-      // Không để khối gạch 2 × 2 (ô (i, j) là góc dưới phải của khối)
-      if (c === '#' && gach(i - 1, j) && gach(i, j - 1) && gach(i - 1, j - 1)) c = 'w';
-      mcO[j]![i] = c;
-    }
+    for (let i = 0; i < MC_COT; i++) if (mcO[j]![i] === '.' && !laSan(i, j) && (i % 2 && j % 2 || (i + j) % 2 && !oSanhMc(i, j))) mcO[j]![i] = '#';
   }
-  const KE = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
-  const ke = (i: number, j: number) => KE.map(([a, b]) => ({ i: i + a, j: j + b })).filter((o) => o.i >= 0 && o.j >= 0 && o.i < MC_COT && o.j < MC_HANG);
-  // Hang: ít nhất một ô trống cạnh bên
+  // Nhóm các chỗ đứng đã nối liền
+  const cha = new Map<number, number>();
+  const goc = (k: number): number => { let q = k; while ((cha.get(q) ?? q) !== q) q = cha.get(q)!; return q; };
+  /** Hai chỗ đứng ở hai đầu ô xen giữa (i, j) */
+  const dau = (i: number, j: number): [number, number][] => (i % 2 ? [[i - 1, j], [i + 1, j]] : [[i, j - 1], [i, j + 1]]);
+  const noi = (i: number, j: number): boolean => {
+    const [a, b] = dau(i, j).map(([x, y]) => goc(y * MC_COT + x)) as [number, number];
+    if (a === b) return false;
+    cha.set(a, b);
+    return true;
+  };
+  const tuong: [number, number][] = [];
   for (let j = 0; j < MC_HANG; j++) for (let i = 0; i < MC_COT; i++) {
-    if (mcO[j]![i] !== 'H') continue;
-    const ds = ke(i, j);
-    if (ds.some((o) => mcO[o.j]![o.i] === '.')) continue;
-    const cho = ds.filter((q) => MC_BO[q.j]![q.i] === '.');
-    const o = cho[Math.floor(rnd() * cho.length)];
-    if (o) mcO[o.j]![o.i] = '.';
+    if ((i + j) % 2 === 0 || hang(i, j) || dau(i, j).some(([x, y]) => hang(x, y))) continue;
+    if (mcO[j]![i] === '#') tuong.push([i, j]);
+    else noi(i, j);
   }
-  // Nối liền: loang từ cửa vào qua mọi ô không phải gạch / hang; còn ô chưa tới thì đập một viên gạch giáp vùng đã tới
-  const diQua = (c: string) => c !== '#' && c !== 'H';
-  for (let lan = 0; lan < MC_COT * MC_HANG; lan++) {
-    const toi = new Set<string>([`${vao.i},${vao.j}`]);
-    const hang = [vao];
-    while (hang.length) {
-      const o = hang.pop()!;
-      for (const q of ke(o.i, o.j)) {
-        const k = `${q.i},${q.j}`;
-        if (toi.has(k) || !diQua(mcO[q.j]![q.i]!)) continue;
-        toi.add(k);
-        hang.push(q);
-      }
-    }
-    const chua: { i: number; j: number }[] = [];
-    for (let j = 0; j < MC_HANG; j++) for (let i = 0; i < MC_COT; i++) if (diQua(mcO[j]![i]!) && !toi.has(`${i},${j}`)) chua.push({ i, j });
-    // Hang cũng phải giáp vùng đã tới
-    for (let j = 0; j < MC_HANG; j++) for (let i = 0; i < MC_COT; i++) if (mcO[j]![i] === 'H' && !ke(i, j).some((q) => toi.has(`${q.i},${q.j}`))) chua.push({ i, j });
-    if (!chua.length) return;
-    const chuaSet = new Set(chua.map((o) => `${o.i},${o.j}`));
-    const giap: { i: number; j: number }[] = [];
-    const giapCa: { i: number; j: number }[] = [];
-    for (let j = 0; j < MC_HANG; j++) for (let i = 0; i < MC_COT; i++) {
-      if (mcO[j]![i] !== '#') continue;
-      const ds = ke(i, j);
-      if (!ds.some((q) => toi.has(`${q.i},${q.j}`))) continue;
-      giap.push({ i, j });
-      if (ds.some((q) => chuaSet.has(`${q.i},${q.j}`))) giapCa.push({ i, j });
-    }
-    const ds = giapCa.length ? giapCa : giap;
-    if (!ds.length) return;
-    const o = ds[Math.floor(rnd() * ds.length)]!;
-    mcO[o.j]![o.i] = 'w';
+  const duc = (i: number, j: number) => {
+    const [di, dj] = doi(i, j);
+    mcO[j]![i] = mcO[dj]![di] = '.';
+    noi(i, j);
+    noi(di, dj);
+  };
+  for (const [i, j] of tron(tuong)) {
+    const [a, b] = dau(i, j).map(([x, y]) => goc(y * MC_COT + x));
+    if (mcO[j]![i] === '#' && a !== b) duc(i, j);
+  }
+  for (const [i, j] of tuong) if (mcO[j]![i] === '#' && rnd() < MC_TI_LE_THONG) duc(i, j);
+  const ke = (i: number, j: number): [number, number][] => ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).map(([a, b]): [number, number] => [i + a, j + b]).filter(([x, y]) => x >= 0 && y >= 0 && x < MC_COT && y < MC_HANG);
+  const cuaHang: [number, number][] = [];
+  for (let j = 0; j < MC_HANG; j++) for (let i = 0; i < MC_COT; i++) {
+    if (!hang(i, j)) continue;
+    const ds = tron(ke(i, j));
+    if (!oSanhMc(i, j)) for (const [x, y] of ds.slice(0, 2)) mcO[y]![x] = '.';
+    cuaHang.push(ds.find(([x, y]) => mcO[y]![x] === '.')!);
+  }
+  for (let j = 0; j < MC_HANG; j++) for (let i = 0; i < MC_COT; i++) {
+    if (mcO[j]![i] !== '.' || laVao(i, j) || cuaHang.some(([x, y]) => x === i && y === j)) continue;
+    const [chum, ruong] = MC_TI_LE[oSanhMc(i, j) ? 'sanh' : 'duong'], r = rnd();
+    if (r < chum + ruong) mcO[j]![i] = r < chum ? 'w' : '?';
   }
 }
 /** Điểm nằm trong khung mê cung (nới `le`) */

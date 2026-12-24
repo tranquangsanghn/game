@@ -11,7 +11,7 @@ import { MABU } from './nhan-vat-du-lieu';
 import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_VANG, FZ_TEN, FZ_TEN_VANG, FZ_TO, FZ_VANG_TO, FZ_VANG_AURA, FZ_VANG_T, FZ_KHUNG, FZ_CHET_T, FZ_DANH_T, fzNap, fzKhung, fzVang, fzKhungVang, fzHpMax, fzGap } from './frieza';
 import type { ConGia } from './con-gia';
 import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG } from './ginyu';
-import { MC, MC_O, MC_COT, MC_HANG, MC_VAO, mcO, tamO } from './ban-do';
+import { MC, MC_O, MC_COT, MC_HANG, MC_VAO, mcO, oSanhMc, tamO } from './ban-do';
 import { HANG_DAT, HINH_KHOI } from './khoi-hinh';
 import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
 import { DAO_ST, doSau, loaiDat, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongMeCung, trongThan, trongVuon } from './ban-do';
@@ -115,8 +115,19 @@ const bam = (i: number, j: number): number => {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
 /** Lề ảnh ô mê cung dựng sẵn: hai bên (nét viền) và phía trên (gạch nhô lên 40) */
+/** Chữ tượng hình Ai Cập 5 × 5 điểm (ankh, mắt Horus, chim, sóng nước, bọ hung, cây sậy) để khắc lên tường mê cung bom */
+const CHU_AI_CAP = [
+  ['.###.', '.#.#.', '#####', '..#..', '..#..'],
+  ['.###.', '#.#.#', '.###.', '..#..', '.##..'],
+  ['##...', '.##..', '.####', '.###.', '.#.#.'],
+  ['.....', '#.#.#', '.#.#.', '#.#.#', '.#.#.'],
+  ['#.#.#', '.###.', '#####', '.###.', '#.#.#'],
+  ['..#..', '.##..', '..##.', '.##..', '..#..'],
+];
 const O_MC_LE_X = 10;
 const O_MC_LE_TREN = 50;
+/** Tâm biển tên trước cửa kim tự tháp, tính từ điểm chân công trình */
+const BIEN_MC = { x: 30, y: -318 };
 /** Thanh máu Cell đỏ: cao hơn chân bấy nhiêu đơn vị khung sprite (× độ to), ngay trên đầu */
 const CELL_THANH_CAO = 56;
 /** Màn bay: xe bay cao hơn chỗ dưới đất bấy nhiêu đơn vị khung nhìn, to bấy nhiêu lần sprite; quãng lệch quanh xe (chữ bay, đầu chưởng) thu lại XE_QUANH */
@@ -408,6 +419,7 @@ export class VeCanvas {
     const c = this.catAnh(img, o.sx, o.sy, o.w, o.h);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(c.cv, c.x, c.y, o.w, o.h, -o.ax * k, -o.ay * k, o.w * k, o.h * k);
+    if (t.hinh === 'kimTuCua' || t.hinh === 'cuaHang') this.veBienMeCung(ctx);
     // Cây đậu thần: hạt đậu xanh sáng trên tán để phân biệt với cây cảnh
     if (t.loai === 0 && t.sa) {
       const s = 15 * (t.to ? CAY_TO_HE_SO : 1);
@@ -421,6 +433,27 @@ export class VeCanvas {
         ctx.fillRect(x - s, y - s, s, s * 0.8);
       }
     }
+    ctx.restore();
+  }
+
+  /** Biển "Lối vào mê cung boom" trước cửa kim tự tháp (gốc = điểm chân công trình) */
+  private veBienMeCung(ctx: CanvasRenderingContext2D): void {
+    const w = 720, h = 96;
+    ctx.save();
+    ctx.translate(BIEN_MC.x, BIEN_MC.y);
+    this.sanHop(ctx, 'bienMeCung', -w / 2, -h / 2, w, h, (g) => {
+      g.fillStyle = '#5a3d0c';
+      g.fillRect(-w / 2, -h / 2, w, h);
+      g.fillStyle = '#f0c544';
+      g.fillRect(-w / 2 + 6, -h / 2 + 6, w - 12, h - 12);
+      g.fillStyle = '#1f4f8c';
+      g.fillRect(-w / 2 + 16, -h / 2 + 16, w - 32, h - 32);
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.font = `800 62px ${FONT}`;
+      g.fillStyle = '#ffe98a';
+      g.fillText('Lối vào mê cung boom', 0, 2);
+    });
     ctx.restore();
   }
 
@@ -667,6 +700,10 @@ export class VeCanvas {
       ctx.translate(0, 64);
       ctx.scale(70 / 110, 70 / 110);
       this.sprite(ctx, c.SP_TUONG, 8, false, true);
+    } else if (n.quai === 'ba') {
+      ctx.translate(0, 92);
+      ctx.scale(0.32, 0.32);
+      this.sprite(ctx, SP_BA, 0, false, true);
     } else this.veNgoc(ctx, c.SP_NGOC, 0, 36, c.t, 0.2, 7);
   }
 
@@ -1677,7 +1714,7 @@ export class VeCanvas {
    *  Chỉ khi khung (kể cả vách) chạm khung nhìn; ảnh nhỏ (720×480) vẽ một lần, canvas tự cắt phần ngoài màn hình */
   // ─── Mê cung bom (trong lòng kim tự tháp): nền ô, bom, lửa / nước, quái, vật phẩm ───
 
-  /** Nền mê cung: bóng tối quanh, tường sa thạch với đuốc, cửa vào và các ô trong khung nhìn; vẽ trên canvas chính */
+  /** Nền mê cung (lăng mộ Ai Cập): bóng tối quanh, tường sa thạch khắc chữ tượng hình với đuốc, cửa vào và các ô trong khung nhìn; vẽ trên canvas chính */
   private veMeCung(ctx: CanvasRenderingContext2D, c: Game): void {
     const cam = c.gocCamera();
     const x0 = -cam.x / cam.k, x1 = (c.W - cam.x) / cam.k, y0 = -cam.y / cam.k, y1 = (c.H - cam.y) / cam.k;
@@ -1689,7 +1726,7 @@ export class VeCanvas {
     const sc = Math.min(1, 2 ** (Math.ceil(Math.log2(hyp(m.a, m.b)) * 2) / 2));
     if (sc !== this.oMcTl) { this.oMcTl = sc; this.oMcAnh.clear(); }
     const dan = (loai: string, i: number, j: number) => {
-      const v = Math.floor(bam(i, j) * 3), khoa = `${loai}${v}`;
+      const v = Math.floor(bam(i, j) * CHU_AI_CAP.length), khoa = `${loai}${v}`;
       let anh = this.oMcAnh.get(khoa);
       if (!anh) {
         anh = document.createElement('canvas');
@@ -1708,12 +1745,18 @@ export class VeCanvas {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       // Vòng ngoài lưới là tường kim tự tháp
       const k = i < 0 || j < 0 || i >= MC_COT || j >= MC_HANG ? 'T' : mcO[j]![i]!;
-      dan(k === 'T' || k === '#' || k === 'w' || k === '?' || k === 'H' ? k : '.', i, j);
+      const laTuong = (a: number, b: number) => mcO[b]?.[a] === '#';
+      // Khối đá đứng một mình là cột hoa sen; ô trong đại sảnh lát gạch men; ô ngọc / cửa vào / lối ra có nền riêng
+      if (k === '#') dan(laTuong(i - 1, j) || laTuong(i + 1, j) || laTuong(i, j - 1) || laTuong(i, j + 1) ? '#' : oSanhMc(i, j) ? 'CN' : 'C', i, j);
+      else if (k === 'T') dan(k, i, j);
+      else dan((k === 'w' || k === '?' || k === 'H' ? k : k === 'D' || k === 'S' || k === 'E' ? 'D' : '.') + (oSanhMc(i, j) ? 'N' : ''), i, j);
     }
     // Cửa đã vào (tường đông cạnh ô cửa): khung vàng, bên trong tối
     const cx = MC.x1, cy = MC.y0 + MC_VAO.j * MC_O;
     ctx.fillStyle = '#e3b23c';
     ctx.fillRect(cx, cy + 20, 200, MC_O - 60);
+    ctx.fillStyle = '#2f6db3';
+    for (let q = 0; q < 5; q++) ctx.fillRect(cx + 8 + q * 40, cy + 28, 20, 24);
     ctx.fillStyle = '#0d0805';
     ctx.fillRect(cx, cy + 60, 160, MC_O - 100);
     // Đuốc trên tường bắc
@@ -1737,52 +1780,110 @@ export class VeCanvas {
     ctx.fillRect(x - 9, y - 22 - (Math.sin(t * 13) > 0 ? 10 : 0), 18, 24);
   }
 
-  /** Một ô mê cung bằng khối vuông 16 × 16 điểm: nền đá cát, tường sa thạch (T = tường ngoài, sẫm), thùng gỗ, ô bí ẩn, hang quái. Góc trên trái ô ở gốc
-   *  toạ độ, khối cao nhô lên trên ô 40; v = kiểu vân */
-  private veOMc(ctx: CanvasRenderingContext2D, k: string, v: number): void {
-    const O = MC_O, N = 24, e = O / N;
+  /** Một ô mê cung kiểu lăng mộ Ai Cập, vẽ bằng khối vuông nhỏ 24 × 24 điểm: '.' nền đá lát, 'D' nền vàng mặt trời, '#' tường sa thạch khắc chữ tượng hình
+   *  (T = tường ngoài, sẫm), 'C' cột hoa sen, 'w' chum gốm, '?' rương vàng mắt Horus, 'H' quan tài mở nắp; thêm đuôi 'N' = ô nằm trong đại sảnh (nền gạch men).
+   *  Góc trên trái ô ở gốc toạ độ, khối cao nhô lên trên ô 40; v = kiểu vân / chữ */
+  private veOMc(ctx: CanvasRenderingContext2D, loai: string, v: number): void {
+    const O = MC_O, N = 24, e = O / N, k = loai[0]!, sanh = loai[1] === 'N';
     const o = (x: number, y: number, w: number, h: number, mau: string) => { ctx.fillStyle = mau; ctx.fillRect(x * e - 0.4, y * e - 0.4, w * e + 0.8, h * e + 0.8); };
     const hat = (y0: number, y1: number, mau: string[], tl: number, x0 = 0, x1 = N) => {
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const q = bam(x + v * 57 + 11, y + 401); if (q < tl) o(x, y, 1, 1, mau[Math.floor((q / tl) * mau.length)]!); }
     };
-    // Nền: bốn phiến đá cát
-    o(0, 0, N, N, '#8f7550');
-    hat(0, N, ['#856b47', '#9a7f58', '#8a704b'], 0.3);
-    for (const q of [0, 12]) { o(q, 0, 1, N, '#6f5839'); o(0, q, N, 1, '#6f5839'); }
-    if (k === '#' || k === 'T') {
-      const s = k === 'T' ? ['#8a7046', '#7b6239', '#98804f', '#5d4828', '#6f5832'] : ['#e6cf95', '#d9bf82', '#f0dca8', '#a98950', '#c4a566'];
-      // Mặt trên rồi mặt trước xây gạch
-      o(0, -2.6, N, 18, s[0]!);
-      hat(-2, 15, [s[1]!, s[2]!], 0.26);
-      o(0, -2.6, N, 1, s[2]!);
-      o(0, 15, N, 9, s[4]!);
-      hat(15, N, [s[3]!, s[1]!], 0.14);
-      for (const y of [15, 19.5]) o(0, y, N, 0.8, s[3]!);
-      for (const x of [5, 17]) o(x, 15, 0.8, 4.5, s[3]!);
-      for (const x of [0, 11]) o(x, 19.5, 0.8, 4.5, s[3]!);
-      // Chữ cổ Ai Cập khắc trên một số khối
-      if (k === '#' && v === 0) { o(10, 3, 4, 4, '#3a78b8'); o(11, 7, 2, 5, '#d8a62c'); o(9, 8, 6, 1.4, '#d8a62c'); }
-    } else if (k === 'w' || k === '?') {
-      const vg = k === '?';
-      o(2, N - 3, N - 3, 2.4, 'rgba(0,0,0,0.3)');
-      const [a, b, d, f] = vg ? ['#f4c430', '#ffe07a', '#b5830f', '#8a5f08'] : ['#c08a4a', '#d9a563', '#7d5226', '#5e3b19'];
-      o(2, 0, 20, 14, a);
-      o(2, 14, 20, 8, vg ? '#d9a520' : '#9c6b35');
-      hat(1, 21, [b, a], 0.16, 3, 21);
-      if (!vg) for (const y of [4, 8, 12, 17]) o(3, y, 18, 0.7, d);
-      o(2, 0, 20, 1.6, d); o(2, 20.6, 20, 1.6, f); o(2, 0, 1.6, 22, d); o(20.4, 0, 1.6, 22, f); o(2, 13.4, 20, 1.2, f);
-      if (vg) {
-        for (const [x, y] of [[4.4, 2.4], [18, 2.4], [4.4, 18.4], [18, 18.4]] as const) o(x, y, 1.6, 1.6, f);
-        for (const [x, y, w, h] of [[9, 3.6, 6, 2], [14, 4.6, 2.2, 4.4], [11, 8.4, 4, 2], [11, 9.6, 2.2, 2.6], [11, 15.6, 2.2, 2.4]] as const) { o(x + 0.8, y + 0.8, w, h, f); o(x, y, w, h, '#fff8dc'); }
+    const chu = (x: number, y: number, c: number, mau: string, co = 1) => {
+      CHU_AI_CAP[c % CHU_AI_CAP.length]!.forEach((h, b) => { for (let a = 0; a < 5; a++) if (h[a] === '#') o(x + a * co, y + b * co, co, co, mau); });
+    };
+    /** Thân tròn xoay (chum, cột) giữa ô: mỗi hàng [y, cao, nửa rộng, màu], tự thêm sáng bên trái, tối bên phải */
+    const tron = (ds: readonly (readonly [number, number, number, string])[]) => {
+      for (const [y, h, r, mau] of ds) {
+        o(12 - r, y, 2 * r, h, mau);
+        o(12 - r + 1, y, Math.max(1, r * 0.35), h, 'rgba(255,255,255,0.28)');
+        o(12 + r * 0.45, y, r * 0.55, h, 'rgba(60,25,0,0.28)');
       }
+    };
+    // Nền
+    if (sanh) {
+      // Đại sảnh: gạch men xanh lam ngọc xen gạch vàng cát
+      for (const [x, y, m] of [[0, 0, 0], [12, 0, 1], [0, 12, 1], [12, 12, 0]] as const) {
+        o(x, y, 12, 12, m ? '#c2a163' : '#4d8583');
+        o(x + 0.8, y + 0.8, 10.4, 10.4, m ? '#ceae70' : '#58938f');
+        o(x + 4.5, y + 4.5, 3, 3, m ? '#4d8583' : '#ceae70');
+      }
+    } else {
+      o(0, 0, N, N, '#a17f4d');
+      hat(0, N, ['#967544', '#ac8b58', '#9b7a49'], 0.28);
+      // Phiến đá lát so le
+      const m = '#80623a';
+      o(0, 0, N, 0.8, m); o(0, 12, N, 0.8, m); o(v % 2 ? 7 : 12, 0, 0.8, 12, m); o(v % 2 ? 17 : 5, 12, 0.8, 12, m);
+      if (k === '.' && v === 0) chu(9.5, 9.5, 4, '#80623a');
+    }
+    if (k === 'D') {
+      // Đĩa mặt trời vàng viền xanh lam
+      o(2, 2, 20, 20, '#2f5f9e'); o(3, 3, 18, 18, '#dcae3c'); o(5, 5, 14, 14, '#c08f28');
+      for (const [x, y, w, h] of [[8, 6, 8, 12], [6, 8, 12, 8], [7, 7, 10, 10]] as const) o(x, y, w, h, '#f3cf5c');
+    } else if (k === '#' || k === 'T') {
+      const s = k === 'T' ? ['#8f7448', '#7f653b', '#9d8453', '#55411f', '#735b34'] : ['#ead49c', '#dcc389', '#f5e3b3', '#a5844a', '#cfb072'];
+      // Mặt trên: đá liền khối, mạch thưa
+      o(0, -2.6, N, 18, s[0]!);
+      hat(-2, 13, [s[1]!, s[2]!], 0.22);
+      o(0, 5.4, N, 0.5, s[1]!);
+      o(v % 2 ? 8 : 15, -2.6, 0.5, 8, s[1]!);
+      // Mặt trước: gờ vàng, dải xanh lam, hàng chữ tượng hình, chân tường đỏ đất
+      const toi = k === 'T';
+      o(0, 13, N, 11, s[4]!);
+      hat(15, 22, [s[3]!, s[1]!], 0.08);
+      o(0, 12.6, N, 1, toi ? '#a5802a' : '#f0c544');
+      for (let x = 0; x < N; x += 4) { o(x, 13.6, 2, 1.4, toi ? '#274a75' : '#2f6db3'); o(x + 2, 13.6, 2, 1.4, toi ? '#7c3220' : '#b8452c'); }
+      const mau = toi ? ['#3d2c12', '#3d2c12', '#3d2c12'] : ['#2b5f9e', '#8f3520', '#4e3a18'];
+      for (const [q, x] of [1.5, 9.5, 17.5].entries()) chu(x, 16, v + q * 2 + (v > 2 ? 1 : 0), mau[(v + q) % 3]!);
+      o(0, 22.2, N, 1.8, toi ? '#4a3517' : '#96603a');
+    } else if (k === 'C') {
+      // Cột hoa sen: đế đá, thân sọc màu, đầu cột xoè
+      o(3, 20, 19, 3.4, 'rgba(40,20,0,0.35)');
+      o(3, 17, 18, 5, '#cfb072'); o(3, 17, 18, 1.2, '#f0dca8'); o(3, 21, 18, 1.2, '#96793f');
+      tron([[5, 12.5, 5.5, '#e6cf95'], [6, 1.2, 5.5, '#2f6db3'], [8, 1, 5.5, '#b8452c'], [13, 1, 5.5, '#b8452c'], [14.6, 1.4, 5.5, '#2f6db3']]);
+      chu(10, 9.4, v, '#7a5a26', 0.7);
+      tron([[3.2, 2, 6.5, '#3f8f5c'], [1, 2.4, 8, '#57a86c'], [-1.4, 2.6, 9.4, '#f0c544']]);
+      for (let x = 3; x < 21; x += 3) o(x, 1, 1.2, 2.4, '#2f6db3');
+      o(3.4, -2.6, 17.2, 1.8, '#f5e3b3');
+    } else if (k === 'w') {
+      // Chum gốm đất nung vẽ hoa văn
+      o(5, 19.6, 16, 3, 'rgba(40,20,0,0.35)');
+      const dat = v % 2 ? '#c8743c' : '#b9653a';
+      tron([[1, 1.6, 4.6, '#e09a5a'], [2.6, 2, 3.4, dat], [4.6, 1.6, 5.4, dat], [6.2, 2, 7.4, dat], [8.2, 6, 8.6, dat], [14.2, 3, 7.4, dat], [17.2, 2.4, 5.6, dat], [19.6, 2, 4, '#8a4726']]);
+      o(9, 1.4, 6, 0.9, '#3a1c0c');
+      o(3.4, 8.2, 17.2, 0.9, '#f0d79a'); o(3.4, 13.4, 17.2, 0.9, '#f0d79a');
+      if (v % 3 === 0) for (let x = 4; x < 20; x += 3) { o(x, 10.8, 1.5, 1.2, '#2b5f9e'); o(x + 1.5, 9.8, 1.5, 1.2, '#2b5f9e'); }
+      else if (v % 3 === 1) for (let x = 4.5; x < 19; x += 4) { o(x, 9.8, 2.4, 0.9, '#3a1c0c'); o(x + 0.8, 9.8, 0.8, 3, '#3a1c0c'); }
+      else for (let x = 4; x < 20; x += 2.6) o(x, 9.9, 1.3, 2.6, '#f0d79a');
+      // Quai chum
+      for (const x of [3.4, 19]) { o(x, 3.6, 1.6, 4.4, '#8a4726'); }
+      o(5, 3.6, 3.4, 1.2, '#8a4726'); o(15.6, 3.6, 3.4, 1.2, '#8a4726');
+    } else if (k === '?') {
+      // Rương vàng: nắp có mắt Horus, mặt trước có dấu hỏi giữa hai dải xanh lam
+      o(2, N - 3, N - 3, 2.4, 'rgba(40,20,0,0.35)');
+      o(2, -1, 20, 12, '#f4c63a'); o(2, -1, 20, 1.4, '#ffe88f'); o(2, 11, 20, 11, '#d9a01f');
+      for (const x of [2, 19.6]) { o(x, -1, 2.4, 23, '#2f6db3'); for (let y = 0; y < 22; y += 3) o(x, y, 2.4, 1, '#f4c63a'); }
+      o(2, 10.4, 20, 1.6, '#8a5f08'); o(2, 21, 20, 1.2, '#8a5f08');
+      // Mắt Horus
+      o(6, 2.4, 11.6, 1.2, '#1c2d4a'); o(6.6, 4.4, 10.6, 1, '#1c2d4a'); o(5.6, 5.2, 2, 1.4, '#1c2d4a'); o(7.4, 5.4, 8.6, 2, '#fff8dc'); o(16, 5.2, 2.4, 1.2, '#1c2d4a');
+      o(10, 4.8, 3.4, 3, '#1c2d4a'); o(7, 7.4, 9.6, 0.9, '#1c2d4a'); o(9.4, 8.2, 1.2, 1.8, '#1c2d4a'); o(12.6, 8.2, 1.2, 1, '#1c2d4a'); o(13.8, 8.9, 2.6, 0.9, '#1c2d4a');
+      for (const [x, y, w, h] of [[9.6, 12.8, 5, 1.6], [13, 13.4, 1.8, 3], [11, 15.6, 3, 1.4], [11, 16, 1.8, 1.6], [11, 18.6, 1.8, 1.6]] as const) { o(x + 0.6, y + 0.6, w, h, '#8a5f08'); o(x, y, w, h, '#fff8dc'); }
     } else if (k === 'H') {
-      // Hang quái: hố bậc thang tối, mép đá, đốm đỏ dưới đáy
-      o(2, 3, 20, 18, '#7b6239'); o(4, 5, 16, 14, '#4d3a20'); o(6, 7, 12, 10, '#2a1d10'); o(8, 9, 8, 6, '#0c0704');
-      o(9, 11, 2, 1.4, '#ff4a2a'); o(13, 11, 2, 1.4, '#ff4a2a');
+      // Quan tài mở nắp: viền vàng sọc xanh, lòng tối có đôi mắt đỏ, nắp hình mặt pharaoh dựng phía sau
+      o(3, 21, 20, 2.4, 'rgba(40,20,0,0.35)');
+      o(2.4, 5, 19.2, 17, '#dba92c');
+      for (let y = 6; y < 21; y += 3) { o(2.4, y, 2.6, 1.5, '#2f6db3'); o(19, y, 2.6, 1.5, '#2f6db3'); }
+      o(5, 8, 14, 11.6, '#3a2410'); o(6.4, 9.6, 11.2, 9, '#0c0704');
+      o(2.4, 20.6, 19.2, 1.6, '#8a5f08');
+      o(8.4, 12.6, 2.4, 1.6, '#ff4a2a'); o(13.2, 12.6, 2.4, 1.6, '#ff4a2a');
+      o(5, -2.6, 14, 10, '#2f6db3');
+      for (let y = -2; y < 7; y += 2.2) o(5, y, 14, 1, '#f0c544');
+      o(8, -1, 8, 7.4, '#f4c63a'); o(8, -2.6, 8, 1.8, '#f4c63a'); o(11.2, -3.2, 1.6, 2, '#b8452c');
+      o(9, 1, 2, 1, '#1c2d4a'); o(13, 1, 2, 1, '#1c2d4a'); o(10.6, 4, 2.8, 0.8, '#8a5f08'); o(11.2, 6, 1.6, 2.6, '#1c2d4a');
     }
   }
 
-  /** Lối ra mê cung bom (ô O_RA_MC): cổng xoáy màu xanh lá vừa một ô (gradient, không dùng shadowBlur) */
+  /** Lối ra mê cung bom (ô O_RA_MC): cổng đền Ai Cập, lòng cổng xoáy màu xanh lá, vừa một ô (gradient, không dùng shadowBlur) */
   private veCongMc(ctx: CanvasRenderingContext2D, c: Game): void {
     const t = tamO(O_RA_MC.i, O_RA_MC.j);
     ctx.save();
@@ -1794,12 +1895,21 @@ export class VeCanvas {
     ctx.fillStyle = q;
     duongElip(ctx, MC_O * 0.5, MC_O * 0.32, 0, 40);
     ctx.fill();
-    // Khung đá đen khối vuông, mặt cổng là các ô xanh lung linh
+    // Khung sa thạch sọc màu, mặt cổng là các ô xanh lung linh
     const e = 22, n = 9, m = 13, x0 = (-n * e) / 2, y0 = -190;
-    ctx.fillStyle = '#1b1230';
-    ctx.fillRect(x0 - e * 1.4, y0 - e * 1.4, (n + 2.8) * e, (m + 2.2) * e);
-    ctx.fillStyle = '#33224f';
-    for (let i = 0; i < 14; i++) ctx.fillRect(i % 2 ? x0 - e * 1.2 : x0 + (n + 0.2) * e, y0 + i * e * 0.95 - e, e, e * 0.7);
+    ctx.fillStyle = '#dcc389';
+    ctx.fillRect(x0 - e * 1.6, y0 - e * 1.4, (n + 3.2) * e, (m + 2.2) * e);
+    for (let i = 0; i < 14; i++) for (const x of [x0 - e * 1.3, x0 + (n + 0.3) * e]) {
+      ctx.fillStyle = i % 2 ? '#2f6db3' : '#b8452c';
+      ctx.fillRect(x, y0 + i * e * 0.95 - e * 0.2, e, e * 0.6);
+    }
+    // Đầu cổng: gờ vàng, đĩa mặt trời đỏ có đôi cánh xanh
+    ctx.fillStyle = '#f0c544';
+    ctx.fillRect(x0 - e * 2.2, y0 - e * 2.6, (n + 4.4) * e, e * 1.8);
+    ctx.fillStyle = '#2f6db3';
+    ctx.fillRect(x0 - e * 1.4, y0 - e * 2.2, (n + 2.8) * e, e * 0.9);
+    ctx.fillStyle = '#d8402a';
+    ctx.fillRect(-e * 1.1, y0 - e * 2.9, e * 2.2, e * 2.2);
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
       const s = 0.5 + 0.5 * Math.sin(c.t * 4 + bam(i, j) * 6.3 + j * 0.6);
       ctx.fillStyle = `rgb(${40 + 170 * s | 0},${175 + 80 * s | 0},${80 + 90 * s | 0})`;
@@ -1924,10 +2034,22 @@ export class VeCanvas {
     if (tay && khung < 3) {
       // Quả bom bà đang cầm (to bằng quả cầu trong ảnh gốc)
       ctx.translate(tay[0], tay[1]);
-      ctx.scale(0.75 * (ba.lat ? -1 : 1), 0.75);
-      this.sprite(ctx, SP_BOM, LOAI_BOM.indexOf(ba.loai), false, true);
+      ctx.scale(3.75 * (ba.lat ? -1 : 1), 3.75);
+      this.bieuTuongBom(ctx, ba.loai);
     }
     ctx.restore();
+  }
+
+  /** Đai vàng khảm ngọc kiểu Ai Cập quấn quanh quả bom (bán kính 10, tâm ở gốc) */
+  private daiAiCap(ctx: CanvasRenderingContext2D): void {
+    ctx.fillStyle = '#8a5f08';
+    ctx.fillRect(-7.6, 2.2, 15.2, 4.4);
+    ctx.fillStyle = '#f4c63a';
+    ctx.fillRect(-7.6, 2.7, 15.2, 3.4);
+    for (const [x, mau] of [[-6.4, '#2f6db3'], [-3.4, '#b8452c'], [-1.1, '#35b5a5'], [1.9, '#b8452c'], [4.9, '#2f6db3']] as const) {
+      ctx.fillStyle = mau;
+      ctx.fillRect(x, 3.3, x === -1.1 ? 2.2 : 1.5, 2.2);
+    }
   }
 
   /** Biểu tượng bom (dùng cho nút trên thanh đen, bom trên map): gốc ở tâm quả bom, bán kính 10; có ảnh bom thì vẽ sprite */
@@ -1937,6 +2059,7 @@ export class VeCanvas {
       ctx.scale(0.2, 0.2);
       this.sprite(ctx, SP_BOM, LOAI_BOM.indexOf(loai), false, true);
       ctx.restore();
+      this.daiAiCap(ctx);
       return;
     }
     ctx.save();
@@ -1963,56 +2086,70 @@ export class VeCanvas {
     ctx.restore();
   }
 
-  /** Kim châm (cứu người sặc nước) / xô nước (cứu người bốc cháy); gốc ở tâm, cỡ khoảng 24 đơn vị */
+  /** Kim châm vàng đầu ankh (cứu người sặc nước) / bình nước men xanh (cứu người bốc cháy); gốc ở tâm, cỡ khoảng 24 đơn vị */
   private veDoCuu(ctx: CanvasRenderingContext2D, loai: DoCuuMc): void {
     ctx.save();
     ctx.lineJoin = 'round';
     if (loai === 'kim') {
-      // Kim châm: thân kim bạc dài, đầu ghim tròn đỏ
-      ctx.rotate(Math.PI / 4);
-      ctx.strokeStyle = '#4a5866';
+      // Kim châm: mũi nhọn bạc, chuôi vàng hình ankh
+      ctx.rotate(Math.PI / 5);
+      ctx.strokeStyle = '#3a2a08';
       ctx.lineWidth = 1.2;
-      ctx.fillStyle = '#e8eef3';
+      ctx.fillStyle = '#eef3f6';
       ctx.beginPath();
-      ctx.moveTo(-1.6, -6); ctx.lineTo(1.6, -6); ctx.lineTo(0, 13);
+      ctx.moveTo(-1.8, 0); ctx.lineTo(1.8, 0); ctx.lineTo(0, 13.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#e0412f';
-      duongTron(ctx, 5, 0, -9);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.7)';
-      duongTron(ctx, 1.6, -1.6, -10.5);
+      for (const [w, mau] of [[5.2, '#3a2a08'], [3, '#f4c63a']] as const) {
+        ctx.strokeStyle = mau;
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        ctx.ellipse(0, -8, 3, 4, 0, 0, TAU);
+        ctx.moveTo(-6.5, -1.6); ctx.lineTo(6.5, -1.6);
+        ctx.moveTo(0, -4); ctx.lineTo(0, 1.5);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#d8402a';
+      duongTron(ctx, 1.5, 0, -1.6);
       ctx.fill();
     } else {
-      ctx.strokeStyle = '#4a5866';
-      ctx.lineWidth = 1.6;
+      // Bình nước men xanh: miệng loe thấy nước, dải vàng, giọt sóng trắng
+      ctx.strokeStyle = '#143a63';
+      ctx.lineWidth = 1.4;
+      ctx.fillStyle = '#2f86c9';
       ctx.beginPath();
-      ctx.arc(0, -4, 7, Math.PI, 0);
-      ctx.stroke();
-      ctx.fillStyle = '#7ab7e8';
-      ctx.strokeStyle = '#24578a';
-      ctx.beginPath();
-      ctx.moveTo(-8, -4);
-      ctx.lineTo(8, -4);
-      ctx.lineTo(6, 9);
-      ctx.lineTo(-6, 9);
+      ctx.moveTo(-5, -9);
+      ctx.lineTo(5, -9);
+      ctx.lineTo(3.4, -5);
+      ctx.bezierCurveTo(12, -2, 9, 9, 4, 11);
+      ctx.lineTo(-4, 11);
+      ctx.bezierCurveTo(-9, 9, -12, -2, -3.4, -5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#3d8fe0';
-      duongElip(ctx, 8, 2.4, 0, -4);
+      ctx.fillStyle = '#f4c63a';
+      ctx.fillRect(-3.8, -6, 7.6, 1.6);
+      ctx.fillRect(-7.4, 5.4, 14.8, 1.6);
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let x = -6; x <= 6; x += 2) if (x === -6) ctx.moveTo(x, 2); else ctx.lineTo(x, (x / 2) % 2 ? 2 : 0);
+      ctx.stroke();
+      ctx.fillStyle = '#a9e4ff';
+      ctx.strokeStyle = '#143a63';
+      ctx.lineWidth = 1.2;
+      duongElip(ctx, 5.4, 1.9, 0, -9);
       ctx.fill();
       ctx.stroke();
     }
     ctx.restore();
   }
 
-  /** Vật phẩm rơi từ ô bí ẩn: xô nước, kim châm, mạng (trái tim), túi bom; gốc ở tâm, cỡ khoảng 24 đơn vị */
+  /** Vật phẩm rơi từ rương bí ẩn: bình nước, kim châm, mạng (trái tim có cánh vàng), túi bom (giỏ cói); gốc ở tâm, cỡ khoảng 24 đơn vị */
   private veVpMc(ctx: CanvasRenderingContext2D, loai: LoaiVpMc): void {
     if (loai === 'tui') {
-      // Túi bom: 3 quả bom (lửa, nước, nổ) chụm lại
+      // Túi bom: 3 quả bom (lửa, nước, nổ) trong giỏ cói đan
       for (const [k, x, y] of [[0, -9, 5], [1, 9, 5], [2, 0, -6]] as const) {
         ctx.save();
         ctx.translate(x, y);
@@ -2020,12 +2157,28 @@ export class VeCanvas {
         this.bieuTuongBom(ctx, LOAI_BOM[k]!);
         ctx.restore();
       }
+      ctx.fillStyle = '#6e4a1c';
+      ctx.fillRect(-14, 4, 28, 9.5);
+      for (let y = 0; y < 3; y++) for (let x = 0; x < 7; x++) {
+        ctx.fillStyle = (x + y) % 2 ? '#d9ae62' : '#b98a42';
+        ctx.fillRect(-13.3 + x * 3.8, 4.7 + y * 2.8, 3.8, 2.8);
+      }
       return;
     }
     if (loai !== 'mang') { this.veDoCuu(ctx, loai); return; }
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineWidth = 1.4;
+    // Đôi cánh vàng khảm xanh hai bên
+    for (const d of [-1, 1]) for (const [q, mau] of ['#f4c63a', '#2f6db3', '#f4c63a'].entries()) {
+      ctx.fillStyle = mau;
+      ctx.beginPath();
+      ctx.moveTo(d * 5, -4 + q * 3);
+      ctx.lineTo(d * (15 - q * 2.5), -9 + q * 4.5);
+      ctx.lineTo(d * (14 - q * 2.5), -5 + q * 4.5);
+      ctx.lineTo(d * 5, 0 + q * 3);
+      ctx.fill();
+    }
     ctx.fillStyle = '#ff3b6b';
     ctx.strokeStyle = '#7a1030';
     ctx.beginPath();
@@ -2044,7 +2197,11 @@ export class VeCanvas {
   /** Đồ cứu người, vật phẩm và bom trên nền mê cung (trước nhân vật / quái) */
   private veVatMc(ctx: CanvasRenderingContext2D, c: Game): void {
     const nen = (x: number, y: number, r: number) => {
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      // Đĩa giấy cói viền vàng
+      ctx.fillStyle = '#c8921f';
+      duongTron(ctx, r + 8, x, y);
+      ctx.fill();
+      ctx.fillStyle = '#fbf0cf';
       duongTron(ctx, r, x, y);
       ctx.fill();
     };
@@ -2985,6 +3142,7 @@ export class VeCanvas {
     let so: number | string | null = null;
     if (c.dua && c.dua.pha !== 'vao') { ten = '🐉 Đua rồng Long Mạch'; so = 'Về đích trước nhận ngọc rồng 6 sao'; mo = false; }
     else if (c.trenMeCung) { ten = c.baSong ? BA_TEN : MC_TEN; so = c.baSong ? `🔁 ${BA_HOI_SINH - c.mc.ba.hoiSinh}${c.baCuoi() ? (c.mc.baSao && !c.mc.baSao.chet ? ' · 🧬 Có bản sao' : ` · 🧬 Bản sao sau ${Math.ceil(Math.max(0, c.mc.baSaoCho))}s`) : ''}` : null; mo = false; }
+    else if (c.bangAiCap) { ten = 'Ai Cập'; so = c.cuaMo ? 'Lối vào mê cung boom' : 'Mê cung boom đã đóng'; mo = false; }
     else if (c.trumBang === 'fz') {
       ten = fzDo(c.frieza) ? FZ_TEN_DO : fzVang(c.frieza) ? FZ_TEN_VANG : FZ_TEN; mo = c.frieza.chet;
       // Thông số Frieza chỉ hiện ở đây (không có thanh máu / chữ trên đầu Frieza): máu, dạng đang có và thời gian còn lại
@@ -3062,8 +3220,8 @@ export class VeCanvas {
       // Đua rồng: avatar là viên ngọc rồng 6 sao (phần thưởng)
       ctx.globalAlpha = 1;
       this.veNgoc(ctx, c.SP_NGOC, 0, 38, c.t, 0.2, 6);
-    } else if (c.trenMeCung) {
-      // Mê cung bom: avatar bà phù thuỷ (đã bị hạ thì khỉ đột gầm)
+    } else if (c.trenMeCung || c.bangAiCap) {
+      // Mê cung bom / Ai Cập: avatar bà phù thuỷ (đã bị hạ thì khỉ đột gầm)
       ctx.globalAlpha = 1;
       if (c.baSong) {
         ctx.translate(0, 92);

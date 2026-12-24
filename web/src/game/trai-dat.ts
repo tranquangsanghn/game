@@ -30,6 +30,8 @@ const auX = (l: number) => 7706 + l * 100, auY = (m: number) => -4700 - m * 83;
 const aX = (l: number) => 8302 + l * 92, aY = (m: number) => -1990 - m * 118;
 const nmX = (l: number) => 4200 + l * 140, nmY = (m: number) => -3134 - m * 152;
 const bmX = (l: number) => 480 + l * 90, bmY = (m: number) => -3400 - m * 106;
+// Ai Cập: lục địa riêng giữa Bắc Đại Tây Dương (chỉ có kim tự tháp mê cung bom), phóng to hơn thật nhiều
+const acX = (l: number) => 300 + (l - 30.5) * 340, acY = (m: number) => -10200 - (m - 27.9) * 340;
 const ucX = (l: number) => 21200 + (l - 113) * 146, ucY = (m: number) => 200 - (m + 11) * 133;
 /** Dải ngang giữa hai vĩ độ (cả chiều ngang), mép lượn nhẹ */
 const dai = (a: number, b: number, lech = 3): Ll[] => {
@@ -74,6 +76,8 @@ const KHAI: Khai[] = [
     da: [[113.5, -22], [114.5, -34.5], [118.5, -35.2], [124, -33.3], [131, -31.8], [136, -34.8], [140, -38], [146, -39], [150.5, -37.5], [153.3, -31], [153, -25], [147, -19.5], [142.8, -11.5], [140, -17], [136, -15.8],
       [136, -12], [131, -11.8], [128.5, -15], [122, -18]],
     vung: [{ dat: 'co', da: [[144, -42], [156, -42], [156, -8], [147, -16], [149, -26], [146, -34]] }, { dat: 'co', da: [[110, -30], [117, -31], [120, -37], [110, -37]] }] },
+  { ten: 'Ai Cập', dat: 'cat', X: acX, Y: acY,
+    da: [[25, 31.6], [27.5, 31.1], [29.5, 30.9], [31, 31.6], [32.3, 31.2], [34.2, 31.3], [34.9, 29.6], [34.4, 28], [33.4, 28.4], [32.7, 29.4], [33.3, 28], [34.3, 26], [35.6, 24], [36.6, 22], [31, 21.8], [25, 22], [24.8, 27]] },
   // Đảo nhỏ, chỉ để đẹp (đi máy bay tới được), không nối với lục địa nào
   { ten: 'Đảo Anh', dat: 'au', X: (l) => 6900 + (l + 2) * 80, Y: (m) => -9950 - (m - 64) * 66, da: [[-5.5, 50.2], [1, 51.2], [0.5, 53], [-2, 56], [-2, 58], [-5.5, 58.5], [-5, 55], [-3, 53.5], [-5, 52]] },
   { ten: 'Madagascar', dat: 'xavan', X: (l) => 12600 + (l - 43) * 175, Y: (m) => 1700 - (m + 12) * 200, da: [[49, -12], [50.5, -16], [47.5, -25], [44, -25], [43.5, -21], [44.5, -16.5]] },
@@ -97,6 +101,8 @@ export const LUC_DIA: VungDat[] = KHAI.map((k) => {
 });
 /** Chỉ số châu Úc (núi đá của bóng ma Goku) trong LUC_DIA; 0..4 là 5 đảo Cell */
 export const UC = 5;
+/** Chỉ số Ai Cập (lục địa riêng của mê cung bom, không có Cell) trong LUC_DIA */
+export const AC = 6;
 
 /** Khoảng cách có dấu tới bờ vùng `v` (dương = trong đất). Chắc chắn nhỏ hơn `san` thì trả luôn cận trên cho nhanh */
 export function sauVung(v: VungDat, x: number, y: number, san = -Infinity): number {
@@ -162,7 +168,9 @@ export function datTai(v: VungDat, x: number, y: number): Dat {
 
 /** Công trình / kỳ quan: đặt theo kinh, vĩ độ của vùng `ten` (không cản đường, trúng chưởng thì vỡ) */
 const KY: [string, TenHinh, number, number][] = [
-  ['Châu Phi', 'kimTuCua', 25.5, 25], ['Châu Phi', 'kimTuThap', 17, 24.5], ['Châu Phi', 'kimTuThap', 12, 27.5], ['Châu Phi', 'nhanSu', 31.5, 21.5], ['Châu Phi', 'obelisk', 19.5, 20.5], ['Châu Phi', 'baobab', 30, -16], ['Châu Phi', 'baobab', 20, -14],
+  // Ai Cập chỉ có đúng 4 công trình này, không cây cối / vật nhỏ nào khác
+  ['Ai Cập', 'kimTuCua', 30.3, 27.4], ['Ai Cập', 'kimTuThap', 27.6, 27], ['Ai Cập', 'obelisk', 28.6, 25.2], ['Ai Cập', 'nhanSu', 32.4, 25.7],
+  ['Châu Phi', 'baobab', 30, -16], ['Châu Phi', 'baobab', 20, -14],
   ['Châu Á', 'chuaMotCot', 105, 23], ['Châu Á', 'truongThanh', 104, 45.5], ['Châu Á', 'truongThanh', 113.5, 46], ['Châu Á', 'taj', 79, 23], ['Châu Á', 'chuaThap', 113, 31], ['Châu Á', 'leuCo', 97, 52], ['Châu Á', 'leuCo', 102, 50.5],
   ['Châu Á', 'leuCo', 72, 50], ['Châu Á', 'igloo', 140, 68], ['Châu Á', 'igloo', 95, 70],
   ['Châu Âu', 'eiffel', 6, 49.5], ['Châu Âu', 'coiXayGio', 12, 52.6], ['Châu Âu', 'coiXayGio', 23, 53.5], ['Châu Âu', 'dauTruong', 12.6, 44.6], ['Châu Âu', 'tru', 23.2, 41.6], ['Châu Âu', 'vuongMien', 39.0, 60.2], ['Châu Âu', 'coiXayGio', -4, 39.5],

@@ -8,10 +8,10 @@ import { NHAN_VAT, SUPER_BU } from './nhan-vat-du-lieu';
 import { HN } from './do-hieu-nang';
 import { CON_BU_SO, CON_BU_LAN, CON_BU_GAP, CON_BU_MAU_SAN, CON_BU_CHET_T, CON_BU_HOI_DE, CON_BU_TO, CON_BU_TOC, CON_BU_BAM, CON_BU_BAM_MIN, CON_BU_BAM_MAX, CON_BU_DOI, CON_BU_DAO, CON_BU_XA, CON_BU_DICH, CON_BU_TAM, CON_BU_TAM_DAM, CON_BU_TAM_CHUONG, CON_BU_HOI_DON, CON_BU_HOI_CHUONG, CON_BU_TI_LE_MA, type ConBu } from './con-bu';
 import { MC, MC_COT, MC_HANG, MC_O, MC_VAO, datLaiMeCung, oCua, oTrongVao, oCung, oTuongMc, oMc, tamO, trongMeCung, mcO } from './ban-do';
-import { KIM_TU_CUA, KY_QUAN, LANG, LUC_DIA, sauVung, THAM_THUC, TREN_BIEN, UC } from './trai-dat';
+import { AC, KIM_TU_CUA, KY_QUAN, LANG, LUC_DIA, sauVung, THAM_THUC, TREN_BIEN, UC } from './trai-dat';
 import { HINH_KHOI, type TenHinh } from './khoi-hinh';
 import { taoMeCung, O_RA_MC, MC_TO_NV, MC_HA_Y, MC_TO_ZINBU, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, MC_XONG_CHO, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, GUC_MC_T, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MC_HET_BOM_HOI, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_HANG_TONG, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_CUOI_BK, BA_CUOI_TOC, BA_CUOI_NEM, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, BA_SAO_CHO, BA_SAO_TOC, BA_SAO_NEM, taoBa, type BaMc, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
-import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, giuVuon, loaiDat, sauVuon, raKhoiChanThan, raKhoiMeCung, trongNui, trongThan, trongVuon, trongVongDao, veDat, DAO, NUI, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, DAO_ST, trongVungSt } from './ban-do';
+import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, giuVuon, loaiDat, sauVuon, raKhoiChanThan, raKhoiMeCung, trongAiCap, trongNui, trongThan, trongVuon, trongVongDao, veDat, AI_CAP, DAO, NUI, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, DAO_ST, trongVungSt } from './ban-do';
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
 import { SinhTon, type NhapSt } from './sinh-ton';
@@ -218,10 +218,12 @@ const MB_NO_HINH = 1.3;
 /** Máy bay nổ trên trời: màn bay mờ dần về cảnh mặt đất trong chừng này giây */
 const MB_NO_MO = 0.6;
 /** Đầu ván (chonDat): máy bay lượn quanh Trái Đất cho cả đội chọn lục địa, bay nhanh gấp CHON_TOC, bấm A thì hạ cánh trong MB_HA giây.
- *  Chưa ai cầm lái thì tự bay vòng qua tâm các lục địa theo CHON_VONG (chỉ số LUC_DIA: Âu → Á → Úc → qua Thái Bình Dương → Nam Mỹ → Bắc Mỹ → Phi) */
+ *  Chưa ai cầm lái thì tự bay vòng qua tâm các lục địa theo CHON_VONG (chỉ số LUC_DIA: Âu → Á → Úc → qua Thái Bình Dương → Nam Mỹ → Bắc Mỹ → Ai Cập → Phi) */
 const CHON_TOC = 2;
 const MB_HA = 1.6;
-const CHON_VONG = [4, 0, UC, 2, 3, 1];
+const CHON_VONG = [4, 0, UC, 2, 3, AC, 1];
+/** Tâm lục địa `d` hạ cánh được (chỉ số LUC_DIA) */
+const tamLucDia = (d: number): { x: number; y: number } => (d === UC ? NUI : d === AC ? AI_CAP : DAO[d]!);
 const CHON_XUAT_PHAT = { x: 3000, y: -7300 };
 /** Hạ cánh cách bờ ít nhất chừng này, người bước ra hai bên cách máy bay CHON_RA (ngoài MB_BK để không lên lại ngay) */
 const CHON_BO = 280;
@@ -249,6 +251,8 @@ const PT_TAM = 260;
 const CONG_BK = 200;
 /** Đứng trong bán kính này quanh thảm đỏ trước cửa kim tự tháp là vào mê cung bom */
 const CUA_BK = 170;
+/** Ở Ai Cập mà quái gần nhất còn xa hơn chừng này thì thanh đen ghi Ai Cập (bangAiCap) */
+const AC_QUAI_XA = 2600;
 const CONG_RA = 450;
 const CONG_RA_Y = 320;
 const PT_MO_BK = 520;
@@ -266,7 +270,7 @@ const XE_CHE_TRUOC = 480;
 const PT_BEN: { ten: string; x: number; y: number }[] = [
   { ten: 'LỤC ĐỊA GÀ', x: 0, y: 0 },
   { ten: 'CHÂU ÚC', x: NUI.x - NUI.rx * 0.3, y: NUI.y + 100 },
-  ...([[0, 'CHÂU Á', -2300, -500], [4, 'CHÂU ÂU', -1000, 250], [1, 'CHÂU PHI', -900, 300], [3, 'BẮC MỸ', 700, 1300], [2, 'NAM MỸ', -900, -1100]] as const).map(([d, ten, dx, dy]) => ({ ten, x: DAO[d]!.x + dx, y: DAO[d]!.y + dy })),
+  ...([[0, 'CHÂU Á', -2300, -500], [4, 'CHÂU ÂU', -1000, 250], [1, 'CHÂU PHI', -900, 300], [AC, 'AI CẬP', 0, 1000], [3, 'BẮC MỸ', 700, 1300], [2, 'NAM MỸ', -900, -1100]] as const).map(([d, ten, dx, dy]) => ({ ten, x: tamLucDia(d).x + dx, y: tamLucDia(d).y + dy })),
 ];
 /** Chỗ đậu của phi thuyền `m` ở bến `k` (tự quay vòng) */
 const benPt = (m: PhiThuyen, k: number) => (k % PT_BEN.length === 0 ? m.vuon : PT_BEN[k % PT_BEN.length]!);
@@ -988,6 +992,8 @@ function taoCanhTraiDat(): TrangTri[] {
     }
   }
   for (const v of LUC_DIA) {
+    // Ai Cập chỉ có 4 công trình (KY_QUAN), không rải cây cối / vật nhỏ
+    if (v === LUC_DIA[AC]) continue;
     for (let gx = v.x0; gx < v.x1; gx += O_CANH) for (let gy = v.y0; gy < v.y1; gy += O_CANH) {
       const x = gx + r() * O_CANH, y = gy + r() * O_CANH, cay = r() < 0.42, bo = r() < 0.22;
       if (bo || sauVung(v, x, y) < 60 || !trong(x, y, cay ? 150 : 90) || gan(x, y, cay ? 400 : 260)) continue;
@@ -1356,10 +1362,10 @@ export class Game {
     this.chonToi = 0;
   }
 
-  /** Nơi hạ cánh được ngay dưới máy bay lúc chọn lục địa: 5 lục địa Cell, châu Úc, vườn gà (dao = -1); trên biển / đảo nhỏ thì null */
+  /** Nơi hạ cánh được ngay dưới máy bay lúc chọn lục địa: 5 lục địa Cell, châu Úc, Ai Cập, vườn gà (dao = -1); trên biển / đảo nhỏ thì null */
   datDuoi(m: { x: number; y: number } = this.mayBay): number | null {
     if (trongVuon(m.x, m.y)) return -1;
-    for (let i = 0; i <= UC; i++) if (sauVung(LUC_DIA[i]!, m.x, m.y, 0) > 0) return i;
+    for (let i = 0; i <= AC; i++) if (sauVung(LUC_DIA[i]!, m.x, m.y, 0) > 0) return i;
     return null;
   }
 
@@ -1398,7 +1404,7 @@ export class Game {
       x = g.x;
       y = g.y;
     } else {
-      const t = d === UC ? NUI : DAO[d]!, l = hyp(t.x - x, t.y - y), so = Math.ceil(l / 100);
+      const t = tamLucDia(d), l = hyp(t.x - x, t.y - y), so = Math.ceil(l / 100);
       for (let i = 1; i <= so && doSau(x, y) < CHON_BO; i++) {
         x = m.x + ((t.x - m.x) * i) / so;
         y = m.y + ((t.y - m.y) * i) / so;
@@ -2048,7 +2054,7 @@ export class Game {
     }
     // Đang ở trong ván (chơi / tạm dừng / màn chọn) thì giữ màn hình sáng, không cho hệ điều hành làm tối / khoá
     this.giuMan.capNhat(this.man === 'play' || this.man === 'pause' || this.man === 'start', now);
-    this.am.nhacNen(this.man === 'play', this.st ? 'sinhTon' : this.trenMeCung ? 'meCung' : this.trenNui || this.trenThan ? 'ma' : this.trenDao ? 'dao' : 'thuong');
+    this.am.nhacNen(this.man === 'play', this.st ? 'sinhTon' : this.trenMeCung || this.trenAiCap ? 'meCung' : this.trenNui || this.trenThan ? 'ma' : this.trenDao ? 'dao' : 'thuong');
     if (this.ctx) this.ve.ve(this.ctx, this, this.dpr, this.ctxNen, NEN_TL);
     // Màn chơi chỉ vẽ canvas; phần HTML (màn bắt đầu / tạm dừng / kết thúc, nút) chỉ cập nhật khi cần
     if (this.man !== 'play' || this.manDaVe !== this.man) this.onManPhu();
@@ -3118,6 +3124,8 @@ export class Game {
   trumBang: Trum = 'vua';
   /** Trùm đó đã bị hạ (chỉ khi cả 4 trùm đều chết: lấy trùm gần nhất, avatar mờ) */
   trumChet = false;
+  /** Đang ở Ai Cập mà không có quái nào truy sát tới gần: thanh đen ghi tên nơi này thay cho quái ở lục địa khác */
+  bangAiCap = false;
 
   /** Cell đỏ (cấp cao nhất) còn sống, không có thì null */
   get cellDo(): Cell | null {
@@ -3159,6 +3167,7 @@ export class Game {
       }
       if (this.trumCell) tot = 'cellCon';
     }
+    this.bangAiCap = dTot > AC_QUAI_XA * AC_QUAI_XA && this.trenAiCap;
     return tot;
   }
 
@@ -3199,6 +3208,11 @@ export class Game {
   /** Nhân vật còn sống nào cũng đang trên núi đá (không Cell, không tiệc): avatar trên thanh đen để trống, nhạc nền thường */
   get trenNui(): boolean {
     return this.moiNguoiSong((n) => trongNui(n.x, n.y, 300));
+  }
+
+  /** Nhân vật còn sống nào cũng đang ở Ai Cập (không có Cell): nhạc nền mê cung bom */
+  get trenAiCap(): boolean {
+    return this.moiNguoiSong((n) => trongAiCap(n.x, n.y, 300));
   }
 
   /** Nhân vật còn sống nào cũng đang trên thần điện: avatar / tên trên thanh đen là quái của thần điện, nhạc nền thường */
@@ -7466,12 +7480,12 @@ export class Game {
     return this.sangMc && !trongThan(o.x, o.y);
   }
 
-  /** Bị triệu hồi rồi được thả về châu Phi: đưa máy bay (không ai ngồi) tới đậu cạnh kim tự tháp, không thì máy bay nằm ở lục địa khác,
+  /** Bị triệu hồi rồi được thả về Ai Cập: đưa máy bay (không ai ngồi) tới đậu cạnh kim tự tháp, không thì máy bay nằm ở lục địa khác,
    *  đi bộ không tới được nên không bao giờ bay sang Đảo Sinh Tồn lấy ngọc 7 sao được */
   private mayBayVeDao1(): void {
     const m = this.mayBay;
     if (m.ngoi.length) return;
-    const g = { x: KIM_TU_CUA.x - 800, y: KIM_TU_CUA.y + 520 };
+    const g = { x: KIM_TU_CUA.x + 150, y: KIM_TU_CUA.y + 900 };
     veDat(g);
     this.mayBay = taoMayBay(g.x, g.y);
   }
@@ -8231,7 +8245,7 @@ export class Game {
       if (this.tuLai && pl) {
         if (pl.cuaCan) this.tuLai = false;
         else {
-          const i = CHON_VONG[this.chonToi]!, t = i === UC ? NUI : DAO[i]!, ngang = TG.x1 - TG.x0 - 2 * MB_LE;
+          const i = CHON_VONG[this.chonToi]!, t = tamLucDia(i), ngang = TG.x1 - TG.x0 - 2 * MB_LE;
           // Trái Đất tròn: đi đường ngắn hơn, có thể qua mép đông / tây
           let tx = t.x;
           if (tx - m.x > ngang / 2) tx -= ngang;
@@ -10111,7 +10125,7 @@ export class Game {
     };
   }
 
-  // ─── Mê cung bom (trong kim tự tháp ở châu Phi; xem me-cung.ts) ───
+  // ─── Mê cung bom (trong kim tự tháp ở Ai Cập; xem me-cung.ts) ───
 
   /** p đang đứng trong lưới mê cung bom: chỉ dùng bom, không có đòn thường */
   oMeCung(p: number): boolean {
@@ -10300,7 +10314,7 @@ export class Game {
     const sk = this.mc.nv[ban]!;
     const chay = (sk.guc ?? sk.trang?.loai) === 'chay';
     if ((chay ? s.xo : s.kim) > 0) return;
-    this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: chay ? '🪣 HẾT XÔ NƯỚC!' : '📍 HẾT KIM CHÂM!', mau: '#ff6b6b', t: 0 });
+    this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: chay ? '🪣 HẾT BÌNH NƯỚC!' : '📍 HẾT KIM CHÂM!', mau: '#ff6b6b', t: 0 });
   }
 
   /** Ném bom đang nạp theo hướng (dx, dy) (làm tròn về 4 hướng): bay xa đúng số mức nạp, bay qua được gạch / thùng gỗ / ô bí ẩn / bom khác;
@@ -10440,7 +10454,7 @@ export class Game {
     s.trang = { loai: loai === 'lua' ? 'chay' : 'bong', con: max, max };
     s.nap = null;
     n.dich = null;
-    this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: loai === 'lua' ? `🔥 ${n.ten} BỐC CHÁY! CẦN XÔ NƯỚC` : `🫧 ${n.ten} SẶC NƯỚC! CẦN KIM CHÂM`, mau: loai === 'lua' ? '#ff6a2a' : '#5ab4ff', t: 0 });
+    this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: loai === 'lua' ? `🔥 ${n.ten} BỐC CHÁY! CẦN BÌNH NƯỚC` : `🫧 ${n.ten} SẶC NƯỚC! CẦN KIM CHÂM`, mau: loai === 'lua' ? '#ff6a2a' : '#5ab4ff', t: 0 });
   }
 
   /** Gục trong mê cung (hết giờ cháy / bong bóng, bom nổ, tia, quái cắn): có mạng dự phòng thì dùng một mạng, đứng dậy ngay;
@@ -10465,7 +10479,7 @@ export class Game {
     if (hetGio) { this.mcChetHan(p); return; }
     s.guc = kieu;
     s.gucCon = GUC_MC_T;
-    this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: kieu === 'chay' ? `💀 ${n.ten} GỤC: CẦN XÔ NƯỚC DẬP LỬA!` : `💀 ${n.ten} GỤC TRONG BONG BÓNG: CẦN KIM CHÂM!`, mau: '#ff4d4d', t: 0 });
+    this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: kieu === 'chay' ? `💀 ${n.ten} GỤC: CẦN BÌNH NƯỚC DẬP LỬA!` : `💀 ${n.ten} GỤC TRONG BONG BÓNG: CẦN KIM CHÂM!`, mau: '#ff4d4d', t: 0 });
   }
 
   /** Hết mạng trong mê cung mà không được cứu kịp: chết hẳn (không cứu, không hồi sinh, từ đó coi như vắng: ván chơi tiếp như 1 người) */
@@ -10538,7 +10552,7 @@ export class Game {
     if (daLay) this.mcSongLai();
     const dung = this.nguoi.map((n, p) => ({ n, p })).filter(({ n, p }) => !n.vang && !this.trongMb(p) && !this.trongCau(p));
     this.vet.push({ id: this.id++, x: raT.x, y: raT.y - 120, t: 0, loai: 'chay', co: 1.2 });
-    // Về châu Phi, ngay trước cửa kim tự tháp
+    // Về Ai Cập, ngay trước cửa kim tự tháp
     const dx = KIM_TU_CUA.x, dy = KIM_TU_CUA.y + 420;
     this.choCua = [true, true];
     dung.forEach(({ n, p }, i) => {
@@ -10625,7 +10639,7 @@ export class Game {
       const dich = !n.vang && !this.trongMb(p) && this.vungMc(n) ? MC_TO_NV : 1;
       this.toMc[p] = this.toMc[p]! + (dich - this.toMc[p]!) * Math.min(1, dt * 4);
     });
-    // Lối ra góc dưới trái: ai (còn sống, không bị cháy / bong bóng / lưới) tới tâm ô lối ra thì cả đội dịch chuyển về đảo 1, trước cửa kim tự tháp
+    // Lối ra góc dưới trái: ai (còn sống, không bị cháy / bong bóng / lưới) tới tâm ô lối ra thì cả đội dịch chuyển về Ai Cập, trước cửa kim tự tháp
     const raT = tamO(O_RA_MC.i, O_RA_MC.j);
     if (this.nguoi.some((n, p) => this.oMeCung(p) && !n.het && !mc.nv[p]!.trang && hyp(n.x - raT.x, n.y - raT.y) < MC_O * 0.3)) {
       // Mê cung bom lần cuối: lối thoát khoá tới khi nhặt được ngọc 4 sao
@@ -10755,7 +10769,7 @@ export class Game {
         if (d.cho > 0 || hyp(n.x - t.x, n.y - t.y) >= VP_MC_BK) continue;
         s[d.loai] += MC_DO_THEM;
         d.cho = DO_MC_HOI;
-        this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: d.loai === 'kim' ? `📍 ${n.ten} +${MC_DO_THEM} KIM CHÂM (${s.kim})` : `🪣 ${n.ten} +${MC_DO_THEM} XÔ NƯỚC (${s.xo})`, mau: n.mau, t: 0 });
+        this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: d.loai === 'kim' ? `📍 ${n.ten} +${MC_DO_THEM} KIM CHÂM (${s.kim})` : `🪣 ${n.ten} +${MC_DO_THEM} BÌNH NƯỚC (${s.xo})`, mau: n.mau, t: 0 });
       }
       const k = mc.vp.findIndex((v) => { const t = tamO(v.i, v.j); return hyp(n.x - t.x, n.y - t.y) < VP_MC_BK; });
       if (k < 0) return;
@@ -10765,7 +10779,7 @@ export class Game {
       let text: string;
       if (v.loai === 'mang') { s.mang++; text = `❤ ${n.ten} +1 MẠNG (${1 + s.mang}♥)`; }
       else if (v.loai === 'tui') { for (const l of LOAI_BOM) s.bom[l] += MC_BOM_THEM; text = `💣 ${n.ten} NHẶT TÚI BOM: +${MC_BOM_THEM} MỖI LOẠI`; }
-      else { s[v.loai] += MC_DO_THEM; text = v.loai === 'xo' ? `🪣 ${n.ten} +${MC_DO_THEM} XÔ NƯỚC (${s.xo})` : `📍 ${n.ten} +${MC_DO_THEM} KIM CHÂM (${s.kim})`; }
+      else { s[v.loai] += MC_DO_THEM; text = v.loai === 'xo' ? `🪣 ${n.ten} +${MC_DO_THEM} BÌNH NƯỚC (${s.xo})` : `📍 ${n.ten} +${MC_DO_THEM} KIM CHÂM (${s.kim})`; }
       this.am.phat('anTao');
       this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text, mau: v.loai === 'mang' ? '#ff7aa8' : '#ffd23f', t: 0 });
     });
