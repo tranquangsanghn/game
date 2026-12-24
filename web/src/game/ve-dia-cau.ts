@@ -1,5 +1,6 @@
 // Màn bay (máy bay / phi thuyền đã lên trời): quả địa cầu khối vuông to đùng xoay theo chỗ đang bay, thay cho cảnh mặt đất.
-// Mặt cầu vẽ bằng một canvas WebGL2 riêng (không gắn vào trang) rồi dán vào canvas chính; tên lục địa, ảnh quái, xe bay do VeCanvas vẽ đè lên.
+// Mặt cầu (kèm nền trời) vẽ bằng một canvas WebGL2 riêng, đặt thẳng dưới canvas chính cho trình duyệt tự ghép: chép ảnh WebGL sang canvas 2D mỗi khung rất chậm
+// (đo: gần như toàn bộ thời gian vẽ màn bay), nên chỉ chép lúc đang chuyển cảnh cất / hạ cánh. Tên lục địa, ảnh quái, xe bay do VeCanvas vẽ ở canvas chính.
 // Thế giới coi như bản đồ Mercator: cả bề ngang TG là 360 độ kinh, xích đạo ở y = XICH_DAO.
 
 import { DAO, DAO_ST, doSau, loaiDat, VUON, NUI, sauVuon, TG, THAN, trongMeCung, trongThan, trongVuon } from './ban-do';
@@ -48,10 +49,11 @@ uniform vec4 o; // khung nhìn trên mặt cầu (đơn vị bán kính): giữa
 void main() {
   vec2 p = o.xy + p0 * o.zw;
   float d2 = dot(p, p), a = clamp((1.0 - sqrt(d2)) / px + 0.5, 0.0, 1.0);
-  if (a <= 0.0) discard;
+  vec3 nen = d2 < 1.015 ? vec3(0.184, 0.373, 0.620) : vec3(0.043, 0.078, 0.188);
+  if (a <= 0.0) { ra = vec4(nen, 1.0); return; }
   float z = sqrt(max(0.0, 1.0 - d2)), s = clamp(p.y * f.x + z * f.y, -0.9999, 0.9999);
   vec2 v = vec2((m.w + atan(p.x, z * f.x - p.y * f.y)) / 6.2831853, (m.y - 0.5 * log((1.0 + s) / (1.0 - s)) * m.x) / m.z);
-  ra = vec4(textureLod(da, v, 0.0).rgb * min(1.0, 0.62 + 0.5 * z) * a, a);
+  ra = vec4(mix(nen, textureLod(da, v, 0.0).rgb * min(1.0, 0.62 + 0.5 * z), a), 1.0);
 }`;
 
 export class DiaCau {
@@ -62,8 +64,9 @@ export class DiaCau {
   private l0 = 0;
   private f0 = 0;
 
-  /** Hướng + cỡ đã tô lần trước: không đổi thì dán lại hình cũ, khỏi tô */
+  /** Hướng + khung nhìn đang nằm sẵn trên canvas: không đổi thì để nguyên, khỏi tô */
   private cu = '';
+  private css = '';
 
   /** Dựng sẵn da cầu + bộ vẽ WebGL (gọi lúc mới vào ván cho khỏi khựng lúc cất cánh) */
   chuanBi(): void {
@@ -106,7 +109,7 @@ export class DiaCau {
   }
 
   private dungGl(): void {
-    const gl = this.cv.getContext('webgl2', { antialias: false, depth: false, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
+    const gl = this.cv.getContext('webgl2', { antialias: false, depth: false, alpha: false });
     if (!gl) return;
     const pr = gl.createProgram()!;
     for (const [loai, ma] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]] as const) {
@@ -146,10 +149,19 @@ export class DiaCau {
     return { x: gx + CAU_R * cp * Math.sin(l), y: CAU_Y - CAU_R * (sp * cf - cp * cl * sf), z: sp * sf + cp * cl * cf };
   }
 
-  /** Vẽ phần mặt cầu tâm (gx, CAU_Y) nằm trong khung (x0, y0, w, h) đang thấy; máy không có WebGL2 thì chỉ có hình tròn màu biển */
-  ve(ctx: CanvasRenderingContext2D, gx: number, x0: number, y0: number, w: number, h: number): void {
+  /** Rời màn bay: giấu lớp quả cầu */
+  an(): void {
+    if (this.css) { this.css = ''; this.cv.style.display = 'none'; }
+  }
+
+  /** Vẽ nền trời + phần mặt cầu tâm (gx, CAU_Y) nằm trong khung (x0, y0, w, h). `map` = khung map trên trang (px CSS): có thì hiện thẳng lớp quả cầu dưới canvas chính
+   *  (không chép); null (đang chuyển cảnh, cần mờ) thì chép vào ctx. Máy không có WebGL2 thì vẽ hình tròn màu biển vào ctx */
+  ve(ctx: CanvasRenderingContext2D, gx: number, x0: number, y0: number, w: number, h: number, map: { x: number; y: number; w: number; h: number } | null): void {
     const gl = this.gl;
     if (!gl) {
+      this.an();
+      ctx.fillStyle = '#0b1430';
+      ctx.fillRect(x0, y0, w, h);
       ctx.beginPath();
       ctx.arc(gx, CAU_Y, CAU_R, 0, Math.PI * 2);
       ctx.fillStyle = MAU_BIEN;
@@ -162,18 +174,30 @@ export class DiaCau {
       this.cv.height = cao;
       this.cu = '';
     }
-    const khoa = `${x0}|${y0}|${w}|${this.l0}|${this.f0}`;
-    if (khoa !== this.cu) {
+    const khoa = map ? `${this.l0}|${this.f0}` : '';
+    if (!map || khoa !== this.cu) {
       this.cu = khoa;
       gl.viewport(0, 0, rong, cao);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(this.u['px']!, w / rong / CAU_R);
       gl.uniform4f(this.u['o']!, (x0 + w / 2 - gx) / CAU_R, (CAU_Y - y0 - h / 2) / CAU_R, w / 2 / CAU_R, h / 2 / CAU_R);
       gl.uniform4f(this.u['m']!, S, XICH_DAO - TG.y0, TG.y1 - TG.y0, this.l0);
       gl.uniform2f(this.u['f']!, Math.cos(this.f0), Math.sin(this.f0));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
+    if (map) {
+      const dat = `${map.x}px|${map.y}px|${map.w}px|${map.h}px`;
+      if (dat === this.css) return;
+      this.css = dat;
+      const d = this.cv.style;
+      [d.left, d.top, d.width, d.height] = dat.split('|') as [string, string, string, string];
+      d.display = 'block';
+      if (!this.cv.parentNode) {
+        this.cv.className = 'canvas-3d';
+        ctx.canvas.before(this.cv);
+      }
+      return;
+    }
+    this.an();
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(this.cv, x0, y0, w, h);
   }

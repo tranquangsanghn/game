@@ -16,7 +16,7 @@ import { HANG_DAT, HINH_KHOI } from './khoi-hinh';
 import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
 import { DAO_ST, doSau, loaiDat, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongMeCung, trongThan, trongVuon } from './ban-do';
 import { RONG } from './dua-rong';
-import { CAU_R, CAU_Y, DiaCau, NOI_CAU, type NoiCau } from './ve-dia-cau';
+import { DiaCau, NOI_CAU, type NoiCau } from './ve-dia-cau';
 import { VeSinhTon } from './ve-sinh-ton';
 import { VeDuaRong, MAU_NGUOI, SP_RONG, RONG_HANG_DA, RONG_KHUNG, rongTheoBen } from './ve-dua-rong';
 
@@ -124,8 +124,6 @@ const XE_CAO = 300;
 const XE_TO_MB = 0.58;
 const XE_TO_PT = 1;
 const XE_QUANH = 0.35;
-/** Nền trời của màn bay */
-const TROI_BAY = '#0b1430';
 /** Màu chưởng quái bắn xe trên màn bay, theo loại: xanh, vàng, tím */
 const MAU_CHUONG_BAY = ['#5fd4ff', '#ffd84a', '#d06bff'];
 
@@ -284,6 +282,7 @@ export class VeCanvas {
     if (!c.stMan) this.veSt.an();
     // Đang bay trên cao: quả địa cầu che kín map nên khỏi vẽ mặt đất (lúc hạ cánh thì dựng ô nền trước cho kịp)
     const roBay = c.stMan || c.dua ? 0 : this.roBay(c);
+    if (roBay === 0) this.diaCau.an();
     if (ctxNen && !c.stMan && (roBay < 1 || c.xeBay!.ha)) this.veNenRieng(ctxNen, c, dprNen);
     HN.moc('ve.nenDao');
     // Canvas chính trong suốt trong map (nền cát / biển ở canvas riêng bên dưới); chỉ vẽ thanh đá phía trên và hai thanh bên
@@ -532,8 +531,6 @@ export class VeCanvas {
     ctx.rect(0, 0, W, H);
     ctx.clip();
     ctx.globalAlpha = ro;
-    ctx.fillStyle = TROI_BAY;
-    ctx.fillRect(0, 0, W, H);
     // Chỗ ngay dưới xe: gần mặt đất thì ở đúng chỗ xe đang hiện trong cảnh mặt đất, lên cao thì về chỗ của nó trên quả cầu
     const d = q.chieu(b.x, b.y, gx);
     const dx = cam.x + b.x * cam.k, dy = cam.y + b.y * cam.k;
@@ -542,11 +539,8 @@ export class VeCanvas {
     ctx.translate(px, py);
     ctx.scale(phong, phong);
     ctx.translate(-d.x, -d.y);
-    // Viền khí quyển: một vòng màu trơn
-    ctx.fillStyle = '#2f5f9e';
-    duongTron(ctx, CAU_R + 9, gx, CAU_Y);
-    ctx.fill();
-    q.ve(ctx, gx, d.x - px / phong, d.y - py / phong, W / phong, H / phong);
+    const pc = c.phepChieu();
+    q.ve(ctx, gx, d.x - px / phong, d.y - py / phong, W / phong, H / phong, ro === 1 ? { x: pc.ox, y: pc.oy, w: W * pc.s, h: H * pc.s } : null);
     // Bóng xe trên mặt đất + vòng vàng đánh dấu chỗ ngay dưới xe
     duongElip(ctx, 34, 13, d.x, d.y);
     ctx.fillStyle = 'rgba(0,0,0,0.4)';
