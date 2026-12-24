@@ -11,12 +11,12 @@ import { MC, MC_COT, MC_HANG, MC_O, MC_VAO, datLaiMeCung, oCua, oTrongVao, oCung
 import { AC, KIM_TU_CUA, KY_QUAN, LANG, LUC_DIA, sauVung, THAM_THUC, TREN_BIEN, UC } from './trai-dat';
 import { HINH_KHOI, type TenHinh } from './khoi-hinh';
 import { taoMeCung, O_RA_MC, MC_TO_NV, MC_HA_Y, MC_TO_ZINBU, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, MC_XONG_CHO, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, GUC_MC_T, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MC_HET_BOM_HOI, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_HANG_TONG, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_CUOI_BK, BA_CUOI_TOC, BA_CUOI_NEM, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, BA_SAO_CHO, BA_SAO_TOC, BA_SAO_NEM, taoBa, type BaMc, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
-import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, giuVuon, loaiDat, sauVuon, raKhoiChanThan, raKhoiMeCung, trongAiCap, trongNui, trongThan, trongVuon, trongVongDao, veDat, AI_CAP, DAO, NUI, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_NGUA, DAO_ST, trongVungSt } from './ban-do';
+import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, giuVuon, loaiDat, sauVuon, mepNen, raKhoiChanThan, raKhoiMeCung, trongAiCap, trongNui, trongThan, trongVuon, trongVongDao, veDat, AI_CAP, CONG_THAN, DAO, NUI, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, type ThanVat, TUONG_NGUA, DAO_ST, trongVungSt } from './ban-do';
 import { DUA_SO_VAN, DuaNgua, NGUA, type NhapDua } from './dua-ngua';
 import { SP_NGUA } from './ve-dua-ngua';
 import { SinhTon, type NhapSt } from './sinh-ton';
 import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_AN_DAN_T, CELL_AN_DAN_CHO, CELL_AN_DAN_TL, CELL_AN_DAN_HUT, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
-import { taoTiec, BANH_CAO, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
+import { taoTiec, BANH_CAO, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, type ChuongTiec, type Tiec } from './tiec';
 import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, fzBietHuyet, FZ_DO_HUT, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_HUYET_T, FZ_DO_MOC, FZ_DO_T, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_CHO, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_TRON_DUOI, FZ_TRON_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
 import { CON_GIA_TI_LE, CON_GIA_GAP, CON_GIA_NE, CON_GIA_BAM, CON_GIA_DICH, CON_GIA_DANH, CON_GIA_HOI_CHUONG, CON_GIA_HOI_SOCOLA, CON_GIA_TAM_MAY, CON_GIA_CHET_T, CON_GIA_DIEM, type ConGia } from './con-gia';
 import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_SB_NE_HUONG, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_SOLO_CHO, GY_TRIEU_NHIP, GY_TRIEU_T, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
@@ -150,7 +150,7 @@ type VatXep =
   | { loai: 'ga'; y: number; ga: Ga }
   | { loai: 'nv'; y: number; p: number }
   | { loai: 'td'; y: number; td: TrangTri }
-  | { loai: 'thanVat'; y: number; k: number }
+  | { loai: 'thanVat'; y: number; k: number; x0: number; x1: number; /** giây từ lúc vỡ (đang văng mảnh) */ tv?: number }
   | { loai: 'cuu'; y: number; cu: Cuu }
   | { loai: 'cau'; y: number; cau: CauTron }
   | { loai: 'mb'; y: number }
@@ -159,7 +159,7 @@ type VatXep =
   | { loai: 'gy'; y: number; phu: boolean }
   | { loai: 'fz'; y: number; phu: boolean }
   | { loai: 'banh'; y: number; tc: Tiec }
-  | { loai: 'cong'; y: number; than?: boolean; mc?: boolean }
+  | { loai: 'cong'; y: number }
   | { loai: 'quai'; y: number; q: QuaiMc }
   | { loai: 'ba'; y: number; ba: BaMc }
   | { loai: 'conbu'; y: number; cb: ConBu }
@@ -251,7 +251,7 @@ const PT_BK = 190;
 const PT_TRUNG_X = 300;
 const PT_TRUNG_Y = 200;
 const PT_TAM = 260;
-/** Cổng dịch chuyển (đảo 4 ↔ thần điện): bước vào trong CONG_BK quanh chân cổng thì dịch chuyển; ra đứng cách chân cổng CONG_RA_Y
+/** Cổng dịch chuyển (đồi Acropolis ở Hy Lạp ↔ thần điện): bước vào trong CONG_BK quanh chân cổng thì dịch chuyển; ra đứng cách chân cổng CONG_RA_Y
  *  về phía trước, phải đi xa hơn CONG_RA mới vào lại được */
 const CONG_BK = 200;
 /** Đứng trong bán kính này quanh thảm đỏ trước cửa kim tự tháp là vào mê cung bom */
@@ -485,8 +485,6 @@ const SAT_THUONG = [[50, 50, 50], [70, 100, 85], [130, 190, 160]];
 // Người ít máu hơn lúc hợp thể chỉ điều khiển đi lại / bay, người nhiều máu hơn (bằng nhau thì Mabu) chỉ điều khiển ra đòn.
 const HOP_THE_GAN = 300;
 const HOP_THE_CUA = 1;
-/** Máy bay chở dưới 2 người không bay vào trong lề này quanh thần điện */
-const MB_THAN_LE = 300;
 /** Lề quanh mê cung bom mà máy bay không bay vào được */
 const MB_MC_LE = 300;
 const HOP_THE_GAP = 3;
@@ -959,9 +957,6 @@ function nenNha(t: TrangTri): { x0: number; x1: number; y0: number; y1: number }
   const h = thanVat(t);
   return { x0: t.x - h.t * 0.6, x1: t.x + h.p * 0.65, y0: t.y - kep((h.p - h.t) * 0.7, 140, 300), y1: t.y + 20 };
 }
-/** Mép chân từng vật thần điện (người đứng trên mép này là đứng sau vật) */
-const THAN_CHAN_Y = THAN_VAT_TG.map((v) => Math.max(...v.chanTg.map((c) => c.y1)));
-
 /** Lục địa Gà: trang trại (kho thóc, chuồng gà, ruộng, bù nhìn) và vườn táo rải theo lưới; chừa giữa vườn và quanh 2 quả cầu trốn */
 const TRANG_TRAI: [TenHinh, number, number][] = [
   ['khoThoc', 1500, 1650], ['chuongGa', 4750, 1500], ['chuongGa', 1350, 4350], ['chuongGa', 4900, 4350], ['chuongGa', 3000, 5000], ['chuongGa', 3150, 1250],
@@ -1011,7 +1006,7 @@ function taoCanhTraiDat(): TrangTri[] {
   const kq: TrangTri[] = [...KY_QUAN, ...TREN_BIEN].map((k) => ({ x: k.x, y: k.y, loai: LOAI_VAT, sa: true, hinh: k.hinh }));
   const chua = (x: number, y: number) =>
     trongVuon(x, y) || trongAiCap(x, y, 150) || trongThan(x, y, 300) || trongMeCung(x, y, 300) || DAO.some((d) => hyp(x - d.x, y - d.y) < 900) || PT_BEN.some((b) => hyp(x - b.x, y - b.y) < 480) ||
-    hyp(x - KIM_TU_CUA.x, y - KIM_TU_CUA.y) < 700 || TUONG_NGUA.some((t) => Math.abs(x - t.x) < 350 && y > t.y - 450 && y < t.y + 1100);
+    hyp(x - KIM_TU_CUA.x, y - KIM_TU_CUA.y) < 700 || (Math.abs(x - CONG_THAN.x) < 650 && Math.abs(y - CONG_THAN.y - 200) < 650) || TUONG_NGUA.some((t) => Math.abs(x - t.x) < 350 && y > t.y - 450 && y < t.y + 1100);
   // Làng mạc: né kỳ quan và nhà đã đặt trước đó
   const vuong = (hinh: TenHinh, x: number, y: number) => {
     const h = thanVat({ hinh });
@@ -1122,7 +1117,7 @@ function giuTrongMap(o: { x: number; y: number }, le: Le, quaNuoc = false, vung?
     o.y = y;
     if (!quaNuoc) {
       const d = veDat(o);
-      // Thần điện: không đi xuyên điện thờ / vườn cây / hàng cọ / chân cột vòm
+      // Thần điện: không đi xuyên đền / tượng / cột / cây
       const c = raKhoiChanThan(o);
       // Mê cung bom: không đi xuyên gạch / thùng gỗ / ô bí ẩn / hang
       const m = raKhoiMeCung(o);
@@ -1238,15 +1233,12 @@ export class Game {
   gyView = false;
   /** Animation của bản sao (nhân vật bị sao chép) */
   gyNv: NhanVat | null = null;
-  /** Frieza đi loanh quanh điện thờ trên thần điện; fzView = có vẽ không (trong khung nhìn + tầm nhìn) */
+  /** Frieza đi loanh quanh đền Parthenon trên thần điện; fzView = có vẽ không (trong khung nhìn + tầm nhìn) */
   frieza: Frieza = taoFrieza();
   fzView = false;
   banhView: Tiec[] = [];
-  /** Cổng dịch chuyển giữa đảo Cell 10 con (trang trí, tính từ vị trí tiệc); congView = có vẽ không */
-  cong = { x: 0, y: 0 };
-  congView = false;
-  /** Cổng dịch chuyển trên thần điện (cặp với `cong`): có vẽ không */
-  congThanView = false;
+  /** Lúc từng vật thần điện vỡ (để vẽ mảnh văng trong VO_T giây) */
+  private thanVoLuc: number[] = [];
   /** Người vừa bước ra khỏi cổng dịch chuyển: phải đi xa khỏi cổng rồi mới vào lại được */
   private congCho: number[] | null = null;
   /** Mê cung bom: bom, lửa / nước, quái ăn thịt, vật phẩm, đồ cứu người, trạng thái từng nhân vật.
@@ -1439,7 +1431,7 @@ export class Game {
   noiXeBay(): number | null {
     const b = this.xeBay;
     if (!b) return null;
-    if (trongThan(b.x, b.y)) return -2;
+    if (hyp(b.x - CONG_THAN.x, b.y - CONG_THAN.y) < 800) return -2;
     if (hyp(b.x - DAO_ST.x, b.y - DAO_ST.y) < DAO_ST.canh / 2) return -3;
     return this.datDuoi(b);
   }
@@ -1464,6 +1456,8 @@ export class Game {
       return;
     }
     let x = m.x, y = m.y;
+    // Ngay trên đồi Acropolis thì đậu chếch ra phía sau đồi, không đè lên cổng thần điện
+    if (x > CONG_THAN.x - 500 && x < CONG_THAN.x + 1000 && y > CONG_THAN.y - 1300 && y < CONG_THAN.y + 500) { x = CONG_THAN.x - 400; y = CONG_THAN.y - 640; }
     if (d < 0) {
       const g = { x, y };
       giuVuon(g, MB_LE);
@@ -1789,7 +1783,7 @@ export class Game {
       this.canvasNen.setAttribute('aria-hidden', 'true');
       this.canvasEl.before(this.canvasNen);
       this.ctxNen = this.canvasNen.getContext('2d');
-      this.ve.napTruoc(...NHAN_VAT.map((v) => v.atlas), SP_VG_CHUONG.atlas, SP_CAU.atlas, SP_NGOC.atlas, SP_MB.atlas, SP_PT.atlas, SP_CELL.atlas, SP_CELL_TIEC.atlas, SP_CONG.atlas, SP_GINYU.atlas, SP_FRIEZA.atlas, SP_FRIEZA_VANG.atlas, SP_BOM.atlas, SP_BA.atlas, SP_QUAI.atlas, SP_NGUA.atlas, ...CHUONG_LOAI.map((l) => l.atlas));
+      this.ve.napTruoc(...NHAN_VAT.map((v) => v.atlas), SP_VG_CHUONG.atlas, SP_CAU.atlas, SP_NGOC.atlas, SP_MB.atlas, SP_PT.atlas, SP_CELL.atlas, SP_CELL_TIEC.atlas, SP_GINYU.atlas, SP_FRIEZA.atlas, SP_FRIEZA_VANG.atlas, SP_BOM.atlas, SP_BA.atlas, SP_QUAI.atlas, SP_NGUA.atlas, ...CHUONG_LOAI.map((l) => l.atlas));
       for (const sp of [GA_TRANG, GA_DO, GA_DEN]) this.ve.nhuomTruoc(sp.atlas, [MAU_SANG, LOC_SOCOLA, LOC_SOCOLA_HONG]);
       this.ve.nhuomTruoc(GA_TUONG.atlas, [MAU_SANG, LOC_BAO, LOC_DEN, LOC_VANG, LOC_DO, LOC_SOCOLA, LOC_THE, LOC_LAO, LOC_BAY, LOC_TRON, LOC_SO_HO]);
       this.ve.nhuomTruoc(SP_CELL.atlas, [LOC_SOCOLA]);
@@ -1864,6 +1858,7 @@ export class Game {
     this.trangTri = [...taoTrangTri(), ...taoCanhTraiDat()];
     // Thần điện: ván mới thì mọi cây cối / vật dụng nguyên vẹn (chỉ ván mới mới đặt lại)
     thanVo.fill(false);
+    this.thanVoLuc = [];
     this.nguoi = this.taoNguoiChoi();
     this.hopThe = null;
     this.hopTheHoi = 0;
@@ -1902,7 +1897,6 @@ export class Game {
     this.tiec = taoTiec(this.cell, this.trangTri, LOAI_VAT);
     // Cây cảnh / vật nhỏ mọc đúng chỗ bánh thì bỏ
     this.trangTri = this.trangTri.filter((t) => !this.tiec.some((tc) => { const h = thanVat(tc.banh); return Math.abs(t.x - tc.x) < h.t + 80 && t.y > tc.y - h.d - 120 && t.y < tc.y + h.d + 60; }));
-    this.cong = viTriCong(this.tiec);
     this.ginyu = taoGinyu();
     this.frieza = taoFrieza();
     this.gyNv = null;
@@ -2409,12 +2403,13 @@ export class Game {
     const dx = x1 - x0, dy = y1 - y0, buoc = Math.max(1, Math.ceil(hyp(dx, dy) / 30));
     const trongNen = (t: TrangTri, x: number, y: number) => { const n = nenNha(t); return x > n.x0 && x < n.x1 && y > n.y0 && y < n.y1; };
     let tot = buoc + 1, vat: VatChe | null = null;
-    const xet = (v: VatChe, h: { x0: number; x1: number; yt: number; yd: number }) => {
+    const xet = (v: VatChe, h: { x0: number; x1: number; yt: number; yd: number }, tv?: ThanVat) => {
       const bo = mien.includes(v), nha = typeof v !== 'number' && laNha(v) ? v : null;
       if (bo && (!nha || trongNen(nha, x0, y0 + o0))) return;
       for (let i = 0; i < tot; i++) {
         const k = i / buoc, px = x0 + dx * k, py = y0 + dy * k, dat = py + Math.max(40, o0 + (o1 - o0) * k);
         if (bo ? !trongNen(nha!, px, dat) : px < h.x0 || px > h.x1 || py < h.yt || dat > h.yd) continue;
+        if (tv) { const m = mepNen(tv.nen, px); if (dat > m.truoc || py < m.sau - tv.cao * 0.9) continue; }
         tot = i;
         vat = v;
         return;
@@ -2426,7 +2421,7 @@ export class Game {
       const h = hopChe(t);
       if (h && !this.cayCheXe(t, xe)) xet(t, h);
     }
-    if (trongThan(x0, y0, 2000) || trongThan(x1, y1, 2000)) THAN_VAT_TG.forEach((v, k) => { if (!thanVo[k]) xet(k, { x0: v.x0, x1: v.x1, yt: v.y0, yd: THAN_CHAN_Y[k]! }); });
+    if (trongThan(x0, y0, 2000) || trongThan(x1, y1, 2000)) THAN_VAT_TG.forEach((v, k) => { if (!thanVo[k]) xet(k, { x0: v.t0, x1: v.t1, yt: v.y0, yd: v.y1 }, v); });
     if (vat === null) return null;
     const k = tot / buoc;
     return { x: x0 + dx * k, y: y0 + dy * k, vat };
@@ -2469,6 +2464,11 @@ export class Game {
       if (c.doLuc !== undefined && c.hinh === 'kimTuCua' && this.t - c.doLuc > VO_T) {
         // Kim tự tháp có cửa vào mê cung bị phá: còn lại cửa hang đá, vẫn vào mê cung được
         c.hinh = 'cuaHang';
+        delete c.doLuc;
+        c.moc = this.t;
+      } else if (c.doLuc !== undefined && c.hinh === 'acropolis' && this.t - c.doLuc > VO_T) {
+        // Đồi Acropolis bị phá: đền trên đỉnh thành phế tích, cổng vào thần điện vẫn còn
+        c.hinh = 'acropolisVo';
         delete c.doLuc;
         c.moc = this.t;
       } else if (c.doLuc !== undefined && c.loai === 0 && this.t - c.doLuc >= (c.sa ? CAY_MOC_LAI : CAY_MOC_LAI_VUON)) { delete c.doLuc; c.moc = this.t; }
@@ -3030,24 +3030,26 @@ export class Game {
     }
   }
 
-  /** Thần điện: cây / chòi / điện thờ thứ k trúng chưởng thì biến mất, chỉ còn nền gạch (không mọc lại, chỉ ván mới mới đặt lại) */
+  /** Thần điện: đền / tượng / cột / cây thứ k trúng chưởng thì biến mất, chỉ còn nền đá (không mọc lại, chỉ ván mới mới đặt lại) */
   private phaThanVat(k: number): void {
-    const v = THAN_VAT_TG[k]!;
+    const v = THAN_VAT_TG[k]!, loai = v.h.loai, cx = v.x, cy = v.y - v.cao * 0.45;
+    if (loai === 'cong') { this.vetGa({ id: this.id++, x: cx, y: cy, t: 0, loai: 'bui' }); return; }
     thanVo[k] = true;
-    const cx = (v.x0 + v.x1) / 2, cy = (v.y0 + v.y1) / 2;
-    if (v.loai === 'dien') {
-      // Điện thờ to: nhiều vụ nổ rải khắp thân, rung mạnh
-      for (let n = 0; n < 6; n++) this.vetGa({ id: this.id++, x: ngauNhien(v.x0 + 200, v.x1 - 200), y: ngauNhien(v.y0 + 200, v.y1 - 200), t: 0, loai: 'chay', co: 2.2 });
+    this.thanVoLuc[k] = this.t;
+    if (loai === 'dien') {
+      // Đền Parthenon: nhiều vụ nổ rải khắp thân, rung mạnh
+      for (let n = 0; n < 6; n++) this.vetGa({ id: this.id++, x: ngauNhien(v.t0 + 300, v.t1 - 300), y: ngauNhien(v.y - v.cao, v.y + 200), t: 0, loai: 'chay', co: 2.2 });
       this.rungMan(0.4, 14);
     } else {
-      this.vetGa({ id: this.id++, x: cx, y: cy, t: 0, loai: 'chay', co: v.loai === 'choi' ? 1.6 : 1.2 });
-      this.rungMan(0.15, v.loai === 'choi' ? 9 : 6);
+      this.vetGa({ id: this.id++, x: cx, y: cy, t: 0, loai: 'chay', co: loai === 'choi' ? 1.6 : 1.2 });
+      this.rungMan(0.15, loai === 'choi' ? 9 : 6);
     }
-    this.vetGa({ id: this.id++, x: cx, y: v.y1 - 60, t: 0, loai: 'bui' });
+    this.vetGa({ id: this.id++, x: cx, y: v.y, t: 0, loai: 'bui' });
   }
 
   /** Nhà cửa / kỳ quan / vật nhỏ `c` trúng chưởng: vỡ thành khối vuông văng tứ tung, mất hẳn tới hết ván; to thì nổ nhiều chỗ, rung mạnh */
   private phaVat(c: TrangTri): void {
+    if (c.hinh === 'acropolisVo') { this.vetGa({ id: this.id++, x: c.x, y: c.y - 100, t: 0, loai: 'bui' }); return; }
     c.doLuc = this.t;
     const h = thanVat(c), rong = h.t + h.p;
     const so = rong > 900 ? 5 : rong > 350 ? 2 : 1;
@@ -3566,12 +3568,8 @@ export class Game {
     this.banhView = this.tiec.filter((tc) => (tc.banh.doLuc === undefined || this.t - tc.banh.doLuc < VO_T) && trong(tc.x, tc.y, leHinh(tc.banh))); // luôn hiện rõ như nhà cửa, không bị sương mù
     for (const tc of this.banhView) xep.push({ loai: 'banh', y: tc.y, tc });
     // Cổng luôn hiện (không bị sương mù), chỉ lọc theo khung nhìn / khối đất
-    this.congView = !this.trieuHoi && trong(this.cong.x, this.cong.y - 150 * CONG_TO, 260 * CONG_TO);
-    if (this.congView) xep.push({ loai: 'cong', y: this.cong.y });
-    this.congThanView = !this.trieuHoi && trong(THAN_CONG.x, THAN_CONG.y - 150 * CONG_TO, 260 * CONG_TO);
-    if (this.congThanView) xep.push({ loai: 'cong', y: THAN_CONG.y, than: true });
     const raMc = tamO(O_RA_MC.i, O_RA_MC.j);
-    if (trong(raMc.x, raMc.y, 300)) xep.push({ loai: 'cong', y: raMc.y + MC_O * 0.3, mc: true });
+    if (trong(raMc.x, raMc.y, 300)) xep.push({ loai: 'cong', y: raMc.y + MC_O * 0.3 });
     this.chuongTiecView = this.chuongTiec.filter((q) => {
       const dai = hyp(q.x1 - q.x0, q.y1 - q.y0);
       // Chưởng hiện theo con Cell bắn ra nó (đầu x0, y0)
@@ -3598,10 +3596,15 @@ export class Game {
     const xe = this.xeDuoiDat();
     const kn = this.khungNhin;
     for (const t of this.ttTrong(kn.x0 - 1300, kn.y0 - 700, kn.x1 + 900, kn.y1 + 1700, this.ttTamView)) if ((t.doLuc === undefined || this.t - t.doLuc < VO_T) && trong(t.x, t.y, leHinh(t)) && !this.cayCheXe(t, xe)) xep.push({ loai: 'td', y: t.y, td: t });
-    // Cây cối / chòi / điện thờ thần điện: xếp theo chân như mọi vật, che người đứng phía sau
+    // Đền / tượng / cột / cây thần điện: xếp theo chân như mọi vật, che người đứng phía sau
     if (this.thayThan && trongThan(this.camX, this.camY, 6000)) THAN_VAT_TG.forEach((v, k) => {
-      if (thanVo[k] || v.x1 < kn.x0 || v.x0 > kn.x1 || v.y1 < kn.y0 || v.y0 > kn.y1) return;
-      xep.push({ loai: 'thanVat', y: THAN_CHAN_Y[k]!, k });
+      if (v.x1 < kn.x0 || v.x0 > kn.x1 || v.y1 < kn.y0 || v.y0 > kn.y1) return;
+      if (thanVo[k]) {
+        const tv = this.t - (this.thanVoLuc[k] ?? -99);
+        if (tv < VO_T) xep.push({ loai: 'thanVat', y: v.y, k, x0: v.x0, x1: v.x1, tv });
+        return;
+      }
+      for (const d of v.dai) if (d.x1 > kn.x0 && d.x0 < kn.x1) xep.push({ loai: 'thanVat', y: d.y, k, x0: d.x0, x1: d.x1 });
     });
     xep.sort((a, b) => a.y - b.y);
     this.xep = xep;
@@ -5065,7 +5068,7 @@ export class Game {
   }
 
   // ─── Frieza (thần điện) ───
-  // Không ai thì đi tuần quanh điện thờ; nhân vật trên thần điện nhìn thấy Frieza thì Frieza đuổi đánh người gần nhất (đấm khi chạm, xa thì vận chưởng),
+  // Không ai thì đi tuần quanh đền Parthenon; nhân vật trên thần điện nhìn thấy Frieza thì Frieza đuổi đánh người gần nhất (đấm khi chạm, xa thì vận chưởng),
   // cứ ~10s biến thành Golden Frieza 15s (mọi chỉ số ×2). Mabu / Zinbu chưa hợp thể đánh không mất máu: phải hợp thể Super Bư (chỉ làm được trên thần điện).
 
   /** Tâm thân (trúng đòn, chữ bay) */
@@ -5313,7 +5316,7 @@ export class Game {
 
   // Tìm đường cho Frieza trên lưới thần điện (ô FZ_O): ô đi được = trên nền đá và cách vật cản còn nguyên; giá đường (Dijkstra) tới ô của mục tiêu,
   // ô bị chặn vẫn tính nhưng đắt FZ_O_CHAN lần (mục tiêu đứng trong góc kín thì Frieza vẫn tới sát chỗ gần nhất). Tính lại khi mục tiêu sang ô khác
-  // (tối đa 2 lần / giây) hoặc khi có vật bị phá. Đuổi khắp thần điện nên phải vòng qua điện thờ / hàng cọ.
+  // (tối đa 2 lần / giây) hoặc khi có vật bị phá. Đuổi khắp thần điện nên phải vòng qua đền / hàng cột.
   /** Bóng ma Goku: giờ được bắn kamehameha vào xe tiếp theo và đã báo chữ chưa */
   private gyXeCho = 0;
   private gyXeBao = false;
@@ -5405,7 +5408,7 @@ export class Game {
     return tot < 0 ? { x: tx, y: ty } : { x: THAN.x0 + (tot % cot + 0.5) * FZ_O, y: THAN.y0 + (Math.floor(tot / cot) + 0.5) * FZ_O };
   }
 
-  /** Bên đang đi vòng vật cản (1 / −1) và thời gian còn giữ bên đó (đuổi khắp thần điện thì hay gặp điện thờ / hàng cọ chắn đường) */
+  /** Bên đang đi vòng vật cản (1 / −1) và thời gian còn giữ bên đó (đuổi khắp thần điện thì hay gặp đền / hàng cột chắn đường) */
   private fzNe = 1;
   private fzNeT = 0;
 
@@ -7614,14 +7617,15 @@ export class Game {
     if (!this.frieza.chet) this.fzTruy = true;
     if (!this.ginyu.chet) this.gyTruy = true;
     this.raKhoiXe();
-    // Thần điện trơ trọi: mọi cây cối / vật dụng (điện thờ, chòi, cọ…) nổ tung, chỉ còn nền gạch (mất luôn vật cản); cổng cũng biến mất
+    // Thần điện trơ trọi: mọi cây cối / vật dụng (đền, tượng, cột, cây) nổ tung, chỉ còn nền đá (mất luôn vật cản); cổng cũng biến mất
     THAN_VAT_TG.forEach((v, k) => {
       if (thanVo[k]) return;
       thanVo[k] = true;
-      this.vet.push({ id: this.id++, x: (v.x0 + v.x1) / 2, y: (v.y0 + v.y1) / 2, t: 0, loai: 'chay', co: 1.8 });
+      this.thanVoLuc[k] = this.t;
+      this.vet.push({ id: this.id++, x: v.x, y: v.y - v.cao * 0.4, t: 0, loai: 'chay', co: 1.8 });
     });
     const ds = this.veThanDien();
-    // Chỉ triệu hồi trùm còn sống (đã chết, kể cả đang chờ hồi sinh, thì thôi): Cell đỏ giữa sân trên, Frieza trước điện thờ, bóng ma Goku bên cạnh
+    // Chỉ triệu hồi trùm còn sống (đã chết, kể cả đang chờ hồi sinh, thì thôi): Cell đỏ giữa sân trên, Frieza trước đền Parthenon, bóng ma Goku bên cạnh
     const dat = (o: { x: number; y: number }, kx: number, ky: number) => {
       o.x = THAN.x0 + THAN.w * kx;
       o.y = THAN.y0 + THAN.h * ky;
@@ -8561,18 +8565,9 @@ export class Game {
         if (pl?.dich) pl.dich.x += lui;
       }
       m.y = kep(m.y, TG.y0 + MB_LE, TG.y1 - MB_LE);
-      // Thần điện (khu vực của Frieza) chỉ bay vào được khi mọi người chơi đang có mặt (chơi 1 người: 1 người; 2 người: cả hai, chưa gục) cùng ngồi trên máy bay
-      if (m.ngoi.filter((p) => !this.nguoi[p]?.het).length < Math.min(2, this.nguoi.filter((n) => !n.vang).length) && trongThan(m.x, m.y, MB_THAN_LE) && !trongThan(x0, y0, MB_THAN_LE)) {
-        m.x = x0;
-        m.y = y0;
-        if (pl) pl.dich = null;
-        if (this.t - this.thanBaoLuc > 3) {
-          this.thanBaoLuc = this.t;
-          this.chu.push({ id: this.id++, x: m.x, y: m.y - 420, text: '✈ THẦN ĐIỆN: CHỜ ĐỦ ĐỒNG ĐỘI LÊN MÁY BAY!', mau: '#c9a2ff', t: 0 });
-        }
-      }
-      // Vùng trời cất mê cung bom (phía bắc bản đồ, không nhìn thấy): máy bay bị chặn ở mép
-      if (trongMeCung(m.x, m.y, MB_MC_LE) && !trongMeCung(x0, y0, MB_MC_LE)) {
+      // Vùng trời cất mê cung bom và sân thần điện (phía bắc bản đồ, không nhìn thấy): máy bay bị chặn ở mép
+      const cat = (x: number, y: number) => trongMeCung(x, y, MB_MC_LE) || trongThan(x, y, MB_MC_LE);
+      if (cat(m.x, m.y) && !cat(x0, y0)) {
         m.x = x0;
         m.y = y0;
         if (pl) pl.dich = null;
@@ -8881,15 +8876,15 @@ export class Game {
     }
   }
 
-  /** Cổng dịch chuyển: giữa đảo 4 (`cong`) ↔ thần điện (`THAN_CONG`). Nhân vật (chưa gục, không bay, không trong máy bay / cầu)
+  /** Cổng dịch chuyển: chân đồi Acropolis ở Hy Lạp (`CONG_THAN`) ↔ thần điện (`THAN_CONG`). Nhân vật (chưa gục, không bay, không trong máy bay / cầu)
    *  bước vào CONG_BK thì mọi người chơi đang đi bộ cùng được đưa sang cổng bên kia (giữ dây buộc), ra đứng phía trước cổng.
    *  Đồng đội đang gục / trốn trong cầu / đang bay thì cổng không mở. Người vừa ra phải đi khỏi CONG_RA mới vào lại được. */
   private capNhatCong(dt: number): void {
     if (this.trieuHoi) return;
     this.congBao = Math.max(0, this.congBao - dt);
     const cap = [
-      { a: this.cong, b: THAN_CONG, chu: '🌀 DỊCH CHUYỂN TỚI THẦN ĐIỆN!' },
-      { a: THAN_CONG, b: this.cong, chu: '🌀 DỊCH CHUYỂN VỀ CHÂU ÂU!' },
+      { a: CONG_THAN, b: THAN_CONG, chu: '🌀 LÊN THẦN ĐIỆN ACROPOLIS!' },
+      { a: THAN_CONG, b: CONG_THAN, chu: '🌀 VỀ HY LẠP!' },
     ];
     const cach = (n: { x: number; y: number }, c: { x: number; y: number }) => hyp(n.x - c.x, n.y - c.y);
     // Lần đầu (vào): ai đang đứng sẵn trong cổng thì coi như vừa ra
@@ -8900,7 +8895,7 @@ export class Game {
       const vao = dung.find(({ n, p }) => !n.het && !n.bay && !this.trongCau(p) && !this.congCho!.includes(p) && cach(n, c.a) < CONG_BK);
       if (!vao) continue;
       // Vào thần điện (khu vực của Frieza): chơi 2 người thì cả hai cùng đứng trong cổng; chơi 1 người vào tự do
-      if (c.a === this.cong) {
+      if (c.a === CONG_THAN) {
         if (dung.some(({ n }) => cach(n, c.a) >= CONG_BK)) {
           if (this.congBao <= 0) {
             this.congBao = 2;

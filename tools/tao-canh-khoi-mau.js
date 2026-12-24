@@ -65,6 +65,18 @@ const GACH = {
   dongXanh: { b: ['min', '#5fb49a', '#53a58c'], t: ['min', '#73c6ab', '#62b69b'] },
   sat: { b: ['gian', '#7d5a3e', '#6b4b33', '-'], t: ['min', '#8d6849', '#7d5a3e'], trong: 1 },
   satDac: { b: ['van', '#7d5a3e', '#8c6849', '#5c402a'] },
+  // Acropolis: đá cẩm thạch ngả mật ong, tán ô liu, trắc bá, màn sáng tím ở cổng thần điện
+  matOng: { b: ['khoiLon', '#e3c994', '#f0dcae', '#b4945f'], t: ['min', '#ecd6a6', '#dfc593'] },
+  matOngTron: { b: ['min', '#e8d09d', '#dcc08a'] },
+  cotMat: { b: ['vachDoc', '#f0dcb0', '#d9be8a', '#bfa06a'], t: ['khoanh', '#ecd6a6', '#dfc593', '#c9ab74'] },
+  daVoi: { b: ['da', '#a08a6b', '#b39c7b', '#7a6750'], t: ['nhieu', '#a8916f', '#97815f', '#b7a07d'] },
+  xanhCo: { b: ['min', '#33599b', '#2b4d8a'] },
+  dongVang: { b: ['nhieu', '#c08a34', '#d9a548', '#9a6b22'] },
+  dongToi: { b: ['nhieu', '#8a5f28', '#a37434', '#6f4a1c'] },
+  da2: { b: ['min', '#eac6a0', '#deb78f'] },
+  laOliu: { b: ['la', '#7d9160', '#95a878', '#5f7346'], trong: 1 },
+  laTrac: { b: ['la', '#2c5234', '#386441', '#1f3d26'], trong: 1 },
+  mangTim: { b: ['nhieu', '#8a4fe0', '#b184f7', '#6a35bd'], sang: 1 },
   thepXam: { b: ['vachNgang', '#b9c1c7', '#aab3ba'], t: ['min', '#c8cfd4', '#b9c1c7'] },
   ton: { b: ['vachNgang', '#a9b4b8', '#98a5aa'], t: ['ngoi', '#b0563c', '#c0654a', '#8d402a'] },
   ngoiDo: { b: ['ngoi', '#c0492e', '#d35c3d', '#93301b'] },
@@ -143,7 +155,47 @@ const banhKem = (i) => ({ f(K) {
   };
   [[-2, -2, 'nenXanh'], [2, -2, 'nenHong'], [-2, 2, 'nenHong'], [2, 2, 'nenXanh'], [0, 0, 'nenVang']].forEach(([x, y, t], k) => nen(x, y, 10, t, k === 4 ? 3 : 2, k));
 } });
+/** Đầu hồi tam giác + mái dốc hai bên (nóc chạy theo y): phủ x0..x0+w-1, y0..y0+d-1 từ cao z, thoai thoải 1 / 2; mặt trước nền xanh viền đá, chấm vàng */
+const dauHoi = (K, x0, y0, z, w, d, ngoi, vang) => {
+  for (let i = 0; i * 4 < w; i++) for (let y = 0; y < d; y++) for (let x = i * 2; x < w - i * 2; x++) {
+    const mep = x < i * 2 + 2 || x >= w - i * 2 - 2, truoc = y >= d - 1;
+    K.P(x0 + x, y0 + y, z + i, truoc ? (mep ? 'matOngTron' : vang && (x + i) % 3 === 0 ? 'dongVang' : 'xanhCo') : mep ? ngoi : 'matOng');
+  }
+  // chỏm mái: khối bằng nửa bậc cho đỡ gắt
+  K.B(x0 + (w - 1) / 2, y0, z + Math.ceil(w / 4), 1, d, 1, null);
+  for (let y = 0; y < d; y++) K.P(x0 + (w - 1) / 2, y0 + y, z + Math.ceil(w / 4), y === d - 1 ? 'dongVang' : ngoi, [0, 0, 0, 1, 1, y === d - 1 ? 0.9 : 0.35]);
+};
+/** Acropolis thu nhỏ trên bản đồ thế giới: đồi đá vôi, đền Parthenon trên đỉnh, cổng Propylaia ở chân đồi có màn sáng tím = lối vào thần điện; `vo` = đền đã bị phá, còn cột gãy */
+const doiAcro = (vo) => ({ neo: 'truoc', f(K, r) {
+  for (let z = 0; z < 6; z++) for (let x = 0; x < 21; x++) for (let y = 0; y < 16; y++) {
+    const le = z * 0.35 + (z % 2) * 0.3 + r() * 0.5, g = Math.min(x, 20 - x) + Math.min(y, 15 - y);
+    if (Math.min(x, 20 - x, y, 15 - y) >= le && g > 1 + z * 0.5) K.P(x, y, z, z === 5 ? (r() < 0.25 ? 'coDat' : 'matOng') : 'daVoi');
+  }
+  for (const [x, y] of [[2, 13], [17, 13], [18, 9], [2, 7]]) tan(K, x, y, 6, 1.3, 1.2, 'laOliu', 'laOliu', r);
+  // Đền
+  K.B(5, 2, 6, 11, 12, 1, 'matOngTron');
+  if (vo) {
+    for (let x = 5; x < 16; x += 2) K.B(x, 13, 7, 1, 1, 1 + (r() * 4 | 0), 'cotMat', 0);
+    for (let y = 3; y < 13; y += 2) { K.B(15, y, 7, 1, 1, 1 + (r() * 4 | 0), 'cotMat'); K.B(5, y, 7, 1, 1, 2, 'cotMat'); }
+    K.B(8, 6, 7, 3, 2, 1, 'matOng'); K.P(12, 9, 7, 'matOng');
+  } else {
+    K.B(7, 4, 7, 7, 8, 4, 'matOngTron'); K.B(9, 11, 7, 3, 1, 3, 'hocToi');
+    for (let z = 7; z < 11; z++) { for (let x = 5; x < 16; x += 2) for (const y of [2, 13]) K.P(x, y, z, 'cotMat', [0.12, 0.12, 0, 0.88, 0.88, 1]); for (let y = 2; y < 14; y += 2) for (const x of [5, 15]) K.P(x, y, z, 'cotMat', [0.12, 0.12, 0, 0.88, 0.88, 1]); K.P(15, 13, z, 'cotMat', [0.12, 0.12, 0, 0.88, 0.88, 1]); }
+    K.B(5, 2, 11, 11, 12, 1, (x, y) => ((x + y) % 2 ? 'xanhCo' : 'matOngTron'));
+    dauHoi(K, 5, 2, 12, 11, 12, 'ngoiDo', 0);
+  }
+  // Cổng Propylaia ở chân đồi
+  K.B(6, 14, 0, 9, 3, 7, null);
+  K.B(8, 13, 0, 5, 2, 6, 'hocToi'); K.B(8, 15, 0, 5, 1, 6, 'mangTim');
+  for (const x of [6, 14]) K.B(x, 14, 0, 1, 2, 6, 'matOng');
+  for (const x of [7, 13]) { K.B(x, 14, 0, 1, 2, 6, 'matOng'); for (let z = 0; z < 6; z++) K.P(x, 16, z, 'cotMat', [0.05, 0.05, 0, 0.95, 0.95, 1]); }
+  K.B(6, 14, 6, 9, 3, 1, (x) => (x % 2 ? 'xanhCo' : 'matOngTron'));
+  dauHoi(K, 6, 14, 7, 9, 3, 'ngoiDo', 1);
+  for (const x of [5, 15]) { K.P(x, 16, 0, 'matOng'); K.P(x, 16, 1, 'dongToi', [0.1, 0.1, 0, 0.9, 0.9, 0.5]); K.P(x, 16, 1, 'lua', [0.2, 0.2, 0.2, 0.8, 0.8, 1]); }
+} });
 const HINH = {
+  acropolis: doiAcro(false),
+  acropolisVo: doiAcro(true),
   // ─── Cây ───
   soi: { f(K, r) { K.B(0, 0, 0, 1, 1, 4, 'goSoi'); tan(K, 0, 0, 5, 2.6, 2.2, 'laSoi', 'laSoi2', r); K.B(0, 0, 7, 1, 1, 1, 'laSoi2'); } },
   soiTo: { f(K, r) { K.B(0, 0, 0, 1, 1, 5, 'goSoi'); K.P(1, 0, 3, 'goSoi'); K.P(-1, 0, 4, 'goSoi'); tan(K, 0, 0, 6, 3.2, 2.4, 'laSoi', 'laSoi2', r); tan(K, 2, 1, 5, 1.9, 1.5, 'laSoi2', 'laSoi', r); tan(K, -2, 0, 5, 1.8, 1.5, 'laSoi', 'laSoi2', r); } },
@@ -245,7 +297,6 @@ const HINH = {
   moai: { neo: 'truoc', f(K) { const d = (x, y, h, t) => { K.B(x, y, 0, 3, 3, h, t); K.B(x, y + 1, h, 3, 2, 1, t); K.B(x, y + 3, h - 1, 3, 1, 1, t); K.B(x + 1, y + 3, h - 3, 1, 1, 2, t); K.P(x, y + 2, h - 2, 'daToi'); K.P(x + 2, y + 2, h - 2, 'daToi'); K.B(x, y + 3, h - 5, 3, 1, 1, t); K.P(x - 1, y + 1, h - 3, t); K.P(x + 3, y + 1, h - 3, t); }; d(0, 0, 9, 'da'); d(7, 1, 7, 'gachReu'); d(-7, 1, 8, 'da'); } },
   leuCo: { neo: 'truoc', f(K) { K.C(0, 0, 0, 3.4, 3, (x, y, z) => (x * x + y * y < 7 ? null : z === 2 ? 'do' : 'vanTrang')); K.B(0, 3, 0, 1, 1, 2, 'cam'); K.C(0, 0, 3, 3.4, 1, 'trang'); K.C(0, 0, 4, 2.2, 1, 'vanTrang'); K.C(0, 0, 5, 1, 1, 'xanh'); } },
   igloo: { neo: 'truoc', f(K) { K.S(0, 0, 0, 3.6, 3.6, 3.8, (x, y, z) => (z < 0 ? null : (x + y + z) % 2 ? 'tuyet' : 'bang')); K.B(-1, 3, 0, 3, 2, 3, 'tuyet'); K.B(0, 4, 0, 1, 1, 2, 'hocToi'); } },
-  tru: { neo: 'truoc', f(K, r) { for (let i = 0; i < 5; i++) { const h = [7, 7, 3, 6, 2][i]; K.B(i * 3, 0, 0, 2, 2, 1, 'caThachVien'); for (let z = 1; z < h; z++) K.B(i * 3, 0, z, 2, 2, 1, 'caThach'); if (h > 5) K.B(i * 3, 0, h, 2, 2, 1, 'caThachVien'); } K.B(0, 0, 8, 5, 2, 1, 'caThachVien'); K.B(7, 3, 0, 3, 1, 1, 'caThach'); } },
   daHenge: { neo: 'truoc', f(K) { for (let i = 0; i < 5; i++) { const a = -Math.PI * (0.02 + i * 0.24), x = Math.round(Math.cos(a) * 7), y = Math.round(Math.sin(a) * 6); K.B(x, y, 0, 2, 1, 5, i % 2 ? 'daReu' : 'da'); if (i < 4) K.B(x - 2, y, 5, 5, 1, 1, 'da'); } K.B(-2, 1, 0, 2, 1, 4, 'da'); K.B(2, 1, 0, 2, 1, 4, 'daReu'); K.B(-2, 1, 4, 6, 1, 1, 'da'); K.B(6, 3, 0, 3, 1, 1, 'daReu'); } },
   // ─── Đá Úc ───
   daDoTo: { neo: 'truoc', f(K, r) { K.S(0, 0, -0.5, 4.3, 3, 5, (x, y, z, d) => (z < 0 || (d > 0.8 && r() < 0.3) ? null : z % 3 === 1 ? 'datNungCam' : 'catDaDo')); K.B(3, 1, 0, 2, 2, 2, 'datNungDo'); } },

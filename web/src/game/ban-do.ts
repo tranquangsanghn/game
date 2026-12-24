@@ -4,10 +4,9 @@
 // lưới đi được để đẩy vật đang đứng dưới nước lên bờ gần nhất (`veDat()`). Phần vẽ nằm trong ve-canvas.ts.
 
 import { hyp } from './toan';
-import { THAN_ANH_H, THAN_ANH_W, THAN_VIEN } from './than-dien-vien';
-import { THAN_VAT } from './than-dien-vat';
+import { THAN_CAO, THAN_CONG_O, THAN_DAT, THAN_HINH, THAN_RONG, THAN_VIEN, type ThanHinh } from './than-dien-dl';
 import type { Dat } from './khoi-hinh';
-import { AC, datTai, DUONG_NOI, kinhX, LUC_DIA, sauVung, tamVung, TD_X0, TD_X1, UC, viY } from './trai-dat';
+import { AC, datTai, DOI_ACRO, DUONG_NOI, kinhX, LUC_DIA, sauVung, tamVung, TD_X0, TD_X1, UC, viY } from './trai-dat';
 
 /** Khung vuông chứa Lục địa Gà, đặt ở 0..VUON */
 export const VUON = 6400;
@@ -84,33 +83,72 @@ const KHUNG_DAT = {
   y0: Math.min(...LUC_DIA.map((v) => v.y0)), y1: Math.max(...LUC_DIA.map((v) => v.y1)),
 };
 
-/** Thần điện: khối đất nổi ở Bắc Cực (ảnh than_dien.png cắt từ ảnh người dùng gửi, tools/tao-than-dien.py),
- *  mỗi điểm ảnh = THAN_TL đơn vị thế giới (9: khung 6480 × 4320 ≈ 0,68 diện tích vườn gà). Không nối với đâu: vào bằng cổng dịch chuyển giữa châu Âu (hoặc máy bay).
- *  Bờ là đa giác bậc thang THAN_VIEN (đất = trong đa giác). Cây cối / vật dụng là vật riêng THAN_VAT (tools/tao-vat-than-dien.py):
- *  mỗi vật có vật cản riêng, trúng chưởng thì biến mất (thanVo), chỉ còn nền gạch. */
-export const THAN_TL = 9;
+/** Thần điện = đỉnh đồi Acropolis (Athens, Hy Lạp), dựng khối vuông bằng tools/tao-acropolis.cjs. Sân đấu là khối đất riêng cất ở phía bắc bản đồ
+ *  (không ai nhìn thấy từ ngoài, máy bay không tới được); ra vào qua cổng Propylaia của ngọn đồi đứng đúng chỗ ở Hy Lạp (`CONG_THAN`).
+ *  Bờ là đa giác bậc thang THAN_VIEN (đất = trong đa giác). Đền, tượng, cột, cây là vật riêng THAN_VAT_TG: có nền chặn chân, trúng chưởng thì vỡ (thanVo). */
 const THAN_CACH = 2600;
 export const THAN = (() => {
-  const w = THAN_ANH_W * THAN_TL, h = THAN_ANH_H * THAN_TL;
+  const w = THAN_RONG, h = THAN_CAO;
   const x0 = Math.round(VUON / 2 - w / 2), y0 = Math.round(KHUNG_DAT.y0 - THAN_CACH - h);
   return { x0, y0, x1: x0 + w, y1: y0 + h, w, h };
 })();
-const THAN_DA: [number, number][] = THAN_VIEN.map(([x, y]) => [THAN.x0 + x * THAN_TL, THAN.y0 + y * THAN_TL]);
-/** Cây cối / vật dụng thần điện theo toạ độ thế giới: khung vẽ (cũng là hộp trúng chưởng) và vật cản */
-export const THAN_VAT_TG = THAN_VAT.map((v) => ({
-  ...v,
-  x0: THAN.x0 + v.x * THAN_TL, y0: THAN.y0 + v.y * THAN_TL, x1: THAN.x0 + (v.x + v.w) * THAN_TL, y1: THAN.y0 + (v.y + v.h) * THAN_TL,
-  chanTg: v.chan.map(([x0, y0, x1, y1]) => ({ x0: THAN.x0 + x0 * THAN_TL, y0: THAN.y0 + y0 * THAN_TL, x1: THAN.x0 + x1 * THAN_TL, y1: THAN.y0 + y1 * THAN_TL })),
-}));
-/** Vật thần điện đã bị chưởng phá (theo chỉ số THAN_VAT): Game đặt lại khi tạo ván mới */
-export const thanVo: boolean[] = THAN_VAT.map(() => false);
-/** Cổng dịch chuyển trên thần điện: sân dưới, giữa hai hàng cọ gần mép nam (điểm ảnh 360, 420), xa bậc thềm điện thờ */
-export const THAN_CONG = { x: THAN.x0 + 360 * THAN_TL, y: THAN.y0 + 420 * THAN_TL };
+const THAN_DA: [number, number][] = THAN_VIEN.map(([x, y]) => [THAN.x0 + x, THAN.y0 + y]);
+/** Công trình ngang từ chừng này trở lên thì cắt thành dải dọc rộng THAN_DAI để xếp trước / sau người theo đúng mép chân xéo của nó */
+const THAN_CAT = 300;
+const THAN_DAI = 64;
+export interface ThanVat {
+  h: ThanHinh;
+  /** điểm chân; khung vẽ */
+  x: number; y: number; x0: number; y0: number; x1: number; y1: number;
+  /** 4 góc nền trên mặt đất, theo chiều kim đồng hồ */
+  nen: [number, number][];
+  /** phần thân chặn chưởng: x0..x1, cao `cao` tính từ mép sau nền */
+  t0: number; t1: number; cao: number;
+  /** dải vẽ: x0..x1 và y xếp lớp */
+  dai: { x0: number; x1: number; y: number }[];
+  /** y của dải nằm trên cùng */
+  cuoi: number;
+}
+/** Mép sau / mép trước của nền tại cột x (ngoài nền thì lấy góc gần nhất) */
+export function mepNen(nen: [number, number][], x: number): { sau: number; truoc: number } {
+  const xs = nen.map((p) => p[0]), q = Math.max(Math.min(...xs), Math.min(Math.max(...xs), x));
+  let sau = Infinity, truoc = -Infinity;
+  for (let i = 0; i < 4; i++) {
+    const [ax, ay] = nen[i]!, [bx, by] = nen[(i + 1) % 4]!;
+    if (q < Math.min(ax, bx) || q > Math.max(ax, bx) || ax === bx) continue;
+    const y = ay + ((by - ay) * (q - ax)) / (bx - ax);
+    sau = Math.min(sau, y);
+    truoc = Math.max(truoc, y);
+  }
+  return { sau, truoc };
+}
+/** Công trình / cây trên thần điện theo toạ độ thế giới */
+export const THAN_VAT_TG: ThanVat[] = THAN_DAT.map(([ten, dx, dy]) => {
+  const h: ThanHinh = THAN_HINH[ten], x = THAN.x0 + dx, y = THAN.y0 + dy;
+  const x0 = x - h.ax * h.k, y0 = y - h.ay * h.k, x1 = x0 + h.w * h.k, y1 = y0 + h.h * h.k;
+  const nen = h.chan.map(([a, b]): [number, number] => [x + a, y + b]);
+  const n0 = Math.min(...nen.map((p) => p[0])), n1 = Math.max(...nen.map((p) => p[0])), sau = Math.min(...nen.map((p) => p[1])), truoc = Math.max(...nen.map((p) => p[1]));
+  const dai: ThanVat['dai'] = [];
+  if (n1 - n0 < THAN_CAT) dai.push({ x0, x1, y: truoc });
+  else {
+    const l = x0 + Math.floor((n0 - x0) / h.k) * h.k;
+    if (l > x0) dai.push({ x0, x1: l, y: sau });
+    for (let a = l; a < n1; a += THAN_DAI) dai.push({ x0: a, x1: Math.min(x1, a + THAN_DAI), y: mepNen(nen, a + THAN_DAI / 2).truoc });
+    // Phải nền chỉ còn bóng đổ trên mặt đất: nằm dưới mọi thứ
+    const r = dai[dai.length - 1]!.x1;
+    if (r < x1) dai.push({ x0: r, x1, y: sau });
+  }
+  return { h, x, y, x0, y0, x1, y1, nen, t0: Math.min(n0, x - h.than[0]! * h.k * 0.75), t1: Math.max(n1, x + h.than[1]! * h.k * 0.75), cao: h.than[2]! * h.k + (sau - y), dai, cuoi: Math.max(...dai.map((d) => d.y)) };
+});
+/** Vật thần điện đã bị chưởng phá (theo chỉ số THAN_VAT_TG): Game đặt lại khi tạo ván mới */
+export const thanVo: boolean[] = THAN_VAT_TG.map(() => false);
+/** Chân cổng Propylaia trên thần điện (mép nam) */
+export const THAN_CONG = { x: THAN.x0 + THAN_CONG_O[0], y: THAN.y0 + THAN_CONG_O[1] };
+/** Chân cổng ngọn đồi Acropolis ở Hy Lạp (châu Âu): lối vào thần điện */
+export const CONG_THAN = { x: DOI_ACRO.x, y: DOI_ACRO.y };
 /** 6 tượng ngựa ở Mông Cổ (châu Á, đảo 0; một hàng ngang quanh 104°Đ, 46,5°B), chỉ hiện sau khi lấy ngọc 2 sao;
  *  cách nhau 540 để hai người đứng ở hai tượng xa nhất vẫn trong tầm dây buộc. Đứng vào tượng nào là chọn con ngựa đó (thứ tự theo NGUA trong dua-ngua.ts) */
 export const TUONG_NGUA = [0, 1, 2, 3, 4, 5].map((i) => ({ x: kinhX(104) + (i - 2.5) * 540, y: viY(46.5) }));
-/** Đường viền thần điện (toạ độ thế giới) để bộ vẽ dựng vách đá */
-export const THAN_DA_GIAC = THAN_DA;
 /** Điểm nằm trong khung thần điện (nới thêm `le`) */
 export const trongThan = (x: number, y: number, le = 0) => x >= THAN.x0 - le && x <= THAN.x1 + le && y >= THAN.y0 - le && y <= THAN.y1 + le;
 /** Khoảng cách có dấu tới bờ thần điện (dương = trên nền đá); xa khung thì trả khoảng cách tới khung (không quá xa thật) */
@@ -127,18 +165,24 @@ function doSauThan(x: number, y: number): number {
   }
   return vao ? m : -m;
 }
-/** Đẩy điểm chân (x, y) ra khỏi vật cản thần điện (nới `le`): ra mép gần nhất. Trả cờ bị đẩy theo từng trục */
+/** Đẩy điểm chân (x, y) ra khỏi nền công trình thần điện (nới `le`): vuông góc với cạnh gần nhất nên đi men theo tường xéo được. Trả cờ bị đẩy theo từng trục */
 export function raKhoiChanThan(o: { x: number; y: number }, le = 30): { cx: boolean; cy: boolean } {
   const r = { cx: false, cy: false };
   if (!trongThan(o.x, o.y)) return r;
-  for (let k = 0; k < THAN_VAT_TG.length; k++) for (const c of thanVo[k] ? [] : THAN_VAT_TG[k]!.chanTg) {
-    if (o.x <= c.x0 - le || o.x >= c.x1 + le || o.y <= c.y0 - le || o.y >= c.y1 + le) continue;
-    const t = o.x - (c.x0 - le), p = c.x1 + le - o.x, tr = o.y - (c.y0 - le), d = c.y1 + le - o.y;
-    const m = Math.min(t, p, tr, d);
-    if (m === t) { o.x = c.x0 - le; r.cx = true; }
-    else if (m === p) { o.x = c.x1 + le; r.cx = true; }
-    else if (m === tr) { o.y = c.y0 - le; r.cy = true; }
-    else { o.y = c.y1 + le; r.cy = true; }
+  for (let k = 0; k < THAN_VAT_TG.length; k++) {
+    const v = THAN_VAT_TG[k]!;
+    if (thanVo[k] || o.x < v.x0 - le || o.x > v.x1 + le || o.y < v.y0 - le || o.y > v.y1 + le) continue;
+    let gan = -Infinity, nx = 0, ny = 0;
+    for (let i = 0; i < 4; i++) {
+      const [ax, ay] = v.nen[i]!, [bx, by] = v.nen[(i + 1) % 4]!, l = hyp(bx - ax, by - ay);
+      const px = (by - ay) / l, py = (ax - bx) / l, s = (o.x - ax) * px + (o.y - ay) * py - le;
+      if (s > gan) { gan = s; nx = px; ny = py; }
+    }
+    if (gan >= 0) continue;
+    o.x -= nx * gan;
+    o.y -= ny * gan;
+    if (Math.abs(nx) > 0.5) r.cx = true;
+    if (Math.abs(ny) > 0.5) r.cy = true;
   }
   return r;
 }

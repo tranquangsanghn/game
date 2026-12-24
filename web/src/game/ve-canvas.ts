@@ -5,7 +5,7 @@ import type { ConBu } from './con-bu';
 import { CAY_TO_HE_SO, TUONG_HOI, VO_T, type Game, type Ga, type TrangTri, type Cuu, type CauTron, type MbHinh } from './game';
 import type { KhungSprite } from './sprite';
 import { cellHpMax, MUC_MB, CELL_TEN, cellK, CELL_CHET_T, CELL_KHUNG, SO_CAP, SP_CELL, type Cell } from './cell';
-import { BANH_FPS, BANH_HINH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, TIEC_CHUONG_T, SP_CONG, CONG_TO, CONG_FPS, CONG_CHIM } from './tiec';
+import { BANH_FPS, BANH_HINH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, TIEC_CHUONG_T } from './tiec';
 import type { NhanVatSprite } from './nhan-vat-sprite';
 import { MABU } from './nhan-vat-du-lieu';
 import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_VANG, FZ_TEN, FZ_TEN_VANG, FZ_TO, FZ_VANG_TO, FZ_VANG_AURA, FZ_VANG_T, FZ_KHUNG, FZ_CHET_T, FZ_DANH_T, fzNap, fzKhung, fzVang, fzKhungVang, fzHpMax, fzGap } from './frieza';
@@ -14,7 +14,8 @@ import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG 
 import { MC, MC_O, MC_COT, MC_HANG, MC_VAO, mcO, oSanhMc, tamO } from './ban-do';
 import { HANG_DAT, HINH_KHOI } from './khoi-hinh';
 import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
-import { DAO_ST, doSau, loaiDat, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, TUONG_NGUA, trongMeCung, trongThan, trongVuon } from './ban-do';
+import { THAN_VACH } from './than-dien-dl';
+import { DAO_ST, doSau, loaiDat, THAN, THAN_VAT_TG, TUONG_NGUA, trongMeCung, trongThan, trongVuon } from './ban-do';
 import { DUA_SO_VAN, NGUA } from './dua-ngua';
 import { DiaCau, NOI_CAU, type NoiCau } from './ve-dia-cau';
 import { VeSinhTon } from './ve-sinh-ton';
@@ -81,10 +82,13 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
  *  ở canvas chính (vườn gà, thần điện, mê cung) thì QUANG_NHO ôm sát thân cho bớt ~55% điểm ảnh GPU phải tô */
 const QUANG_R = 32;
 const QUANG_NHO = 22;
-/** Nền thần điện (pixel art cắt từ ảnh người dùng gửi, tools/tao-than-dien.py), phủ đúng khung THAN */
-const THAN_ANH = 'assets/game/than_dien_nen.png';
-/** Atlas cây cối / vật dụng thần điện (tools/tao-vat-than-dien.py): vẽ đè lên nền gạch, vật đã bị chưởng phá thì không vẽ */
-const THAN_VAT_ANH = 'assets/game/than_dien_vat.png';
+/** Thần điện Acropolis (tools/tao-acropolis.cjs): mặt đồi kèm vách đá, atlas công trình (THAN_HINH), thành phố Athens dưới chân đồi (lát liền mép) */
+const THAN_ANH = 'assets/game/than/nen.webp';
+const THAN_VAT_ANH = 'assets/game/than/vat.webp';
+const ATHENS_ANH = 'assets/game/than/athens.webp';
+/** Athens: đơn vị thế giới mỗi điểm ảnh, và phần quãng camera đi mà thành phố trôi theo (càng lớn càng thấy xa bên dưới) */
+const ATHENS_K = 3.2;
+const ATHENS_TROI = 0.5;
 /** Chỗ các hạt đậu trên tán cây đậu thần (phần bề rộng, phần chiều cao của thân) */
 const DAU_TREN_CAY = [[-0.2, -0.62], [0.04, -0.8], [0.22, -0.6], [-0.05, -0.5]] as const;
 /** Cảnh vật và mặt đất khối vuông, sinh bằng tools/tao-canh-khoi.cjs: khung cảnh vật ở HINH_KHOI; dat.png mỗi hàng một loại đất (HANG_DAT):
@@ -99,10 +103,6 @@ const O_KHOI = 16;
 const O_NEN_MAX = 120;
 const O_NEN_TAO = 5;
 /** Màu biển (trùng màu nền CSS của canvas.canvas-nen) và bóng sẫm dưới chân vách */
-const BIEN_SAU = '#0f4c73';
-/** Vách thần điện: cao SA_VACH_CAO lộ ra ở mép nam, dưới nữa tới SA_VACH_SAU là bóng sẫm dưới nước */
-const SA_VACH_CAO = 120;
-const SA_VACH_SAU = 190;
 /** Khối (i, j) là đất (bỏ thần điện vì có nền riêng, và mê cung bom vì nằm trong lòng kim tự tháp) */
 const khoiDat = (i: number, j: number): boolean => {
   const x = (i + 0.5) * KHOI, y = (j + 0.5) * KHOI;
@@ -128,6 +128,7 @@ const O_MC_LE_X = 10;
 const O_MC_LE_TREN = 50;
 /** Tâm biển tên trước cửa kim tự tháp, tính từ điểm chân công trình */
 const BIEN_MC = { x: 30, y: -318 };
+const BIEN_THAN = { x: 0, y: -345 };
 /** Thanh máu Cell đỏ: cao hơn chân bấy nhiêu đơn vị khung sprite (× độ to), ngay trên đầu */
 const CELL_THANH_CAO = 56;
 /** Màn bay: xe bay cao hơn chỗ dưới đất bấy nhiêu đơn vị khung nhìn, to bấy nhiêu lần sprite; quãng lệch quanh xe (chữ bay, đầu chưởng) thu lại XE_QUANH */
@@ -146,7 +147,6 @@ export class VeCanvas {
   private oNenKhung = 0;
   /** Canvas ô nền rảnh để dùng lại */
   private oNenKho: HTMLCanvasElement[] = [];
-  private mauVach: CanvasPattern | null = null;
   /** Bộ vẽ map đua ngựa (màn chia đôi dọc) */
   private veDua = new VeDuaNgua();
   private veSt = new VeSinhTon();
@@ -184,12 +184,11 @@ export class VeCanvas {
   private doChu: CanvasRenderingContext2D | null = null;
   private oMcTl = 0;
   /** Đường viền thần điện (dựng một lần) */
-  private thanVien: Path2D | null = null;
 
   /** Nạp trước các atlas để khung hình đầu tiên đã có ảnh */
   napTruoc(...atlas: string[]): void {
     atlas.forEach((a) => this.lay(a));
-    [KHOI_CANH, KHOI_DAT, THAN_ANH, THAN_VAT_ANH].forEach((a) => this.lay(a));
+    [KHOI_CANH, KHOI_DAT, THAN_ANH, THAN_VAT_ANH, ATHENS_ANH].forEach((a) => this.lay(a));
   }
 
   /** Nhuộm sẵn atlas theo các bộ lọc ngay khi ảnh nạp xong, để lần đầu cần dùng không bị khựng */
@@ -374,8 +373,7 @@ export class VeCanvas {
   private ducAnh = new Map<string, Uint8Array>();
 
   /** Mảnh khối vuông văng ra khi một cảnh vật vỡ (đã translate tới chân; tv = giây từ lúc vỡ): mỗi mảnh là khối lập phương nhỏ 3 mặt màu của vật, bắn lên, rơi xuống đất thì nằm yên, mờ dần rồi biến mất lúc VO_T */
-  private veMieng(ctx: CanvasRenderingContext2D, t: TrangTri, tv: number): void {
-    const h = HINH_KHOI[t.hinh], k = h.k * (t.to ? CAY_TO_HE_SO : 1);
+  private veMieng(ctx: CanvasRenderingContext2D, t: { x: number; y: number }, h: { than: number[]; mau: string[] }, k: number, tv: number): void {
     const trai = h.than[0]! * k, rong = trai + h.than[1]! * k, cao = h.than[2]! * k;
     const n = Math.min(46, 10 + Math.round((rong * cao) / 9000)), gx = Math.floor(t.x), gy = Math.floor(t.y);
     const a0 = ctx.globalAlpha;
@@ -404,13 +402,13 @@ export class VeCanvas {
   }
 
   /** Cảnh vật khối vuông (ảnh cắt sẵn từ canh.webp, đặt theo điểm chân ax / ay): vỡ thì văng khối vuông, mọc lại thì lớn dần */
-  private veTrangTri(ctx: CanvasRenderingContext2D, t: TrangTri, now: number): void {
-    const o = HINH_KHOI[t.hinh], img = this.lay(KHOI_CANH);
+  private veTrangTri(ctx: CanvasRenderingContext2D, c0: Game, t: TrangTri): void {
+    const o = HINH_KHOI[t.hinh], img = this.lay(KHOI_CANH), now = c0.t;
     if (!img) return;
     ctx.save();
     ctx.translate(t.x, t.y);
     if (t.doLuc !== undefined) {
-      this.veMieng(ctx, t, now - t.doLuc);
+      this.veMieng(ctx, t, o, o.k * (t.to ? CAY_TO_HE_SO : 1), now - t.doLuc);
       ctx.restore();
       return;
     }
@@ -423,7 +421,11 @@ export class VeCanvas {
     const c = this.catAnh(img, o.sx, o.sy, o.w, o.h);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(c.cv, c.x, c.y, o.w, o.h, -o.ax * k, -o.ay * k, o.w * k, o.h * k);
-    if (t.hinh === 'kimTuCua' || t.hinh === 'cuaHang') this.veBienMeCung(ctx);
+    if (t.hinh === 'kimTuCua' || t.hinh === 'cuaHang') this.veBien(ctx, 'Lối vào mê cung boom', BIEN_MC.x, BIEN_MC.y, 720, 96);
+    else if (t.hinh === 'acropolis' || t.hinh === 'acropolisVo') {
+      this.veQuangCong(ctx, c0, 0, 0);
+      this.veBien(ctx, 'Lối vào thần điện', BIEN_THAN.x, BIEN_THAN.y, 540, 86);
+    }
     // Nhà đã dính đòn mà chưa vỡ: vết nứt đen ở mặt trước, càng nhiều đòn càng nhiều vết
     for (let i = 0; i < (t.nut ?? 0) * 2; i++) {
       let x = (-0.45 + 0.9 * bam(i, 3)) * tr * k, y = -(0.2 + 0.2 * bam(i, 7)) * ca * k;
@@ -450,12 +452,11 @@ export class VeCanvas {
     ctx.restore();
   }
 
-  /** Biển "Lối vào mê cung boom" trước cửa kim tự tháp (gốc = điểm chân công trình) */
-  private veBienMeCung(ctx: CanvasRenderingContext2D): void {
-    const w = 720, h = 96;
+  /** Biển tên lối vào trước cửa kim tự tháp / đồi Acropolis (gốc = điểm chân công trình) */
+  private veBien(ctx: CanvasRenderingContext2D, chu: string, x: number, y: number, w: number, h: number): void {
     ctx.save();
-    ctx.translate(BIEN_MC.x, BIEN_MC.y);
-    this.sanHop(ctx, 'bienMeCung', -w / 2, -h / 2, w, h, (g) => {
+    ctx.translate(x, y);
+    this.sanHop(ctx, `bien|${chu}`, -w / 2, -h / 2, w, h, (g) => {
       g.fillStyle = '#5a3d0c';
       g.fillRect(-w / 2, -h / 2, w, h);
       g.fillStyle = '#f0c544';
@@ -464,9 +465,9 @@ export class VeCanvas {
       g.fillRect(-w / 2 + 16, -h / 2 + 16, w - 32, h - 32);
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.font = `800 62px ${FONT}`;
+      g.font = `800 ${Math.round(h * 0.65)}px ${FONT}`;
       g.fillStyle = '#ffe98a';
-      g.fillText('Lối vào mê cung boom', 0, 2);
+      g.fillText(chu, 0, 2);
     });
     ctx.restore();
   }
@@ -768,7 +769,9 @@ export class VeCanvas {
     ctx.clip();
     ctx.translate(cam.x, cam.y);
     ctx.scale(cam.k, cam.k);
-    this.veNenDat(ctx, c);
+    // Trên thần điện: dưới chân đồi là thành phố Athens thay cho biển
+    if (c.thayThan && !c.xeBay && trongThan(c.camX, c.camY, 1500)) this.veAthens(ctx, c);
+    else this.veNenDat(ctx, c);
     this.veQuangNen(ctx, c);
     ctx.restore();
   }
@@ -869,9 +872,9 @@ export class VeCanvas {
     for (const o of c.xep) {
       if (o.loai === 'ga') this.veGa(ctx, c, o.ga);
       else if (o.loai === 'td') {
-        this.veTrangTri(ctx, o.td, c.t);
+        this.veTrangTri(ctx, c, o.td);
       }
-      else if (o.loai === 'thanVat') this.veThanVat(ctx, o.k);
+      else if (o.loai === 'thanVat') this.veThanVat(ctx, c, o);
       else if (o.loai === 'cuu') this.veCuu(ctx, c, o.cu);
       else if (o.loai === 'cau') this.veCau(ctx, c, o.cau);
       else if (o.loai === 'cell') {
@@ -894,12 +897,10 @@ export class VeCanvas {
         };
         if (o.phu) c.fzPhu(ve); else ve();
       } else if (o.loai === 'banh') {
-        this.veTrangTri(ctx, { ...o.tc.banh, hinh: BANH_HINH[Math.floor(c.t * BANH_FPS) % BANH_HINH.length]! }, c.t);
+        this.veTrangTri(ctx, c, { ...o.tc.banh, hinh: BANH_HINH[Math.floor(c.t * BANH_FPS) % BANH_HINH.length]! });
         ctx.globalAlpha = 1;
       } else if (o.loai === 'cong') {
-        if (o.mc) {
-          this.veCongMc(ctx, c);
-        } else this.veCong(ctx, c, o.than ? THAN_CONG : c.cong);
+        this.veCongMc(ctx, c);
       }
       else if (o.loai === 'quai') {
         ctx.globalAlpha = c.doRo(o.q.x, o.q.y);
@@ -1499,7 +1500,7 @@ export class VeCanvas {
 
   // Bóng ma Goku: lơ lửng nhấp nhô trên quầng sáng xanh lơ, thân trong mờ chập chờn (atlas đã tô màu bóng ma), quay mặt trái (lat = quay phải);
   // gồng thì hào quang xanh bùng lên + rung; lao thì kéo 3 bóng mờ phía sau; hoá socola nhuộm nâu, trúng đòn nháy sáng; xác mờ dần
-  /** Frieza (pixel art, không làm mịn) đi loanh quanh điện thờ; biến hình / dạng Golden Frieza thì vẽ sprite vàng (ảnh vẽ tay, làm mịn, quay mặt trái) */
+  /** Frieza (pixel art, không làm mịn) đi loanh quanh đền Parthenon; biến hình / dạng Golden Frieza thì vẽ sprite vàng (ảnh vẽ tay, làm mịn, quay mặt trái) */
   private veFrieza(ctx: CanvasRenderingContext2D, c: Game): void {
     const f = c.frieza;
     ctx.save();
@@ -2544,47 +2545,28 @@ export class VeCanvas {
     ctx.restore();
   }
 
-  private vachDa(ctx: CanvasRenderingContext2D): CanvasPattern | string {
-    const img = this.mauVach ? null : this.lay(KHOI_DAT);
-    if (img) {
-      // Vách đá khối vuông (hàng nuiDa của dat.png), phóng sẵn 4 lần cho nét
-      const cv = document.createElement('canvas');
-      cv.width = cv.height = KHOI;
-      const x = cv.getContext('2d')!;
-      x.imageSmoothingEnabled = false;
-      x.drawImage(img, 9 * O_AP, HANG_DAT.nuiDa * O_AP, O_AP, O_AP, 0, 0, KHOI, KHOI);
-      this.mauVach = ctx.createPattern(cv, 'repeat');
-    }
-    return this.mauVach ?? '#7d8087';
+  /** Mặt đồi Acropolis và vách đá quanh đồi: một ảnh dựng sẵn, chỉ vẽ phần trong khung nhìn */
+  private veThan(ctx: CanvasRenderingContext2D, c: Game): void {
+    const cam = c.gocCamera(), img = this.lay(THAN_ANH);
+    const cao = THAN.h + THAN_VACH;
+    const x0 = Math.max(THAN.x0, -cam.x / cam.k), x1 = Math.min(THAN.x1, (c.W - cam.x) / cam.k), y0 = Math.max(THAN.y0, -cam.y / cam.k), y1 = Math.min(THAN.y0 + cao, (c.H - cam.y) / cam.k);
+    if (!img || x0 >= x1 || y0 >= y1) return;
+    const t = img.naturalWidth / THAN.w;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, (x0 - THAN.x0) * t, (y0 - THAN.y0) * t, (x1 - x0) * t, (y1 - y0) * t, x0, y0, x1 - x0, y1 - y0);
+    ctx.imageSmoothingEnabled = true;
   }
 
-  private veThan(ctx: CanvasRenderingContext2D, c: Game): void {
-    const cam = c.gocCamera();
+  /** Thành phố Athens dưới chân đồi (canvas nền độ phân giải thấp): trôi chậm hơn mặt đồi nên trông ở sâu bên dưới */
+  private veAthens(ctx: CanvasRenderingContext2D, c: Game): void {
+    const img = this.lay(ATHENS_ANH);
+    if (!img) return;
+    const cam = c.gocCamera(), T = img.naturalWidth * ATHENS_K;
     const x0 = -cam.x / cam.k, x1 = (c.W - cam.x) / cam.k, y0 = -cam.y / cam.k, y1 = (c.H - cam.y) / cam.k;
-    if (THAN.x1 < x0 || THAN.x0 > x1 || THAN.y1 + SA_VACH_SAU < y0 || THAN.y0 > y1) return;
-    const img = this.lay(THAN_ANH);
-    if (!this.thanVien) {
-      const p = new Path2D();
-      THAN_DA_GIAC.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
-      p.closePath();
-      this.thanVien = p;
-    }
-    ctx.save();
+    const lx = ((x0 + x1) / 2) * ATHENS_TROI, ly = ((y0 + y1) / 2) * ATHENS_TROI;
     ctx.imageSmoothingEnabled = false;
-    ctx.translate(0, SA_VACH_SAU);
-    ctx.fillStyle = BIEN_SAU;
-    ctx.fill(this.thanVien);
-    ctx.translate(0, SA_VACH_CAO - SA_VACH_SAU);
-    ctx.fillStyle = this.vachDa(ctx);
-    ctx.fill(this.thanVien);
-    ctx.translate(0, -SA_VACH_CAO);
-    if (img) {
-      ctx.drawImage(img, THAN.x0, THAN.y0, THAN.w, THAN.h);
-    } else {
-      ctx.fillStyle = '#d8d8d8';
-      ctx.fill(this.thanVien);
-    }
-    ctx.restore();
+    for (let j = Math.floor((y0 - ly) / T); ly + j * T < y1; j++) for (let i = Math.floor((x0 - lx) / T); lx + i * T < x1; i++) ctx.drawImage(img, lx + i * T, ly + j * T, T + 2, T + 2);
+    ctx.imageSmoothingEnabled = true;
   }
 
   /** Vùng (sx, sy, w, h) của ảnh `img` có đục tại điểm ảnh (px, py) không; độ đục đọc một lần rồi giữ */
@@ -2613,8 +2595,8 @@ export class VeCanvas {
     for (const o of c.xep) {
       if (o.y <= y) continue;
       if (o.loai === 'thanVat') {
-        const v = THAN_VAT_TG[o.k]!, tl = (v.x1 - v.x0) / v.w;
-        if (than && this.duc(THAN_VAT_ANH, than, v.ax, v.ay, v.w, v.h, (x - v.x0) / tl, (ty - v.y0) / tl)) return true;
+        const v = THAN_VAT_TG[o.k]!, h = v.h;
+        if (than && o.tv === undefined && x >= o.x0 && x < o.x1 && this.duc(THAN_VAT_ANH, than, h.sx, h.sy, h.w, h.h, (x - v.x0) / h.k, (ty - v.y0) / h.k)) return true;
         continue;
       }
       const t = o.loai === 'td' ? o.td : o.loai === 'banh' ? o.tc.banh : null;
@@ -2625,57 +2607,38 @@ export class VeCanvas {
     return false;
   }
 
-  /** Cây / chòi / điện thờ thứ k của thần điện (xếp theo chân cùng mọi vật nên che người đứng phía sau) */
-  private veThanVat(ctx: CanvasRenderingContext2D, k: number): void {
-    const vat = this.lay(THAN_VAT_ANH), v = THAN_VAT_TG[k]!;
+  /** Công trình / cây thứ k của thần điện, dải x0..x1 (xếp theo mép chân cùng mọi vật nên che người đứng phía sau); tv = giây từ lúc vỡ thì vẽ mảnh văng */
+  private veThanVat(ctx: CanvasRenderingContext2D, c: Game, o: { y: number; k: number; x0: number; x1: number; tv?: number }): void {
+    const vat = this.lay(THAN_VAT_ANH), v = THAN_VAT_TG[o.k]!, h = v.h;
     if (!vat) return;
-    const c = this.catAnh(vat, v.ax, v.ay, v.w, v.h);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(c.cv, c.x, c.y, v.w, v.h, v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
-    ctx.imageSmoothingEnabled = true;
+    if (o.tv !== undefined) {
+      ctx.save();
+      ctx.translate(v.x, v.y);
+      this.veMieng(ctx, v, h, h.k, o.tv);
+      ctx.restore();
+      return;
+    }
+    // Mép dải đặt đúng vạch điểm ảnh màn hình: ghép khít, không hở và không chồng (bóng đổ trong mờ chồng nhau là thấy sọc)
+    const a = this.catAnh(vat, h.sx, h.sy, h.w, h.h), m = ctx.getTransform(), khit = (x: number) => (Math.round(m.a * x + m.e) - m.e) / m.a;
+    const x0 = o.x0 > v.x0 ? khit(o.x0) : v.x0, x1 = o.x1 < v.x1 ? khit(o.x1) : v.x1;
+    ctx.drawImage(a.cv, a.x + (x0 - v.x0) / h.k, a.y, (x1 - x0) / h.k, h.h, x0, v.y0, x1 - x0, h.h * h.k);
+    if (h.loai === 'cong' && o.y === v.cuoi) this.veQuangCong(ctx, c, v.x, v.y);
   }
 
-  // Cổng dịch chuyển giữa đảo Cell 10 con: 4 khung xoáy lặp, quầng tím nhấp nháy dưới chân (gradient, không shadowBlur)
-  private veCong(ctx: CanvasRenderingContext2D, c: Game, cg: { x: number; y: number }): void {
-    const { x, y } = cg;
+  /** Quầng sáng tím nhấp nháy trên đất trước cổng thần điện (chỗ bước vào là dịch chuyển) */
+  private veQuangCong(ctx: CanvasRenderingContext2D, c: Game, x: number, y: number): void {
     ctx.save();
-    ctx.translate(x, y);
-    ctx.save();
-    ctx.scale(1, 0.3);
-    const R = 260 * CONG_TO;
-    const q = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
-    q.addColorStop(0, `rgba(120,60,200,${0.35 + 0.12 * Math.sin(c.t * 3)})`);
-    q.addColorStop(1, 'rgba(80,30,160,0)');
-    ctx.fillStyle = q;
-    ctx.beginPath();
-    ctx.arc(0, 0, R, 0, TAU);
-    ctx.fill();
-    ctx.restore();
-    // Chìm chân xuống đất: dời sprite xuống CONG_CHIM rồi cắt phần dưới mặt đất (clip trong save / restore)
-    // mép cắt là nửa dưới elip mặt đất (phối cảnh) chứ không phải đường thẳng
-    const rx = 250 * CONG_TO, ry = 45 * CONG_TO;
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(-rx, 0);
-    ctx.lineTo(-rx, -400 * CONG_TO);
-    ctx.lineTo(rx, -400 * CONG_TO);
-    ctx.lineTo(rx, 0);
-    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI);
-    ctx.clip();
-    ctx.scale(CONG_TO, CONG_TO);
-    ctx.translate(0, CONG_CHIM);
-    this.sprite(ctx, SP_CONG, Math.floor(c.t * CONG_FPS) % 4, false, true);
-    ctx.restore();
-    // vệt đất tối đè lên chỗ chân cắm xuống để mép cắt liền với nền
-    ctx.scale(1, ry / rx);
-    const b = ctx.createRadialGradient(0, 0, rx * 0.55, 0, 0, rx * 1.05);
-    b.addColorStop(0, 'rgba(25,10,35,0)');
-    b.addColorStop(0.7, 'rgba(25,10,35,0.45)');
-    b.addColorStop(1, 'rgba(25,10,35,0)');
-    ctx.fillStyle = b;
-    ctx.beginPath();
-    ctx.arc(0, 0, rx * 1.05, 0, TAU);
-    ctx.fill();
+    ctx.globalAlpha *= 0.75 + 0.25 * Math.sin(c.t * 3);
+    this.sanHop(ctx, 'quangCong', x - 200, y - 62, 400, 200, (g) => {
+      g.translate(x, y + 38);
+      g.scale(1, 0.45);
+      const q = g.createRadialGradient(0, 0, 20, 0, 0, 195);
+      q.addColorStop(0, 'rgba(178,126,255,0.75)');
+      q.addColorStop(0.6, 'rgba(130,70,230,0.35)');
+      q.addColorStop(1, 'rgba(110,50,210,0)');
+      g.fillStyle = q;
+      g.fillRect(-200, -222, 400, 444);
+    });
     ctx.restore();
   }
 

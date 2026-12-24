@@ -32,6 +32,7 @@ function may(MAU) {
     cuaSo: (p, a, b, c) => p((x, y) => (x > 2 && x < 13 && y > 2 && y < 13 ? (x === 7 || x === 8 || y === 7 ? b : (x + y) % 9 < 2 ? '#dff4ff' : c) : r() < 0.15 ? b : a)),
     toaNha: (p, a, b, c) => p((x, y) => (x % 5 < 3 && y % 5 < 3 && x < 14 && y < 14 ? (r() < 0.05 ? '#ffe9a0' : c) : a)),
     kinh: (p, a, b) => p((x, y) => (x === 0 || y === 0 || x === 15 || y === 15 ? b : (x + y) % 11 < 2 ? '#ffffff' : a)),
+    vachDoc: (p, a, b, c) => p((x) => (x % 4 === 3 ? c : x % 4 === 2 ? b : a)), // rãnh cột Hy Lạp
     vachNgang: (p, a, b) => p((x, y) => ((y >> 2) % 2 ? a : b)),
     phu: (p, a, b, c) => { const k = [...Array(16)].map(() => 3 + (r() * 4 | 0)); p((x, y) => (y < k[x] ? a : r() < 0.2 ? c : b)); }, // cỏ / tuyết phủ mép trên
     kemChay: (p, a, b, c) => { const k = [...Array(8)].map(() => 3 + (r() * 9 | 0)); p((x, y) => (y < k[x >> 1] ? a : y === k[x >> 1] ? c : r() < 0.22 ? c : b)); }, // kem chảy giọt từ mép trên xuống cốt bánh
@@ -127,7 +128,7 @@ function may(MAU) {
       if (!(day && che(X + 1, Y, Z))) phang('b', chieu(X + a1, Y + b1, Z + c1), ney, nez, b1 - b0, c1 - c0, 0, 1 - c1, 0.4, null, day && [[dac(X + 1.5, Y + 0.5, Z - 0.5) || Z === 0, 0, 1, 0, 0.55]]);
       if (!(day && che(X, Y + 1, Z))) phang('b', chieu(X + a0, Y + b1, Z + c1), ex, nez, a1 - a0, c1 - c0, a0, 1 - c1, 0.1, (u, w) => [X + a0 + u * (a1 - a0), Y + b1 + e, Z + c1 - w * (c1 - c0)], day && [[dac(X + 0.5, Y + 1.5, Z - 0.5) || Z === 0, 0, 1, 0, 0.55]]);
       if (!(day && che(X, Y, Z + 1))) phang('t', chieu(X + a0, Y + b0, Z + c1), ex, ey, a1 - a0, b1 - b0, a0, b0, 0, (u, w) => [X + a0 + u * (a1 - a0), Y + b0 + w * (b1 - b0), Z + c1 + e], day && [[dac(X - 0.5, Y + 0.5, Z + 1.5), 0, 0, 0.5, 0], [dac(X + 0.5, Y - 0.5, Z + 1.5), 0, 0, 0, 0.5], [dac(X + 1.5, Y + 0.5, Z + 1.5), 1, 0, 0.5, 0]]);
-      if (vs.length < 4000 && am.length < 4000) am.push(v.t);
+      am.push(v.t);
     };
     const layCay = (t, G) => { if (!gach.has(t)) { const a = cv(16, 16), x = a.getContext('2d'); G.cay.forEach((d, j) => [...d].forEach((ch, i) => { const m = G.mau[ch]; if (m) { x.fillStyle = m; x.fillRect(i, 16 - G.cay.length + j, 1, 1); } })); gach.set(t, a); } return gach.get(t); };
     vs.forEach(ve);
@@ -145,7 +146,9 @@ function may(MAU) {
     // Màu mảnh vỡ: ba khối hay gặp nhất
     const dem = {}; for (const q of am) dem[q] = (dem[q] ?? 0) + 1;
     const mau = Object.entries(dem).filter(([q]) => MAU.GACH[q].b).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([q]) => MAU.GACH[q].b[1]);
-    return { ten, cv: n, l, t, w: p - l + 1, h: d - t + 1, ax: Math.round((nn[0] - x0) / 2) - l, ay: Math.round((nn[1] - y0) / 2) - t, k: +((md.u ?? (lon ? 46 : 64)) / pp).toFixed(4), than: than.map(Math.round), mau };
+    return { ten, cv: n, l, t, w: p - l + 1, h: d - t + 1, ax: Math.round((nn[0] - x0) / 2) - l, ay: Math.round((nn[1] - y0) / 2) - t, k: +((md.u ?? (lon ? 46 : 64)) / pp).toFixed(4), than: than.map(Math.round), mau,
+      // Nền chân công trình (`nen` = [x0, y0, x1, y1] theo khối): 4 góc hình bình hành trên mặt đất, tính từ chân, theo điểm ảnh (tools/tao-acropolis.cjs)
+      nen: md.nen && [[0, 1], [2, 1], [2, 3], [0, 3]].map(([i, j]) => { const q = chieu(md.nen[i], md.nen[j], 0); return [(q[0] - nn[0]) / 2, (q[1] - nn[1]) / 2]; }) };
   }
 
   const ds = Object.entries(MAU.HINH).map(([t, m]) => dung(t, m)).sort((a, b) => b.h - a.h);
@@ -172,10 +175,11 @@ function may(MAU) {
     }
     m.vach.forEach((g, i) => { hat = 5 + j; const [k, ...mm] = g; VE[k]((f) => { for (let v = 0; v < 16; v++) for (let u = 0; u < 16; u++) { tx.fillStyle = f(u, v) ?? '#000'; tx.fillRect((8 + i) * 16 + u, j * 16 + v, 1, 1); } }, ...mm); });
   });
-  return { meta, h: A.height, png: A.toDataURL(), canh: A.toDataURL('image/webp', 0.86), dat: T.toDataURL('image/png'), loai };
+  return { meta, h: A.height, png: A.toDataURL(), canh: A.toDataURL('image/webp', 0.86), dat: T.toDataURL('image/png'), loai, nen: Object.fromEntries(ds.map((d) => [d.ten, d.nen])) };
 }
 
-(async () => {
+if (require.main !== module) module.exports = { may };
+else (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   p.on('pageerror', (e) => console.log('LỖI', e.message));
   const mau = fs.readFileSync(path.join(__dirname, 'tao-canh-khoi-mau.js'), 'utf8');

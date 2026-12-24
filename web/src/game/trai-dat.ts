@@ -187,7 +187,7 @@ const KY: [string, TenHinh, number, number][] = [
   ['Châu Phi', 'baobab', 30, -16], ['Châu Phi', 'baobab', 20, -14],
   ['Châu Á', 'chuaMotCot', 105.5, 21.3], ['Châu Á', 'truongThanh', 104, 40], ['Châu Á', 'truongThanh', 113, 41], ['Châu Á', 'taj', 78, 26], ['Châu Á', 'chuaThap', 113, 31], ['Châu Á', 'leuCo', 97, 52], ['Châu Á', 'leuCo', 102, 50.5],
   ['Châu Á', 'leuCo', 72, 50], ['Châu Á', 'igloo', 140, 68], ['Châu Á', 'igloo', 95, 70],
-  ['Châu Âu', 'eiffel', 2.6, 48], ['Châu Âu', 'coiXayGio', 7, 52], ['Châu Âu', 'coiXayGio', 23, 53.5], ['Châu Âu', 'dauTruong', 12, 43.4], ['Châu Âu', 'tru', 22.3, 39.5], ['Châu Âu', 'vuongMien', 37.6, 56], ['Châu Âu', 'coiXayGio', -4, 39.5],
+  ['Châu Âu', 'eiffel', 2.6, 48], ['Châu Âu', 'coiXayGio', 7, 52], ['Châu Âu', 'coiXayGio', 23, 53.5], ['Châu Âu', 'dauTruong', 12, 43.4], ['Châu Âu', 'acropolis', 22.86, 40.9], ['Châu Âu', 'vuongMien', 37.6, 56], ['Châu Âu', 'coiXayGio', -4, 39.5],
   ['Đảo Anh', 'dongHo', -1.8, 54], ['Đảo Anh', 'daHenge', -3, 51.3],
   ['Bắc Mỹ', 'nuThan', -74.5, 41.3], ['Bắc Mỹ', 'nhaChocTroi', -87, 42], ['Bắc Mỹ', 'mesa', -110, 36], ['Bắc Mỹ', 'mesa', -112, 33], ['Bắc Mỹ', 'mesa', -106, 31], ['Bắc Mỹ', 'maya', -101.6, 20.5], ['Bắc Mỹ', 'igloo', -110, 65], ['Bắc Mỹ', 'igloo', -145, 65],
   ['Nam Mỹ', 'chuaCuuThe', -44.5, -21.5], ['Nam Mỹ', 'maya', -71, -12.5], ['Nam Mỹ', 'moai', -68.5, -29],
@@ -198,6 +198,8 @@ const datLl = (lon: number, lat: number) => ({ x: Math.round(kinhX(lon)), y: Mat
 export const KY_QUAN: { hinh: TenHinh; x: number; y: number }[] = KY.map(([, hinh, lon, lat]) => ({ hinh, ...datLl(lon, lat) }));
 /** Kim tự tháp có cửa: lối vào mê cung bom (đứng trước cửa là vào) */
 export const KIM_TU_CUA = KY_QUAN.find((k) => k.hinh === 'kimTuCua')!;
+/** Đồi Acropolis ở Hy Lạp: cổng ở chân đồi là lối vào thần điện */
+export const DOI_ACRO = KY_QUAN.find((k) => k.hinh === 'acropolis')!;
 /** Làng mạc: nhà đúng kiểu từng vùng quây quanh một điểm, kèm ruộng / vật nhỏ xen giữa */
 export const LANG: { nha: TenHinh; phu: TenHinh[]; so: number; x: number; y: number }[] = ([
   ['Châu Phi', 'nhaPhi', ['rom', 'coKho'], 4, 5, 12], ['Châu Phi', 'nhaPhi', ['rom', 'coKho'], 4, 28, 8], ['Châu Phi', 'nhaPhi', ['rom', 'coKho'], 3, 22, -25],

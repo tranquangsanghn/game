@@ -1,12 +1,12 @@
-// Frieza: quái của thần điện (map `THAN` trong ban-do.ts). Không có ai thì đi loanh quanh điện thờ; nhân vật ở bất kỳ đâu trên thần điện thì Frieza đuổi đánh (đấm, chưởng; logic trong Game `capNhatFz()`)
+// Frieza: quái của thần điện (map `THAN` trong ban-do.ts). Không có ai thì đi loanh quanh đền Parthenon; nhân vật ở bất kỳ đâu trên thần điện thì Frieza đuổi đánh (đấm, chưởng; logic trong Game `capNhatFz()`)
 // và cứ ~10s biến thành Golden Frieza 15s (mọi chỉ số ×2). Chỉ Super Bư (hợp thể) đánh Frieza mất máu.
-// Đường đi: chuỗi điểm hình chữ U ôm điện thờ (hông trái → sân trước → hông phải), đều nằm ngoài vật cản thần điện (THAN_VAT) nên đi thẳng giữa hai điểm liền nhau.
+// Đường đi: chuỗi điểm hình chữ U ôm đền Parthenon (hông trái → sân trước → hông phải), đều nằm ngoài vật cản thần điện (THAN_VAT_TG) nên đi thẳng giữa hai điểm liền nhau.
 // Mỗi lượt: đứng thở FZ_NGHI giây rồi chọn ngẫu nhiên một điểm khác trên chuỗi, đi lần lượt qua các điểm ở giữa tới đó.
 // File này chỉ có dữ liệu + hàm thuần; Game gọi `capNhatFrieza()` mỗi khung, vẽ ở ve-canvas.ts (`veFrieza()`). 
 // Sprite: web/public/assets/game/frieza_atlas.png (dựng bằng tools/tao-atlas-frieza.py từ sheet người dùng gửi), 6 khung 80×84, neo đáy giữa, quay mặt PHẢI.
 import { hyp, type ChuoiCombo } from './toan';
 import type { KhungSprite } from './sprite';
-import { THAN, THAN_TL } from './ban-do';
+import { THAN } from './ban-do';
 
 export const SP_FRIEZA: KhungSprite = { atlas: 'assets/game/frieza_atlas.png', atlasW: 480, atlasH: 84, w: 80, h: 84, cot: 6, neoX: 40, neoY: 82 };
 export const FZ_KHUNG = { dung: [0, 1], di: [2, 3, 4, 5] } as const;
@@ -143,11 +143,11 @@ export const FZ_NGOC_SAO = 5;
 /** Thời gian ra một đòn (lao người tới) */
 export const FZ_DANH_T = 0.3;
 
-/** Chuỗi điểm quanh điện thờ (điểm ảnh của than_dien.png) */
-const DUONG_ANH: [number, number][] = [
-  [135, 90], [135, 170], [150, 250], [262, 256], [360, 262], [458, 256], [570, 250], [585, 170], [585, 90],
+/** Chuỗi điểm quanh đền Parthenon (khối 64 đơn vị, tính từ góc khung THAN) */
+const DUONG_O: [number, number][] = [
+  [31, 12], [32, 21], [41, 27], [52, 29], [62, 25], [70, 18], [74, 11],
 ];
-const FZ_DUONG = DUONG_ANH.map(([x, y]) => ({ x: THAN.x0 + x * THAN_TL, y: THAN.y0 + y * THAN_TL }));
+const FZ_DUONG = DUONG_O.map(([x, y]) => ({ x: THAN.x0 + x * 64, y: THAN.y0 + y * 64 }));
 
 export interface Frieza {
   x: number; y: number;
@@ -225,7 +225,7 @@ function khungBien(t: number): number {
 }
 
 /**
- * Đi loanh quanh điện thờ; `thay` = nhân vật đang nhìn thấy Frieza, `huongX` = x của nhân vật gần nhất (quay mặt về đó lúc biến hình).
+ * Đi loanh quanh đền Parthenon; `thay` = nhân vật đang nhìn thấy Frieza, `huongX` = x của nhân vật gần nhất (quay mặt về đó lúc biến hình).
  * Trả sự kiện của chiêu biến hình (nếu có) để Game làm hiệu ứng.
  */
 export function capNhatFrieza(f: Frieza, dt: number, thay = false, huongX?: number): SuKienFz {

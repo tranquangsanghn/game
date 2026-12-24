@@ -3,7 +3,7 @@
 // (đo: gần như toàn bộ thời gian vẽ màn bay), nên chỉ chép lúc đang chuyển cảnh cất / hạ cánh. Tên lục địa, ảnh quái, xe bay do VeCanvas vẽ ở canvas chính.
 // Kinh / vĩ độ tính ngược từ phép chiếu của bản đồ (trai-dat.ts) nên hình, vị trí các lục địa trên cầu đúng như Trái Đất thật.
 
-import { AI_CAP, DAO, DAO_ST, doSau, loaiDat, VUON, NUI, sauVuon, TG, THAN, trongMeCung, trongThan, trongVuon } from './ban-do';
+import { AI_CAP, CONG_THAN, DAO, DAO_ST, doSau, loaiDat, VUON, NUI, sauVuon, TG, trongMeCung, trongThan, trongVuon } from './ban-do';
 import { CELL_NGOI_DAO, CELL_SO_DAO } from './cell';
 import type { Dat } from './khoi-hinh';
 import { ST_TG, trenDaoSt } from './sinh-ton';
@@ -30,7 +30,7 @@ export const NOI_CAU: NoiCau[] = [
   { ten: LUC_DIA[UC]!.ten, x: NUI.x, y: NUI.y, quai: 'gy', cap: 0, so: 1, dao: UC, moTa: 'bóng ma Goku' },
   { ten: LUC_DIA[AC]!.ten, x: AI_CAP.x, y: AI_CAP.y, quai: 'ba', cap: 0, so: 1, dao: AC, moTa: 'mê cung boom' },
   { ten: 'Lục địa Gà', x: VUON / 2, y: VUON / 2, quai: 'vua', cap: 0, so: 1, dao: -1, moTa: 'vua gà' },
-  { ten: 'Thần điện', x: (THAN.x0 + THAN.x1) / 2, y: (THAN.y0 + THAN.y1) / 2, quai: 'fz', cap: 0, so: 1, dao: -2, moTa: 'Frieza' },
+  { ten: 'Thần điện', x: CONG_THAN.x, y: CONG_THAN.y, quai: 'fz', cap: 0, so: 1, dao: -2, moTa: 'Frieza' },
   { ten: 'Đảo Sinh Tồn', x: DAO_ST.x, y: DAO_ST.y, quai: 'ngoc', cap: 0, so: 1, dao: -3, moTa: '' },
 ];
 
@@ -81,7 +81,7 @@ export class DiaCau {
     const w = DA_W, o = (TG.x1 - TG.x0) / w, h = Math.round((TG.y1 - TG.y0) / o);
     const rgb = (m: string) => [1, 3, 5].map((k) => parseInt(m.slice(k, k + 2), 16));
     const mau = Object.fromEntries(Object.entries(MAU_DAT).map(([k, m]) => [k, rgb(m)])) as Record<Dat, number[]>;
-    const than = rgb('#d9c7ff'), nong = rgb('#4fb0dc'), bien = rgb(MAU_BIEN), cuc = rgb('#f2f8fc'), st = rgb('#5fbf4a');
+    const nong = rgb('#4fb0dc'), bien = rgb(MAU_BIEN), cuc = rgb('#f2f8fc'), st = rgb('#5fbf4a');
     const cv = document.createElement('canvas');
     cv.width = w;
     cv.height = h;
@@ -90,8 +90,7 @@ export class DiaCau {
       const x = TG.x0 + (i + 0.5) * o, y = TG.y0 + (j + 0.5) * o;
       let c = bien;
       if (y > TG.y1 - 1500) c = cuc;
-      else if (trongThan(x, y, 0)) c = than;
-      else if (!trongMeCung(x, y, 300)) {
+      else if (!trongMeCung(x, y, 300) && !trongThan(x, y, 300)) {
         const s = doSau(x, y), nua = DAO_ST.canh / 2;
         if (s > 0 || trongVuon(x, y)) c = mau[loaiDat(x, y)];
         else if (s > -190 || sauVuon(x, y) > -190) c = nong;
