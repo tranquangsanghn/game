@@ -507,7 +507,7 @@ const HOP_SOLO_CUA = 0.5;
 const HOP_SOLO_DOI = 0.15;
 /** Sát thương mỗi đòn của Super Bư = HOP_THE_SAT_GAP × (đòn Mabu + đòn Zinbu) (máu vẫn HOP_THE_GAP × tổng máu) */
 const HOP_THE_SAT_GAP = 4.5;
-/** Super Bư của người chơi né thêm chừng này so với Mabu / Zinbu (NE_NV 25% → 45%); Super Bư giả nhập vào Super Bư thật hưởng GY_SB_NE_HUONG (50%) phần này */
+/** Super Bư của người chơi né thêm chừng này so với Mabu / Zinbu (NE_NV 25% → 45%); Super Bư giả (mọi dạng) hưởng GY_SB_NE_HUONG (50%) phần này */
 const SB_NE_THEM = 0.2;
 /**
  * Combo tính trên con quái bị đánh (Mabu, Zinbu, Vegeta, Super Bư; đấm / đá / chưởng / chiêu riêng chung một chuỗi, `ChuoiCombo` trên quái):
@@ -6796,7 +6796,7 @@ export class Game {
     if (g.chet || !g.sao) return false;
     const n = this.nguoi[p];
     const tam = this.tamGy();
-    if (!khongNe && Math.random() < NE_NV + (g.sao.sb && !g.sao.tu ? SB_NE_THEM * GY_SB_NE_HUONG : 0) + GY_HOI_NE * (g.hoiSinh ?? 0)) {
+    if (!khongNe && Math.random() < NE_NV + (g.sao.sb ? SB_NE_THEM * GY_SB_NE_HUONG : 0) + GY_HOI_NE * (g.hoiSinh ?? 0)) {
       this.chu.push({ id: this.id++, x: g.x, y: g.y - 220, text: 'NÉ!', mau: '#9be7ff', t: 0 });
       return false;
     }
