@@ -388,6 +388,10 @@ const THU_ST_MOT: boolean = (() => {
 })();
 /** Link test (đua ngựa / sinh tồn): bàn phím laptop giả tay cầm */
 export const LINK_THU = !!THU_DUA_NGUA || !!THU_SINH_TON;
+/** Link test thêm `&bot`: ván 2 người chỉ với 1 tay cầm, nửa màn hình kia do máy chơi (bàn phím chỉ thay khi chưa có tay cầm nào) */
+const THU_BOT: boolean = (() => {
+  try { return LINK_THU && new URLSearchParams(location.search).has('bot'); } catch { return false; }
+})();
 /** Đảo Sinh Tồn (bay máy bay tới DAO_ST là nhảy dù; thua trận là thua cả ván): viên ngọc thưởng cho đội sống sót cuối cùng,
  *  thời gian bay sang / màn kết quả / bay về */
 const ST_NGOC_SAO = 7;
@@ -9315,6 +9319,10 @@ export class Game {
       this.baoTuong(n, `🐎 CƯỠI ${NGUA[gan]!.ten.toUpperCase()}!${conCho ? ' CHỜ ĐỒNG ĐỘI (B: THOÁT · Y: PHÁ TƯỢNG)' : ''}`);
     }
     const coMat = this.nguoi.map((n, p) => (n.vang ? -1 : p)).filter((p) => p >= 0);
+    // Link test có bot: người chơi chọn ngựa rồi thì bot (không có tay cầm) tự chọn một con khác để đua tiếp ván sau
+    if (THU_BOT && this.nhapNgua.some((i) => i >= 0)) {
+      for (const p of coMat) if (this.nhapNgua[p]! < 0 && (this.dangGan[p] ?? -1) < 0) this.nhapNgua[p] = TUONG_NGUA.findIndex((_, i) => !this.nhapNgua.includes(i));
+    }
     if (!this.dua && coMat.length && coMat.every((p) => this.nhapNgua[p]! >= 0)) {
       const chon = this.nguoi.map((n, p) => (n.vang ? -1 : this.nhapNgua[p]!));
       const ten = this.nguoi.map((n) => NHAN_VAT[n.ki]?.ten ?? '');
@@ -9909,8 +9917,8 @@ export class Game {
     if (typeof navigator !== 'undefined' && navigator.getGamepads) {
       for (const g of navigator.getGamepads()) if (g && g.connected) ds.push(g);
     }
-    // Link test: bàn phím laptop thay tay cầm còn thiếu, luôn xếp sau tay cầm thật; đủ 2 tay cầm thật thì không dùng bàn phím
-    if (LINK_THU && ds.length < 2) {
+    // Link test: bàn phím laptop thay tay cầm còn thiếu, luôn xếp sau tay cầm thật; đủ 2 tay cầm thật (có `&bot`: 1) thì không dùng bàn phím
+    if (LINK_THU && ds.length < (THU_BOT ? 1 : 2)) {
       ds.push(this.taoTayCamPhim());
       // Bàn phím đang giữ người chơi 1 mà vừa cắm tay cầm thật: chia lại, tay cầm thật là người chơi 1
       if (ds.length > 1 && this.tayCamGan[0] === PHIM_CHI_SO) this.tayCamGan = [-1, -1];
