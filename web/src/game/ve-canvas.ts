@@ -1164,12 +1164,12 @@ export class VeCanvas {
       const t = c.conBuThanh(cb);
       this.veThanhNv(ctx, t.x, t.y, t.mau);
     }
-    // Thanh máu Mabu / Zinbu con của Super Bư giả (đỏ, để phân biệt với người thật); đang là mây thì không có
+    // Thanh máu Mabu / Zinbu con của Super Bư giả (giống hệt người thật); đang là mây thì không có
     for (const cg of c.conGiaView) {
       if (cg.chet !== undefined || cg.nv.laMay) continue;
       const t = c.conGiaThanh(cg);
       ctx.globalAlpha = c.conGiaRo(cg);
-      this.veThanhNv(ctx, t.x, t.y, t.mau, '#ff4d4d');
+      this.veThanhNv(ctx, t.x, t.y, t.mau);
       ctx.globalAlpha = 1;
     }
     // Thanh máu Frieza (lượt riêng sau mọi vật): thanh xanh không số; Frieza đỏ thì chữ "BẤT TỬ - VÔ ĐỊCH"
@@ -1801,7 +1801,7 @@ export class VeCanvas {
     ctx.restore();
   }
 
-  /** Mabu / Zinbu con của Super Bư giả: sprite nhân vật thật thu nhỏ */
+  /** Mabu / Zinbu con của Super Bư giả: vẽ y hệt nhân vật thật */
   private veConGia(ctx: CanvasRenderingContext2D, c: Game, cg: ConGia): void {
     const t = c.conGiaViTri(cg);
     ctx.save();
@@ -2891,7 +2891,7 @@ export class VeCanvas {
   }
 
   /** Thanh máu xanh trên đầu nhân vật (dùng chung cho bản sao bóng ma Goku) */
-  private veThanhNv(ctx: CanvasRenderingContext2D, x: number, y: number, mau: number, mauThanh = '#35d96a'): void {
+  private veThanhNv(ctx: CanvasRenderingContext2D, x: number, y: number, mau: number): void {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(1.3, 1.3);
@@ -2899,7 +2899,7 @@ export class VeCanvas {
     ctx.fillStyle = 'rgba(13,27,18,0.75)';
     ctx.fill();
     tronCD(ctx, -31, -3, 62 * mau, 6, 3);
-    ctx.fillStyle = mauThanh;
+    ctx.fillStyle = '#35d96a';
     ctx.fill();
     ctx.restore();
   }

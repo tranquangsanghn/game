@@ -16,8 +16,8 @@ import { SinhTon, type NhapSt } from './sinh-ton';
 import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
 import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, fzHpGoc, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_CHO, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_TRON_DUOI, FZ_TRON_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
-import { CON_GIA_TI_LE, CON_GIA_GAP, CON_GIA_TO, CON_GIA_BAM, CON_GIA_DICH, CON_GIA_DANH, CON_GIA_HOI_CHUONG, CON_GIA_HOI_SOCOLA, CON_GIA_TAM_MAY, CON_GIA_CHET_T, CON_GIA_DIEM, type ConGia } from './con-gia';
-import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_SOLO_CHO, GY_TRIEU_NHIP, GY_TRIEU_T, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
+import { CON_GIA_TI_LE, CON_GIA_GAP, CON_GIA_BAM, CON_GIA_DICH, CON_GIA_DANH, CON_GIA_HOI_CHUONG, CON_GIA_HOI_SOCOLA, CON_GIA_TAM_MAY, CON_GIA_CHET_T, CON_GIA_DIEM, type ConGia } from './con-gia';
+import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_SB_NE, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_SOLO_CHO, GY_TRIEU_NHIP, GY_TRIEU_T, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
 import { GA_DEN, GA_DO, GA_TRANG, GA_TUONG, KHUNG_BAY, KHUNG_CHAY, KHUNG_CHET, KHUNG_DUNG } from './ga-du-lieu';
 
 export type ManChoi = 'start' | 'play' | 'pause' | 'over';
@@ -6469,14 +6469,14 @@ export class Game {
         id: this.id++, ki, x: g.x + (ki ? 1 : -1) * CON_GIA_BAM * 0.6, y: g.y + 40, hp: hpMax, hpMax,
         sat: goc.map((v) => Math.round((v * (n.suc ?? 1) + (n.satDau ?? 0)) * CON_GIA_GAP)),
         nv: new NhanVat(NHAN_VAT[ki]!), cho: this.t + 0.8, choChuong: this.t + 0.8, choRieng: this.t + ngauNhien(2, 4),
-        cham: [], dx: 0, dy: 0, doi: 0, cbNguoi: [], nhay: 0,
+        cham: [], dx: 0, dy: 0, doi: 0, cbNguoi: [], day: Math.min(1, hpThat(p) / Math.max(1, n.hpMax, hpThat(p))),
       };
       if (!this.gyDuocDi(c.x, c.y)) { c.x = g.x; c.y = g.y; }
       this.conGiaGiu(c);
       this.conGia.push(c);
       this.vetGa({ id: this.id++, x: c.x, y: c.y - 80, t: 0, loai: 'chay', co: 0.9 });
     }
-    this.chuGa({ id: this.id++, x: g.x, y: g.y - 440, text: '👶 SUPER BƯ GIẢ ĐẺ MABU CON + ZINBU CON!', mau: '#ff7ac8', t: 0 });
+    this.chuGa({ id: this.id++, x: g.x, y: g.y - 440, text: 'Bư thật? bư giả?', mau: '#c39bff', t: 0 });
   }
 
   private conGiaGiu(c: ConGia): void {
@@ -6516,15 +6516,14 @@ export class Game {
   private trungConGia(c: ConGia, p: number, sat: number, soc = false): boolean {
     if (c.chet !== undefined || c.nv.laMay) return false;
     if (Math.random() < NE_NV) {
-      this.chu.push({ id: this.id++, x: c.x, y: c.y - 180, text: 'NÉ!', mau: '#9be7ff', t: 0 });
+      this.chu.push({ id: this.id++, x: c.x, y: c.y - 220, text: 'NÉ!', mau: '#9be7ff', t: 0 });
       return false;
     }
     const n = this.nguoi[p];
     const mat = Math.max(1, Math.round((sat * (n?.suc ?? 1) + (n?.satDau ?? 0)) * this.heCombo(c) * (1 - GIAM_NV)));
     c.hp -= mat;
-    c.nhay = 0.15;
     this.noiCombo(c, c.x, c.y - GY_SAO_TAM);
-    this.chu.push({ id: this.id++, x: c.x, y: c.y - 180, text: `-${mat}`, mau: '#ff9f43', t: 0 });
+    this.chu.push({ id: this.id++, x: c.x, y: c.y - 220, text: `-${mat}`, mau: '#ff9f43', t: 0 });
     if (n) n.banTrung++;
     if (c.hp > 0) {
       if (soc) c.socola = GY_SOCOLA_T;
@@ -6543,7 +6542,6 @@ export class Game {
     const conMe = !g.chet && !!g.sao?.sb;
     for (const c of this.conGia) {
       const nv = c.nv;
-      c.nhay = Math.max(0, c.nhay - dt);
       if (!conMe && c.chet === undefined) this.conGiaNga(c);
       if (c.chet !== undefined) {
         c.chet += dt;
@@ -6593,7 +6591,7 @@ export class Game {
       }
       const truot = nv.capNhat(dt, di);
       // Đòn lao tới: dừng trước mặt người chơi, không đè lên thân họ
-      const lao = truot * S_NV * CON_GIA_TO;
+      const lao = truot * S_NV;
       if (truot && !this.nguoi.some((n, q) => this.gyHopLe(q) && Math.abs(n.y - c.y) < 90 && Math.abs(n.x - c.x - lao) < 90)) c.x += lao;
       this.conGiaGiu(c);
     }
@@ -6638,7 +6636,7 @@ export class Game {
   private conGiaMayQuet(c: ConGia): void {
     this.nguoi.forEach((n, q) => {
       if (!this.gyHopLe(q) || (c.cham[q] ?? 0) > this.t) return;
-      if (((n.x - c.x) / (MAY_RX * CON_GIA_TO)) ** 2 + ((n.y - 80 - (c.y - MAY_NANG)) / (MAY_RY * CON_GIA_TO)) ** 2 >= 1) return;
+      if (((n.x - c.x) / MAY_RX) ** 2 + ((n.y - 80 - (c.y - MAY_NANG)) / MAY_RY) ** 2 >= 1) return;
       c.cham[q] = this.t + MAY_NHIP;
       this.vet.push({ id: this.id++, x: n.x, y: n.y - 80, t: 0, loai: 'no' });
       if ((n.socola ?? 0) > 0 && !n.comboSoc) {
@@ -6657,19 +6655,19 @@ export class Game {
 
   /** Vị trí chân + hệ số phóng khi vẽ, thanh máu trên đầu, độ mờ, bộ lọc màu của Mabu / Zinbu con */
   conGiaViTri(c: ConGia): { x: number; y: number; k: number } {
-    return { x: c.x, y: c.y - (c.nv.cao - c.nv.nhun) * S_NV, k: S_NV * c.nv.heSoTo * (c.nv.sp.toBanDo ?? 1) * CON_GIA_TO };
+    return { x: c.x, y: c.y - (c.nv.cao - c.nv.nhun) * S_NV, k: S_NV * c.nv.heSoTo * (c.nv.sp.toBanDo ?? 1) };
   }
 
   conGiaThanh(c: ConGia): { x: number; y: number; mau: number } {
-    return { x: c.x, y: this.conGiaViTri(c).y - DAU_NV[c.ki]! * CON_GIA_TO, mau: Math.max(0, Math.min(1, c.hp / c.hpMax)) };
+    return { x: c.x, y: this.conGiaViTri(c).y - DAU_NV[c.ki]!, mau: Math.max(0, Math.min(1, c.day * c.hp / c.hpMax)) };
   }
 
   conGiaRo(c: ConGia): number {
-    return this.doRo(c.x, c.y) * (c.chet === undefined ? 1 : Math.max(0, 1 - c.chet / CON_GIA_CHET_T));
+    return c.chet === undefined ? 1 : Math.max(0, 1 - c.chet / CON_GIA_CHET_T);
   }
 
   conGiaLoc(c: ConGia): string | null {
-    return (c.socola ?? 0) > 0 ? LOC_SOCOLA : c.nhay > 0 ? MAU_SANG : null;
+    return (c.socola ?? 0) > 0 ? LOC_SOCOLA : null;
   }
 
   /** Đạn của bản sao: chưởng xuyên qua mọi nhân vật trên đường bay, chạm đích thì nổ / đánh trúng nhân vật (né / giảm như đòn quái) */
@@ -6796,7 +6794,7 @@ export class Game {
     if (g.chet || !g.sao) return false;
     const n = this.nguoi[p];
     const tam = this.tamGy();
-    if (!khongNe && Math.random() < NE_NV + GY_HOI_NE * (g.hoiSinh ?? 0)) {
+    if (!khongNe && Math.random() < NE_NV + (g.sao.sb ? GY_SB_NE : 0) + GY_HOI_NE * (g.hoiSinh ?? 0)) {
       this.chu.push({ id: this.id++, x: g.x, y: g.y - 220, text: 'NÉ!', mau: '#9be7ff', t: 0 });
       return false;
     }
@@ -10258,7 +10256,6 @@ export class Game {
       xet(this.tamCell(c), CELL_BK * cellK(c));
     }
     this.fzMoiThan(() => { if (!this.frieza.chet) xet(this.tamFz(), FZ_BK); });
-    for (const c of this.conGia) if (c.chet === undefined && !c.nv.laMay) xet({ x: c.x, y: c.y - GY_SAO_TAM }, GY_BK);
     if (tot) return tot;
     const xa = nhomSoc ? 500 : n.nv.nhom === 2 ? 600 * (this.hopThe?.chu === p ? SB_TAM_GAP : 1) : 250;
     return { x: n.x + ux * xa, y: n.y + uy * xa - 60 };
