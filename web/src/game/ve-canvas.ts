@@ -291,24 +291,25 @@ export class VeCanvas {
     this.quangNen.clear();
     // Cảnh 3D Đảo Sinh Tồn (canvas WebGL riêng) che hết map nên khỏi vẽ nền đảo
     if (!c.stMan) this.veSt.an();
+    const duaMan = !!c.dua && c.dua.pha !== 'vao';
+    if (!duaMan) this.veDua.an();
     // Đang bay trên cao: quả địa cầu che kín map nên khỏi vẽ mặt đất (lúc hạ cánh thì dựng ô nền trước cho kịp)
     const roBay = c.stMan || c.dua ? 0 : this.roBay(c);
     if (roBay === 0) this.diaCau.an();
-    if (ctxNen && !c.stMan && (roBay < 1 || c.xeBay!.ha)) this.veNenRieng(ctxNen, c, dprNen);
+    if (ctxNen && !c.stMan && !duaMan && (roBay < 1 || c.xeBay!.ha)) this.veNenRieng(ctxNen, c, dprNen);
     HN.moc('ve.nenDao');
     // Canvas chính trong suốt trong map (nền cát / biển ở canvas riêng bên dưới); chỉ vẽ thanh đá phía trên và hai thanh bên
     this.khungDa(ctx, -SIDE, -BAR, W + 2 * SIDE, BAR, 'duoi');
     this.khungDa(ctx, -SIDE, 0, SIDE, H, 'phai');
     this.khungDa(ctx, W, 0, SIDE, H, 'trai');
 
-    // Đua ngựa Mông Cổ: màn chia đôi dọc thay cho thế giới; lúc bay sang / bay về thì màn hình trắng dần
-    const duaMan = !!c.dua && c.dua.pha !== 'vao';
+    // Đua ngựa Mông Cổ: cảnh 3D (canvas WebGL riêng) thay cho thế giới; lúc bay sang / bay về thì màn hình trắng dần
     if (duaMan) {
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, 0, W, H);
       ctx.clip();
-      this.veDua.ve(ctx, c.dua!.d, W, H, c.t, this.hinhDua(c));
+      this.veDua.ve(ctx, c.dua!.d, W, H, c.t, this.hinhDua(c), { s, ox, oy }, dpr);
       if (c.dua!.pha === 'huongDan') this.veDua.veHuongDan(ctx, c.dua!.d, W, H, c.t, c.duaSan);
       ctx.restore();
       HN.moc('ve.duaNgua');
@@ -399,25 +400,6 @@ export class VeCanvas {
   private hinhDua(c: Game): HinhDua {
     return {
       ngoc: (cx, x, y, k) => this.veNgoc(cx, c.SP_NGOC, x, y, c.t, k, 6),
-      ngua: (cx, k, lat) => this.sprite(cx, SP_NGUA, k, !!lat, true),
-      nguoi: (cx, p, kieu, di) => {
-        const sp = c.nguoi[p]?.nv.sp;
-        if (!sp) return;
-        const lung = kieu === 'lung' ? sp.huong?.len : undefined;
-        const ds = lung ? (di ? lung.di : lung.dung) : sp.anim['idle']!.f;
-        // Zinbu sprite nhỏ hơn Mabu: phóng thêm cho vừa
-        const to = (c.nguoi[p]!.ki === 1 ? (lung ? 1.2 : 1.4) : 1) / (sp.to ?? 1);
-        cx.save();
-        cx.scale(to, to);
-        this.sprite(cx, sp, ds[di ? Math.floor(c.t * 9) % ds.length : 0]!, di && ds.length < 3 && Math.floor(c.t * 5) % 2 === 1, false);
-        cx.restore();
-      },
-      canh: (cx, hinh) => {
-        const o = HINH_KHOI[hinh], img = this.lay(KHOI_CANH);
-        if (!img) return;
-        const a = this.catAnh(img, o.sx, o.sy, o.w, o.h);
-        cx.drawImage(a.cv, a.x, a.y, o.w, o.h, -o.ax * o.k, -o.ay * o.k, o.w * o.k, o.h * o.k);
-      },
     };
   }
 
@@ -2888,7 +2870,7 @@ export class VeCanvas {
     const tn = c.tamNv(p);
     const xt = c.xThanh(p);
     this.vongKhoi(ctx, c, c.R_NV, tn.x, tn.y);
-    // Đua ngựa: nửa vòng tròn chỉ có con ngựa người này đang cưỡi (đang chạy bộ thì mờ), bỏ máu / mana / nút chiêu
+    // Đua ngựa: nửa vòng tròn chỉ có con ngựa người này đang cưỡi bỏ máu / mana / nút chiêu
     if (c.dua && c.dua.pha !== 'vao') {
       // Bên trái / phải theo tượng đã nhập (tượng trái ⇒ nửa màn hình và thanh đen trái), không theo Mabu / Zinbu
       const ben = nguaTheoBen(c.dua.d);
@@ -2897,15 +2879,10 @@ export class VeCanvas {
         ctx.save();
         ctx.translate(tn.x + (p === 0 ? 58 : -58), tn.y - 22);
         ctx.scale(0.74, 0.74);
-        if (!r.cuoi) ctx.globalAlpha = r.coNgua ? 0.6 : 0.22;
-        this.sprite(ctx, SP_NGUA, r.kn * SP_NGUA.cot + (r.toc > 0.02 && r.cuoi ? NGUA_KHUNG.phi[Math.floor(c.t * 12) % 6]! : 0), false, true);
+        this.veDua.veChanDung(ctx, r);
         ctx.restore();
-        // 3 nút X · Y · B ở chỗ nút chiêu của Mabu / Zinbu, từ dưới lên: cưỡi ngựa = 2 chiêu + xuống ngựa, chạy bộ = nhảy / đấm / lên ngựa
-        this.veDua.veNutSkill(ctx, r, [0, 1, 2].map((i) => ({ x: xt, y: c.H - 50 - i * 70 })), c.R_NUT * 0.8, p === 1);
-        // Vật phẩm đang giữ (A) ngay trên 3 nút
-        this.veDua.veNutVp(ctx, r, xt, c.H - 50 - 3 * 70, c.R_NUT * 0.8, p === 1);
-        // Lượt đổi ngựa và hạng (n/6) trên nút vật phẩm
-        this.veDua.veHangTim(ctx, c.dua.d, r, xt, c.H - 50 - 3 * 70 - 62);
+        // 3 nút A (nước rút) · X (nhảy) · B (ôm cua) ở chỗ nút chiêu, hạng (n/6) ở trên
+        this.veDua.veThanhBen(ctx, r, xt, c.H, c.R_NUT * 0.8, p === 1);
       }
       return;
     }

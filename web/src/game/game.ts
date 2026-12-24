@@ -395,7 +395,7 @@ const ST_KET_T = 4.5;
 const ST_RA_T = 1.2;
 /**
  * Bàn phím laptop (chỉ ở link test đua ngựa): giả làm một tay cầm kiểu Xbox cho docTayCam() (taoTayCamPhim()).
- * Mũi tên = chữ thập (giữ Shift = cần trái gạt mạnh: bay) · phím A / B / X / Y = nút A / B / X / Y · Q / W / E = nút X / Y / B (skill 1 / 2 / 3 khi đua ngựa) · Enter / Esc = Menu · Tab = View
+ * Mũi tên = chữ thập (giữ Shift = cần trái gạt mạnh: bay) · phím A / B / X / Y = nút A / B / X / Y · Q / W / E = nút X / Y / B · Enter / Esc = Menu · Tab = View
  */
 const PHIM_NUT: Record<string, number> = {
   KeyA: 0, KeyB: 1, KeyX: 2, KeyY: 3, KeyQ: 2, KeyW: 3, KeyE: 1, Tab: 8, Enter: 9, Escape: 9, ArrowUp: 12, ArrowDown: 13, ArrowLeft: 14, ArrowRight: 15,
@@ -9279,8 +9279,8 @@ export class Game {
     this.baoTuong(n, '💥 PHÁ VỠ TƯỢNG NGỰA!');
   }
 
-  /** Cuộc đua: phi lên từ tượng → đua (tới khi có người về đích, hoặc mọi người chơi bị loại) → trở về tượng; người chơi về đích đầu tiên thì nhận ngọc 6 sao,
-   *  ngựa máy về trước thì thua (không ngọc, đua lại được), mọi người chơi bị loại thì thua cả ván */
+  /** Cuộc đua: phi lên từ tượng → đua (tới khi có con về đích) → trở về tượng; người chơi về đích đầu tiên thì nhận ngọc 6 sao,
+   *  ngựa máy về trước thì thua (không ngọc, đua lại được, không giới hạn số lần) */
   private capNhatDua(dt: number): void {
     const du = this.dua!;
     du.t += dt;
@@ -9299,6 +9299,8 @@ export class Game {
       this.duaNhap = [null, null];
       for (const r of du.d.rung) this.rungTayCam(r.p, r.ms, r.manh);
       du.d.rung.length = 0;
+      for (const a of du.d.tieng) this.am.sung(a, a === 'vo' ? 0.5 : 0.85);
+      du.d.tieng.length = 0;
       if (du.d.ketQua !== 'chua') { du.pha = 'ra'; du.t = 0; }
       return;
     }
@@ -9323,10 +9325,6 @@ export class Game {
     } else if (ketQua === 'thua') {
       // Ngựa máy về đích trước: thua cuộc, không có ngọc 6 sao, vẫn nhập tượng đua lại được
       for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '🐎 NGỰA MÁY VỀ ĐÍCH TRƯỚC: KHÔNG CÓ NGỌC! VÀO TƯỢNG ĐỂ ĐUA LẠI');
-    } else if (ketQua === 'chet') {
-      // Mọi người chơi hết lượt đổi ngựa: thua cả ván
-      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '💀 HẾT LƯỢT ĐỔI NGỰA: THUA CUỘC!');
-      this.ketThuc(false);
     }
   }
 
@@ -9924,7 +9922,7 @@ export class Game {
         n.cuaCan = false;
         continue;
       }
-      // Đua ngựa: chữ thập / cần trái lái (lên tăng tốc, xuống giảm tốc, trái / phải đổi luồng), A vật phẩm, X / Y chiêu (chạy bộ: nhảy / đấm), B lên / xuống ngựa
+      // Đua ngựa: chữ thập / cần trái lái (lên thúc ngựa, xuống ghì cương, trái / phải bẻ lái), A giữ = nước rút, X = nhảy, B (hoặc Y) giữ = ôm cua gấp
       if (this.dua) {
         // Bảng hướng dẫn trước khi đua: chỉ đọc nút A (sẵn sàng)
         if (this.dua.pha === 'huongDan') {
@@ -9933,10 +9931,9 @@ export class Game {
           n.cuaCan = false;
           continue;
         }
-        const can = this.canGat(g, 0, 1);
+        const can = this.canGat(g, 0, 1), dx = (duoc(g, 15) ? 1 : 0) - (duoc(g, 14) ? 1 : 0), dy = (duoc(g, 13) ? 1 : 0) - (duoc(g, 12) ? 1 : 0);
         this.duaNhap[p] = {
-          x: can.x, y: can.y, dx: (duoc(g, 15) ? 1 : 0) - (duoc(g, 14) ? 1 : 0), dy: (duoc(g, 13) ? 1 : 0) - (duoc(g, 12) ? 1 : 0),
-          a: moi(g, 0) || !!this.duaNhap[p]?.a, xBam: moi(g, 2) || !!this.duaNhap[p]?.xBam, yBam: moi(g, 3) || !!this.duaNhap[p]?.yBam, b: moi(g, 1) || !!this.duaNhap[p]?.b,
+          x: dx || can.x, y: dy || can.y, rut: duoc(g, 0), ghi: duoc(g, 1) || duoc(g, 3), nhay: moi(g, 2) || !!this.duaNhap[p]?.nhay,
         };
         n.dich = null;
         n.cuaCan = false;

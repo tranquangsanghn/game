@@ -125,7 +125,7 @@ export interface HopVe { a: number; b: number; z: number; a0: number; a1: number
 const MAT_SANG = [1, 0.86, 0.7];
 
 /** Vẽ các hộp (đã xếp xa → gần). hang: 3 = nháy trắng */
-function veHop(ctx: Ctx, t: Truc, ds: HopVe[], tl: number, da: Da | null, nhay: boolean): void {
+export function veHop(ctx: Ctx, t: Truc, ds: HopVe[], tl: number, da: Da | null, nhay: boolean): void {
   const D = [0, 1, t.dk] as const;
   const tron = (h: HopVe) => {
     const c = Math.cos(h.vung), s = Math.sin(h.vung);

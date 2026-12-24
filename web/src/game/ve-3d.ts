@@ -1,5 +1,5 @@
-// Bộ vẽ WebGL2 nhỏ cho Đảo Sinh Tồn góc nhìn thứ nhất: gom mặt chữ nhật vào lưới (Luoi), một chương trình tô gạch + sương mù, một chương trình
-// tô mặt đất (tra lưới ô), một chương trình vẽ trời. Không biết gì về trận đấu; ve-the-gioi-st.ts gọi.
+// Bộ vẽ WebGL2 nhỏ cho Đảo Sinh Tồn (góc nhìn thứ nhất) và đua ngựa: gom mặt chữ nhật vào lưới (Luoi), một chương trình tô gạch + sương mù, một chương trình
+// tô mặt đất (tra lưới ô), một chương trình vẽ trời. Không biết gì về trận đấu; ve-the-gioi-st.ts và canh-dua.ts gọi.
 // Toạ độ thế giới: x đông, y nam, z lên (đơn vị như bản đồ). Hướng nhìn = (cos, sin) như `huong` trong sinh-ton.ts.
 import type { Da, HopVe, Truc, V3 } from './ve-khoi';
 
@@ -48,6 +48,20 @@ export class Luoi {
       f[i + 3] = p ? u1 : u0; f[i + 4] = q ? v1 : v0; f[i + 5] = lop;
       const j = (i + 6) * 4;
       c[j] = r; c[j + 1] = g; c[j + 2] = b; c[j + 3] = a;
+      i += SO_DINH;
+    }
+    this.n++;
+  }
+  /** Mặt 4 góc tự do (đất dốc): góc theo chiều kim đồng hồ khi nhìn vào mặt, bắt đầu từ trên trái; uv từ (u0, v0) tới (u1, v1) */
+  goc4(p: readonly [number, number, number, number, number, number, number, number, number, number, number, number], u0: number, v0: number, u1: number, v1: number, lop: number, r: number, g: number, b: number, a = 255): void {
+    if ((this.n + 1) * 4 * SO_DINH > this.f.length) this.noi();
+    const f = this.f, c = this.c;
+    let i = this.n * 4 * SO_DINH;
+    for (let k = 0; k < 4; k++) {
+      f[i] = p[k * 3]!; f[i + 1] = p[k * 3 + 1]!; f[i + 2] = p[k * 3 + 2]!;
+      f[i + 3] = k === 1 || k === 2 ? u1 : u0; f[i + 4] = k > 1 ? v1 : v0; f[i + 5] = lop;
+      const j = (i + 6) * 4;
+      c[j] = Math.min(255, r); c[j + 1] = Math.min(255, g); c[j + 2] = Math.min(255, b); c[j + 3] = a;
       i += SO_DINH;
     }
     this.n++;
@@ -162,10 +176,10 @@ const VS_TROI = `${VS_CHUNG}
 layout(location=0) in vec2 aP; out vec3 vH;
 void main() { vH = uF + uR * aP.x * uT.x + uU * aP.y * uT.y; gl_Position = vec4(aP, 1., 1.); }`;
 const FS_TROI = `${FS_CHUNG}
-in vec3 vH;
+in vec3 vH; uniform vec3 uTroi;
 void main() {
-  // Trời trắng nhạt, trơn (không mặt trời, không mây) cho dễ nhìn: chân trời cùng màu sương xa, lên cao hơi xanh xám rất nhẹ
-  vec3 c = mix(uMauSuong, vec3(.86, .9, .94), clamp(normalize(vH).z * 1.6, 0., 1.));
+  // Trời trơn (không mặt trời, không mây) cho dễ nhìn: chân trời cùng màu sương xa, lên cao ngả sang uTroi (Đảo Sinh Tồn: hơi xanh xám rất nhẹ)
+  vec3 c = mix(uMauSuong, uTroi, clamp(normalize(vH).z * 1.6, 0., 1.));
   ra = vec4(c, 1.);
 }`;
 
@@ -176,7 +190,9 @@ interface Bo { vao: WebGLVertexArrayObject; vbo: WebGLBuffer }
 export interface NguonAnh { gach: HTMLCanvasElement[]; da: HTMLCanvasElement[]; coDa: number; o: Uint8Array; soO: number; bong: HTMLCanvasElement; tinh: Float32Array }
 
 /** Phần đổi theo khung của mặt đất / sương */
-export interface CanhVe { suong: [number, number]; mauSuong: [number, number, number]; bo: [number, number, number]; bo1: [number, number, number]; nem: [number, number, number]; gio: number }
+export interface CanhVe { suong: [number, number]; mauSuong: [number, number, number]; bo: [number, number, number]; bo1: [number, number, number]; nem: [number, number, number]; gio: number;
+  /** Màu trời trên cao (thiếu = trắng xám nhạt); khongDat = không vẽ mặt đất phẳng (đua ngựa có mặt đất riêng trong lưới tĩnh) */
+  troi?: [number, number, number]; khongDat?: boolean }
 
 export class May3D {
   private gl: WebGL2RenderingContext;
@@ -308,6 +324,28 @@ export class May3D {
     gl.drawElements(gl.TRIANGLES, l.n * 6, gl.UNSIGNED_INT, 0);
   }
 
+  /** Mặt đất phẳng z = 0 tra theo lưới ô */
+  private veDat(cam: Cam, t: TrucCam, v: CanhVe): void {
+    const gl = this.gl;
+    const d = this.dat;
+    this.dung(d, cam, t, cam.tx, cam.ty, v);
+    this.mang(this.anhGach);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.anhO);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.anhBong);
+    gl.uniform1i(d.u['uAnh']!, 0);
+    gl.uniform1i(d.u['uO']!, 1);
+    gl.uniform1i(d.u['uBong']!, 2);
+    gl.uniform1f(d.u['uSoO']!, this.soO);
+    gl.uniform1f(d.u['uGio']!, v.gio % 600);
+    gl.uniform3fv(d.u['uBo']!, v.bo);
+    gl.uniform3fv(d.u['uBo1']!, v.bo1);
+    gl.uniform3fv(d.u['uNem']!, v.nem);
+    gl.bindVertexArray(this.phang.vao);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
   /** Vẽ một nửa màn hình ở (x, w) điểm ảnh. manh = các đoạn [mặt đầu, số mặt] của lưới tĩnh cần vẽ; tay = đồ cầm trên tay (toạ độ camera: trước, phải, lên) */
   ve(x: number, w: number, cam: Cam, v: CanhVe, manh: [number, number][], duc: Luoi, nguoi: Luoi, trong: Luoi, tay: Luoi, tayDa: Luoi): void {
     const gl = this.gl, t = trucCam(cam), H = this.cv.height;
@@ -330,27 +368,12 @@ export class May3D {
     this.veDong(duc);
     this.mang(this.anhDa);
     this.veDong(nguoi);
-    // Mặt đất
     gl.disable(gl.CULL_FACE);
-    const d = this.dat;
-    this.dung(d, cam, t, cam.tx, cam.ty, v);
-    this.mang(this.anhGach);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, this.anhO);
-    gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, this.anhBong);
-    gl.uniform1i(d.u['uAnh']!, 0);
-    gl.uniform1i(d.u['uO']!, 1);
-    gl.uniform1i(d.u['uBong']!, 2);
-    gl.uniform1f(d.u['uSoO']!, this.soO);
-    gl.uniform1f(d.u['uGio']!, v.gio % 600);
-    gl.uniform3fv(d.u['uBo']!, v.bo);
-    gl.uniform3fv(d.u['uBo1']!, v.bo1);
-    gl.uniform3fv(d.u['uNem']!, v.nem);
-    gl.bindVertexArray(this.phang.vao);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (!v.khongDat) this.veDat(cam, t, v);
     // Trời (chỉ chỗ còn trống)
     this.dung(this.troi, cam, t, cam.tx, cam.ty, v);
+    gl.uniform3fv(this.troi.u['uTroi'] ?? null, v.troi ?? [0.86, 0.9, 0.94]);
+    gl.bindVertexArray(this.phang.vao);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     // Vật trong suốt
     gl.enable(gl.BLEND);
