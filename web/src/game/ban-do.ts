@@ -1,125 +1,65 @@
-// Bản đồ "Đảo sa mạc": nguyên map đồng cỏ (vườn gà, 0..VUON, có tường gạch) nằm giữa biển; quanh nó là 5 đảo cát
-// xếp thành vòng tròn, mỗi đảo nối với 2 đảo bên cạnh bằng dải cát; phía nam đảo 0 có dải cát dài nối lên núi đá (elip). Vườn gà không nối với đảo nào: nhân vật không vào được, gà không ra được.
-// Chỉ có dữ liệu / logic (không đụng canvas): `doSau()` = khoảng cách có dấu tới bờ đảo (dương = cát, âm = biển, đơn vị thế giới),
+// Bản đồ thế giới mở hình Trái Đất: vườn gà (map đồng cỏ, 0..VUON, có tường gạch) là đảo giữa Đại Tây Dương; quanh nó là các lục địa
+// (đa giác ở trai-dat.ts) nối nhau bằng eo đất / đường đảo: Á (0) → Phi (1) → Nam Mỹ (2) → Bắc Mỹ (3) → Âu (4) → Á, châu Úc (NUI) nối từ Đông Nam Á.
+// Vườn gà không nối với đâu. Chỉ có dữ liệu / logic (không đụng canvas): `doSau()` = khoảng cách có dấu tới bờ (dương = đất, âm = biển, đơn vị thế giới),
 // lưới đi được để đẩy vật đang đứng dưới nước lên bờ gần nhất (`veDat()`). Phần vẽ nằm trong ve-canvas.ts.
 
 import { hyp } from './toan';
 import { THAN_ANH_H, THAN_ANH_W, THAN_VIEN } from './than-dien-vien';
 import { THAN_VAT } from './than-dien-vat';
+import { DUONG_NOI, LUC_DIA, sauVung, tamVung, UC } from './trai-dat';
 
 export type LoaiBanDo = 'co' | 'sa';
 
 /** Cỡ vườn gà (= map đồng cỏ), đặt ở 0..VUON */
 const VUON = 6400;
-const TAM = VUON / 2;
-/** Biển rộng tối thiểu giữa tường vườn gà và mép đảo (xa hơn tầm nhìn / tầm đánh / tầm ngửi của gà) */
-const CACH_VUON = 2200;
 
-/** Đảo: tâm, bán kính gốc, độ méo bờ (các sóng sin theo góc) */
-interface Dao { x: number; y: number; r: number; a: [number, number, number]; p: [number, number, number] }
-
-// Diện tích: đảo thường ≈ 2/3 vườn gà, đảo lớn nhất (đảo 0, phía dưới, chỗ xuất phát) ≈ 1,5 vườn gà
-const R_THUONG = Math.sqrt(((2 / 3) * VUON * VUON) / Math.PI);
-const R_LON = Math.sqrt((1.5 * VUON * VUON) / Math.PI);
-// Nửa đường chéo vườn: đảo đặt đủ xa để góc vườn vẫn cách mép đảo CACH_VUON
-const NUA_CHEO = TAM * Math.SQRT2;
-const MEO: { a: [number, number, number]; p: [number, number, number] }[] = [
-  { a: [0.06, 0.05, 0.025], p: [0.4, 2.1, 4.0] },
-  { a: [0.08, 0.05, 0.03], p: [1.3, 0.2, 2.7] },
-  { a: [0.07, 0.06, 0.03], p: [2.2, 3.1, 0.9] },
-  { a: [0.09, 0.05, 0.03], p: [0.1, 1.7, 3.3] },
-  { a: [0.07, 0.06, 0.025], p: [3.5, 0.6, 1.9] },
-];
-export const DAO: Dao[] = MEO.map((m, i) => {
-  const r = i === 0 ? R_LON : R_THUONG;
-  const d = NUA_CHEO + CACH_VUON + r * 1.2;
-  const g = Math.PI / 2 + (i * 2 * Math.PI) / 5; // đảo 0 ở dưới vườn, rồi xoay vòng 72°
-  return { x: TAM + Math.cos(g) * d, y: TAM + Math.sin(g) * d, r, a: m.a, p: m.p };
-});
+/** 5 "đảo" Cell = 5 lục địa đầu của LUC_DIA: tâm (điểm trong đất xa bờ), bán kính tương đương √(diện tích / π) */
+export const DAO: { x: number; y: number; r: number }[] = LUC_DIA.slice(0, 5).map(tamVung);
 export const SO_DAO = DAO.length;
-/** Chỗ xuất phát của nhân vật: giữa đảo lớn nhất */
-export const XUAT_PHAT = { x: DAO[0]!.x, y: DAO[0]!.y };
-/** Dải cát nối thành vòng: mỗi đảo nối với 2 đảo bên cạnh */
-const CAU_NOI: [number, number][] = DAO.map((_, i) => [i, (i + 1) % DAO.length]);
-/** Nửa bề rộng dải cát nối */
+/** Nửa bề rộng đường đất nối các lục địa */
 const NUA_RONG_NOI = 260;
 
-/** Đường cong của dải cát nối đảo i → j (cong ra phía ngoài vòng), t = 0..1 */
-function diemNoi(i: number, j: number, t: number): [number, number] {
-  const a = DAO[i]!, b = DAO[j]!;
-  const mx = (a.x + b.x) / 2 - TAM, my = (a.y + b.y) / 2 - TAM;
-  const ml = hyp(mx, my);
-  const lech = Math.sin(t * Math.PI) * 900 + Math.sin(t * Math.PI * 3) * 120;
-  return [a.x + (b.x - a.x) * t + (mx / ml) * lech, a.y + (b.y - a.y) * t + (my / ml) * lech];
-}
-/** Độ dài phần cát của một đường (lấy mẫu `diem(t)`), bỏ đoạn nằm trong vùng `trong` (đảo / núi ở hai đầu) */
-function doDaiCat(diem: (t: number) => [number, number], trong: (x: number, y: number) => boolean): number {
-  let L = 0, cu = diem(0);
-  for (let k = 1; k <= 2000; k++) {
-    const p = diem(k / 2000);
-    if (!trong(p[0], p[1])) L += hyp(p[0] - cu[0], p[1] - cu[1]);
-    cu = p;
-  }
-  return L;
-}
-const trongDaoTron = (x: number, y: number, i: number) => hyp(x - DAO[i]!.x, y - DAO[i]!.y) <= DAO[i]!.r;
-
-/** Núi đá: một khối mesa hình elip (diện tích 2/3 vườn gà, rộng gấp 1,5 cao) nằm phía nam đảo 0 (đảo Cell đỏ), nối với đảo 0
- *  bằng một dải cát cong chữ S (`DUONG_NUI`) dài gấp DUONG_NUI_GAP = 3 lần dải cát nối giữa hai đảo sa mạc (trung bình phần cát).
- *  Bờ núi là elip đúng (không nhiễu) để vẽ bằng một lệnh ellipse. Vị trí tính lúc nạp: dò khoảng cách cho đủ độ dài. */
-const NUI_DT = (2 / 3) * VUON * VUON;
-const NUI_RX = Math.sqrt((NUI_DT / Math.PI) * 1.5);
-const NUI_RY = NUI_RX / 1.5;
-const DUONG_NUI_GAP = 3;
-/** Hướng từ tâm đảo 0 tới núi (70°: xuống dưới, lệch phải, tránh dải cát nối đảo 0 – đảo 4) và độ uốn chữ S */
-const DUONG_NUI_HUONG = (70 * Math.PI) / 180;
-const DUONG_NUI_UON = 1400;
-const trongElip = (x: number, y: number, cx: number, cy: number) => ((x - cx) / NUI_RX) ** 2 + ((y - cy) / NUI_RY) ** 2 <= 1;
-function duongNuiTheo(kc: number) {
-  const d0 = DAO[0]!, ux = Math.cos(DUONG_NUI_HUONG), uy = Math.sin(DUONG_NUI_HUONG);
-  const rr = (NUI_RX * NUI_RY) / hyp(NUI_RY * ux, NUI_RX * uy);
-  const dai = d0.r + kc + rr;
-  const nx = d0.x + ux * dai, ny = d0.y + uy * dai;
-  const diem = (t: number): [number, number] => {
-    const o = DUONG_NUI_UON * Math.sin(2 * Math.PI * t);
-    return [d0.x + ux * dai * t - uy * o, d0.y + uy * dai * t + ux * o];
-  };
-  return { nx, ny, diem, L: doDaiCat(diem, (x, y) => trongDaoTron(x, y, 0) || trongElip(x, y, nx, ny)) };
-}
-const DUONG_NUI_DAI =
-  (DUONG_NUI_GAP * CAU_NOI.reduce((t, [i, j]) => t + doDaiCat((k) => diemNoi(i, j, k), (x, y) => trongDaoTron(x, y, i) || trongDaoTron(x, y, j)), 0)) /
-  CAU_NOI.length;
-const duongNui = (() => {
-  let lo = 0, hi = 60000;
-  for (let k = 0; k < 40; k++) {
-    const m = (lo + hi) / 2;
-    if (duongNuiTheo(m).L < DUONG_NUI_DAI) lo = m;
-    else hi = m;
-  }
-  return duongNuiTheo(lo);
+/** Châu Úc ("núi đá" trong code: map của bóng ma Goku): tâm và nửa bề rộng / cao dùng để đặt vật */
+export const NUI = (() => {
+  const v = LUC_DIA[UC]!, t = tamVung(v);
+  return { x: t.x, y: t.y, rx: (v.x1 - v.x0) / 2, ry: (v.y1 - v.y0) / 2 };
 })();
-export const NUI = { x: duongNui.nx, y: duongNui.ny, rx: NUI_RX, ry: NUI_RY };
-/** Đường cát nối đảo 0 → núi đá: các điểm lấy mẫu (từ tâm đảo 0 tới tâm núi), gom thành từng cụm DUONG_CUM đoạn kèm khung bao
- *  để chỉ tính khoảng cách tới các cụm ở gần (xa hơn DUONG_LE thì giá trị không cần chính xác: chắc chắn là vực) */
-const DUONG_NUI: [number, number][] = Array.from({ length: 121 }, (_, k) => duongNui.diem(k / 120));
-const DUONG_CUM = 8;
+/** Khung bao châu Úc (để rải đá) */
+export const NUI_KHUNG = { x0: LUC_DIA[UC]!.x0, y0: LUC_DIA[UC]!.y0, x1: LUC_DIA[UC]!.x1, y1: LUC_DIA[UC]!.y1 };
+/** Điểm nằm trong châu Úc (nới thêm `le`) */
+export function trongNui(x: number, y: number, le = 0): boolean {
+  const v = LUC_DIA[UC]!, r = Math.max(0, le);
+  if (x < v.x0 - r || x > v.x1 + r || y < v.y0 - r || y > v.y1 + r) return false;
+  return sauVung(v, x, y) >= -le;
+}
+
+/** Đường đất nối các lục địa: lấy mẫu cong mượt (Catmull–Rom) rồi gom thành cụm kèm khung bao (nới DUONG_LE) để chỉ tính cụm ở gần */
 const DUONG_LE = 2500;
-const CUM_NUI = Array.from({ length: Math.ceil((DUONG_NUI.length - 1) / DUONG_CUM) }, (_, c) => {
-  const a = c * DUONG_CUM, b = Math.min(DUONG_NUI.length - 1, a + DUONG_CUM);
-  const pts = DUONG_NUI.slice(a, b + 1);
-  return {
-    a, b,
-    x0: Math.min(...pts.map((p) => p[0])) - DUONG_LE, x1: Math.max(...pts.map((p) => p[0])) + DUONG_LE,
-    y0: Math.min(...pts.map((p) => p[1])) - DUONG_LE, y1: Math.max(...pts.map((p) => p[1])) + DUONG_LE,
-  };
+const DUONG_CUM = 8;
+interface CumDuong { p: [number, number][]; x0: number; y0: number; x1: number; y1: number }
+const CUM_DUONG: CumDuong[] = DUONG_NOI.flatMap((d) => {
+  const pts: [number, number][] = [];
+  for (let i = 0; i + 1 < d.length; i++) {
+    const p0 = d[Math.max(0, i - 1)]!, p1 = d[i]!, p2 = d[i + 1]!, p3 = d[Math.min(d.length - 1, i + 2)]!;
+    const n = Math.max(2, Math.ceil(hyp(p2[0] - p1[0], p2[1] - p1[1]) / 150));
+    const f = (t: number, k: 0 | 1) => 0.5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t * t * t);
+    for (let q = 0; q < n; q++) pts.push([f(q / n, 0), f(q / n, 1)]);
+  }
+  pts.push(d[d.length - 1]!);
+  const kq: CumDuong[] = [];
+  for (let i = 0; i < pts.length - 1; i += DUONG_CUM) {
+    const p = pts.slice(i, i + DUONG_CUM + 1), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+    kq.push({ p, x0: Math.min(...xs) - DUONG_LE, x1: Math.max(...xs) + DUONG_LE, y0: Math.min(...ys) - DUONG_LE, y1: Math.max(...ys) + DUONG_LE });
+  }
+  return kq;
 });
-/** Khoảng cách từ (x, y) tới đường giữa của dải cát lên núi (xa mọi cụm thì trả số lớn) */
-function kcDuongNui(x: number, y: number): number {
+/** Khoảng cách từ (x, y) tới giữa đường nối gần nhất (xa mọi cụm thì trả số lớn) */
+function kcDuong(x: number, y: number): number {
   let m = 1e9;
-  for (const c of CUM_NUI) {
+  for (const c of CUM_DUONG) {
     if (x < c.x0 || x > c.x1 || y < c.y0 || y > c.y1) continue;
-    for (let k = c.a + 1; k <= c.b; k++) {
-      const [ax, ay] = DUONG_NUI[k - 1]!, [bx, by] = DUONG_NUI[k]!;
+    for (let k = 1; k < c.p.length; k++) {
+      const [ax, ay] = c.p[k - 1]!, [bx, by] = c.p[k]!;
       const vx = bx - ax, vy = by - ay;
       const t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy)));
       m = Math.min(m, hyp(x - ax - vx * t, y - ay - vy * t));
@@ -127,56 +67,31 @@ function kcDuongNui(x: number, y: number): number {
   }
   return m;
 }
-/** Điểm nằm trong elip núi đá (nới thêm `le`) */
-export function trongNui(x: number, y: number, le = 0): boolean {
-  const dx = (x - NUI.x) / (NUI.rx + le), dy = (y - NUI.y) / (NUI.ry + le);
-  return dx * dx + dy * dy <= 1;
-}
-/** Khoảng cách có dấu (theo tia từ tâm) tới bờ núi đá: dương = trên núi */
-function doSauNui(x: number, y: number): number {
-  const dx = x - NUI.x, dy = y - NUI.y;
-  const kc = hyp(dx, dy);
-  if (kc < 1) return NUI.ry;
-  const c = dx / kc, s = dy / kc;
-  return (NUI.rx * NUI.ry) / hyp(NUI.ry * c, NUI.rx * s) - kc;
-}
 
-/** Đảo Sinh Tồn trên bản đồ thế giới: nằm giữa đảo 0 (đảo Cell đỏ, số 1 trên bản đồ nhỏ) và núi đá của bóng ma Goku, lệch 10000 sang tây đường cát chữ S.
- *  Chỉ là hình trên vực (không phải đất đi bộ được), chỉ tới bằng máy bay. `canh` = cạnh ảnh cả đảo, `vao` = bay vào trong bán kính này là nhảy dù,
- *  `cam` = bán kính vùng an toàn (máy bay không bị bắn, quái không vào được; không chạm đường cát nên không chắn đường đi bộ),
- *  `chan` = đảo đã đóng (thắng / hết lượt) thì máy bay không vào gần hơn bán kính này */
-export const DAO_ST = (() => {
-  const d = DAO[0]!, dx = NUI.x - d.x, dy = NUI.y - d.y, L = hyp(dx, dy);
-  return { x: d.x + dx / 2 - (dy / L) * 10000, y: d.y + dy / 2 + (dx / L) * 10000, canh: 6400, vao: 1500, cam: 4200, chan: 3300 };
-})();
+/** Đảo Sinh Tồn trên bản đồ thế giới: giữa Ấn Độ Dương (giữa Madagascar và châu Úc).
+ *  Chỉ là hình trên biển (không phải đất đi bộ được), chỉ tới bằng máy bay. `canh` = cạnh ảnh cả đảo, `vao` = bay vào trong bán kính này là nhảy dù,
+ *  `cam` = bán kính vùng an toàn (máy bay không bị bắn, quái không vào được; không chạm đất liền nên không chắn đường đi bộ),
+ *  `chan` = đảo đã đóng (đã thắng) thì máy bay không vào gần hơn bán kính này */
+export const DAO_ST = { x: 20500, y: 13300, canh: 6400, vao: 1500, cam: 4200, chan: 3300 };
 /** (x, y) nằm trong vùng an toàn quanh Đảo Sinh Tồn */
 export const trongVungSt = (x: number, y: number) => hyp(x - DAO_ST.x, y - DAO_ST.y) < DAO_ST.cam;
 
-/** Giới hạn thế giới cũ (bao hết các đảo, núi đá + một dải biển), chưa tính thần điện: trang trí sa mạc vẫn rải theo khung này
- *  để vị trí cây (và chỉ số cây đổ trong ván lưu) không đổi */
+/** Khung bao mọi lục địa (chưa cộng biển), chưa tính thần điện */
 const LE_BIEN = 1400;
-export const TG_SA = (() => {
-  let x0 = Math.min(0, NUI.x - NUI.rx), y0 = Math.min(0, NUI.y - NUI.ry), x1 = Math.max(VUON, NUI.x + NUI.rx), y1 = Math.max(VUON, NUI.y + NUI.ry);
-  for (const d of DAO) {
-    x0 = Math.min(x0, d.x - d.r * 1.25); x1 = Math.max(x1, d.x + d.r * 1.25);
-    y0 = Math.min(y0, d.y - d.r * 1.25); y1 = Math.max(y1, d.y + d.r * 1.25);
-  }
-  const o = 400;
-  return {
-    x0: Math.floor((x0 - LE_BIEN) / o) * o, y0: Math.floor((y0 - LE_BIEN) / o) * o,
-    x1: Math.ceil((x1 + LE_BIEN) / o) * o, y1: Math.ceil((y1 + LE_BIEN) / o) * o,
-  };
-})();
+const KHUNG_DAT = {
+  x0: Math.min(...LUC_DIA.map((v) => v.x0)), y0: Math.min(...LUC_DIA.map((v) => v.y0)),
+  x1: Math.max(...LUC_DIA.map((v) => v.x1)), y1: Math.max(...LUC_DIA.map((v) => v.y1)),
+};
 
-/** Thần điện: khối đất nổi trên vực phía bắc vòng đảo (ảnh than_dien.png cắt từ ảnh người dùng gửi, tools/tao-than-dien.py),
- *  mỗi điểm ảnh = THAN_TL đơn vị thế giới (9: khung 6480 × 4320 ≈ 0,68 diện tích vườn gà). Không nối với đâu: vào bằng cổng dịch chuyển giữa đảo 4 (hoặc máy bay).
+/** Thần điện: khối đất nổi ở Bắc Cực (phía bắc Greenland) (ảnh than_dien.png cắt từ ảnh người dùng gửi, tools/tao-than-dien.py),
+ *  mỗi điểm ảnh = THAN_TL đơn vị thế giới (9: khung 6480 × 4320 ≈ 0,68 diện tích vườn gà). Không nối với đâu: vào bằng cổng dịch chuyển giữa châu Âu (hoặc máy bay).
  *  Bờ là đa giác bậc thang THAN_VIEN (đất = trong đa giác). Cây cối / vật dụng là vật riêng THAN_VAT (tools/tao-vat-than-dien.py):
  *  mỗi vật có vật cản riêng, trúng chưởng thì biến mất (thanVo), chỉ còn nền gạch. */
 export const THAN_TL = 9;
 const THAN_CACH = 2600;
 export const THAN = (() => {
   const w = THAN_ANH_W * THAN_TL, h = THAN_ANH_H * THAN_TL;
-  const x0 = Math.round(VUON / 2 - w / 2), y0 = Math.round(TG_SA.y0 - THAN_CACH - h);
+  const x0 = Math.round(VUON / 2 - w / 2), y0 = Math.round(KHUNG_DAT.y0 - THAN_CACH - h);
   return { x0, y0, x1: x0 + w, y1: y0 + h, w, h };
 })();
 const THAN_DA: [number, number][] = THAN_VIEN.map(([x, y]) => [THAN.x0 + x * THAN_TL, THAN.y0 + y * THAN_TL]);
@@ -228,7 +143,7 @@ export function raKhoiChanThan(o: { x: number; y: number }, le = 30): { cx: bool
   return r;
 }
 
-/** Mê cung bom: khối đất nổi trên vực phía tây đảo 1 (đảo Cell 3 con), lưới MC_COT × MC_HANG ô vuông cạnh MC_O.
+/** Mê cung bom: khối đất nổi giữa Nam Đại Tây Dương, phía tây châu Phi (đảo 1, 3 Cell), lưới MC_COT × MC_HANG ô vuông cạnh MC_O.
  *  Nối với đảo 1 bằng một đường hầm đi bộ thẳng (MC_HAM, nửa bề rộng MC_HAM_RONG) cắm vào ô vào mê cung (hàng MC_VAO_HANG, mép đông).
  *  Ký hiệu ô (MC_BO): '#' gạch (không phá được, che bom nổ) · 'w' thùng gỗ (bom phá được) · '?' ô bí ẩn (bom phá được, rơi vật phẩm / bẫy)
  *  · 'H' hang quái · 'S' chỗ vào (cửa đường hầm, góc trên phải) · 'E' lối ra (góc dưới trái, dịch chuyển về đảo 1) · 'D' ngọc rồng 4 sao (cuối mê cung) · 'K' kiếm · 'X' xô nước · '.' nền trống. */
@@ -253,18 +168,17 @@ export const MC_COT = MC_BO[0]!.length;
 export const MC_HANG = MC_BO.length;
 /** Hàng có cửa vào (mép đông, hàng trên cùng) */
 const MC_VAO_HANG = 0;
-/** Khoảng vực giữa mép đảo 1 và mép đông mê cung (phần đường hầm nằm ngoài đảo) */
-const MC_HAM_CACH = 2400;
 const MC_HAM_RONG = 210;
+/** Đường hầm: y cố định (bờ tây nam châu Phi, x bờ ≈ 12200), cửa hầm nằm trong đất MC_HAM_X1, mê cung cách bờ ~2400 biển */
+const MC_HAM_Y = 11150;
+const MC_HAM_X1 = 13400;
 export const MC = (() => {
-  const d = DAO[1]!;
   const w = MC_COT * MC_O, h = MC_HANG * MC_O;
-  const x1 = Math.round(d.x - d.r * 1.15 - MC_HAM_CACH);
-  const y0 = Math.round(d.y - (MC_VAO_HANG + 0.5) * MC_O);
+  const x1 = 9800, y0 = Math.round(MC_HAM_Y - (MC_VAO_HANG + 0.5) * MC_O);
   return { x0: x1 - w, y0, x1, y1: y0 + h, w, h };
 })();
-/** Đường hầm: đoạn thẳng ngang từ trong đảo 1 (x1) tới mép đông mê cung (x0), giữa hàng cửa vào */
-export const MC_HAM = { x0: MC.x1 - 20, x1: Math.round(DAO[1]!.x - DAO[1]!.r * 0.7), y: MC.y0 + (MC_VAO_HANG + 0.5) * MC_O, r: MC_HAM_RONG };
+/** Đường hầm: đoạn thẳng ngang từ trong châu Phi (x1) tới mép đông mê cung (x0), giữa hàng cửa vào */
+export const MC_HAM = { x0: MC.x1 - 20, x1: MC_HAM_X1, y: MC_HAM_Y, r: MC_HAM_RONG };
 /** Ô hiện tại của mê cung (thùng / ô ? bị bom phá thành '.'); Game đặt lại khi tạo ván / nạp ván (không lưu ván) */
 export const mcO: string[][] = MC_BO.map((r) => [...r]);
 /** Tỉ lệ ô ngẫu nhiên: gạch · thùng gỗ · ô bí ẩn (còn lại là nền trống) */
@@ -394,8 +308,11 @@ export function raKhoiMeCung(o: { x: number; y: number }, le = 90): { cx: boolea
   return r;
 }
 
-/** Giới hạn thế giới (thêm thần điện + dải vực phía trên, mê cung bom + dải vực phía tây) */
-export const TG = { ...TG_SA, x0: Math.min(TG_SA.x0, Math.floor((MC.x0 - LE_BIEN) / 400) * 400), y0: Math.floor((THAN.y0 - LE_BIEN) / 400) * 400 };
+/** Giới hạn thế giới: mọi lục địa + thần điện + một dải biển (bội của 400) */
+export const TG = {
+  x0: Math.floor((KHUNG_DAT.x0 - LE_BIEN) / 400) * 400, y0: Math.floor((THAN.y0 - LE_BIEN) / 400) * 400,
+  x1: Math.ceil((KHUNG_DAT.x1 + LE_BIEN) / 400) * 400, y1: Math.ceil((KHUNG_DAT.y1 + LE_BIEN) / 400) * 400,
+};
 
 // Nhiễu giá trị (value noise) có hạt giống cố định: bờ đảo lượn sóng tự nhiên, mỗi ván như nhau
 const bam = (x: number, y: number) => {
@@ -417,45 +334,14 @@ const maxMem = (a: number, b: number, k: number) => {
   return Math.max(a, b) + (h * h * k) / 4;
 };
 
-/** Khung bao (nới DUONG_LE) của từng dải cát nối hai đảo */
-const KHUNG_NOI = CAU_NOI.map(([i, j]) => {
-  const pts = Array.from({ length: 41 }, (_, k) => diemNoi(i, j, k / 40));
-  return {
-    x0: Math.min(...pts.map((p) => p[0])) - DUONG_LE, x1: Math.max(...pts.map((p) => p[0])) + DUONG_LE,
-    y0: Math.min(...pts.map((p) => p[1])) - DUONG_LE, y1: Math.max(...pts.map((p) => p[1])) + DUONG_LE,
-  };
-});
-
-/** Khoảng cách có dấu tới bờ: đảo (nhiễu to cho bờ lượn) và dải cát nối (nhiễu nhỏ để không bị đứt) hợp mềm với nhau */
+/** Khoảng cách có dấu tới bờ: lục địa (nhiễu to cho bờ lượn) và đường nối (nhiễu nhỏ để không bị đứt) hợp mềm với nhau */
 function doSauGoc(x: number, y: number): number {
   let s = -1e9;
-  for (const d of DAO) {
-    const dx = x - d.x, dy = y - d.y;
-    const kc = hyp(dx, dy);
-    // Quá xa đảo này (kể cả độ méo) thì bỏ qua, đỡ tính atan2
-    if (d.r * 1.25 - kc < s) continue;
-    const g = Math.atan2(dy, dx);
-    const r = d.r * (1 + d.a[0] * Math.sin(3 * g + d.p[0]) + d.a[1] * Math.sin(5 * g + d.p[1]) + d.a[2] * Math.sin(9 * g + d.p[2]));
-    s = Math.max(s, r - kc);
-  }
-  if (s > -2000) s += (nhieu(x / 1100, y / 1100) - 0.5) * 600 + (nhieu(x / 380 + 20, y / 380) - 0.5) * 180;
-  let noi = -1e9;
-  for (let c = 0; c < CAU_NOI.length; c++) {
-    // Xa khung bao của dải cát này thì bỏ qua (chắc chắn là vực)
-    const K = KHUNG_NOI[c]!;
-    if (x < K.x0 || x > K.x1 || y < K.y0 || y > K.y1) continue;
-    const [i, j] = CAU_NOI[c]!;
-    const a = DAO[i]!, b = DAO[j]!;
-    const vx = b.x - a.x, vy = b.y - a.y;
-    const t = Math.max(0, Math.min(1, ((x - a.x) * vx + (y - a.y) * vy) / (vx * vx + vy * vy)));
-    // Dải cát cong ra phía ngoài vòng (xa vườn gà) cho giống vành tròn
-    const [px, py] = diemNoi(i, j, t);
-    noi = Math.max(noi, NUA_RONG_NOI - hyp(x - px, y - py));
-  }
-  // Dải cát chữ S từ đảo 0 lên núi đá
-  noi = Math.max(noi, NUA_RONG_NOI - kcDuongNui(x, y));
+  for (const v of LUC_DIA) s = Math.max(s, sauVung(v, x, y, s));
+  if (s > -2000) s += (nhieu(x / 1100, y / 1100) - 0.5) * 360 + (nhieu(x / 380 + 20, y / 380) - 0.5) * 160;
+  let noi = NUA_RONG_NOI - kcDuong(x, y);
   if (noi > -2000) noi += (nhieu(x / 500 + 7, y / 500) - 0.5) * 90;
-  return Math.max(maxMem(s, noi, 380), doSauNui(x, y), doSauThan(x, y), doSauMeCung(x, y), doSauHam(x, y));
+  return Math.max(maxMem(s, noi, 380), doSauThan(x, y), doSauMeCung(x, y), doSauHam(x, y));
 }
 
 /** Điểm nằm trong vườn gà (kể cả tường) */
@@ -487,8 +373,8 @@ function layLuoiSau(): Float32Array {
         for (let i = bi; i < i1; i++) {
           if (xa) { L[j * NX_SAU + i] = -VUC_XA; continue; }
           const x = TG.x0 + i * O_SAU, y = TG.y0 + j * O_SAU;
-          // Cộng thêm nhiễu nhỏ (khấc bờ); núi đá giữ đúng elip (vẽ bằng ellipse) nên không cộng
-          L[j * NX_SAU + i] = Math.max(-VUC_XA, doSauGoc(x, y) + (trongNui(x, y, 400) || trongThan(x, y, 400) || trongMeCung(x, y, 400) ? 0 : (nhieu(x / 130 + 50, y / 130) - 0.5) * 40));
+          // Cộng thêm nhiễu nhỏ (khấc bờ)
+          L[j * NX_SAU + i] = Math.max(-VUC_XA, doSauGoc(x, y) + (trongThan(x, y, 400) || trongMeCung(x, y, 400) ? 0 : (nhieu(x / 130 + 50, y / 130) - 0.5) * 40));
         }
       }
     }
@@ -575,13 +461,13 @@ export function veDat(o: { x: number; y: number }): { cx: boolean; cy: boolean }
   return r;
 }
 
-/** Đảo gần điểm (x, y) nhất (tính theo mép đảo; điểm trên dải cát thuộc đảo gần hơn) */
+/** Lục địa Cell (0..4) gần điểm (x, y) nhất, tính theo bờ; điểm trên đường nối thuộc lục địa gần hơn */
 export function daoCua(x: number, y: number): number {
-  let k = 0, gan = Infinity;
-  DAO.forEach((d, i) => {
-    const v = hyp(x - d.x, y - d.y) - d.r;
-    if (v < gan) { gan = v; k = i; }
-  });
+  let k = 0, gan = -Infinity;
+  for (let i = 0; i < SO_DAO; i++) {
+    const v = sauVung(LUC_DIA[i]!, x, y, gan);
+    if (v > gan) { gan = v; k = i; if (v > 0) break; }
+  }
   return k;
 }
 
@@ -696,9 +582,70 @@ function luocDiem(p: [number, number][]): number[] {
   return kq;
 }
 
-/** Vòng tròn của đảo i (tâm, bán kính gốc × VONG_DAO): Cell không ra khỏi vòng này, chỉ đuổi nhân vật trong vòng (cộng `them`) */
-const VONG_DAO = 1.0;
+/** Điểm nằm trong lục địa i (nới thêm `them`): Cell không ra khỏi đây, chỉ đuổi nhân vật ở đây. VONG_LE bù phần bờ bị nhiễu đẩy ra ngoài đa giác */
+const VONG_LE = 200;
 export function trongVongDao(x: number, y: number, i: number, them = 0): boolean {
-  const d = DAO[i];
-  return !!d && hyp(x - d.x, y - d.y) <= d.r * VONG_DAO + them;
+  const v = LUC_DIA[i];
+  return !!v && i < SO_DAO && sauVung(v, x, y, -them - VONG_LE) >= -them - VONG_LE;
+}
+
+// Tìm đường đi bộ trong một lục địa (vịnh, biển kín, bán đảo): lưới thô O_DUONG, loang từ ô đích, nhớ theo ô đích
+const O_DUONG = 160;
+const NX_DG = Math.ceil((TG.x1 - TG.x0) / O_DUONG), NY_DG = Math.ceil((TG.y1 - TG.y0) / O_DUONG);
+const oDuongCua = (x: number, y: number) =>
+  Math.max(0, Math.min(NY_DG - 1, Math.floor((y - TG.y0) / O_DUONG))) * NX_DG + Math.max(0, Math.min(NX_DG - 1, Math.floor((x - TG.x0) / O_DUONG)));
+const tamDuongO = (k: number): [number, number] => [TG.x0 + ((k % NX_DG) + 0.5) * O_DUONG, TG.y0 + (((k / NX_DG) | 0) + 0.5) * O_DUONG];
+const KE_8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
+/** Trường khoảng cách đã loang, mới dùng nhất ở cuối (tối đa TRUONG_MAX) */
+const truong: { dao: number; dich: number; kc: Map<number, number> }[] = [];
+const TRUONG_MAX = 16;
+function layTruong(dao: number, dich: number): Map<number, number> {
+  const i = truong.findIndex((t) => t.dao === dao && t.dich === dich);
+  if (i >= 0) {
+    const t = truong[i]!;
+    if (i < truong.length - 1) { truong.splice(i, 1); truong.push(t); }
+    return t.kc;
+  }
+  const kc = new Map<number, number>([[dich, 0]]);
+  const v = LUC_DIA[dao]!;
+  // Loang theo lớp với hàng đợi theo xô (cạnh 2, chéo 3): đủ gần khoảng cách thật
+  const xo: number[][] = [[dich]];
+  for (let d = 0; d < xo.length; d++) {
+    for (const k of xo[d] ?? []) {
+      if (kc.get(k) !== d) continue;
+      const kx = k % NX_DG, ky = (k / NX_DG) | 0;
+      for (const [a, b] of KE_8) {
+        const nx = kx + a, ny = ky + b;
+        if (nx < 0 || ny < 0 || nx >= NX_DG || ny >= NY_DG) continue;
+        const n = ny * NX_DG + nx, dn = d + (a && b ? 3 : 2);
+        if ((kc.get(n) ?? Infinity) <= dn) continue;
+        const [x, y] = tamDuongO(n);
+        if (x < v.x0 - 400 || x > v.x1 + 400 || y < v.y0 - 400 || y > v.y1 + 400 || doSau(x, y) < 70) continue;
+        kc.set(n, dn);
+        (xo[dn] ??= []).push(n);
+      }
+    }
+  }
+  if (truong.length >= TRUONG_MAX) truong.shift();
+  truong.push({ dao, dich, kc });
+  return kc;
+}
+/** Điểm nên đi tới tiếp theo để đi bộ từ (x, y) tới (tx, ty) trong lục địa `dao`: đường thẳng toàn đất thì chính là đích, không thì vòng theo bờ */
+export function buocToi(x: number, y: number, tx: number, ty: number, dao: number): { x: number; y: number } {
+  const dx = tx - x, dy = ty - y, n = Math.ceil(hyp(dx, dy) / 120);
+  let thang = true;
+  for (let i = 1; i < n && thang; i++) if (doSau(x + (dx * i) / n, y + (dy * i) / n) < 40) thang = false;
+  if (thang) return { x: tx, y: ty };
+  const kc = layTruong(dao, oDuongCua(tx, ty));
+  const k = oDuongCua(x, y), kx = k % NX_DG, ky = (k / NX_DG) | 0;
+  let tot = kc.get(k) ?? Infinity, chon = -1;
+  for (const [a, b] of KE_8) {
+    const nx = kx + a, ny = ky + b;
+    if (nx < 0 || ny < 0 || nx >= NX_DG || ny >= NY_DG) continue;
+    const m = ny * NX_DG + nx, v = kc.get(m);
+    if (v !== undefined && v < tot) { tot = v; chon = m; }
+  }
+  if (chon < 0) return { x: tx, y: ty };
+  const [cx, cy] = tamDuongO(chon);
+  return { x: cx, y: cy };
 }

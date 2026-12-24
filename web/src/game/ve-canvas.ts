@@ -12,8 +12,10 @@ import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_
 import type { ConGia } from './con-gia';
 import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG } from './ginyu';
 import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, hamBo, mcO, tamO } from './ban-do';
+import { LUC_DIA, type Dat, type VungDat } from './trai-dat';
+import { HINH_TD } from './trai-dat-hinh';
 import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
-import { DAO, DAO_ST, doSau, duongBo, NUI, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongHam, trongMeCung, trongThan } from './ban-do';
+import { DAO, DAO_ST, doSau, duongBo, nhieu, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongHam, trongMeCung, trongThan } from './ban-do';
 import { RONG } from './dua-rong';
 import { VeSinhTon } from './ve-sinh-ton';
 import { VeDuaRong, MAU_NGUOI, SP_RONG, RONG_HANG_DA, RONG_KHUNG, rongTheoBen } from './ve-dua-rong';
@@ -100,29 +102,28 @@ const TG_MAT = { sx: 16, sy: 138, w: 48, h: 38 };
 const TG_GACH = { sx: 16, sy: 141, w: 48, h: 35 };
 const TG_VIEN = { sx: 16, sy: 10, w: 48, h: 6 };
 const TL_TUONG = 3;
-/** Đảo sa mạc (gói "Free Desert Top-Down Tileset" của LudicArts, dựng bằng tools/tao-atlas-sa-mac.py): một atlas trang trí
- *  neo giữa đáy, thứ tự khớp loai (0 = cây đổ được); k = số đơn vị thế giới mỗi điểm ảnh atlas */
-const SA = 'assets/game/sa_mac/';
-const SA_TRANG_TRI = SA + 'trang_tri.png';
-const TRANG_TRI_SA = [
-  { sx: 0, sy: 0, w: 318, h: 258, k: 1.25 }, // cây khô
-  { sx: 320, sy: 0, w: 103, h: 90, k: 1.8 }, // tảng đá to
-  { sx: 425, sy: 0, w: 61, h: 90, k: 1.8 }, // xương rồng nhỏ
-  { sx: 0, sy: 260, w: 83, h: 74, k: 1.8 }, // xương rồng tròn hoa đỏ
-  { sx: 85, sy: 260, w: 100, h: 91, k: 1.6 }, // cỏ vàng
-  { sx: 187, sy: 260, w: 50, h: 61, k: 1.8 }, // sọ bò
-  { sx: 239, sy: 260, w: 83, h: 74, k: 1.8 }, // xương rồng tròn hoa cam
-  { sx: 324, sy: 260, w: 81, h: 72, k: 1.8 }, // đá
-  { sx: 407, sy: 260, w: 92, h: 140, k: 1.8 }, // xương rồng to
-  { sx: 0, sy: 402, w: 100, h: 91, k: 1.6 }, // cỏ xanh
-  { sx: 102, sy: 402, w: 75, h: 68, k: 1.8 }, // sỏi
-  { sx: 179, sy: 402, w: 44, h: 37, k: 1.8 }, // cành khô
-];
-/** Đảo là khối nổi giữa vực đen, cùng địa hình với núi đá (mặt đá dat.png, vách vach.png của núi): vách cao SA_VACH_CAO lộ ra ở bờ phía nam,
- *  dưới nữa tới SA_VACH_SAU sẫm màu chìm vào vực; viền sáng SA_VIEN quanh mép */
+/** Cảnh vật + mẫu đất các lục địa (vẽ bằng tools/tao-canh-trai-dat.cjs); khung ở HINH_TD */
+const TD = 'assets/game/trai_dat/';
+const TD_CANH = TD + 'canh.webp';
+const TD_O_DAT = 1024;
+/** Màu đất trên quả địa cầu và màu nhuộm vách bờ (phủ lên ảnh vách đá đỏ) */
+const TD_MAU: Record<Dat, string> = { cat: '#e8c67c', xavan: '#c9b050', rung: '#36913f', co: '#6fbb4c', tuyet: '#f2f8fc', thao: '#a3b957', hem: '#cd7c48', uc: '#d2662f' };
+const TD_VACH: Record<Dat, string> = { cat: 'rgba(214,170,96,0.62)', xavan: 'rgba(150,118,60,0.5)', rung: 'rgba(66,92,44,0.6)', co: 'rgba(112,104,66,0.55)', tuyet: 'rgba(176,216,238,0.8)', thao: 'rgba(130,116,74,0.5)', hem: 'rgba(170,84,44,0.4)', uc: 'rgba(176,66,28,0.4)' };
+/** Chỗ các hạt đậu trên tán cây đậu thần (phần bề rộng, phần chiều cao của khung) */
+const DAU_TREN_CAY = [[-0.2, -0.66], [0.02, -0.76], [0.21, -0.64], [-0.06, -0.58]] as const;
+/** Màu biển (trùng màu nền CSS của canvas.canvas-nen) và bóng sẫm dưới chân vách */
+const BIEN_MAU = '#1f7fb5';
+const BIEN_SAU = '#0f4c73';
+/** Nới hình lục địa ra ngoài bờ khai báo bấy nhiêu khi tô (nhỏ hơn nửa eo biển hẹp nhất) */
+const TD_NOI = 260;
+const LOAI_DAT = Object.keys(TD_MAU) as Dat[];
+/** Lục địa là khối nổi trên biển: vách (vach.png, nhuộm theo loại đất) cao SA_VACH_CAO lộ ra ở bờ phía nam,
+ *  dưới nữa tới SA_VACH_SAU là bóng sẫm dưới nước; viền sáng SA_VIEN quanh mép */
 const SA_VACH_CAO = 120;
 const SA_VACH_SAU = 190;
-const SA_VIEN = 22;
+const SA_VIEN = 26;
+/** Bề rộng dải nước nông sáng màu quanh bờ */
+const SA_NUOC = 210;
 const SA_O_DOAN = 1600;
 /** Lề ảnh ô mê cung dựng sẵn: hai bên (nét viền) và phía trên (gạch nhô lên 40) */
 const O_MC_LE_X = 10;
@@ -132,17 +133,13 @@ const O_NEN_PX = 512;
 const O_NEN_MAX = 48;
 const O_NEN_TAO = 2;
 /** Núi đá (cắt từ ảnh người dùng gửi bằng tools/tao-atlas-nui-da.py): mặt đá lặp, vách lặp, atlas tảng đá (neo giữa đáy, loai 1..8).
- *  Cả khối là một elip (NUI trong ban-do.ts) vẽ bằng vài lệnh ellipse: vách dời xuống NUI_VACH_CAO (mesa cao hơn đảo), dưới nữa sẫm tới NUI_VACH_SAU */
+ */
 /** Thanh máu Cell đỏ: cao hơn chân bấy nhiêu đơn vị khung sprite (× độ to), ngay trên đầu */
 const CELL_THANH_CAO = 56;
 const NUI_A = 'assets/game/nui/';
-const NUI_DAT = NUI_A + 'dat.png';
 const NUI_VACH = NUI_A + 'vach.png';
 const NUI_DA = NUI_A + 'da.png';
-const NUI_O_DAT = 900;
 const NUI_O_VACH = 520;
-const NUI_VACH_CAO = 300;
-const NUI_VACH_SAU = 430;
 /** Tảng đá vỡ liền lại sau chừng này giây (khớp DA_VO_LAI trong game.ts): giây cuối mảnh mờ đi, tảng đá hiện lại */
 const DA_VO_LAI_VE = 15;
 const DA_NUI = [
@@ -155,8 +152,18 @@ const DA_NUI = [
   { sx: 467, sy: 0, w: 45, h: 42, k: 3 },
   { sx: 0, sy: 122, w: 44, h: 25, k: 3 },
 ];
-/** Bản đồ nhỏ khi ngồi máy bay: rộng BDN_W (đơn vị khung nhìn), cách mép BDN_LE */
-const BDN_W = 220;
+/** Quả địa cầu: độ phân giải ảnh, số lần xoay lại mỗi giây, y thế giới của xích đạo, góc nghiêng bắc / nam tối đa, cạnh hình Đảo Sinh Tồn */
+const CAU_PX = 240;
+const CAU_FPS = 20;
+const CAU_XICH_DAO = 8700;
+const CAU_NGHIENG = 1.15;
+const CAU_ST = 34;
+interface DaCau {
+  w: number; h: number; px: Uint8ClampedArray; ra: HTMLCanvasElement; rx: CanvasRenderingContext2D; anh: ImageData; luc: number; l0: number; f0: number;
+  nx: Float32Array; ny: Float32Array; nz: Float32Array; sg: Float32Array; vt: Int32Array;
+}
+/** Quả địa cầu khi ngồi máy bay / phi thuyền: đường kính BDN_W (đơn vị khung nhìn), cách mép BDN_LE */
+const BDN_W = 300;
 const BDN_LE = 14;
 const CO_LAP = 16; // ảnh 16×16 ô ngẫu nhiên rồi dán lặp (drawImage từng ô ảnh trong khung nhìn)
 const CO_VIEN = 8;
@@ -165,12 +172,13 @@ export class VeCanvas {
   /** Ảnh ô cỏ CO_LAP × CO_LAP ô ngẫu nhiên (cộng viền CO_VIEN lặp sẵn), dán lặp trong veNen() */
   private mauCo: HTMLCanvasElement | null = null;
   /** Đảo sa mạc: đường bờ (Path2D dựng một lần từ duongBo()) và các mẫu lặp cát / vách đá / biển */
+  private vungVe: { v: VungDat; p: Path2D; vung: { dat: Dat; p: Path2D }[] }[] | null = null;
   private bo: Path2D | null = null;
   /** Ảnh bản đồ nhỏ dựng một lần */
-  private anhBdn: HTMLCanvasElement | null = null;
+  private daCau: DaCau | null = null;
   /** Đường bờ cắt thành từng đoạn theo ô SA_O_DOAN (kèm khung bao): stroke chỉ ghép các đoạn trong khung nhìn (stroke cả đường bờ mỗi khung rất tốn) */
   private doanBo: { p: Path2D; x0: number; y0: number; x1: number; y1: number }[] = [];
-  private mauNui: { dat: CanvasPattern; vach: CanvasPattern } | null = null;
+  private mauNui: { dat: Record<Dat, CanvasPattern>; vach: CanvasPattern } | null = null;
   /** Ô ảnh nền đảo theo khoá i·100003 + j (cv null = ô trống), bậc tỉ lệ hiện tại (2·log2) và số khung để bỏ ô cũ */
   private oNen = new Map<number, { cv: HTMLCanvasElement | null; dung: number }>();
   private oNenBac: number | null = null;
@@ -223,7 +231,7 @@ export class VeCanvas {
   napTruoc(...atlas: string[]): void {
     atlas.forEach((a) => this.lay(a));
     // Ảnh của đảo sa mạc (nhỏ) nạp luôn để chọn map nào cũng có ngay
-    [SA_TRANG_TRI, NUI_DAT, NUI_VACH, NUI_DA, THAN_ANH].forEach((a) => this.lay(a));
+    [TD_CANH, ...LOAI_DAT.map((d) => `${TD}dat_${d}.webp`), NUI_VACH, NUI_DA, THAN_ANH].forEach((a) => this.lay(a));
   }
 
   /** Nhuộm sẵn atlas theo các bộ lọc ngay khi ảnh nạp xong, để lần đầu cần dùng không bị khựng */
@@ -559,7 +567,7 @@ export class VeCanvas {
     }
   }
 
-  private veTrangTri(ctx: CanvasRenderingContext2D, t: TrangTri, now: number, sa: boolean): void {
+  private veTrangTri(ctx: CanvasRenderingContext2D, t: TrangTri, now: number, nguoi: Game['nguoi']): void {
     if (t.nui) {
       // Tảng đá núi: ảnh điểm ảnh. Trúng chưởng (doLuc) thì vỡ thành đá nhỏ văng ra rồi nằm đó; giây cuối đá nhỏ mờ đi, tảng đá hiện lại
       const d = DA_NUI[t.loai - 1], img = this.lay(NUI_DA);
@@ -581,14 +589,16 @@ export class VeCanvas {
       ctx.globalAlpha = a0;
       return;
     }
-    const spSa = sa ? TRANG_TRI_SA[t.loai] : undefined;
-    const sp = sa ? undefined : TRANG_TRI_SPRITE[t.loai];
-    const img = this.lay(spSa ? SA_TRANG_TRI : MAP_CO);
-    if (!img || !(spSa ?? sp)) return;
+    const hinh = t.hinh ? HINH_TD[t.hinh] : undefined;
+    const o = hinh ?? TRANG_TRI_SPRITE[t.loai];
+    const img = this.lay(hinh ? TD_CANH : MAP_CO);
+    if (!img || !o) return;
     const to = t.to ? 1.8 : 1;
-    const w = (spSa ?? sp)!.w * (spSa ?? sp)!.k * to;
-    const h = (spSa ?? sp)!.h * (spSa ?? sp)!.k * to;
+    const w = o.w * o.k * to;
+    const h = o.h * o.k * to;
     ctx.save();
+    // Cảnh vật cao che mất người đứng phía sau thì mờ đi
+    if (hinh && h > 330 && t.doLuc === undefined && nguoi.some((n) => !n.vang && Math.abs(n.x - t.x) < w * 0.45 && n.y < t.y - 10 && n.y > t.y - h * 0.9)) ctx.globalAlpha *= 0.45;
     ctx.translate(t.x, t.y);
     // Cây bị đánh thì đổ quanh gốc (nhanh dần rồi nằm luôn)
     if (t.doLuc !== undefined) {
@@ -597,34 +607,118 @@ export class VeCanvas {
     }
     if (t.lat) ctx.scale(-1, 1);
     // Cây vẽ từ ảnh nhỏ cắt sẵn (catAnh()), không từ cả atlas
-    const o = (spSa ?? sp)!;
     const c = this.catAnh(img, o.sx, o.sy, o.w, o.h);
-    // Ảnh vẽ tay (sa mạc) nên phóng mượt, ô map cỏ giữ nét pixel
-    ctx.imageSmoothingEnabled = !!spSa;
-    ctx.drawImage(c.cv, c.x, c.y, o.w, o.h, -w / 2, -h, w, h);
+    // Cảnh vật lục địa là hình vẽ nên phóng mượt, ô map cỏ giữ nét pixel; đáy khung cách chân 16 đơn vị (chỗ cho bóng)
+    ctx.imageSmoothingEnabled = !!hinh;
+    ctx.drawImage(c.cv, c.x, c.y, o.w, o.h, -w / 2, (hinh ? 19 * to : 0) - h, w, h);
+    // Cây đậu thần: chùm hạt đậu xanh sáng trên tán để phân biệt với cây cảnh
+    if (hinh && t.loai === 0) for (const [bx, by] of DAU_TREN_CAY) {
+      duongElip(ctx, 15 * to, 21 * to, bx * w, by * h);
+      ctx.fillStyle = '#b6ff3c';
+      ctx.strokeStyle = '#2c6b12';
+      ctx.lineWidth = 5 * to;
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
-  /** Mẫu lặp mặt đá / vách của núi đá (dựng một lần khi ảnh đã nạp), dùng chung cho đảo và núi */
+  /** Mẫu lặp mặt đất từng loại + vách bờ (dựng một lần khi mọi ảnh đã nạp) */
   private taoMauNui(ctx: CanvasRenderingContext2D): void {
-    const dat = this.lay(NUI_DAT), vach = this.lay(NUI_VACH);
-    if (!dat || !vach) return;
+    const vach = this.lay(NUI_VACH);
+    const ds = LOAI_DAT.map((d) => [d, this.lay(`${TD}dat_${d}.webp`)] as const);
+    if (!vach || ds.some(([, a]) => !a)) return;
     const mau = (src: HTMLImageElement, o: number) => {
       const p = ctx.createPattern(src, 'repeat')!;
       p.setTransform(new DOMMatrix().scale(o / src.naturalWidth));
       return p;
     };
-    this.mauNui = { dat: mau(dat, NUI_O_DAT), vach: mau(vach, NUI_O_VACH) };
+    this.mauNui = { dat: Object.fromEntries(ds.map(([d, a]) => [d, mau(a!, TD_O_DAT)])) as Record<Dat, CanvasPattern>, vach: mau(vach, NUI_O_VACH) };
+  }
+
+  /** Path của từng lục địa (nới ra TD_NOI cho phủ hết bờ bị nhiễu) và các vùng khí hậu bên trong (mép lượn tự nhiên), dựng một lần */
+  private layVungVe(): { v: VungDat; p: Path2D; vung: { dat: Dat; p: Path2D }[] }[] {
+    return (this.vungVe ??= LUC_DIA.map((v) => {
+      const n = v.da.length;
+      let s = 0;
+      v.da.forEach(([x, y], i) => { const q = v.da[(i + 1) % n]!; s += x * q[1] - q[0] * y; });
+      const dau = s > 0 ? 1 : -1, p = new Path2D();
+      v.da.forEach(([x, y], i) => {
+        const a = v.da[(i + n - 1) % n]!, b = v.da[(i + 1) % n]!;
+        const la = Math.hypot(x - a[0], y - a[1]) || 1, lb = Math.hypot(b[0] - x, b[1] - y) || 1;
+        const nx = (y - a[1]) / la + (b[1] - y) / lb, ny = -(x - a[0]) / la - (b[0] - x) / lb, l = Math.hypot(nx, ny) || 1;
+        const k = (dau * TD_NOI * Math.min(2, 2 / l)) / l;
+        if (i) p.lineTo(x + nx * k, y + ny * k); else p.moveTo(x + nx * k, y + ny * k);
+      });
+      p.closePath();
+      const vung = v.vung.map((u) => {
+        const q = new Path2D(), ds: [number, number][] = [];
+        u.da.forEach(([x, y], i) => {
+          const [bx, by] = u.da[(i + 1) % u.da.length]!, m = Math.max(1, Math.ceil(Math.hypot(bx - x, by - y) / 160));
+          for (let j = 0; j < m; j++) {
+            const px = x + ((bx - x) * j) / m, py = y + ((by - y) * j) / m;
+            const qx = px + (nhieu(px / 330 + 9, py / 330) - 0.5) * 420, qy = py + (nhieu(px / 330, py / 330 + 31) - 0.5) * 420;
+            ds.push([qx, qy]);
+          }
+        });
+        ds.forEach(([x, y], i) => {
+          const b = ds[(i + 1) % ds.length]!, gx = (x + b[0]) / 2, gy = (y + b[1]) / 2;
+          if (i) q.quadraticCurveTo(x, y, gx, gy); else q.moveTo(gx, gy);
+        });
+        q.closePath();
+        return { dat: u.dat, p: q };
+      });
+      return { v, p, vung };
+    }));
+  }
+
+  /** Tô từng loại đất trong vùng cắt hiện tại (đã clip theo bờ): cát ở đường nối, đường phương bắc phủ tuyết, rồi từng lục địa và vùng khí hậu */
+  private toDat(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, mau: (d: Dat) => CanvasPattern | string): void {
+    ctx.fillStyle = mau('cat');
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.fillStyle = mau('tuyet');
+    ctx.fillRect(-3700, -8000, 14000, 7800);
+    for (const l of this.layVungVe()) {
+      const v = l.v;
+      if (v.x1 + TD_NOI * 2 < x0 || v.x0 - TD_NOI * 2 > x1 || v.y1 + TD_NOI * 2 < y0 || v.y0 - TD_NOI * 2 > y1) continue;
+      // Mép mờ như các vùng khí hậu, cho khỏi cắt ngang sắc cạnh ở đường nối
+      ctx.fillStyle = ctx.strokeStyle = mau(v.dat);
+      ctx.lineJoin = 'round';
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 170;
+      ctx.stroke(l.p);
+      ctx.globalAlpha = 1;
+      ctx.fill(l.p);
+      if (!l.vung.length) continue;
+      ctx.save();
+      ctx.clip(l.p);
+      for (const u of l.vung) {
+        // Mép mờ: viền rộng nửa trong suốt rồi tới ruột
+        ctx.fillStyle = ctx.strokeStyle = mau(u.dat);
+        ctx.lineJoin = 'round';
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 170;
+        ctx.stroke(u.p);
+        ctx.globalAlpha = 1;
+        ctx.fill(u.p);
+      }
+      ctx.restore();
+    }
   }
 
   /** Nền đảo sa mạc, vẽ thẳng mỗi khung từ đường bờ dựng sẵn (vài lệnh fill / stroke, không giữ ảnh mảnh nào):
-   *  vực đen → vách đá (đường bờ dời xuống) → mặt cát → viền đá. Vùng không thấy (thayDao / thayVuon) chỉ còn vực đen. */
+   *  biển → vách đá (đường bờ dời xuống) → mặt đất từng lục địa → viền bãi cát. Vùng không thấy (thayDao / thayVuon) chỉ còn vực đen. */
   private veNenSa(ctx: CanvasRenderingContext2D, c: Game): void {
     if (!this.bo) {
       const p = new Path2D();
       for (const v of duongBo()) {
-        p.moveTo(v[0]!, v[1]!);
-        for (let i = 2; i < v.length; i += 2) p.lineTo(v[i]!, v[i + 1]!);
+        // Bờ vẽ cong mượt: đi qua trung điểm các cạnh, đỉnh là điểm điều khiển
+        const m = v.length / 2;
+        for (let i = 0; i <= m; i++) {
+          const a = (i % m) * 2, b = ((i + 1) % m) * 2, gx = (v[a]! + v[b]!) / 2, gy = (v[a + 1]! + v[b + 1]!) / 2;
+          if (i) p.quadraticCurveTo(v[a]!, v[a + 1]!, gx, gy);
+          else p.moveTo(gx, gy);
+        }
         p.closePath();
         // Cắt thành đoạn: các điểm liên tiếp cùng ô, nối thêm một điểm mỗi đầu để các đoạn gối lên nhau
         const n = v.length / 2;
@@ -641,10 +735,10 @@ export class VeCanvas {
           const d = new Path2D();
           let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
           for (let q = i - 1; q <= j; q++) {
-            const k = (((dau + q) % n) + n) % n;
-            const x = v[2 * k]!, y = v[2 * k + 1]!;
-            if (q === i - 1) d.moveTo(x, y);
-            else d.lineTo(x, y);
+            const k = (((dau + q) % n) + n) % n, k2 = (k + 1) % n;
+            const x = v[2 * k]!, y = v[2 * k + 1]!, gx = (x + v[2 * k2]!) / 2, gy = (y + v[2 * k2 + 1]!) / 2;
+            if (q === i - 1) d.moveTo(gx, gy);
+            else d.quadraticCurveTo(x, y, gx, gy);
             x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
           }
           this.doanBo.push({ p: d, x0, y0, x1, y1 });
@@ -654,6 +748,8 @@ export class VeCanvas {
       this.bo = p;
     }
     if (!this.mauNui) this.taoMauNui(ctx);
+    // Dựng sẵn da quả địa cầu lúc mới vào ván, khỏi khựng lúc lên máy bay
+    this.daCau ??= this.taoDaCau(c);
     const m = this.mauNui;
     const cam = c.gocCamera();
     const x0 = -cam.x / cam.k - 40, x1 = (c.W - cam.x) / cam.k + 40;
@@ -662,11 +758,11 @@ export class VeCanvas {
     ctx.imageSmoothingEnabled = true;
     // Đảo + đường + núi: dán các ô ảnh dựng sẵn (thiếu ô / chưa nạp ảnh thì vẽ vector như cũ cho khung này)
     if (c.thayDao && !this.veDaoO(ctx, x0, y0, x1, y1, c.zoomGoc / cam.k)) this.veLopDao(ctx, x0, y0, x1, y1);
-    // Vườn gà cũng là khối nổi: vách rơi xuống vực ở bờ nam (không chồng lên đảo vì cách xa CACH_VUON)
+    // Vườn gà cũng là khối nổi: vách rơi xuống vực ở bờ nam (cách mọi lục địa ~1900)
     if (c.thayVuon) {
       ctx.save();
       ctx.translate(0, SA_VACH_SAU);
-      ctx.fillStyle = '#1e0f16';
+      ctx.fillStyle = BIEN_SAU;
       ctx.fillRect(0, 0, M, M);
       ctx.translate(0, SA_VACH_CAO - SA_VACH_SAU);
       ctx.fillStyle = m?.vach ?? '#4a2a30';
@@ -680,38 +776,49 @@ export class VeCanvas {
   private veLopDao(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number): void {
     const m = this.mauNui;
     const bo = this.bo!;
-    ctx.imageSmoothingEnabled = true;
-    const vach = (dy: number, mau: CanvasPattern | string) => {
-      ctx.save();
-      ctx.translate(0, dy);
-      ctx.fillStyle = mau;
-      ctx.fill(bo, 'evenodd');
-      ctx.restore();
-    };
-    vach(SA_VACH_SAU, '#1e0f16');
-    vach(SA_VACH_CAO, m?.vach ?? '#4a2a30');
-    ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = m?.dat ?? '#e0903a';
-    ctx.fill(bo, 'evenodd');
-    ctx.imageSmoothingEnabled = true;
-    // Viền đá quanh mép: chỉ stroke các đoạn bờ chạm khung (lấn thêm nửa nét)
-    const LE = 60;
+    const LE = SA_NUOC;
     const vien = new Path2D();
     for (const d of this.doanBo) {
-      if (d.x1 > x0 - LE && d.x0 < x1 + LE && d.y1 > y0 - LE && d.y0 < y1 + LE) vien.addPath(d.p);
+      if (d.x1 > x0 - LE && d.x0 < x1 + LE && d.y1 > y0 - LE - SA_VACH_SAU && d.y0 < y1 + LE) vien.addPath(d.p);
     }
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
+    ctx.imageSmoothingEnabled = true;
+    // Nước nông quanh bờ
+    ctx.save();
+    ctx.translate(0, SA_VACH_CAO);
+    ctx.lineWidth = SA_NUOC * 1.7;
+    ctx.strokeStyle = 'rgba(92,196,222,0.4)';
+    ctx.stroke(vien);
+    ctx.lineWidth = SA_NUOC * 0.75;
+    ctx.strokeStyle = 'rgba(214,246,252,0.55)';
+    ctx.stroke(vien);
+    ctx.restore();
+    // Bóng dưới nước rồi vách đá, nhuộm theo loại đất phía trên
+    ctx.save();
+    ctx.translate(0, SA_VACH_SAU);
+    ctx.fillStyle = BIEN_SAU;
+    ctx.fill(bo, 'evenodd');
+    ctx.translate(0, SA_VACH_CAO - SA_VACH_SAU);
+    ctx.fillStyle = m?.vach ?? '#6b4a3a';
+    ctx.fill(bo, 'evenodd');
+    ctx.clip(bo, 'evenodd');
+    this.toDat(ctx, x0, y0 - SA_VACH_CAO, x1, y1, (d) => TD_VACH[d]);
+    ctx.restore();
+    // Mặt đất
+    ctx.save();
+    ctx.clip(bo, 'evenodd');
+    this.toDat(ctx, x0, y0, x1, y1, (d) => m?.dat[d] ?? TD_MAU[d]);
+    ctx.restore();
+    // Viền bãi cát quanh mép
     ctx.lineWidth = SA_VIEN;
-    ctx.strokeStyle = '#f2a54a';
+    ctx.strokeStyle = '#fdf0c8';
     ctx.stroke(vien);
     ctx.lineWidth = 5;
-    ctx.strokeStyle = '#2a1410';
+    ctx.strokeStyle = '#4a3420';
     ctx.stroke(vien);
     ctx.lineJoin = 'miter';
     ctx.lineCap = 'butt';
-    // Núi đá nối liền với đảo 0 (cùng vòng bờ cát): vẽ đè lên mặt cát / viền của vòng bờ đó
-    this.veNui(ctx, x0, y0, x1, y1);
   }
 
   /** Dán lớp đảo từ các ô ảnh dựng sẵn (O_NEN_PX điểm ảnh mỗi cạnh, cỡ ô theo bậc √2 của tỉ lệ phóng hiện tại):
@@ -811,12 +918,11 @@ export class VeCanvas {
    *  Canvas lấy từ kho dùng lại (tạo canvas mới rồi vứt liên tục làm bộ nhớ GPU dồn lại, FPS tụt dần theo thời gian) */
   private taoONen(i: number, j: number, T: number, q: number): HTMLCanvasElement | null {
     const x0 = i * T, y0 = j * T, x1 = x0 + T, y1 = y0 + T;
-    const LE = SA_VIEN;
+    const LE = SA_NUOC;
     let co = false;
     for (const d of this.doanBo) {
       if (d.x1 > x0 - LE && d.x0 < x1 + LE && d.y1 > y0 - SA_VACH_SAU - LE && d.y0 < y1 + LE) { co = true; break; }
     }
-    if (!co && NUI.x + NUI.rx > x0 && NUI.x - NUI.rx < x1 && NUI.y + NUI.ry + NUI_VACH_SAU > y0 && NUI.y - NUI.ry < y1) co = true;
     // Không chạm đoạn bờ nào: cả ô cùng là đất hoặc cùng là vực
     if (!co && doSau(x0 + T / 2, y0 + T / 2) <= 0) return null;
     let cv = this.oNenKho.pop();
@@ -834,97 +940,133 @@ export class VeCanvas {
     return cv;
   }
 
-  /** Núi đá: khối mesa hình elip, chỉ vẽ khi elip (kể cả vách) chạm khung nhìn; 4 lệnh ellipse (vách sẫm, vách, mặt đá, viền) */
-  private veNui(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number): void {
-    if (NUI.x + NUI.rx < x0 || NUI.x - NUI.rx > x1 || NUI.y + NUI.ry + NUI_VACH_SAU < y0 || NUI.y - NUI.ry > y1) return;
-    if (!this.mauNui) this.taoMauNui(ctx);
-    const m = this.mauNui;
-    const elip = (dy: number) => {
-      ctx.beginPath();
-      ctx.ellipse(NUI.x, NUI.y + dy, NUI.rx, NUI.ry, 0, 0, Math.PI * 2);
+  /** Ảnh phẳng cả Trái Đất (TG kéo vừa khít) làm da cho quả địa cầu, dựng một lần */
+  private taoDaCau(c: Game): DaCau {
+    const RX = TG.x1 - TG.x0, RY = TG.y1 - TG.y0;
+    const w = 1024, h = Math.round((w * RY) / RX);
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const x = cv.getContext('2d', { willReadFrequently: true })!;
+    x.fillStyle = '#2a86c0';
+    x.fillRect(0, 0, w, h);
+    x.scale(w / RX, h / RY);
+    x.translate(-TG.x0, -TG.y0);
+    const p = new Path2D();
+    for (const v of duongBo()) {
+      p.moveTo(v[0]!, v[1]!);
+      for (let i = 2; i < v.length; i += 2) p.lineTo(v[i]!, v[i + 1]!);
+      p.closePath();
+    }
+    x.lineJoin = 'round';
+    x.lineWidth = 420;
+    x.strokeStyle = 'rgba(130,215,235,0.45)';
+    x.stroke(p);
+    x.save();
+    x.clip(p, 'evenodd');
+    this.toDat(x, TG.x0, TG.y0, TG.x1, TG.y1, (d) => TD_MAU[d]);
+    x.restore();
+    x.lineWidth = 70;
+    x.strokeStyle = 'rgba(60,45,25,0.7)';
+    x.stroke(p);
+    // Mê cung bom, thần điện, vườn gà; băng quanh hai cực khép kín quả cầu
+    x.fillStyle = '#6b4c3b';
+    x.fillRect(MC.x0, MC.y0, MC.w, MC.h);
+    x.fillStyle = '#d9c7ff';
+    x.fillRect(THAN.x0, THAN.y0, THAN.w, THAN.h);
+    x.fillStyle = '#4caf50';
+    x.fillRect(0, 0, c.MAP, c.MAP);
+    x.lineWidth = 300;
+    x.strokeStyle = '#8a2e22';
+    x.strokeRect(150, 150, c.MAP - 300, c.MAP - 300);
+    x.fillStyle = '#f2f8fc';
+    x.fillRect(TG.x0, TG.y1 - 2600, RX, 2600);
+    // Bảng điểm ảnh của mặt cầu: hướng nhìn từng điểm + độ sáng
+    const N = CAU_PX, nx: number[] = [], ny: number[] = [], nz: number[] = [], vt: number[] = [], sg: number[] = [];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const a = ((i + 0.5) / N) * 2 - 1, b = 1 - ((j + 0.5) / N) * 2, d = a * a + b * b;
+      if (d >= 1) continue;
+      const z = Math.sqrt(1 - d);
+      nx.push(a); ny.push(b); nz.push(z); vt.push(j * N + i);
+      sg.push(Math.min(1.12, 0.42 + 0.72 * Math.max(0, -0.42 * a + 0.45 * b + 0.79 * z)));
+    }
+    const ra = document.createElement('canvas');
+    ra.width = ra.height = N;
+    const rx = ra.getContext('2d')!;
+    return {
+      w, h, px: x.getImageData(0, 0, w, h).data, ra, rx, anh: rx.createImageData(N, N), luc: -1, l0: 0, f0: 0,
+      nx: Float32Array.from(nx), ny: Float32Array.from(ny), nz: Float32Array.from(nz), sg: Float32Array.from(sg), vt: Int32Array.from(vt),
     };
-    ctx.imageSmoothingEnabled = false;
-    elip(NUI_VACH_SAU);
-    ctx.fillStyle = '#1e0f16';
-    ctx.fill();
-    elip(NUI_VACH_CAO);
-    ctx.fillStyle = m?.vach ?? '#4a2a30';
-    ctx.fill();
-    elip(0);
-    ctx.fillStyle = m?.dat ?? '#e0903a';
-    ctx.fill();
-    // Mép trên sáng + nét viền tối như ảnh mesa
-    ctx.lineWidth = 22;
-    ctx.strokeStyle = '#f2a54a';
-    ctx.stroke();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = '#2a1410';
-    ctx.stroke();
-    ctx.imageSmoothingEnabled = true;
   }
 
-  /** Bản đồ nhỏ góc trên phải (chỉ khi ngồi máy bay): cả thế giới (đảo + vườn gà) dựng sẵn một lần, máy bay là mũi tên vàng theo hướng bay */
+  /** Quả địa cầu góc trên phải (chỉ khi ngồi máy bay / phi thuyền): xoay theo chỗ đang bay (chiếu trực giao), tối đa CAU_FPS lần mỗi giây.
+   *  Thế giới coi như bản đồ Mercator: cả bề ngang TG là 360 độ kinh, xích đạo ở y = CAU_XICH_DAO */
   private veBanDoNho(ctx: CanvasRenderingContext2D, c: Game, b: { x: number; y: number; huong: number }): void {
-    const RX = TG.x1 - TG.x0, RY = TG.y1 - TG.y0;
-    const W = BDN_W, H = Math.round((BDN_W * RY) / RX);
-    if (!this.anhBdn) {
-      const TL = 2;
-      const cv = document.createElement('canvas');
-      cv.width = W * TL;
-      cv.height = H * TL;
-      const x = cv.getContext('2d')!;
-      x.scale((W * TL) / RX, (H * TL) / RY);
-      x.translate(-TG.x0, -TG.y0);
-      const p = new Path2D();
-      for (const v of duongBo()) {
-        p.moveTo(v[0]!, v[1]!);
-        for (let i = 2; i < v.length; i += 2) p.lineTo(v[i]!, v[i + 1]!);
-        p.closePath();
+    const q = (this.daCau ??= this.taoDaCau(c));
+    const S = (TG.x1 - TG.x0) / (2 * Math.PI);
+    const kinh = (x: number) => (x - TG.x0) / S;
+    const vi = (y: number) => 2 * Math.atan(Math.exp((CAU_XICH_DAO - y) / S)) - Math.PI / 2;
+    const l0 = kinh(b.x), f0 = Math.max(-CAU_NGHIENG, Math.min(CAU_NGHIENG, vi(b.y)));
+    const cf = Math.cos(f0), sf = Math.sin(f0);
+    const gio = performance.now();
+    if (q.luc < 0 || (gio - q.luc > 1000 / CAU_FPS && (q.l0 !== l0 || q.f0 !== f0))) {
+      q.luc = gio;
+      q.l0 = l0;
+      q.f0 = f0;
+      const { px, w, h, nx, ny, nz, sg, vt, anh } = q, D = anh.data;
+      const kx = w / (2 * Math.PI), ky = h / (TG.y1 - TG.y0);
+      for (let i = 0; i < vt.length; i++) {
+        const y = ny[i]!, z = nz[i]!;
+        const s = y * cf + z * sf;
+        let u = ((l0 + Math.atan2(nx[i]!, z * cf - y * sf)) * kx) % w;
+        if (u < 0) u += w;
+        let v = (CAU_XICH_DAO - 0.5 * Math.log((1 + s) / (1 - s)) * S - TG.y0) * ky;
+        v = v < 0 ? 0 : v > h - 1 ? h - 1 : v;
+        const k = ((v | 0) * w + (u | 0)) * 4, o = vt[i]! * 4, a = sg[i]!;
+        D[o] = px[k]! * a; D[o + 1] = px[k + 1]! * a; D[o + 2] = px[k + 2]! * a; D[o + 3] = 255;
       }
-      // Đảo, đường và núi cùng địa hình đá: tô chung một màu đá, viền sẫm
-      x.fillStyle = '#c8682a';
-      x.fill(p, 'evenodd');
-      x.lineWidth = 160;
-      x.strokeStyle = '#7a3a1a';
-      x.stroke(p);
-      x.fillStyle = '#4caf50';
-      x.fillRect(0, 0, c.MAP, c.MAP);
-      x.lineWidth = 260;
-      x.strokeStyle = '#8a2e22';
-      x.strokeRect(130, 130, c.MAP - 260, c.MAP - 260);
-      this.anhBdn = cv;
+      q.rx.putImageData(anh, 0, 0);
     }
-    const x0 = c.W - W - BDN_LE, y0 = BDN_LE;
+    const R = BDN_W / 2, gx = c.W - BDN_LE - R, gy = BDN_LE + R;
+    /** Điểm thế giới → chỗ trên quả cầu; z ≤ 0 là mặt khuất */
+    const chieu = (x: number, y: number) => {
+      const l = kinh(x) - l0, f = vi(y), cl = Math.cos(l), cp = Math.cos(f), sp = Math.sin(f);
+      return { x: gx + R * cp * Math.sin(l), y: gy - R * (sp * cf - cp * cl * sf), z: sp * sf + cp * cl * cf };
+    };
     ctx.save();
-    ctx.globalAlpha = 0.92;
-    ctx.fillStyle = '#000';
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(x0 - 6, y0 - 6, W + 12, H + 12, 10);
+    // Khí quyển
+    const g = ctx.createRadialGradient(gx, gy, R * 0.96, gx, gy, R * 1.1);
+    g.addColorStop(0, 'rgba(170,225,255,0.95)');
+    g.addColorStop(1, 'rgba(120,200,255,0)');
+    ctx.fillStyle = g;
+    duongTron(ctx, R * 1.1, gx, gy);
     ctx.fill();
-    ctx.stroke();
-    ctx.globalAlpha = 1;
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(this.anhBdn, x0, y0, W, H);
-    // Số Cell ban đầu của từng đảo (cố định, không đổi khi Cell chết)
-    ctx.font = 'bold 15px sans-serif';
+    ctx.drawImage(q.ra, gx - R, gy - R, 2 * R, 2 * R);
+    duongTron(ctx, R - 0.5, gx, gy);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(10,40,70,0.8)';
+    ctx.stroke();
+    // Số Cell ban đầu của từng lục địa (cố định, không đổi khi Cell chết)
+    ctx.font = 'bold 17px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.5;
     ctx.lineJoin = 'round';
     DAO.forEach((d, i) => {
-      const tx = x0 + ((d.x - TG.x0) / RX) * W, ty = y0 + ((d.y - TG.y0) / RY) * H;
+      const t = chieu(d.x, d.y);
+      if (t.z < 0.2) return;
       const so = String(CELL_SO_DAO[i] ?? 0);
       ctx.strokeStyle = '#000';
-      ctx.strokeText(so, tx, ty);
+      ctx.strokeText(so, t.x, t.y);
       ctx.fillStyle = '#fff';
-      ctx.fillText(so, tx, ty);
+      ctx.fillText(so, t.x, t.y);
     });
     ctx.lineJoin = 'miter';
-    this.veStBanDo(ctx, c, x0 + ((DAO_ST.x - TG.x0) / RX) * W, y0 + ((DAO_ST.y - TG.y0) / RY) * H, (DAO_ST.canh / RX) * W);
+    const st = chieu(DAO_ST.x, DAO_ST.y);
+    if (st.z > 0.25) this.veStBanDo(ctx, c, st.x, st.y, CAU_ST);
+    const { x: px, y: py } = chieu(b.x, b.y);
     // Máy bay: vòng nhấp nháy + mũi máy bay theo hướng bay
-    const px = x0 + ((b.x - TG.x0) / RX) * W, py = y0 + ((b.y - TG.y0) / RY) * H;
     const t = performance.now() / 1000;
     ctx.globalAlpha = 0.5 + 0.4 * Math.sin(t * 6);
     duongTron(ctx, 15, px, py);
@@ -1090,8 +1232,8 @@ export class VeCanvas {
       if (o.loai === 'ga') this.veGa(ctx, c, o.ga);
       else if (o.loai === 'td') {
         // Trang trí hiện dần theo sương mù (đảo; vườn gà khi không ai ở trong vườn)
-        ctx.globalAlpha = c.doRo(o.td.x, o.td.y);
-        this.veTrangTri(ctx, o.td, c.t, !!o.td.sa);
+        ctx.globalAlpha = o.td.hinh || o.td.nui ? 1 : c.doRo(o.td.x, o.td.y);
+        this.veTrangTri(ctx, o.td, c.t, c.nguoi);
         ctx.globalAlpha = 1;
       }
       else if (o.loai === 'cuu') this.veCuu(ctx, c, o.cu);
@@ -2009,11 +2151,11 @@ export class VeCanvas {
       const bo = hamBo();
       if (c.hamCat < bo) {
         const cat = c.hamCat, yt = H.y - r - 180, yd = H.y + r + SA_VACH_SAU + 60;
-        ctx.fillStyle = '#000';
+        ctx.fillStyle = BIEN_MAU;
         ctx.fillRect(cat, yt, bo - cat, yd - yt);
         const g = ctx.createLinearGradient(cat - 220, 0, cat, 0);
-        g.addColorStop(0, 'rgba(0,0,0,0)');
-        g.addColorStop(1, 'rgba(0,0,0,1)');
+        g.addColorStop(0, BIEN_MAU + '00');
+        g.addColorStop(1, BIEN_MAU);
         ctx.fillStyle = g;
         ctx.fillRect(cat - 220, yt, 220, yd - yt);
         for (let k = 0; k < 9; k++) {
@@ -2761,7 +2903,7 @@ export class VeCanvas {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.translate(0, SA_VACH_SAU);
-    ctx.fillStyle = '#1e0f16';
+    ctx.fillStyle = BIEN_SAU;
     ctx.fill(this.thanVien);
     ctx.translate(0, SA_VACH_CAO - SA_VACH_SAU);
     ctx.fillStyle = this.mauNui?.vach ?? '#4a2a30';

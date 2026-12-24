@@ -8,8 +8,10 @@ import { NHAN_VAT, SUPER_BU } from './nhan-vat-du-lieu';
 import { HN } from './do-hieu-nang';
 import { CON_BU_SO, CON_BU_LAN, CON_BU_GAP, CON_BU_MAU_SAN, CON_BU_CHET_T, CON_BU_HOI_DE, CON_BU_TO, CON_BU_TOC, CON_BU_BAM, CON_BU_BAM_MIN, CON_BU_BAM_MAX, CON_BU_DOI, CON_BU_DAO, CON_BU_XA, CON_BU_DICH, CON_BU_TAM, CON_BU_TAM_DAM, CON_BU_TAM_CHUONG, CON_BU_HOI_DON, CON_BU_HOI_CHUONG, CON_BU_TI_LE_MA, type ConBu } from './con-bu';
 import { MC, MC_COT, MC_HANG, MC_HAM, MC_O, datLaiMeCung, hamBo, oCua, oTrongVao, oCung, oTuongMc, oMc, tamO, trongHam, trongMeCung, mcO } from './ban-do';
+import { datTai, KY_QUAN, LUC_DIA, sauVung, THAM_THUC, TREN_BIEN } from './trai-dat';
+import { HINH_TD, type TenHinh } from './trai-dat-hinh';
 import { taoMeCung, O_RA_MC, MC_TO_NV, HAM_SAP_SAU, HAM_SAP_TOC, HAM_DAY_T, MC_HA_Y, MC_TO_ZINBU, MC_ZOOM_HE, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, MC_XONG_CHO, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, GUC_MC_T, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MC_HET_BOM_HOI, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_HANG_TONG, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_CUOI_BK, BA_CUOI_TOC, BA_CUOI_NEM, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, BA_SAO_CHO, BA_SAO_TOC, BA_SAO_NEM, taoBa, type BaMc, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
-import { chuanBiSaMac, daoCua, diemTrenDao, doSau, raKhoiChanThan, raKhoiMeCung, trongNui, trongThan, trongVuon, trongVongDao, veDat, DAO, NUI, SO_DAO, TG, TG_SA, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, XUAT_PHAT, DAO_ST, trongVungSt, type LoaiBanDo } from './ban-do';
+import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, doSau, raKhoiChanThan, raKhoiMeCung, trongNui, trongThan, trongVuon, trongVongDao, veDat, DAO, NUI, NUI_KHUNG, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, DAO_ST, trongVungSt, type LoaiBanDo } from './ban-do';
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
 import { SinhTon, type NhapSt } from './sinh-ton';
@@ -262,7 +264,7 @@ const taoPhiThuyen = (mb: { x: number; y: number }): PhiThuyen => {
 export interface Cuu { p: number; kieu: 'may' | 'socola'; x: number; y: number; cho: number; t: number; tach: number; }
 
 /** Vật trang trí nền cỏ (cây, bụi, đá): chỉ để đẹp, không cản đường. loai là chỉ số trong TRANG_TRI_SPRITE (ve-canvas.ts) */
-export interface TrangTri { x: number; y: number; loai: number; lat: boolean; /** thời điểm (`t` của game) bị đánh đổ; chỉ cây (loai 0), chưa đổ thì không có */ doLuc?: number; /** hướng đổ: 1 = sang phải, -1 = sang trái */ huongDo?: number; /** cây đã rơi táo thì biến mất, chỉ còn quả táo */ mat?: boolean; /** cây to: đổ thì chắc chắn rơi CAY_TO_MAU táo đỏ + CAY_TO_MANA táo xanh */ to?: boolean; /** trang trí của đảo cát (ảnh sa mạc) */ sa?: boolean; /** tảng đá của núi đá (atlas DA_NUI) */ nui?: boolean }
+export interface TrangTri { x: number; y: number; loai: number; lat: boolean; /** thời điểm (`t` của game) bị đánh đổ; chỉ cây (loai 0), chưa đổ thì không có */ doLuc?: number; /** hướng đổ: 1 = sang phải, -1 = sang trái */ huongDo?: number; /** cây đã rơi táo thì biến mất, chỉ còn quả táo */ mat?: boolean; /** cây to: đổ thì chắc chắn rơi CAY_TO_MAU táo đỏ + CAY_TO_MANA táo xanh */ to?: boolean; /** trang trí của đảo cát (ảnh sa mạc) */ sa?: boolean; /** tảng đá của núi đá (atlas DA_NUI) */ nui?: boolean; /** cảnh vật lục địa: khung trong HINH_TD */ hinh?: TenHinh }
 /** Bán kính (quanh gốc cây) mà đòn / chưởng quét qua thì cây đổ */
 // Cây đổ xong CAY_MOC_LAI giây thì mọc lại. Cây to (to gấp CAY_TO_HE_SO) đổ thì chắc chắn rơi CAY_TO_MAU táo đỏ + CAY_TO_MANA táo xanh
 const CAY_MOC_LAI = 10;
@@ -280,7 +282,7 @@ const DA_VO_LAI = 15;
 const hopDaNui = (loai: number) => (loai <= 2 ? { r: 190, h: 390 } : { r: 90, h: 160 });
 
 
-const PHIEN_BAN_LUU = 4;
+const PHIEN_BAN_LUU = 5;
 /** Cạnh ô lưới trang trí (ttTrong) */
 const TT_O = 1024;
 const ttKhoa = (i: number, j: number) => (i + 2048) * 4096 + (j + 2048);
@@ -929,9 +931,6 @@ const kepY = (v: number) => (banDoHt === 'sa' ? kep(v, TG.y0, TG.y1) : kep(v, TU
 
 /** Bản đồ đang chơi: 'co' đồng cỏ (cả map là đất) · 'sa' đảo sa mạc (biển chặn đường, xem ban-do.ts) */
 let banDoHt: LoaiBanDo = 'co';
-/** Số loại trang trí của đảo sa mạc (0 = cây, còn lại bụi / xương rồng / đá / xương…; khớp TRANG_TRI_SA trong ve-canvas.ts) */
-const SO_TRANG_TRI_SA = 12;
-
 /** Rải cây / bụi / đá theo lưới có nhiễu, hạt giống cố định nên mỗi ván cùng một map; chừa vùng xuất phát ở giữa */
 function taoTrangTri(): TrangTri[] {
   let h = 20240611;
@@ -963,10 +962,16 @@ function taoTrangTri(): TrangTri[] {
   return kq;
 }
 
-/** Trang trí trên các đảo cát (đánh dấu `sa`): chỉ mọc trên cát cách bờ đủ xa; mỗi đảo tối đa CAY_SA_CHAN / CAY_SA_LE cây (đảo chẵn / lẻ), cây thừa bỏ */
-const CAY_SA_CHAN = 4;
-const CAY_SA_LE = 3;
-function taoTrangTriSa(): TrangTri[] {
+/** Cảnh vật các lục địa (`sa`, ảnh `hinh` trong trai-dat-hinh.ts), hạt giống cố định nên mỗi ván như nhau:
+ *  - cây đậu thần (loai 0): đảo chẵn CAY_SA_CHAN, đảo lẻ CAY_SA_LE cây mỗi lục địa Cell, cây đầu là cây to; Cell / Frieza chỉ tìm các cây này
+ *  - cây cảnh (LOAI_CANH_CAY): đánh đổ được nhưng không rơi gì, mọc lại như cây thường
+ *  - vật ngắm (LOAI_VAT): kỳ quan, bụi cỏ, thuyền…, không đổ, không cản đường */
+const CAY_SA_CHAN = 8;
+const CAY_SA_LE = 7;
+const LOAI_CANH_CAY = 30;
+const LOAI_VAT = 31;
+const O_CANH = 900;
+function taoCanhTraiDat(): TrangTri[] {
   let h = 777013;
   const r = () => {
     h = (h + 0x6d2b79f5) | 0;
@@ -974,64 +979,35 @@ function taoTrangTriSa(): TrangTri[] {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  const kq: TrangTri[] = [];
-  const soCay = new Array<number>(SO_DAO).fill(0);
-  const O = 300;
-  // Rải theo khung thế giới cũ (TG_SA, chưa có thần điện) để vị trí cây không đổi
-  for (let gx = TG_SA.x0; gx < TG_SA.x1; gx += O) {
-    for (let gy = TG_SA.y0; gy < TG_SA.y1; gy += O) {
-      if (r() > 0.55) continue;
-      const x = gx + r() * O;
-      const y = gy + 60 + r() * (O - 60);
-      const k = r();
-      let loai = k < 0.05 ? 0 : 1 + Math.floor(r() * (SO_TRANG_TRI_SA - 1));
-      const lat = r() < 0.5;
-      if (trongVuon(x, y) || trongNui(x, y, 300) || doSau(x, y) < (loai === 0 ? 260 : 120)) continue;
-      // Để trống quanh chỗ xuất phát
-      if (hyp(x - XUAT_PHAT.x, y - XUAT_PHAT.y) < 500) continue;
-      if (loai === 0) {
-        const d = daoCua(x, y);
-        if (soCay[d]! >= (d % 2 ? CAY_SA_LE : CAY_SA_CHAN)) loai = 1;
-        else soCay[d]!++;
-      }
-      // Chỉ giữ cây: đá / xương rồng / cỏ / sọ bò / sỏi / cành khô của sa mạc đã bỏ (vẫn rút số như cũ để vị trí cây không đổi)
-      if (loai === 0) kq.push({ x, y, loai, lat, sa: true, to: soCay[daoCua(x, y)] === 1 });
+  const chon = (ds: TenHinh[]) => ds[Math.floor(r() * ds.length)]!;
+  const kq: TrangTri[] = [...KY_QUAN, ...TREN_BIEN].map((k) => ({ x: k.x, y: k.y, loai: LOAI_VAT, lat: false, sa: true, hinh: k.hinh }));
+  const soKy = kq.length;
+  const trong = (x: number, y: number, le: number) =>
+    doSau(x, y) > le && !trongVuon(x, y) && !trongThan(x, y, 300) && !trongMeCung(x, y, 300) && !trongHam(x, y, 500) &&
+    !DAO.some((d) => hyp(x - d.x, y - d.y) < 600) && !TUONG_RONG.some((t) => Math.abs(x - t.x) < 350 && y > t.y - 450 && y < t.y + 1100) &&
+    !kq.some((t, i) => { const m = HINH_TD[t.hinh!]; return i < soKy ? Math.abs(x - t.x) < (m.w * m.k) / 2 + 160 && y > t.y - 260 && y < t.y + 420 : hyp(x - t.x, y - t.y) < 480; });
+  for (let d = 0; d < SO_DAO; d++) {
+    const v = LUC_DIA[d]!, can = d % 2 ? CAY_SA_LE : CAY_SA_CHAN;
+    for (let k = 0, co = 0; k < 6000 && co < can; k++) {
+      const x = v.x0 + r() * (v.x1 - v.x0), y = v.y0 + r() * (v.y1 - v.y0), lat = r() < 0.5;
+      if (!trongVongDao(x, y, d, -300) || !trong(x, y, 260) || kq.some((t) => t.loai === 0 && hyp(t.x - x, t.y - y) < 1100)) continue;
+      kq.push({ x, y, loai: 0, lat, sa: true, to: co === 0, hinh: chon(THAM_THUC[datTai(v, x, y)].cay) });
+      co++;
+    }
+  }
+  for (const v of LUC_DIA) {
+    for (let gx = v.x0; gx < v.x1; gx += O_CANH) for (let gy = v.y0; gy < v.y1; gy += O_CANH) {
+      const x = gx + r() * O_CANH, y = gy + r() * O_CANH, cay = r() < 0.5, bo = r() < 0.2, lat = r() < 0.5;
+      if (bo || sauVung(v, x, y) < 100 || !trong(x, y, cay ? 200 : 140)) continue;
+      const tt = THAM_THUC[datTai(v, x, y)];
+      kq.push({ x, y, loai: cay ? LOAI_CANH_CAY : LOAI_VAT, lat, sa: true, hinh: chon(cay ? tt.cay : tt.vat) });
     }
   }
   return kq;
 }
 
-/** Cây thêm trên mỗi đảo cát (ngoài CAY_SA_CHAN / CAY_SA_LE): CAY_SA_THEM cây khô đổ được, rơi đậu thần như cây đảo.
- *  Sinh riêng bằng RNG cố định và nối CUỐI `trangTri` (sau tảng đá núi) để chỉ số cây / đá của ván lưu cũ (`cayDo`) không đổi.
- *  Cách bờ ≥ 260, trong vòng đảo, cách tâm đảo ≥ 600 (cổng / chỗ Cell giữ ngọc), cách mọi cây khác ≥ 450, xa chỗ xuất phát. */
-const CAY_SA_THEM = 4;
-function taoCayThemSa(cu: TrangTri[]): TrangTri[] {
-  let h = 515151;
-  const r = () => {
-    h = (h + 0x6d2b79f5) | 0;
-    let t = Math.imul(h ^ (h >>> 15), 1 | h);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  const kq: TrangTri[] = [];
-  const cay = cu.filter((t) => t.sa && t.loai === 0);
-  for (let d = 0; d < SO_DAO; d++) {
-    const dao = DAO[d]!;
-    let them = 0;
-    for (let k = 0; k < 2000 && them < CAY_SA_THEM; k++) {
-      const g = r() * Math.PI * 2;
-      const rr = Math.sqrt(r()) * dao.r * 0.85;
-      const x = dao.x + Math.cos(g) * rr, y = dao.y + Math.sin(g) * rr;
-      const lat = r() < 0.5;
-      if (rr < 600 || daoCua(x, y) !== d || doSau(x, y) < 260 || !trongVongDao(x, y, d) || trongVuon(x, y) || trongNui(x, y, 300)) continue;
-      if (hyp(x - XUAT_PHAT.x, y - XUAT_PHAT.y) < 500) continue;
-      if ([...cay, ...kq].some((t) => hyp(t.x - x, t.y - y) < 450)) continue;
-      kq.push({ x, y, loai: 0, lat, sa: true, to: false });
-      them++;
-    }
-  }
-  return kq;
-}
+/** Lề lọc khung nhìn của một cảnh vật lục địa (cạnh lớn nhất của ảnh) */
+const leHinh = (t: TrangTri) => { const m = HINH_TD[t.hinh!]; return Math.max(m.w / 2, m.h) * m.k * (t.to ? CAY_TO_HE_SO : 1) + 40; };
 
 /** Số loại tảng đá trên núi đá (atlas DA_NUI trong ve-canvas.ts) */
 const SO_DA_NUI = 8;
@@ -1047,11 +1023,11 @@ function taoTrangTriNui(): TrangTri[] {
   };
   const kq: TrangTri[] = [];
   const O = 700;
-  for (let gx = NUI.x - NUI.rx; gx < NUI.x + NUI.rx; gx += O) {
-    for (let gy = NUI.y - NUI.ry; gy < NUI.y + NUI.ry; gy += O) {
+  for (let gx = NUI_KHUNG.x0; gx < NUI_KHUNG.x1; gx += O) {
+    for (let gy = NUI_KHUNG.y0; gy < NUI_KHUNG.y1; gy += O) {
       if (r() > 0.5) continue;
       const x = gx + r() * O, y = gy + r() * O;
-      if (!trongNui(x, y, -250)) continue;
+      if (!trongNui(x, y, -250) || KY_QUAN.some((k) => Math.abs(x - k.x) < 900 && Math.abs(y - k.y) < 450)) continue;
       const loai = r() < 0.2 ? 1 + Math.floor(r() * 2) : 3 + Math.floor(r() * (SO_DA_NUI - 2));
       kq.push({ x, y, loai, lat: r() < 0.5, nui: true });
     }
@@ -1784,11 +1760,8 @@ export class Game {
     banDoHt = this.banDo;
     this.banDoVan = this.banDo;
     if (this.banDo === 'sa') chuanBiSaMac();
-    // Đá núi nối cuối danh sách: chỉ số cây (cayDo của ván lưu) không đổi
-    if (this.banDo === 'sa') {
-      const tt = [...taoTrangTri(), ...taoTrangTriSa(), ...taoTrangTriNui()];
-      this.trangTri = [...tt, ...taoCayThemSa(tt)];
-    } else this.trangTri = taoTrangTri();
+    if (this.banDo === 'sa') this.trangTri = [...taoTrangTri(), ...taoCanhTraiDat(), ...taoTrangTriNui()];
+    else this.trangTri = taoTrangTri();
     // Thần điện: ván mới thì mọi cây cối / vật dụng nguyên vẹn (chỉ ván mới mới đặt lại)
     thanVo.fill(false);
     this.nguoi = this.taoNguoiChoi();
@@ -2931,7 +2904,7 @@ export class Game {
         }
         continue;
       }
-      if (c.loai !== 0 || c.doLuc !== undefined) continue;
+      if ((c.loai !== 0 && c.loai !== LOAI_CANH_CAY) || c.doLuc !== undefined) continue;
       const hs = c.to ? CAY_TO_HE_SO : 1;
       const r = rg * hs;
       for (let i = 0; i <= buoc; i++) {
@@ -2974,6 +2947,8 @@ export class Game {
     c.doLuc = this.t;
     c.huongDo = Math.abs(dx) > 20 ? Math.sign(dx) : c.lat ? -1 : 1;
     // Cây đổ có TAO_ROI cơ hội rơi 1 quả táo; rơi táo thì cây biến mất, chỉ còn quả táo ở gốc
+    // Cây cảnh của lục địa: chỉ đổ, không rơi gì
+    if (c.loai === LOAI_CANH_CAY) return;
     if (c.sa) {
       // Cây trên đảo cát: đổ thì chắc chắn rơi DAU_ROI hạt đậu thần (thay táo)
       c.mat = true;
@@ -3527,7 +3502,7 @@ export class Game {
     this.nguoi.forEach((n, i) => { if (!n.vang && !this.dangCuu(i) && !this.trongCau(i) && !this.trongMb(i) && !this.biNhap(i) && this.nhapRong[i]! < 0 && trong(n.x, n.y, n.nv.laMay ? 600 : 200)) xep.push({ loai: 'nv', y: n.y, p: i }); });
     const xe = this.xeDuoiDat();
     const kn = this.khungNhin;
-    for (const t of this.ttTrong(kn.x0 - 700, kn.y0 - 700, kn.x1 + 700, kn.y1 + 700, this.ttTamView)) if (!t.mat && trong(t.x, t.y, t.to ? 700 : 400) && !this.cayCheXe(t, xe) && this.doRo(t.x, t.y) > 0) xep.push({ loai: 'td', y: t.y, td: t });
+    for (const t of this.ttTrong(kn.x0 - 900, kn.y0 - 700, kn.x1 + 900, kn.y1 + 1300, this.ttTamView)) if (!t.mat && trong(t.x, t.y, t.hinh ? leHinh(t) : t.to ? 700 : 400) && !this.cayCheXe(t, xe) && (t.hinh || t.nui || this.doRo(t.x, t.y) > 0)) xep.push({ loai: 'td', y: t.y, td: t });
     xep.sort((a, b) => a.y - b.y);
     this.xep = xep;
     this.gaBayView = this.ga.filter((g) => g.loai === 'flyer' && trong(g.x, g.y, 400) && this.thay(g.x, g.y));
@@ -7957,13 +7932,16 @@ export class Game {
 
   /** Cell đi về (x, y) với tốc độ CELL_TOC × he, quay mặt theo hướng đi; trả về khoảng cách còn lại */
   private cellDiToi(c: Cell, x: number, y: number, dt: number, he: number): number {
-    const dx = x - c.x, dy = y - c.y, dd = hyp(dx, dy);
+    const dd = hyp(x - c.x, y - c.y);
     c.chay = dd > 20 && c.danh <= 0;
     if (!c.chay) return dd;
     const cx = c.x, cy = c.y;
     const b = Math.min(dd, CELL_TOC[c.cap]! * he * dt);
-    c.x += (dx / dd) * b;
-    c.y += (dy / dd) * b;
+    // Vịnh / biển kín chắn giữa thì đi vòng theo bờ (Cell truy sát bay qua biển nên đi thẳng)
+    const toi = dd < 200 || this.cellTruy(c) ? { x, y } : buocToi(cx, cy, x, y, this.daoCell(c));
+    const dx = toi.x - cx, dy = toi.y - cy, dt2 = hyp(dx, dy) || 1;
+    c.x += (dx / dt2) * b;
+    c.y += (dy / dt2) * b;
     c.lat = dx < 0;
     if (this.cellTruy(c)) {
       // Truy sát: đi khắp thế giới (qua biển, vào vườn gà), không bị giữ trong vòng đảo
@@ -7975,17 +7953,11 @@ export class Game {
     return dd - b;
   }
 
-  /** Cell không bao giờ ra khỏi vòng tròn đảo của mình (kéo về mép vòng; vẫn lọt ra / sang đảo khác / xuống biển thì đứng lại chỗ cũ (cx, cy)) */
+  /** Cell không bao giờ ra khỏi lục địa của mình (lọt ra / sang đảo khác / xuống biển thì đứng lại chỗ cũ (cx, cy)) */
   private cellTrongVong(c: Cell, cx: number, cy: number): void {
     const dao = this.daoCell(c);
     const d = DAO[dao];
     if (!d) return;
-    if (trongVongDao(cx, cy, dao) && !trongVongDao(c.x, c.y, dao)) {
-      const kc = hyp(c.x - d.x, c.y - d.y) || 1;
-      const r = d.r * 0.999;
-      c.x = d.x + ((c.x - d.x) / kc) * r;
-      c.y = d.y + ((c.y - d.y) / kc) * r;
-    }
     // Đang ở ngoài vòng sẵn (ván lưu cũ): chỉ cho đi vào trong
     const ngoai = !trongVongDao(cx, cy, dao);
     const xa = (x: number, y: number) => hyp(x - d.x, y - d.y);
@@ -8285,7 +8257,7 @@ export class Game {
     const leX = rg * CAY_TO_HE_SO + 10, leY = CAY_DO_CAO * CAY_TO_HE_SO + 10;
     const xe = this.xeDuoiDat();
     for (const c of this.ttTrong(Math.min(ax, q.x1) - leX, Math.min(ay, q.y1) - 50, Math.max(ax, q.x1) + leX, Math.max(ay, q.y1) + leY, this.ttTamDan)) {
-      if (c.nui || c.loai !== 0 || c.doLuc !== undefined || this.cayCheXe(c, xe)) continue;
+      if (c.nui || (c.loai !== 0 && c.loai !== LOAI_CANH_CAY) || c.doLuc !== undefined || this.cayCheXe(c, xe)) continue;
       const hs = c.to ? CAY_TO_HE_SO : 1, r = rg * hs;
       for (let i = 0; i <= buoc; i++) {
         const px = ax + (ex * i) / buoc, py = ay + (ey * i) / buoc;
@@ -8600,7 +8572,8 @@ export class Game {
     } else if (m.pha === 'bay') {
       const pl = this.nguoi[m.ngoi[0]];
       m.chay = false;
-      const x0 = m.x, y0 = m.y;
+      let x0 = m.x;
+      const y0 = m.y;
       if (pl?.dich) {
         const dx = pl.dich.x - m.x;
         const dy = pl.dich.y - m.y;
@@ -8615,7 +8588,12 @@ export class Game {
         }
       }
       // Máy bay bay được khắp thế giới (qua biển, qua tường vườn), chỉ không ra khỏi bản đồ
-      m.x = kep(m.x, TG.x0 + MB_LE, TG.x1 - MB_LE);
+      // Trái Đất tròn: bay quá mép đông / tây thì sang mép bên kia (hai mép đều là biển)
+      const vong = TG.x1 - TG.x0 - 2 * MB_LE, lui = m.x > TG.x1 - MB_LE ? -vong : m.x < TG.x0 + MB_LE ? vong : 0;
+      if (lui) {
+        m.x += lui; x0 += lui; this.mbCu.x += lui; this.camX += lui;
+        if (pl?.dich) pl.dich.x += lui;
+      }
       m.y = kep(m.y, TG.y0 + MB_LE, TG.y1 - MB_LE);
       // Thần điện (khu vực của Frieza) chỉ bay vào được khi mọi người chơi đang có mặt (chơi 1 người: 1 người; 2 người: cả hai, chưa gục) cùng ngồi trên máy bay
       if (m.ngoi.filter((p) => !this.nguoi[p]?.het).length < Math.min(2, this.nguoi.filter((n) => !n.vang).length) && trongThan(m.x, m.y, MB_THAN_LE) && !trongThan(x0, y0, MB_THAN_LE)) {
@@ -8677,8 +8655,7 @@ export class Game {
   private mcCamMb(x: number, y: number): boolean {
     if (banDoHt !== 'sa') return false;
     if (trongMeCung(x, y, MB_MC_LE)) return true;
-    const d = DAO[1]!;
-    return trongHam(x, y, MB_MC_LE) && hyp(x - d.x, y - d.y) > d.r;
+    return trongHam(x, y, MB_MC_LE) && x < hamBo();
   }
 
   // Chưởng (Chiêu đặc biệt / socola, không tính chưởng tự bắn lên trời) bay qua thân máy bay thì máy bay trúng (người ngồi trên máy bay bắn chưởng thì máy bay nổ ngay, xem ban())
@@ -8891,7 +8868,7 @@ export class Game {
         m.pha = 'cat';
         m.t = 0;
         this.am.phat('chuong');
-        this.chu.push({ id: this.id++, x: m.x, y: m.y - 560, text: m.noi === 'vuon' ? '🛸 PHI THUYỀN BAY TỚI NÚI ĐÁ!' : '🛸 PHI THUYỀN BAY VỀ VƯỜN GÀ!', mau: '#9be7ff', t: 0 });
+        this.chu.push({ id: this.id++, x: m.x, y: m.y - 560, text: m.noi === 'vuon' ? '🛸 PHI THUYỀN BAY TỚI CHÂU ÚC!' : '🛸 PHI THUYỀN BAY VỀ VƯỜN GÀ!', mau: '#9be7ff', t: 0 });
       }
     } else if (m.pha === 'cat') {
       m.mo = kep(m.mo - dt / 0.4, 0, 1);
@@ -8928,7 +8905,7 @@ export class Game {
       m.mo = kep(m.t / (PT_RA * 0.8), 0, 1);
       if (m.t >= PT_RA) {
         this.ptXuong();
-        this.chu.push({ id: this.id++, x: m.x, y: m.y - 560, text: m.noi === 'nui' ? '🛸 ĐÃ TỚI NÚI ĐÁ!' : '🛸 ĐÃ VỀ VƯỜN GÀ!', mau: '#9be7ff', t: 0 });
+        this.chu.push({ id: this.id++, x: m.x, y: m.y - 560, text: m.noi === 'nui' ? '🛸 ĐÃ TỚI CHÂU ÚC!' : '🛸 ĐÃ VỀ VƯỜN GÀ!', mau: '#9be7ff', t: 0 });
       }
     }
     for (const p of m.ngoi) {
@@ -8949,7 +8926,7 @@ export class Game {
     this.congBao = Math.max(0, this.congBao - dt);
     const cap = [
       { a: this.cong, b: THAN_CONG, chu: '🌀 DỊCH CHUYỂN TỚI THẦN ĐIỆN!' },
-      { a: THAN_CONG, b: this.cong, chu: '🌀 DỊCH CHUYỂN VỀ ĐẢO CELL!' },
+      { a: THAN_CONG, b: this.cong, chu: '🌀 DỊCH CHUYỂN VỀ CHÂU ÂU!' },
     ];
     const cach = (n: { x: number; y: number }, c: { x: number; y: number }) => hyp(n.x - c.x, n.y - c.y);
     // Lần đầu (vào / tải ván): ai đang đứng sẵn trong cổng thì coi như vừa ra
@@ -9062,7 +9039,7 @@ export class Game {
           n.nv.tiepDat();
           this.chu.push({ id: this.id++, x: n.x, y: n.y - 220, text: '🪂 RƠI XUỐNG!', mau: '#9be7ff', t: 0 });
         } else {
-          this.chu.push({ id: this.id++, x: n.x, y: n.y - 220, text: '🕳 RƠI XUỐNG VỰC!', mau: '#5ab8ff', t: 0 });
+          this.chu.push({ id: this.id++, x: n.x, y: n.y - 220, text: '🕳 RƠI XUỐNG BIỂN!', mau: '#5ab8ff', t: 0 });
           this.chetNv(n);
         }
       });
@@ -10272,7 +10249,7 @@ export class Game {
     if (this.trongMb(p)) {
       const m = this.mayBay;
       // Người ngồi được vẽ cao hơn máy bay MB_NANG: cộng lại, không thì chữ thập (đích chỉ cách 200) xuống / ngang đều thành bay lên
-      if (m.ngoi[0] === p && m.pha === 'bay') n.dich = { x: kep(x, TG.x0 + MB_LE, TG.x1 - MB_LE), y: kep(y + MB_NANG * m.z, TG.y0 + MB_LE, TG.y1 - MB_LE) };
+      if (m.ngoi[0] === p && m.pha === 'bay') n.dich = { x, y: kep(y + MB_NANG * m.z, TG.y0 + MB_LE, TG.y1 - MB_LE) };
       return;
     }
     if (n.nv.khoa || n.bay || n.het || this.trongCau(p)) return;
@@ -10516,8 +10493,7 @@ export class Game {
   vungMc(n: { x: number; y: number }): boolean {
     if (banDoHt !== 'sa') return false;
     if (trongMeCung(n.x, n.y, 300)) return true;
-    const d = DAO[1]!;
-    return trongHam(n.x, n.y, 200) && hyp(n.x - d.x, n.y - d.y) > d.r;
+    return trongHam(n.x, n.y, 200) && n.x < hamBo();
   }
 
   /** Camera lùi xa (thấy rộng hơn) khi mọi nhân vật có mặt, không ngồi xe, đều ở mê cung / đường hầm */
@@ -10987,7 +10963,7 @@ export class Game {
       if (n.chetHan) n.chetMc = this.mauVaoMc(p);
     });
     this.vet.push({ id: this.id++, x: dx, y: dy - 200, t: 0, loai: 'chay', co: 1.6 });
-    this.chu.push({ id: this.id++, x: dx, y: dy - 600, text: chu ?? (daLay ? '🧨 ĐÃ LẤY NGỌC 4 SAO: MÊ CUNG BOM KẾT THÚC, VỀ ĐẢO!' : '🧨 RA KHỎI MÊ CUNG: VỀ ĐẢO CELL!'), mau: '#ffd23f', t: 0 });
+    this.chu.push({ id: this.id++, x: dx, y: dy - 600, text: chu ?? (daLay ? '🧨 ĐÃ LẤY NGỌC 4 SAO: MÊ CUNG BOM KẾT THÚC, VỀ CHÂU PHI!' : '🧨 RA KHỎI MÊ CUNG: VỀ CHÂU PHI!'), mau: '#ffd23f', t: 0 });
     this.am.phat('chuong');
     this.rungMan(0.3, 8);
     this.camNgay = true;

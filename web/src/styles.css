@@ -44,8 +44,8 @@ canvas.canvas-nen {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  /* Vực đen: màu nền sẵn của canvas, khỏi tô mỗi khung */
-  background: #000;
+  /* Biển: màu nền sẵn của canvas, khỏi tô mỗi khung */
+  background: #1f7fb5;
 }
 
 /* Canvas WebGL của Đảo Sinh Tồn: giữa canvas nền và canvas chính, vị trí / cỡ đặt trong ve-sinh-ton.ts */

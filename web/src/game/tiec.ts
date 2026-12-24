@@ -7,6 +7,7 @@ import type { KhungSprite } from './sprite';
 import type { Cell } from './cell';
 import { cellK } from './cell';
 import { daoCua, doSau, DAO, SO_DAO } from './ban-do';
+import { KY_QUAN } from './trai-dat';
 
 /** Bánh: 8 khung ngọn lửa (4 cột × 2 hàng, khung 256×512), neo ở đáy đĩa bánh */
 export const SP_BANH: KhungSprite = { atlas: 'assets/game/banh_sinh_nhat.png', atlasW: 1024, atlasH: 1024, w: 256, h: 512, cot: 4, neoX: 128, neoY: 500 };
@@ -103,6 +104,8 @@ export function taoTiec(cell: Cell[]): Tiec[] {
       }
       // Đảo có cổng dịch chuyển: vòng tiệc không đè lên cổng (giữa đảo)
       if (dao === CONG_DAO && hyp(cx - d.x, cy - d.y) < bk + CONG_CACH) return false;
+      // Không đè lên công trình của lục địa
+      if (KY_QUAN.some((k) => Math.abs(cx - k.x) < bk + 550 && Math.abs(cy - k.y) < bk + 450)) return false;
       return doSau(cx, cy) > 220;
     };
     let tam = { x: d.x, y: d.y }, bk = bk0, xong = false;
