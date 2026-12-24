@@ -45,6 +45,8 @@ export const GY_SAO_TI_LE = 0.8;
 export const GY_SAO_TI_LE_DAU = 1.2;
 /** Sát thương bản sao = 60% đòn của người bị sao chép (combo trên người bị đánh như đòn người chơi, `COMBO_HE`) */
 export const GY_SAO_SAT = 0.6;
+/** Super Bư giả do nhập vào Super Bư thật: hưởng 50% phần né cộng thêm của Super Bư thật (`SB_NE_THEM` trong game.ts; đổi số đó thì bên giả tự đổi theo) */
+export const GY_SB_NE_HUONG = 0.5;
 /** Mỗi lần nhập vào Mabu / Zinbu / Super Bư (tách đôi nhập 2 người tính một lần): bóng ma nhận thêm GY_NHAP_MAU máu và GY_NHAP_SAT sát thương mỗi đòn,
  *  lũy kế theo số lần nhập (`Ginyu.nhapLan`): lần 1 +500 / +30, lần 2 +1000 / +60, lần n +500n / +30n so với cách tính gốc */
 export const GY_NHAP_MAU = 500;
