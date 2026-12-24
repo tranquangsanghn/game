@@ -2,7 +2,7 @@ import { hyp } from './toan';
 import type { ChuongTiec } from './tiec';
 import { HN } from './do-hieu-nang';
 import type { ConBu } from './con-bu';
-import { CAY_TO_HE_SO, TUONG_HOI, VO_T, type Game, type Ga, type TrangTri, type Cuu, type CauTron, type MbHinh } from './game';
+import { CAY_TO_HE_SO, VO_T, type Game, type Ga, type TrangTri, type Cuu, type CauTron, type MbHinh } from './game';
 import type { KhungSprite } from './sprite';
 import { cellHpMax, MUC_MB, CELL_TEN, cellK, CELL_CHET_T, CELL_KHUNG, SO_CAP, SP_CELL, type Cell } from './cell';
 import { BANH_FPS, BANH_HINH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, TIEC_CHUONG_T } from './tiec';
@@ -423,10 +423,11 @@ export class VeCanvas {
     const c = this.catAnh(img, o.sx, o.sy, o.w, o.h);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(c.cv, c.x, c.y, o.w, o.h, -o.ax * k, -o.ay * k, o.w * k, o.h * k);
-    if (t.hinh === 'kimTuCua' || t.hinh === 'cuaHang') this.veBien(ctx, 'Lối vào mê cung boom', BIEN_MC.x, BIEN_MC.y, 720, 96);
+    if (t.hinh === 'kimTuCua') this.veBien(ctx, 'Lối vào mê cung boom', BIEN_MC.x, BIEN_MC.y, 720, 96);
     else if (t.hinh === 'acropolis' || t.hinh === 'acropolisVo') {
       this.veQuangCong(ctx, c0, 0, 0);
       this.veBien(ctx, 'Lối vào thần điện', BIEN_THAN.x, BIEN_THAN.y, 540, 86);
+      if (t.voLuc !== undefined && now - t.voLuc < VO_T) this.veMieng(ctx, t, HINH_KHOI.acropolis, HINH_KHOI.acropolis.k, now - t.voLuc);
     }
     // Nhà đã dính đòn mà chưa vỡ: vết nứt đen ở mặt trước, càng nhiều đòn càng nhiều vết
     for (let i = 0; i < (t.nut ?? 0) * 2; i++) {
@@ -2521,7 +2522,7 @@ export class VeCanvas {
   /**
    * Tượng ngựa ở Mông Cổ (6 tượng, mỗi tượng một màu theo NGUA): bệ đá + ngựa đứng. Có người chọn thì phát sáng
    * màu người chơi (P1 xanh, P2 đỏ), lúc sang map đua thì ngựa phi vút lên; đường đua đã đóng (đã lấy ngọc 6 sao) thì xám, nứt.
-   * Bị người nhập phá vỡ thì chỉ còn bệ nứt + đá vụn, ngựa mờ và số giây đếm ngược tới lúc mọc lại.
+   * Bị phá vỡ thì mất hẳn, chỉ còn bệ nứt (đá vụn mờ dần); có người đứng vào bệ thì ngựa hiện ra để đi đua.
    */
   private veTuongNgua(ctx: CanvasRenderingContext2D, c: Game, i: number): void {
     const tg = TUONG_NGUA[i]!, dl = NGUA[i]!;
@@ -2542,8 +2543,8 @@ export class VeCanvas {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#3a342c';
     ctx.fillText(dl.ten, 0, -30);
-    const vo = c.tuongVo[i]!;
-    if (vo > 0) {
+    const vo = c.tuongVo[i];
+    if (vo != null) {
       ctx.strokeStyle = '#3a342c';
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -2551,7 +2552,7 @@ export class VeCanvas {
       ctx.moveTo(62, -88); ctx.lineTo(44, -62); ctx.lineTo(60, -44);
       ctx.stroke();
       // Đá vụn [x, y, cỡ]: mờ dần rồi biến mất sau VO_T như mọi vật vỡ
-      const conDa = dongHe((VO_T - (TUONG_HOI - vo)) / 0.6);
+      const conDa = dongHe((VO_T - (c.t - vo)) / 0.6);
       ctx.save();
       ctx.globalAlpha *= conDa;
       if (conDa > 0) for (const [x, y, r] of [[-70, -76, 20], [-22, -68, 28], [30, -80, 22], [72, -66, 16], [-128, 6, 18], [126, 12, 22], [-86, 26, 12], [70, 28, 14]] as const) {
@@ -2565,15 +2566,7 @@ export class VeCanvas {
         ctx.fill();
       }
       ctx.restore();
-      ctx.save();
-      ctx.globalAlpha = 0.3 + 0.1 * Math.sin(c.t * 4);
-      ctx.translate(0, -108);
-      ctx.scale(1.5, 1.5);
-      this.sprite(ctx, SP_NGUA, (dong ? NGUA_HANG_DA : i) * SP_NGUA.cot, false, true);
-      ctx.restore();
-      this.chuSan(ctx, `🐎 ${Math.ceil(vo)}`, 56, '#ffd23f', 'rgba(0,0,0,0.8)', 9, 0, -290);
-      ctx.restore();
-      return;
+      if (p < 0) { ctx.restore(); return; }
     }
     // Ngựa đứng trên bệ (đường đua đã đóng thì hàng đá xám); có người chọn thì giậm chân, lúc sang map đua thì phi vút lên
     ctx.translate(0, -108 - bay * bay * 900);

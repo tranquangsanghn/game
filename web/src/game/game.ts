@@ -312,6 +312,8 @@ export interface Cuu { p: number; kieu: 'may' | 'socola'; x: number; y: number; 
 /** Cảnh vật khối vuông (ảnh `hinh` trong khoi-hinh.ts), không cản đường. loai: 0 = cây rơi đồ (vườn gà rơi táo, `sa` = lục địa khác rơi đậu thần; vỡ rồi mọc lại)
  *  · LOAI_CANH_CAY = cây cảnh · LOAI_VAT = nhà cửa / kỳ quan / vật nhỏ (hai loại này vỡ là mất hẳn tới hết ván). doLuc = thời điểm (`t` của game) bị đánh vỡ */
 export interface TrangTri { x: number; y: number; loai: number; hinh: TenHinh; lat?: boolean; sa?: boolean; to?: boolean; doLuc?: number; moc?: number;
+  /** Lúc đền Acropolis vỡ thành phế tích (`acropolisVo`): mảnh vỡ văng ra trên phế tích trong VO_T giây */
+  voLuc?: number;
   /** Nhà (`laNha()`): số điểm đòn đã dính (đấm / đá 1, chưởng 2; đủ NHA_BEN là vỡ), id đòn vừa trúng (một lần ra đòn tính một lần), lúc rung vì trúng đòn */
   nut?: number; donCuoi?: number; rungLuc?: number }
 /** Bán kính (quanh gốc cây) mà đòn / chưởng quét qua thì cây đổ */
@@ -376,8 +378,9 @@ const THANG_CHO = 3;
 /** Đua ngựa: viên ngọc thưởng cho người chơi về đích trước; bán kính đứng vào tượng thì nhập; thời gian bay lên từ tượng / bay về */
 const DUA_NGOC_SAO = 6;
 const TUONG_BK = 150;
-/** Tượng ngựa bị người đang nhập phá vỡ (nút Y) thì chừng này giây sau mọc lại (như máy bay nổ, MB_HOI) */
-export const TUONG_HOI = 15;
+/** Hộp thân tượng ngựa quanh chân tượng (nửa rộng, cao) để chưởng phá */
+const TUONG_NUA_RONG = 120;
+const TUONG_CAO = 300;
 /**
  * Link test đua ngựa (`?duaNgua`, `?duaNgua=ngay`): tượng ngựa / map đua ngựa có ở cả link chính; link test chỉ để thử nhanh: vào thẳng ván 2 người, đã có ngọc 2 sao (Cell đỏ đảo 0 bỏ đi cho khỏi quấy), đứng trước 6 tượng; `=ngay` thì
  * nhập tượng luôn, bay thẳng sang map đua.
@@ -976,7 +979,7 @@ interface DiemChan { x: number; y: number; vat: VatChe }
 /** Hộp che của cảnh vật: x0..x1 × yt..yd là phần hình che (hẹp hơn thân một chút vì tán / mái thon), chân người ở trên yd là đứng phía sau. null = vật nhỏ, không che */
 function hopChe(t: TrangTri): { x0: number; x1: number; yt: number; yd: number } | null {
   const h = thanVat(t);
-  if (h.c < CHE_CAO || h.t + h.p < CHE_RONG || t.hinh === 'ruongLua' || t.hinh === 'cuaHang') return null;
+  if (h.c < CHE_CAO || h.t + h.p < CHE_RONG || t.hinh === 'ruongLua') return null;
   return { x0: t.x - h.t * 0.75, x1: t.x + h.p * 0.75, yt: t.y - h.c * 0.85, yd: t.y + 40 };
 }
 /** Nền bên trong nhà (chân người trong hộp này là đang ở trong nhà) */
@@ -1400,8 +1403,8 @@ export class Game {
   private choTuong: boolean[] = [true, true];
   /** Vừa bấm B / Y thoát khỏi tượng: phải thả nút ra rồi mới ra đòn được (không thì khung sau bắn luôn chiêu của nút đó) */
   private choNha: boolean[] = [false, false];
-  /** Tượng ngựa i đã bị phá vỡ: số giây còn lại tới lúc mọc lại, 0 = còn nguyên */
-  tuongVo: number[] = TUONG_NGUA.map(() => 0);
+  /** Lúc tượng ngựa i bị phá vỡ (mất hẳn tới hết ván), null = còn nguyên */
+  tuongVo: (number | null)[] = TUONG_NGUA.map(() => null);
   /** Điều khiển của từng người trong map đua (docTayCam() ghi, capNhatDua() dùng) */
   private duaNhap: (NhapDua | null)[] = [null, null];
   /** Đang ở Đảo Sinh Tồn (dừng cả thế giới): 'vao' = bay sang (màn trắng dần) · 'choi' · 'ket' = hiện kết quả · 'ra' = bay về; null = không */
@@ -1977,7 +1980,7 @@ export class Game {
     this.choSt = this.trongSt = false;
     this.nhapNgua = [-1, -1];
     this.choTuong = [true, true];
-    this.tuongVo.fill(0);
+    this.tuongVo.fill(null);
     // Quả cầu trốn nằm trong vườn gà (giữa thế giới mở)
     this.cauTron = taoCauTron();
     this.dungHinh = 0;
@@ -2275,7 +2278,7 @@ export class Game {
     this.nguoi.forEach((n, p) => { if (!this.trongMb(p)) giuTrongMap(n, leNhanVat(n.nv.heSoTo * this.toNv(p)), !!n.bay, vungCua(truoc[p])); });
     this.capNhatCuaMc();
     if (this.biGiam) this.nguoi.forEach((n, p) => { if (!n.vang && !this.trongMb(p)) giamThan(n, !!n.bay); });
-    this.capNhatTuongNgua(dt);
+    this.capNhatTuongNgua();
     HN.moc('cn.nhanVat');
     if (!dung) {
       this.capNhatMb(dt);
@@ -2500,20 +2503,10 @@ export class Game {
   }
 
   // Quả táo: hết hạn thì biến mất, nhân vật chạm vào thì nhặt (chạm là nhặt, kể cả khi đã đầy máu / mana)
-  // Cây đã đổ được CAY_MOC_LAI giây (cây vườn gà CAY_MOC_LAI_VUON) thì mọc lại; cây cảnh, nhà cửa vỡ rồi thì mất hẳn
+  // Cây đã đổ được CAY_MOC_LAI giây (cây vườn gà CAY_MOC_LAI_VUON) thì mọc lại; cây cảnh, mọi công trình vỡ rồi thì mất hẳn
   private capNhatCay(): void {
     for (const c of this.trangTri) {
-      if (c.doLuc !== undefined && c.hinh === 'kimTuCua' && this.t - c.doLuc > VO_T) {
-        // Kim tự tháp có cửa vào mê cung bị phá: còn lại cửa hang đá, vẫn vào mê cung được
-        c.hinh = 'cuaHang';
-        delete c.doLuc;
-        c.moc = this.t;
-      } else if (c.doLuc !== undefined && c.hinh === 'acropolis' && this.t - c.doLuc > VO_T) {
-        // Đồi Acropolis bị phá: đền trên đỉnh thành phế tích, cổng vào thần điện vẫn còn
-        c.hinh = 'acropolisVo';
-        delete c.doLuc;
-        c.moc = this.t;
-      } else if (c.doLuc !== undefined && c.loai === 0 && this.t - c.doLuc >= (c.sa ? CAY_MOC_LAI : CAY_MOC_LAI_VUON)) { delete c.doLuc; c.moc = this.t; }
+      if (c.doLuc !== undefined && c.loai === 0 && this.t - c.doLuc >= (c.sa ? CAY_MOC_LAI : CAY_MOC_LAI_VUON)) { delete c.doLuc; c.moc = this.t; }
     }
   }
 
@@ -2950,6 +2943,7 @@ export class Game {
       if (d.to && !d.troi && !d.con) { for (const m of this.mbDs) this.danTrungMb(d, t0, m); this.danTrungPt(d, t0); }
       if (d.to && !d.soc && !d.troi && d.t < d.T) this.chuongXuyen(d);
       if (d.to && !d.troi && !d.con) this.danTrungBanh(d, t0);
+      if (d.to && !d.troi) this.danTrungTuong(d, t0);
       if (d.t < d.T) conLai.push(d);
       else if (d.troi) this.noTroi(d);
       else this.chamDich(d);
@@ -3050,7 +3044,7 @@ export class Game {
           continue;
         }
         // Vật nhỏ: chưởng trúng thân là vỡ tan, chưởng bay tiếp
-        if (c.hinh === 'cuaHang' || hopChe(c)) continue;
+        if (hopChe(c)) continue;
         for (let i = 0; i <= buoc; i++) {
           const px = ax + (ex * i) / buoc, py = ay + (ey * i) / buoc;
           if (px < c.x - h.t - 30 || px > c.x + h.p + 30 || py < c.y - h.c || py > c.y + h.d + 40) continue;
@@ -3088,15 +3082,16 @@ export class Game {
     this.vetGa({ id: this.id++, x: cx, y: v.y, t: 0, loai: 'bui' });
   }
 
-  /** Nhà cửa / kỳ quan / vật nhỏ `c` trúng chưởng: vỡ thành khối vuông văng tứ tung, mất hẳn tới hết ván; to thì nổ nhiều chỗ, rung mạnh */
+  /** Nhà cửa / kỳ quan / vật nhỏ `c` trúng chưởng: vỡ thành khối vuông văng tứ tung, mất hẳn tới hết ván; to thì nổ nhiều chỗ, rung mạnh.
+   *  Không phá được: kim tự tháp có cửa mê cung bom, cổng vào thần điện (đền Acropolis phía trên vỡ thành phế tích, cổng vẫn còn) */
   private phaVat(c: TrangTri): void {
-    if (c.hinh === 'acropolisVo') { this.vetGa({ id: this.id++, x: c.x, y: c.y - 100, t: 0, loai: 'bui' }); return; }
-    c.doLuc = this.t;
+    if (c.hinh === 'acropolisVo' || c.hinh === 'kimTuCua') { this.vetGa({ id: this.id++, x: c.x, y: c.y - 100, t: 0, loai: 'bui' }); return; }
     const h = thanVat(c), rong = h.t + h.p;
     const so = rong > 900 ? 5 : rong > 350 ? 2 : 1;
     for (let i = 0; i < so; i++) this.vetGa({ id: this.id++, x: c.x + ngauNhien(-h.t, h.p) * 0.6, y: c.y - ngauNhien(0.1, 0.7) * h.c, t: 0, loai: 'chay', co: kep(rong / 420, 0.5, 2.2) });
     this.vetGa({ id: this.id++, x: c.x, y: c.y, t: 0, loai: 'bui' });
     if (rong > 350) this.rungMan(rong > 900 ? 0.4 : 0.18, rong > 900 ? 14 : 8);
+    if (c.hinh === 'acropolis') { c.hinh = 'acropolisVo'; c.voLuc = this.t; } else c.doLuc = this.t;
   }
 
   /** Cây `c` vỡ thành khối vuông và rơi đồ: cây đậu thần của các lục địa rơi đậu, cây táo to rơi táo chắc chắn, cây táo thường TAO_ROI cơ hội rơi táo; cây cảnh không rơi gì */
@@ -9412,8 +9407,7 @@ export class Game {
    * thì nhập vào con ngựa đó (ẩn, không bị đánh, đứng yên ở tượng; B thoát, Y phá vỡ tượng). Mọi người có mặt đã nhập (mỗi người một tượng) thì bay sang
    * map đua ngựa. Đã lấy ngọc 6 sao thì đường đua đóng, tượng không nhận nữa.
    */
-  private capNhatTuongNgua(dt: number): void {
-    for (let i = 0; i < this.tuongVo.length; i++) if (this.tuongVo[i]! > 0) this.tuongVo[i] = Math.max(0, this.tuongVo[i]! - dt);
+  private capNhatTuongNgua(): void {
     // Đang bị giam trên thần điện / trong mê cung bom lần cuối: không còn ai ở trong tượng
     if (this.biGiam || this.giamMc || !this.tuongNguaHien) { this.nhapNgua = [-1, -1]; return; }
     for (let p = 0; p < this.nguoi.length; p++) {
@@ -9435,12 +9429,11 @@ export class Game {
       if (this.duaDong) { this.baoTuong(n, '🐎 ĐÃ LẤY NGỌC 6 SAO: ĐƯỜNG ĐUA NGỰA ĐÃ ĐÓNG!'); continue; }
       if (this.hopThe) { this.baoTuong(n, '🐎 TÁCH HỢP THỂ MỚI CƯỠI NGỰA ĐƯỢC!'); continue; }
       if (n.het || n.bay || n.nv.laMay || this.trongMb(p) || this.trongCau(p)) continue;
-      if (this.tuongVo[gan]! > 0) { this.baoTuong(n, `🐎 TƯỢNG ĐÃ VỠ: CHỜ ${Math.ceil(this.tuongVo[gan]!)}s MỌC LẠI!`); continue; }
       if (this.nhapNgua.includes(gan)) { this.baoTuong(n, '🐎 ĐỒNG ĐỘI ĐÃ CHỌN NGỰA NÀY!'); continue; }
       this.nhapNgua[p] = gan;
       this.vet.push({ id: this.id++, x: TUONG_NGUA[gan]!.x, y: TUONG_NGUA[gan]!.y - 120, t: 0, loai: 'chay', co: 0.8 });
       const conCho = this.nguoi.some((m, q) => q !== p && !m.vang && this.nhapNgua[q]! < 0);
-      this.baoTuong(n, `🐎 CƯỠI ${NGUA[gan]!.ten.toUpperCase()}!${conCho ? ' CHỜ ĐỒNG ĐỘI (B: THOÁT · Y: PHÁ TƯỢNG)' : ''}`);
+      this.baoTuong(n, `🐎 CƯỠI ${NGUA[gan]!.ten.toUpperCase()}!${conCho ? this.tuongVo[gan] === null ? ' CHỜ ĐỒNG ĐỘI (B: THOÁT · Y: PHÁ TƯỢNG)' : ' CHỜ ĐỒNG ĐỘI (B: THOÁT)' : ''}`);
     }
     const coMat = this.nguoi.map((n, p) => (n.vang ? -1 : p)).filter((p) => p >= 0);
     // Link test có bot: người chơi chọn ngựa rồi thì bot tự chọn một con khác
@@ -9468,21 +9461,43 @@ export class Game {
     n.y = TUONG_NGUA[i]!.y + 200;
   }
 
-  /** Người p đang nhập tượng (chờ đồng đội) phá vỡ tượng để thoát ra: nổ như máy bay, đứng dậy trước tượng, tượng mọc lại sau TUONG_HOI giây */
+  /** Người p đang nhập tượng (chờ đồng đội) phá vỡ tượng để thoát ra: nổ như máy bay, đứng dậy trước tượng, tượng đã vỡ sẵn thì chỉ bước ra */
   private phaTuong(p: number): void {
     const i = this.nhapNgua[p]!;
     if (i < 0 || this.dua) return;
-    const tg = TUONG_NGUA[i]!;
     this.thoatTuong(p);
-    this.tuongVo[i] = TUONG_HOI;
+    if (this.tuongVo[i] !== null) return;
+    this.voTuong(i);
+    const n = this.nguoi[p]!;
+    n.combo = 0;
+    n.nv.tiepDat();
+  }
+
+  /** Tượng ngựa i vỡ (chưởng trúng hoặc người bên trong phá): mất hẳn tới hết ván, chỉ còn bệ đá; đứng vào bệ vẫn cưỡi được con ngựa đó đi đua
+   *  (để luôn còn đường lấy ngọc 6 sao). Ai đang ở trong tượng thì bị văng ra */
+  private voTuong(i: number): void {
+    const tg = TUONG_NGUA[i]!;
+    this.tuongVo[i] = this.t;
+    this.nhapNgua.forEach((k, p) => { if (k === i) this.thoatTuong(p); });
     for (let k = 0; k < 3; k++) this.vet.push({ id: this.id++, x: tg.x + ngauNhien(-80, 80), y: tg.y - 130 + ngauNhien(-70, 70), t: 0, loai: 'chay', co: 1.4 + k * 0.3 });
     this.am.noMayBay();
     this.rungMan(0.5, 14);
     this.dungKhung(0.12);
-    const n = this.nguoi[p]!;
-    n.combo = 0;
-    n.nv.tiepDat();
-    this.baoTuong(n, '💥 PHÁ VỠ TƯỢNG NGỰA!');
+    this.chu.push({ id: this.id++, x: tg.x, y: tg.y - 320, text: this.duaDong ? '💥 TƯỢNG NGỰA VỠ!' : '💥 TƯỢNG NGỰA VỠ! ĐỨNG VÀO BỆ ĐÁ VẪN ĐI ĐUA ĐƯỢC', mau: '#ffd23f', t: 0 });
+  }
+
+  /** Chưởng của nhân vật quét qua tượng ngựa nào thì tượng đó vỡ (chưởng bay tiếp) */
+  private danTrungTuong(d: Dan, t0: number): void {
+    if (!this.tuongNguaHien || this.dua) return;
+    const k0 = Math.min(1, t0 / d.T), k1 = Math.min(1, d.t / d.T), dx = d.x1 - d.x0, dy = d.y1 - d.y0;
+    const buoc = Math.max(1, Math.ceil((hyp(dx, dy) * (k1 - k0)) / 40));
+    TUONG_NGUA.forEach((tg, i) => {
+      if (this.tuongVo[i] !== null) return;
+      for (let j = 0; j <= buoc; j++) {
+        const k = k0 + ((k1 - k0) * j) / buoc, px = d.x0 + dx * k, py = d.y0 + dy * k;
+        if (Math.abs(px - tg.x) < TUONG_NUA_RONG && py > tg.y - TUONG_CAO && py < tg.y + 40) { this.voTuong(i); return; }
+      }
+    });
   }
 
   /** Cuộc đua: phi lên từ tượng → đua (tới khi có con về đích) → trở về tượng; người chơi về đích đầu tiên thì nhận ngọc 6 sao,
