@@ -72,8 +72,10 @@ export interface Tiec {
   bk: number;
   /** Cái bánh (cảnh vật khối vuông, không nằm trong trangTri): `doLuc` = lúc bị chưởng của nhân vật bắn vỡ, vỡ rồi là mất hẳn */
   banh: TrangTri;
+  /** Viên ngọc rồng 2 sao giấu trong bánh này (mỗi ván ngẫu nhiên đúng một bánh): bắn vỡ bánh thì ngọc rơi ra */
+  coNgoc?: boolean;
 }
-/** Ngọc rồng do Cell đỏ (đảo 0) ngồi giữ */
+/** Ngọc rồng của Cell đỏ, giấu trong một bánh sinh nhật */
 export const NGOC_TIEC_SAO = 2;
 /** Chưởng đang bay từ Cell tới bánh (chỉ để đẹp) hoặc tới nhân vật (chưởng chiến đấu: có `sat`, `cap`; đầu chùm tới nơi thì ai nằm trên chùm bị trúng). */
 export interface ChuongTiec { id: number; x0: number; y0: number; x1: number; y1: number; t: number; k: number; loai: number; sat?: number; cap?: number; /** id con Cell bắn (combo đôi Cell đỏ) */ cid?: number; /** chưởng của Cell đi ăn đậu: chỉ số cây đích, tới nơi thì cây đổ */ cay?: number; /** chưởng của Frieza (Game `chuongFzTrung()`) */ fz?: boolean; /** chưởng của Frieza triệu hồi (không phải Frieza thật): thân nào bắn thì thân đó hút máu */ fzTrieu?: boolean; /** kamehameha của bóng ma Goku bắn xe (máy bay / phi thuyền): chỉ làm nổ xe, không sát thương người */ xe?: boolean }
@@ -92,7 +94,7 @@ export function taoTiec(cell: Cell[], canh: TrangTri[], loaiVat: number): Tiec[]
   // Nhà cửa / công trình (rộng trên 400) và cây đậu thần: bánh phải tránh
   const can = canh.filter((t) => t.sa && (t.loai === 0 || HINH_KHOI[t.hinh].than[0]! + HINH_KHOI[t.hinh].than[1]! > 400 / HINH_KHOI[t.hinh].k)).map((t) => { const h = HINH_KHOI[t.hinh], k = h.k; return { x0: t.x - h.than[0]! * k, x1: t.x + h.than[1]! * k, y0: t.y - Math.min(700, h.than[2]! * k), y1: t.y + h.than[3]! * k }; });
   for (let dao = 0; dao < SO_DAO; dao++) {
-    // Cell giữ ngọc (ngồi im giữa đảo) không dự tiệc: đảo đó không có bánh
+    // Cell đỏ (đứng canh giữa đảo 0) không dự tiệc: đảo đó không có bánh
     const ds = cell.filter((c) => daoCua(c.x, c.y) === dao && !c.chet && !c.ngoi);
     if (!ds.length) continue;
     const d = DAO[dao]!;
@@ -133,5 +135,8 @@ export function taoTiec(cell: Cell[], canh: TrangTri[], loaiVat: number): Tiec[]
     });
     kq.push(tc);
   }
+  // Giấu ngọc rồng 2 sao vào một bánh ngẫu nhiên
+  const giau = kq[Math.floor(Math.random() * kq.length)];
+  if (giau) giau.coNgoc = true;
   return kq;
 }

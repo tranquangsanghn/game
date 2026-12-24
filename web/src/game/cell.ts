@@ -189,7 +189,7 @@ export interface Cell {
   choDich?: number; choChuong?: number;
   /** Thời gian dồn lại khi Cell ở ngoài màn hình và xa mọi nhân vật (cập nhật thưa, `cellThua()` trong game.ts) */
   dtThua?: number;
-  /** Cell giữ ngọc (đảo CELL_NGOI_DAO): không dự tiệc, ngồi im giữa đảo trên viên ngọc rồng 2 sao (chỗ ngồi = hx, hy), có người tới thì đánh, xong về ngồi lại */
+  /** Cell đỏ (đảo CELL_NGOI_DAO): không dự tiệc, đứng im giữa đảo (chỗ đứng = hx, hy), có người tới thì đánh, xong về ngồi lại */
   ngoi?: boolean;
   /** Cell bạo nộ đang hoá socola (giây còn lại) và đã ăn combo mây trong lần hoá này chưa */
   socola?: number; comboSoc?: boolean;
@@ -205,18 +205,15 @@ export interface Cell {
   trieu?: number;
   /** Cell đỏ: số giây từ lần mất máu gần nhất, và giây dồn lại khi đang đầy máu (đủ 1s thì tăng máu tối đa) */
   yen?: number; tang?: number;
-  /** Bản sao do Cell đỏ gốc tạo ra từ phút 7 (giống y hệt, nhưng không ăn đàn Cell con, không giữ ngọc, không tính là trùm) */
+  /** Bản sao do Cell đỏ gốc tạo ra từ phút 7 (giống y hệt, nhưng không ăn đàn Cell con, không tính là trùm) */
   banSao?: boolean;
   /** Giây dồn lại để tăng sát thương từ phút 5 (đủ một nhịp thì +CELL_SAT_TANG) */
   tangSat?: number;
 }
 
-/** Đảo có Cell giữ ngọc (1 con, Cell bạo nộ): ngồi im giữa đảo trên viên ngọc rồng 2 sao */
+/** Đảo của Cell đỏ (1 con, Cell bạo nộ): đứng im giữa đảo */
 export const CELL_NGOI_DAO = 0;
-/** Cell giữ ngọc ngồi trên ngọc: thân nâng lên CELL_NGOI_NANG (đơn vị thế giới) cho thấy ngồi trên viên ngọc to CELL_NGOI_NGOC_TO */
-export const CELL_NGOI_NANG = 150;
-export const CELL_NGOI_NGOC_TO = 0.86;
-/** Chỗ ngồi của Cell giữ ngọc: giữa đảo (tâm không phải cát thì một chỗ trên cát cách bờ xa) */
+/** Chỗ đứng của Cell đỏ: giữa đảo (tâm không phải cát thì một chỗ trên cát cách bờ xa) */
 export function choNgoiCell(): { x: number; y: number } {
   const d = DAO[CELL_NGOI_DAO]!;
   return doSau(d.x, d.y) > 300 ? { x: d.x, y: d.y } : diemTrenDao(CELL_NGOI_DAO, 600);
@@ -239,7 +236,7 @@ export function taoCell(layId: () => number): Cell[] {
     const cap = capCuaDao(i);
     const n = CELL_SO_DAO[i]!;
     const k = cellK(cap);
-    // Đảo giữ ngọc: một con ngồi im giữa đảo
+    // Đảo Cell đỏ: một con đứng im giữa đảo
     if (i === CELL_NGOI_DAO) {
       const p = choNgoiCell();
       kq.push({

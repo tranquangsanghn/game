@@ -4,7 +4,7 @@ import { HN } from './do-hieu-nang';
 import type { ConBu } from './con-bu';
 import { CAY_TO_HE_SO, TUONG_HOI, VO_T, type Game, type Ga, type TrangTri, type Cuu, type CauTron, type MbHinh } from './game';
 import type { KhungSprite } from './sprite';
-import { cellHpMax, MUC_MB, CELL_TEN, cellK, CELL_CHET_T, CELL_KHUNG, CELL_NGOI_NANG, SO_CAP, SP_CELL, type Cell } from './cell';
+import { cellHpMax, MUC_MB, CELL_TEN, cellK, CELL_CHET_T, CELL_KHUNG, SO_CAP, SP_CELL, type Cell } from './cell';
 import { BANH_FPS, BANH_HINH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, TIEC_CHUONG_T, SP_CONG, CONG_TO, CONG_FPS, CONG_CHIM } from './tiec';
 import type { NhanVatSprite } from './nhan-vat-sprite';
 import { MABU } from './nhan-vat-du-lieu';
@@ -1405,8 +1405,7 @@ export class VeCanvas {
     const k = cellK(ce);
     ctx.save();
     ctx.globalAlpha = ce.chet ? Math.max(0, 1 - ce.tChet / CELL_CHET_T) : 1;
-    // Cell giữ ngọc ngồi trên viên ngọc 2 sao: thân nâng lên trên viên ngọc
-    ctx.translate(ce.x, ce.y - (c.cellNgoiNgoc(ce) ? CELL_NGOI_NANG : 0));
+    ctx.translate(ce.x, ce.y);
     ctx.scale(k, k);
     // Dự tiệc: ngồi (hơi thấp xuống), bay nốt nhạc ♪ trên đầu
     const tcc = ce.tiec ? c.tiecCua(ce) : undefined;
@@ -1652,7 +1651,7 @@ export class VeCanvas {
     if ((ce.cap === SO_CAP - 1 || an || c.cellCuoi(ce)) && !ce.chet) {
       const toiDa = Math.max(cellHpMax(ce), ce.hp);
       ctx.save();
-      ctx.translate(ce.x, ce.y - (c.cellNgoiNgoc(ce) ? CELL_NGOI_NANG : 0) - CELL_THANH_CAO * k);
+      ctx.translate(ce.x, ce.y - CELL_THANH_CAO * k);
       ctx.scale(3, 3);
       tronCD(ctx, -34, -6, 68, 12, 6);
       ctx.fillStyle = 'rgba(13,27,18,0.75)';
@@ -3428,11 +3427,11 @@ export class VeCanvas {
     for (const ce of c.cellView) {
       if (!this.coQuang(c, ce)) continue;
       const k = cellK(ce);
-      const x = ce.x, y = ce.y - (c.cellNgoiNgoc(ce) ? CELL_NGOI_NANG : 0) - 32 * k, r = QUANG_R * k;
+      const x = ce.x, y = ce.y - 32 * k, r = QUANG_R * k;
       if (trongThan(x, y, r) || trongMeCung(x, y, r)) continue;
       ctx.save();
       ctx.globalAlpha = c.doRo(ce.x, ce.y);
-      ctx.translate(ce.x, ce.y - (c.cellNgoiNgoc(ce) ? CELL_NGOI_NANG : 0));
+      ctx.translate(ce.x, ce.y);
       ctx.scale(k, k);
       this.veQuang(ctx, c);
       ctx.restore();
