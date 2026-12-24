@@ -4,6 +4,7 @@
 // Ảnh gốc: Cell từ Dragon Ball Z: Legendary Super Warriors (GBC); cấp 0 Cell Junior, 1 Imperfect 1, 2 Imperfect 2, 3 Perfect, 4 Perfect nhuộm đỏ + hào quang.
 import { hyp, type ChuoiCombo } from './toan';
 import type { KhungSprite } from './sprite';
+import type { TrangTri } from './game';
 import { DAO, daoCua, diemTrenDao, doSau, SO_DAO } from './ban-do';
 
 export const SP_CELL: KhungSprite = { atlas: 'assets/game/cell_atlas.png', atlasW: 800, atlasH: 320, w: 80, h: 64, cot: 10, neoX: 40, neoY: 60 };
@@ -157,6 +158,8 @@ export const CELL_CHET_T = 1.6;
 export interface Cell {
   id: number; cap: number; x: number; y: number; hx: number; hy: number;
   hp: number; lat: boolean; phase: number;
+  /** yếu máu chạy vào nhà trốn (một lần mỗi con): nhà đang nhắm, giây còn trốn, giây tối đa để chạy tới */
+  tronNha?: { nha: TrangTri; con: number; di: number };
   /** hệ số nhân sát thương (ăn socola được cộng thêm, không giới hạn; thiếu = 1) */
   suc?: number;
   /** sát thương cộng thêm mỗi đòn đấm / đá / chưởng do ăn đậu thần (CELL_DAU_SAT mỗi hạt, không giới hạn; thiếu = 0) */

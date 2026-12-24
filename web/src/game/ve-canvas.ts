@@ -14,7 +14,7 @@ import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG 
 import { MC, MC_O, MC_COT, MC_HANG, MC_VAO, mcO, oSanhMc, tamO } from './ban-do';
 import { HANG_DAT, HINH_KHOI } from './khoi-hinh';
 import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
-import { DAO_ST, doSau, loaiDat, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongMeCung, trongThan, trongVuon } from './ban-do';
+import { DAO_ST, doSau, loaiDat, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, TUONG_RONG, trongMeCung, trongThan, trongVuon } from './ban-do';
 import { RONG } from './dua-rong';
 import { DiaCau, NOI_CAU, type NoiCau } from './ve-dia-cau';
 import { VeSinhTon } from './ve-sinh-ton';
@@ -377,6 +377,9 @@ export class VeCanvas {
 
   // ─── Thế giới (trong nhóm camera) ───
 
+  /** Độ đục từng khung cảnh vật (`duc()`) */
+  private ducAnh = new Map<string, Uint8Array>();
+
   /** Mảnh khối vuông văng ra khi một cảnh vật vỡ (đã translate tới chân; tv = giây từ lúc vỡ): mỗi mảnh là khối lập phương nhỏ 3 mặt màu của vật, bắn lên, rơi xuống đất thì nằm yên, mờ dần rồi biến mất lúc VO_T */
   private veMieng(ctx: CanvasRenderingContext2D, t: TrangTri, tv: number): void {
     const h = HINH_KHOI[t.hinh], k = h.k * (t.to ? CAY_TO_HE_SO : 1);
@@ -401,7 +404,7 @@ export class VeCanvas {
   }
 
   /** Cảnh vật khối vuông (ảnh cắt sẵn từ canh.webp, đặt theo điểm chân ax / ay): vỡ thì văng khối vuông, mọc lại thì lớn dần */
-  private veTrangTri(ctx: CanvasRenderingContext2D, t: TrangTri, now: number, nguoi: Game['nguoi']): void {
+  private veTrangTri(ctx: CanvasRenderingContext2D, t: TrangTri, now: number): void {
     const o = HINH_KHOI[t.hinh], img = this.lay(KHOI_CANH);
     if (!img) return;
     ctx.save();
@@ -413,13 +416,24 @@ export class VeCanvas {
     }
     const moc = t.moc === undefined ? 1 : dongHe((now - t.moc) / 0.45);
     const k = o.k * (t.to ? CAY_TO_HE_SO : 1) * (0.25 + 0.75 * moc * (2 - moc));
-    // Vật cao che mất người đứng phía sau thì mờ đi
     const [tr, ph, ca] = o.than as [number, number, number];
-    if (ca * k > 260 && nguoi.some((n) => n.x > t.x - tr * k * 0.9 && n.x < t.x + ph * k * 0.9 && n.y < t.y - 10 && n.y > t.y - ca * k * 0.85)) ctx.globalAlpha *= 0.45;
+    // Nhà vừa trúng đòn thì rung lắc
+    const tuTrung = t.rungLuc === undefined ? 1 : now - t.rungLuc;
+    if (tuTrung < 0.35) ctx.translate(Math.sin(tuTrung * 70) * 14 * (1 - tuTrung / 0.35), 0);
     const c = this.catAnh(img, o.sx, o.sy, o.w, o.h);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(c.cv, c.x, c.y, o.w, o.h, -o.ax * k, -o.ay * k, o.w * k, o.h * k);
     if (t.hinh === 'kimTuCua' || t.hinh === 'cuaHang') this.veBienMeCung(ctx);
+    // Nhà đã dính đòn mà chưa vỡ: vết nứt đen ở mặt trước, càng nhiều đòn càng nhiều vết
+    for (let i = 0; i < (t.nut ?? 0) * 2; i++) {
+      let x = (-0.45 + 0.9 * bam(i, 3)) * tr * k, y = -(0.2 + 0.2 * bam(i, 7)) * ca * k;
+      ctx.fillStyle = 'rgba(20,16,14,0.85)';
+      for (let j = 0; j < 6; j++) {
+        ctx.fillRect(x, y, 14, 20);
+        x += bam(i, j + 11) > 0.5 ? 12 : -12;
+        y += 18;
+      }
+    }
     // Cây đậu thần: hạt đậu xanh sáng trên tán để phân biệt với cây cảnh
     if (t.loai === 0 && t.sa) {
       const s = 15 * (t.to ? CAY_TO_HE_SO : 1);
@@ -845,19 +859,19 @@ export class VeCanvas {
 
     this.veVatMc(ctx, c);
     for (const v of c.vatPhamView) {
-      if (v.loai === 'ngoc') this.veNgoc(ctx, c.SP_NGOC, v.x, v.y, v.t, v.to ?? 0.55, v.sao ?? 1);
-      else if (v.loai === 'socola') this.veSocola(ctx, v);
+      if (v.loai === 'ngoc') continue; // vẽ sau cảnh vật
+      if (v.loai === 'socola') this.veSocola(ctx, v);
       else this.veVatPham(ctx, v);
     }
 
     HN.moc('ve.vetTrungVp');
     // Gà dưới đất + nhân vật, xếp theo y
-    const dung = c.nguoi.filter((n, p) => !n.vang && !c.trongMb(p));
     for (const o of c.xep) {
       if (o.loai === 'ga') this.veGa(ctx, c, o.ga);
       else if (o.loai === 'td') {
-        this.veTrangTri(ctx, o.td, c.t, dung);
+        this.veTrangTri(ctx, o.td, c.t);
       }
+      else if (o.loai === 'thanVat') this.veThanVat(ctx, o.k);
       else if (o.loai === 'cuu') this.veCuu(ctx, c, o.cu);
       else if (o.loai === 'cau') this.veCau(ctx, c, o.cau);
       else if (o.loai === 'cell') {
@@ -880,7 +894,7 @@ export class VeCanvas {
         };
         if (o.phu) c.fzPhu(ve); else ve();
       } else if (o.loai === 'banh') {
-        this.veTrangTri(ctx, { ...o.tc.banh, hinh: BANH_HINH[Math.floor(c.t * BANH_FPS) % BANH_HINH.length]! }, c.t, dung);
+        this.veTrangTri(ctx, { ...o.tc.banh, hinh: BANH_HINH[Math.floor(c.t * BANH_FPS) % BANH_HINH.length]! }, c.t);
         ctx.globalAlpha = 1;
       } else if (o.loai === 'cong') {
         if (o.mc) {
@@ -900,6 +914,13 @@ export class VeCanvas {
       else if (o.loai === 'pt') this.veMayBay(ctx, c.ptView, c.SP_PT, false);
       else this.veNhanVat(ctx, c, o.p);
     }
+    // Ngọc rồng luôn thấy, kể cả rơi sau nhà / cây to (không thì không tìm ra)
+    for (const v of c.vatPhamView) if (v.loai === 'ngoc') this.veNgoc(ctx, c.SP_NGOC, v.x, v.y, v.t, v.to ?? 0.55, v.sao ?? 1);
+    // Người trốn trong nhà: 🏠 = quái không thấy, 👀 = đang bị lộ
+    c.nguoi.forEach((n, p) => {
+      const nha = c.nhaCua(n);
+      if (nha) this.chuSan(ctx, c.anTrongNha(n) ? '🏠' : '👀', 60, '#fff', '#000', 6, nha.x + (p ? 60 : -60), nha.y - 190);
+    });
     HN.moc('ve.xep');
     for (const g of c.gaBayView) this.veGa(ctx, c, g);
     this.veMbDem(ctx, c);
@@ -915,33 +936,34 @@ export class VeCanvas {
     for (const t of c.mcTiaView) this.veTiaMc(ctx, t);
     for (let p = 0; p < c.nguoi.length; p++) this.veThanhTrenDau(ctx, c, p);
     for (let p = 0; p < c.nguoi.length; p++) this.veTrangMc(ctx, c, p);
-    for (const g of c.tuongView) this.veMauTuong(ctx, c, g);
+    for (const g of c.tuongView) if (!this.khuatSauVat(c, g.x, g.y)) this.veMauTuong(ctx, c, g);
     for (const ce of c.cellView) {
+      if (this.khuatSauVat(c, ce.x, ce.y)) continue;
       ctx.globalAlpha = c.doRo(ce.x, ce.y);
       this.veMauCell(ctx, c, ce);
       ctx.globalAlpha = 1;
     }
     // Thanh máu con của Super Bư (lượt riêng sau mọi vật)
     for (const cb of c.conBuView) {
-      if (cb.chet !== undefined) continue;
+      if (cb.chet !== undefined || this.khuatSauVat(c, cb.x, cb.y)) continue;
       const t = c.conBuThanh(cb);
       this.veThanhNv(ctx, t.x, t.y, t.mau);
     }
     // Thanh máu Mabu / Zinbu con của Super Bư giả (giống hệt người thật); đang là mây thì không có
     for (const cg of c.conGiaView) {
-      if (cg.chet !== undefined || cg.nv.laMay) continue;
+      if (cg.chet !== undefined || cg.nv.laMay || this.khuatSauVat(c, cg.x, cg.y)) continue;
       const t = c.conGiaThanh(cg);
       ctx.globalAlpha = c.conGiaRo(cg);
       this.veThanhNv(ctx, t.x, t.y, t.mau);
       ctx.globalAlpha = 1;
     }
     // Thanh máu Frieza (lượt riêng sau mọi vật): thanh xanh không số; Frieza đỏ thì chữ "BẤT TỬ - VÔ ĐỊCH"
-    const veMauFz = () => { if (c.fzView && !c.frieza.chet) this.veMauFrieza(ctx, c); };
+    const veMauFz = () => { if (c.fzView && !c.frieza.chet && !this.khuatSauVat(c, c.frieza.x, c.frieza.y)) this.veMauFrieza(ctx, c); };
     veMauFz();
     c.fzPhu(veMauFz);
     // Thanh máu bóng ma Goku (lượt riêng sau mọi vật để không bị che)
     const veMauGy = () => {
-      if (!c.gyView || c.ginyu.chet) return;
+      if (!c.gyView || c.ginyu.chet || this.khuatSauVat(c, c.ginyu.x, c.ginyu.y)) return;
       ctx.globalAlpha = c.gySao ? 1 : c.doRo(c.ginyu.x, c.ginyu.y);
       this.veMauGinyu(ctx, c);
       ctx.globalAlpha = 1;
@@ -2560,17 +2582,59 @@ export class VeCanvas {
     ctx.translate(0, -SA_VACH_CAO);
     if (img) {
       ctx.drawImage(img, THAN.x0, THAN.y0, THAN.w, THAN.h);
-      const vat = this.lay(THAN_VAT_ANH);
-      if (vat) for (let k = 0; k < THAN_VAT_TG.length; k++) {
-        const v = THAN_VAT_TG[k]!;
-        if (thanVo[k] || v.x1 < x0 || v.x0 > x1 || v.y1 < y0 || v.y0 > y1) continue;
-        ctx.drawImage(vat, v.ax, v.ay, v.w, v.h, v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
-      }
     } else {
       ctx.fillStyle = '#d8d8d8';
       ctx.fill(this.thanVien);
     }
     ctx.restore();
+  }
+
+  /** Vùng (sx, sy, w, h) của ảnh `img` có đục tại điểm ảnh (px, py) không; độ đục đọc một lần rồi giữ */
+  private duc(src: string, img: HTMLImageElement, sx: number, sy: number, w: number, h: number, px: number, py: number): boolean {
+    if (px < 0 || py < 0 || px >= w || py >= h) return false;
+    const khoa = `${src}:${sx}:${sy}`;
+    let m = this.ducAnh.get(khoa);
+    if (!m) {
+      const cv = document.createElement('canvas');
+      cv.width = w;
+      cv.height = h;
+      const g = cv.getContext('2d', { willReadFrequently: true })!;
+      g.drawImage(img, sx, sy, w, h, 0, 0, w, h);
+      const d = g.getImageData(0, 0, w, h).data;
+      m = new Uint8Array(w * h);
+      for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3]!;
+      this.ducAnh.set(khoa, m);
+    }
+    return m[Math.floor(py) * w + Math.floor(px)]! > 200;
+  }
+
+  /** Người / quái chân ở (x, y) đang khuất: ở trong nhà, hoặc giữa thân bị hình một cảnh vật phía trước che thật (bóng đổ, khe hở dưới tán không tính). Khuất thì không hiện thanh máu cho khỏi lộ */
+  private khuatSauVat(c: Game, x: number, y: number): boolean {
+    if (c.nhaTai(x, y)) return true;
+    const canh = this.lay(KHOI_CANH), than = this.lay(THAN_VAT_ANH), ty = y - 70;
+    for (const o of c.xep) {
+      if (o.y <= y) continue;
+      if (o.loai === 'thanVat') {
+        const v = THAN_VAT_TG[o.k]!, tl = (v.x1 - v.x0) / v.w;
+        if (than && this.duc(THAN_VAT_ANH, than, v.ax, v.ay, v.w, v.h, (x - v.x0) / tl, (ty - v.y0) / tl)) return true;
+        continue;
+      }
+      const t = o.loai === 'td' ? o.td : o.loai === 'banh' ? o.tc.banh : null;
+      if (!t || t.doLuc !== undefined || !canh) continue;
+      const h = HINH_KHOI[t.hinh], k = h.k * (t.to ? CAY_TO_HE_SO : 1);
+      if (this.duc(KHOI_CANH, canh, h.sx, h.sy, h.w, h.h, (x - t.x) / k + h.ax, (ty - t.y) / k + h.ay)) return true;
+    }
+    return false;
+  }
+
+  /** Cây / chòi / điện thờ thứ k của thần điện (xếp theo chân cùng mọi vật nên che người đứng phía sau) */
+  private veThanVat(ctx: CanvasRenderingContext2D, k: number): void {
+    const vat = this.lay(THAN_VAT_ANH), v = THAN_VAT_TG[k]!;
+    if (!vat) return;
+    const c = this.catAnh(vat, v.ax, v.ay, v.w, v.h);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(c.cv, c.x, c.y, v.w, v.h, v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+    ctx.imageSmoothingEnabled = true;
   }
 
   // Cổng dịch chuyển giữa đảo Cell 10 con: 4 khung xoáy lặp, quầng tím nhấp nháy dưới chân (gradient, không shadowBlur)
@@ -2677,6 +2741,8 @@ export class VeCanvas {
   private veThanhTrenDau(ctx: CanvasRenderingContext2D, c: Game, p: number): void {
     const n = c.nguoi[p];
     if (n.vang || n.nv.laMay || c.dangCuu(p) || c.trongCau(p) || c.trongMb(p) || c.biNhap(p)) return;
+    // Đứng khuất hẳn sau vật to / trong nhà thì thanh máu cũng không hiện
+    if (!n.bay && this.khuatSauVat(c, n.x, n.y)) return;
     const t = c.thanhTrenDau(p);
     // Mê cung bom: 1 mạng, không có thanh máu trên đầu
     if (!c.motMang(p)) this.veThanhNv(ctx, t.x, t.y, c.mauNv(p));
