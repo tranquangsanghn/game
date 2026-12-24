@@ -11,6 +11,8 @@ import type { ChuoiCombo } from './toan';
 export const CON_GIA_TI_LE = 0.2;
 /** Máu, sát thương mọi chiêu và tốc độ mây = CON_GIA_GAP × nhân vật thật */
 export const CON_GIA_GAP = 0.6;
+/** Tỉ lệ né đòn của mỗi con (người thật NE_NV = 25%) */
+export const CON_GIA_NE = 0.15;
 /** Xuất hiện / đi loanh quanh cách Super Bư giả chừng này; xa hơn CON_GIA_DICH thì dịch chuyển về */
 export const CON_GIA_BAM = 320;
 export const CON_GIA_DICH = 2800;
