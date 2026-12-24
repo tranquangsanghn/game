@@ -18,6 +18,7 @@ import { THAN_VACH } from './than-dien-dl';
 import { DAO_ST, doSau, loaiDat, THAN, THAN_VAT_TG, TUONG_NGUA, trongMeCung, trongThan, trongVuon } from './ban-do';
 import { CONG_DC_T, MAP_CONG, type CongDc } from './cong-dich-chuyen';
 import { DUA_SO_VAN, NGUA } from './dua-ngua';
+import { lenCau } from './trai-dat';
 import { DiaCau, NOI_CAU, type NoiCau } from './ve-dia-cau';
 import { VeSinhTon } from './ve-sinh-ton';
 import { VeDuaNgua, MAU_NGUOI, SP_NGUA, NGUA_HANG_DA, NGUA_KHUNG, nguaTheoBen, type HinhDua } from './ve-dua-ngua';
@@ -576,14 +577,14 @@ export class VeCanvas {
   private veManBay(ctx: CanvasRenderingContext2D, c: Game, b: NonNullable<Game['xeBay']>, ro: number, cam: { x: number; y: number; k: number }): void {
     const { W, H } = c, gx = W / 2, q = this.diaCau;
     q.chuanBi();
-    q.huong(b.x, b.y);
+    q.huong(b.cx, b.cy);
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, W, H);
     ctx.clip();
     ctx.globalAlpha = ro;
     // Chỗ ngay dưới xe: gần mặt đất thì ở đúng chỗ xe đang hiện trong cảnh mặt đất, lên cao thì về chỗ của nó trên quả cầu
-    const d = q.chieu(b.x, b.y, gx);
+    const d = q.chieu(b.cx, b.cy, gx);
     const dx = cam.x + b.x * cam.k, dy = cam.y + b.y * cam.k;
     const px = dx + (d.x - dx) * ro, py = dy + (d.y - dy) * ro, phong = 1 + 3 * (1 - ro) * (1 - ro);
     ctx.save();
@@ -611,7 +612,7 @@ export class VeCanvas {
     ctx.fillStyle = '#ff3b30';
     for (const ce of c.cell) {
       if (ce.chet || ce.muc !== MUC_MB) continue;
-      const v = q.chieu(ce.x, ce.y, gx);
+      const o = lenCau(ce.x, ce.y), v = q.chieu(o.x, o.y, gx);
       ctx.globalAlpha = ro * (0.55 + 0.45 * Math.sin(c.t * 12));
       ctx.fillRect(v.x - 7, v.y - 7, 14, 14);
     }
@@ -633,7 +634,7 @@ export class VeCanvas {
     ctx.lineCap = 'round';
     for (const ch of c.chuongTiec) {
       if (!tam || hyp(ch.x1 - tam.x, ch.y1 - tam.y) > 900) continue;
-      const v = q.chieu(ch.x0, ch.y0, gx), k = dongHe(ch.t / TIEC_CHUONG_T);
+      const o = lenCau(ch.x0, ch.y0), v = q.chieu(o.x, o.y, gx), k = dongHe(ch.t / TIEC_CHUONG_T);
       const x1 = px + (ch.x1 - tam.x) * XE_QUANH, y1 = xeY + (ch.y1 - tam.y) * XE_QUANH;
       for (const [day, mau] of [[16, MAU_CHUONG_BAY[ch.loai] ?? '#5fd4ff'], [6, '#fff']] as const) {
         ctx.globalAlpha = ro * 0.9;

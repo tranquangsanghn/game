@@ -1,12 +1,13 @@
 // Bản đồ thế giới mở hình Trái Đất: Lục địa Gà (vườn gà, nằm trong khung 0..VUON) là châu lục riêng giữa Nam Đại Tây Dương; quanh nó là các lục địa
-// (đa giác ở trai-dat.ts): Á (0), Phi (1), Nam Mỹ (2), Bắc Mỹ (3), Âu (4), Úc (NUI). Chỉ nối nhau ở Ural, Sinai, Panama như thật; sang khối khác đi máy bay / phi thuyền.
+// (đa giác ở trai-dat.ts): Á (0), Phi (1), Nam Mỹ (2), Bắc Mỹ (3), Âu (4), Úc (NUI). Chỉ nối nhau ở Ural, Kavkaz, Sinai, Panama như thật; sang khối khác đi máy bay / phi thuyền.
+// Toạ độ ở đây là MẶT ĐẤT (độ rộng vừa chơi); quả địa cầu lúc bay dùng bộ toạ độ riêng đúng diện tích thật (xem trai-dat.ts).
 // Chỉ có dữ liệu / logic (không đụng canvas): `doSau()` = khoảng cách có dấu tới bờ (dương = đất, âm = biển, đơn vị thế giới; Lục địa Gà tính riêng bằng `sauVuon()`),
 // lưới đi được để đẩy vật đang đứng dưới nước lên bờ gần nhất (`veDat()`). Phần vẽ nằm trong ve-canvas.ts.
 
 import { hyp } from './toan';
 import { THAN_CAO, THAN_CONG_O, THAN_DAT, THAN_HINH, THAN_RONG, THAN_VIEN, type ThanHinh } from './than-dien-dl';
 import type { Dat } from './khoi-hinh';
-import { AC, datTai, DOI_ACRO, DUONG_NOI, kinhX, LUC_DIA, sauVung, tamVung, TD_X0, TD_X1, UC, viY } from './trai-dat';
+import { AC, CAU, CAU_DIA, datLl, datTai, DOI_ACRO, DUONG_CAU, DUONG_NOI, LUC_DIA, sauVung, ST_DAT, tamVung, UC, type VungDat } from './trai-dat';
 
 /** Khung vuông chứa Lục địa Gà, đặt ở 0..VUON */
 export const VUON = 6400;
@@ -38,7 +39,7 @@ export function trongNui(x: number, y: number, le = 0): boolean {
 const DUONG_LE = 2500;
 const DUONG_CUM = 8;
 interface CumDuong { p: [number, number][]; x0: number; y0: number; x1: number; y1: number }
-const CUM_DUONG: CumDuong[] = DUONG_NOI.flatMap((d) => {
+const gomCum = (duong: [number, number][][]): CumDuong[] => duong.flatMap((d) => {
   const pts: [number, number][] = [];
   for (let i = 0; i + 1 < d.length; i++) {
     const p0 = d[Math.max(0, i - 1)]!, p1 = d[i]!, p2 = d[i + 1]!, p3 = d[Math.min(d.length - 1, i + 2)]!;
@@ -54,10 +55,11 @@ const CUM_DUONG: CumDuong[] = DUONG_NOI.flatMap((d) => {
   }
   return kq;
 });
+const CUM_DUONG = gomCum(DUONG_NOI);
 /** Khoảng cách từ (x, y) tới giữa đường nối gần nhất (xa mọi cụm thì trả số lớn) */
-function kcDuong(x: number, y: number): number {
+function kcDuong(x: number, y: number, cum: CumDuong[]): number {
   let m = 1e9;
-  for (const c of CUM_DUONG) {
+  for (const c of cum) {
     if (x < c.x0 || x > c.x1 || y < c.y0 || y > c.y1) continue;
     for (let k = 1; k < c.p.length; k++) {
       const [ax, ay] = c.p[k - 1]!, [bx, by] = c.p[k]!;
@@ -73,13 +75,14 @@ function kcDuong(x: number, y: number): number {
  *  Chỉ là hình trên biển (không phải đất đi bộ được), chỉ tới bằng máy bay. `canh` = cạnh ảnh cả đảo, `vao` = bay vào trong bán kính này là nhảy dù,
  *  `cam` = bán kính vùng an toàn (máy bay không bị bắn, quái không vào được; không chạm đất liền nên không chắn đường đi bộ),
  *  `chan` = đảo đã đóng (đã thắng) thì máy bay không vào gần hơn bán kính này */
-export const DAO_ST = { x: 16500, y: 2700, canh: 6400, vao: 1500, cam: 3750, chan: 3300 };
+export const DAO_ST = { ...ST_DAT, canh: 6400, vao: 1500, cam: 3750, chan: 3300 };
 /** (x, y) nằm trong vùng an toàn quanh Đảo Sinh Tồn */
 export const trongVungSt = (x: number, y: number) => hyp(x - DAO_ST.x, y - DAO_ST.y) < DAO_ST.cam;
 
 /** Khung bao mọi lục địa (chưa cộng biển), chưa tính thần điện */
 const LE_BIEN = 1400;
 const KHUNG_DAT = {
+  x0: Math.min(...LUC_DIA.map((v) => v.x0)), x1: Math.max(...LUC_DIA.map((v) => v.x1)),
   y0: Math.min(...LUC_DIA.map((v) => v.y0)), y1: Math.max(...LUC_DIA.map((v) => v.y1)),
 };
 
@@ -148,7 +151,8 @@ export const THAN_CONG = { x: THAN.x0 + THAN_CONG_O[0], y: THAN.y0 + THAN_CONG_O
 export const CONG_THAN = { x: DOI_ACRO.x, y: DOI_ACRO.y };
 /** 6 tượng ngựa ở Mông Cổ (châu Á, đảo 0; một hàng ngang quanh 104°Đ, 46,5°B), chỉ hiện sau khi lấy ngọc 2 sao;
  *  cách nhau 540 để hai người đứng ở hai tượng xa nhất vẫn trong tầm dây buộc. Đứng vào tượng nào là chọn con ngựa đó (thứ tự theo NGUA trong dua-ngua.ts) */
-export const TUONG_NGUA = [0, 1, 2, 3, 4, 5].map((i) => ({ x: kinhX(104) + (i - 2.5) * 540, y: viY(46.5) }));
+const MONG_CO = datLl('Châu Á', 104, 46.5);
+export const TUONG_NGUA = [0, 1, 2, 3, 4, 5].map((i) => ({ x: MONG_CO.x + (i - 2.5) * 540, y: MONG_CO.y }));
 /** Điểm nằm trong khung thần điện (nới thêm `le`) */
 export const trongThan = (x: number, y: number, le = 0) => x >= THAN.x0 - le && x <= THAN.x1 + le && y >= THAN.y0 - le && y <= THAN.y1 + le;
 /** Khoảng cách có dấu tới bờ thần điện (dương = trên nền đá); xa khung thì trả khoảng cách tới khung (không quá xa thật) */
@@ -326,10 +330,10 @@ export function raKhoiMeCung(o: { x: number; y: number }, le = 90): { cx: boolea
   return r;
 }
 
-/** Giới hạn thế giới: ngang đúng 360 độ kinh, dọc mọi lục địa + thần điện + một dải biển (bội của 400) */
+/** Giới hạn thế giới (mặt đất): mọi lục địa + thần điện + một dải biển (bội của 400) */
 export const TG = {
-  x0: TD_X0, y0: Math.floor((THAN.y0 - LE_BIEN) / 400) * 400,
-  x1: TD_X1, y1: Math.ceil((KHUNG_DAT.y1 + LE_BIEN) / 400) * 400,
+  x0: Math.floor((KHUNG_DAT.x0 - LE_BIEN) / 400) * 400, y0: Math.floor((THAN.y0 - LE_BIEN) / 400) * 400,
+  x1: Math.ceil((KHUNG_DAT.x1 + LE_BIEN) / 400) * 400, y1: Math.ceil((KHUNG_DAT.y1 + LE_BIEN) / 400) * 400,
 };
 
 // Nhiễu giá trị (value noise) có hạt giống cố định: bờ đảo lượn sóng tự nhiên, mỗi ván như nhau
@@ -353,14 +357,18 @@ const maxMem = (a: number, b: number, k: number) => {
 };
 
 /** Khoảng cách có dấu tới bờ: lục địa (nhiễu to cho bờ lượn) và đường nối (nhiễu nhỏ để không bị đứt) hợp mềm với nhau */
-function doSauGoc(x: number, y: number): number {
+function doSauBo(x: number, y: number, vung: VungDat[], cum: CumDuong[]): number {
   let s = -1e9;
-  for (const v of LUC_DIA) s = Math.max(s, sauVung(v, x, y, s));
+  for (const v of vung) s = Math.max(s, sauVung(v, x, y, s));
   if (s > -2000) s += (nhieu(x / 1100, y / 1100) - 0.5) * 360 + (nhieu(x / 380 + 20, y / 380) - 0.5) * 160;
-  let noi = NUA_RONG_NOI - kcDuong(x, y);
+  let noi = NUA_RONG_NOI - kcDuong(x, y, cum);
   if (noi > -2000) noi += (nhieu(x / 500 + 7, y / 500) - 0.5) * 90;
-  return Math.max(maxMem(s, noi, 380), doSauThan(x, y), doSauMeCung(x, y));
+  return maxMem(s, noi, 380);
 }
+const doSauGoc = (x: number, y: number) => Math.max(doSauBo(x, y, LUC_DIA, CUM_DUONG), doSauThan(x, y), doSauMeCung(x, y));
+/** Như doSau() nhưng trên bản đồ quả cầu (diện tích thật), chỉ để vẽ da cầu: tính thẳng, không có lưới */
+const CUM_CAU = gomCum(DUONG_CAU);
+export const doSauCau = (x: number, y: number) => doSauBo(x, y, CAU_DIA, CUM_CAU);
 
 /** Lục địa Gà: bờ hình sao lượn sóng quanh tâm khung, bán kính theo hướng (cố định mỗi ván) */
 const VUON_TAM = VUON / 2;
@@ -599,26 +607,31 @@ export function buocToi(x: number, y: number, tx: number, ty: number, dao: numbe
 
 // ─── Loại đất từng khối vuông (chỉ để vẽ và rải cây) ───
 const O_LOAI = 200;
-const NX_LOAI = Math.ceil((TG.x1 - TG.x0) / O_LOAI) + 1;
-const loaiO = new Map<number, Dat>();
-/** Loại đất tại (x, y) theo vùng khí hậu của khối đất gần nhất (nhớ theo ô O_LOAI) */
-function loaiVung(x: number, y: number): Dat {
-  const i = Math.round((x - TG.x0) / O_LOAI), j = Math.round((y - TG.y0) / O_LOAI), k = j * NX_LOAI + i;
-  let v = loaiO.get(k);
-  if (!v) {
-    const cx = TG.x0 + i * O_LOAI, cy = TG.y0 + j * O_LOAI;
-    let gan = -Infinity, d = LUC_DIA[0]!;
-    for (const u of LUC_DIA) { const s = sauVung(u, cx, cy, gan); if (s > gan) { gan = s; d = u; } }
-    loaiO.set(k, (v = datTai(d, cx, cy)));
-  }
-  return v;
+/** Bộ tra loại đất của khối tâm (x, y) cho một bản đồ (các vùng `vung`, độ sâu `sauBo`, khung `g`): ranh giới các vùng lấm tấm khối vuông,
+ *  sát bờ là bãi cát (xứ lạnh thì băng ra tận bờ) */
+function taoLoaiDat(vung: VungDat[], sauBo: (x: number, y: number) => number, g: { x0: number; y0: number; x1: number }): (x: number, y: number) => Dat {
+  const nx = Math.ceil((g.x1 - g.x0) / O_LOAI) + 1, o = new Map<number, Dat>();
+  /** Theo vùng khí hậu của khối đất gần nhất (nhớ theo ô O_LOAI) */
+  const loaiVung = (x: number, y: number): Dat => {
+    const i = Math.round((x - g.x0) / O_LOAI), j = Math.round((y - g.y0) / O_LOAI), k = j * nx + i;
+    let v = o.get(k);
+    if (!v) {
+      const cx = g.x0 + i * O_LOAI, cy = g.y0 + j * O_LOAI;
+      let gan = -Infinity, d = vung[0]!;
+      for (const u of vung) { const s = sauVung(u, cx, cy, gan); if (s > gan) { gan = s; d = u; } }
+      o.set(k, (v = datTai(d, cx, cy)));
+    }
+    return v;
+  };
+  return (x, y) => {
+    const vuon = sauVuon(x, y);
+    const lech = (nhieu(x / 190, y / 190) - 0.5) * 420, lech2 = (nhieu(x / 190 + 40, y / 190 + 9) - 0.5) * 420;
+    const v = vuon >= 0 ? 'vuon' : loaiVung(x + lech, y + lech2);
+    const sau = vuon >= 0 ? vuon : sauBo(x, y);
+    return !LANH[v] && sau < 90 + nhieu(x / 260 + 3, y / 260) * 130 ? 'bien' : v;
+  };
 }
 const LANH: Partial<Record<Dat, true>> = { tuyet: true, bang: true };
-/** Loại đất của khối vuông tâm (x, y): ranh giới các vùng lấm tấm khối vuông, sát bờ là bãi cát (xứ lạnh thì băng ra tận bờ) */
-export function loaiDat(x: number, y: number): Dat {
-  const vuon = sauVuon(x, y);
-  const lech = (nhieu(x / 190, y / 190) - 0.5) * 420, lech2 = (nhieu(x / 190 + 40, y / 190 + 9) - 0.5) * 420;
-  const v = vuon >= 0 ? 'vuon' : loaiVung(x + lech, y + lech2);
-  const sau = vuon >= 0 ? vuon : doSau(x, y);
-  return !LANH[v] && sau < 90 + nhieu(x / 260 + 3, y / 260) * 130 ? 'bien' : v;
-}
+/** Loại đất trên mặt đất, và trên bản đồ quả cầu */
+export const loaiDat = taoLoaiDat(LUC_DIA, doSau, TG);
+export const loaiDatCau = taoLoaiDat(CAU_DIA, doSauCau, CAU);

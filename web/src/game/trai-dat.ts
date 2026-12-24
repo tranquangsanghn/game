@@ -1,7 +1,8 @@
 // Hình các lục địa của bản đồ Trái Đất (chỉ dữ liệu + hình học, không đụng canvas).
-// Mỗi vùng đất là một đa giác [kinh độ, vĩ độ] thật, vẽ tay đơn giản hoá. MỌI vùng dùng chung một phép chiếu (`kinhX` / `viY`) nên vị trí,
-// hướng và khoảng cách giữa các lục địa đúng như Trái Đất thật, không lục địa nào được dời riêng. Phép chiếu trụ giữ diện tích (tới vĩ độ VI_CAT)
-// nên độ rộng tương đối giữa các châu lục cũng đúng như thật.
+// Mỗi vùng đất là một đa giác [kinh độ, vĩ độ] thật, vẽ tay đơn giản hoá, và có HAI bộ toạ độ:
+//  - Quả cầu (lúc bay, `CAU_DIA`): mọi vùng dùng chung một phép chiếu trụ giữ diện tích (`kinhX` / `viY`) nên vị trí, hướng, diện tích đúng như Trái Đất thật.
+//  - Mặt đất (lúc đi bộ, `LUC_DIA`, cũng là toạ độ thế giới của cả game): mỗi lục địa giữ nguyên hình nhưng phóng / thu riêng về độ rộng vừa chơi (`BO_CUC`).
+// Đổi qua lại bằng `xuongDat()` / `lenCau()`; xe bay lái theo toạ độ quả cầu, chỗ dưới đất tính ra từ đó.
 // Đường nối như Trái Đất thật: Âu – Á liền nhau ở Ural và Kavkaz, Á – Phi ở Sinai, Bắc Mỹ – Nam Mỹ ở Panama. Châu Úc và Lục địa Gà
 // nằm riêng giữa biển: sang khối khác phải đi máy bay hoặc phi thuyền.
 
@@ -20,27 +21,26 @@ const VI_CAT = 72;
 const mercR = (s: number) => 0.5 * Math.log((1 + s) / (1 - s));
 export const TD_SIN = Math.sin(VI_CAT * RAD);
 export const TD_MERC = mercR(TD_SIN);
-/** Kinh độ (độ) → x, vĩ độ (độ) → y thế giới */
-export const kinhX = (lon: number) => KINH_0 + lon * DO;
-export const viY = (lat: number) => {
+/** Kinh độ (độ) → x, vĩ độ (độ) → y trên bản đồ quả cầu */
+const kinhX = (lon: number) => KINH_0 + lon * DO;
+const viY = (lat: number) => {
   const s = Math.sin(Math.abs(lat) * RAD), g = s <= TD_SIN ? TD_K * s : TD_K * TD_SIN + mercR(s) - TD_MERC;
   return XICH_DAO - Math.sign(lat) * g * TD_R;
 };
-/** y thế giới → vĩ độ (radian) */
+/** y quả cầu → vĩ độ (radian) */
 export const yVi = (y: number) => {
   const g = (XICH_DAO - y) / TD_R, a = Math.abs(g), s = a / TD_K;
   return Math.sign(g) * (s <= TD_SIN ? Math.asin(s) : 2 * Math.atan(Math.exp(a - TD_K * TD_SIN + TD_MERC)) - Math.PI / 2);
 };
-/** Mép tây / đông của bản đồ = đúng 360 độ kinh, cắt giữa Thái Bình Dương (eo Bering) */
-export const TD_X0 = -18800;
-export const TD_X1 = TD_X0 + 360 * DO;
+/** Khung bản đồ quả cầu: ngang đúng 360 độ kinh, cắt giữa Thái Bình Dương (eo Bering) */
+export const CAU = { x0: -18800, y0: -25200, x1: -18800 + 360 * DO, y1: 13600 };
 
 export interface VungDat {
   ten: string;
   dat: Dat;
-  /** Đa giác bờ theo toạ độ thế giới (chưa cộng nhiễu) */
+  /** Đa giác bờ (chưa cộng nhiễu) */
   da: [number, number][];
-  /** Vùng khí hậu khác tô đè lên `dat` (đa giác thế giới, cắt theo bờ lúc vẽ) */
+  /** Vùng khí hậu khác tô đè lên `dat` (đa giác, cắt theo bờ lúc vẽ) */
   vung: { dat: Dat; da: [number, number][] }[];
   x0: number; y0: number; x1: number; y1: number;
 }
@@ -107,11 +107,43 @@ const KHAI: Khai[] = [
       [68, -68], [78, -69], [90, -66.5], [110, -66], [130, -66], [145, -67], [160, -70], [168, -73], [164, -77.5], [160, -78], [-150, -78]] },
 ];
 
-const chieu = (d: Ll[]): [number, number][] => d.map(([l, v]) => [Math.round(kinhX(l)), Math.round(viY(v))]);
-export const LUC_DIA: VungDat[] = KHAI.map((k) => {
-  const da = chieu(k.da), xs = da.map((p) => p[0]), ys = da.map((p) => p[1]);
-  return { ten: k.ten, dat: k.dat, da, vung: (k.vung ?? []).map((v) => ({ dat: v.dat, da: chieu(v.da) })), x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
-});
+/** Bố cục mặt đất: phóng / thu lục địa `tl` lần, điểm neo (kinh, vĩ độ) đặt ở (x, y) thế giới. Độ rộng như map đảo cũ: châu Á ≈ 1,5 lần khung vườn gà (6400²),
+ *  các lục địa khác ≈ 2/3; châu Phi rộng hơn một chút vì Ai Cập chiếm góc đông bắc. Hướng giữa các lục địa vẫn như Trái Đất thật */
+interface BoCuc { tl: number; lon: number; lat: number; x: number; y: number }
+const BO_CUC: Record<string, BoCuc> = {
+  'Châu Á': { tl: 0.7625, lon: 90, lat: 45, x: 19122, y: -8428 },
+  'Châu Phi': { tl: 0.67, lon: 16.5, lat: 17.5, x: 8042, y: -3860 },
+  'Nam Mỹ': { tl: 0.784, lon: -60, lat: -15, x: -4045, y: 1040 },
+  'Bắc Mỹ': { tl: 0.7246, lon: -100, lat: 45, x: -8174, y: -8984 },
+  'Châu Âu': { tl: 1.057, lon: 25, lat: 50, x: 10105, y: -10092 },
+  'Châu Úc': { tl: 1.18, lon: 135, lat: -25, x: 25052, y: 4794 },
+  // Ai Cập giữ cỡ riêng cho đủ chỗ 4 công trình và các cổng dịch chuyển, neo ở góc tây nam nên liền với châu Phi
+  'Ai Cập': { tl: 1, lon: 16.5, lat: 17.5, x: 8042, y: -3860 },
+  'Nam Cực': { tl: 0.35, lon: 0, lat: -70, x: 15350, y: 9900 },
+};
+/** Đảo nhỏ đi theo lục địa gần nó */
+const THEO: Record<string, string> = { 'Đảo Anh': 'Châu Âu', Madagascar: 'Châu Phi', 'Nhật Bản': 'Châu Á', Sumatra: 'Châu Á', Borneo: 'Châu Á', 'New Guinea': 'Châu Á', 'New Zealand': 'Châu Úc' };
+/** Phép đổi quả cầu → mặt đất của một vùng: đất = cầu × tl + (dx, dy) */
+interface Doi { tl: number; dx: number; dy: number }
+const doiCua = (ten: string): Doi => {
+  const b = BO_CUC[THEO[ten] ?? ten]!;
+  return { tl: b.tl, dx: b.x - kinhX(b.lon) * b.tl, dy: b.y - viY(b.lat) * b.tl };
+};
+/** Kinh, vĩ độ → mặt đất, theo phép đổi của vùng `ten` */
+export const datLl = (ten: string, lon: number, lat: number) => {
+  const d = doiCua(ten);
+  return { x: Math.round(kinhX(lon) * d.tl + d.dx), y: Math.round(viY(lat) * d.tl + d.dy) };
+};
+const dungVung = (k: Khai, d: Doi): VungDat => {
+  const ch = (ds: Ll[]) => ds.map(([l, v]): [number, number] => [Math.round(kinhX(l) * d.tl + d.dx), Math.round(viY(v) * d.tl + d.dy)]);
+  const da = ch(k.da), xs = da.map((p) => p[0]), ys = da.map((p) => p[1]);
+  return { ten: k.ten, dat: k.dat, da, vung: (k.vung ?? []).map((v) => ({ dat: v.dat, da: ch(v.da) })), x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+};
+const DOI = KHAI.map((k) => doiCua(k.ten));
+/** Các vùng trên mặt đất (toạ độ thế giới) */
+export const LUC_DIA: VungDat[] = KHAI.map((k, i) => dungVung(k, DOI[i]!));
+/** Các vùng trên quả cầu, cùng chỉ số với LUC_DIA */
+export const CAU_DIA: VungDat[] = KHAI.map((k) => dungVung(k, { tl: 1, dx: 0, dy: 0 }));
 /** Chỉ số châu Úc (núi đá của bóng ma Goku) trong LUC_DIA; 0..4 là 5 đảo Cell */
 export const UC = 5;
 /** Chỉ số Ai Cập (nằm trong châu Phi, góc đông bắc; vùng riêng của mê cung bom, không có Cell) trong LUC_DIA */
@@ -158,11 +190,49 @@ export function tamVung(v: VungDat): { x: number; y: number; r: number } {
 
 /** Đường đất nối các vùng (các điểm giữa đường, hai đầu lấn vào đất): chỉ những chỗ Trái Đất thật có nối */
 export const DUONG_NOI: [number, number][][] = ([
-  [[32.5, 30], [34.5, 30.2], [37, 31]], // Phi – Á: bán đảo Sinai
-  [[-84.5, 10.8], [-81, 8.6], [-78, 8.4], [-75.5, 6.5]], // Bắc Mỹ – Nam Mỹ: eo Panama
-  [[60.5, 67.5], [60.2, 60], [58.7, 52], [53.5, 48.5]], // Âu – Á: dãy Ural (liền một dải)
-  [[41.5, 45.5], [44, 42.5], [45, 39.5]], // Âu – Á: dãy Kavkaz giữa Biển Đen và biển Caspi
-] as Ll[][]).map(chieu);
+  [['Ai Cập', 33.2, 29.4], ['Ai Cập', 34.6, 30.2], ['Châu Á', 35.2, 31], ['Châu Á', 37.2, 31.3]], // Phi – Á: bán đảo Sinai
+  [['Bắc Mỹ', -84.5, 11.2], ['Bắc Mỹ', -82.8, 10.2], ['Nam Mỹ', -77.2, 7.6], ['Nam Mỹ', -75, 6]], // Bắc Mỹ – Nam Mỹ: eo Panama
+  [['Châu Âu', 58, 64], ['Châu Á', 64, 62.5]], [['Châu Âu', 57.5, 55], ['Châu Á', 63, 55]], // Âu – Á: dãy Ural
+  [['Châu Âu', 42.5, 45.5], ['Châu Âu', 44.5, 43.4], ['Châu Á', 44.5, 40.5], ['Châu Á', 46, 38]], // Âu – Á: dãy Kavkaz giữa Biển Đen và biển Caspi
+] as [string, number, number][][]).map((d) => d.map(([ten, lon, lat]): [number, number] => { const p = datLl(ten, lon, lat); return [p.x, p.y]; }));
+/** Các chỗ nối đó trên quả cầu */
+export const DUONG_CAU: [number, number][][] = ([
+  [[32.5, 30], [34.5, 30.2], [37, 31]],
+  [[-84.5, 10.8], [-81, 8.6], [-78, 8.4], [-75.5, 6.5]],
+  [[60.5, 67.5], [60.2, 60], [58.7, 52], [53.5, 48.5]],
+  [[41.5, 45.5], [44, 42.5], [45, 39.5]],
+] as Ll[][]).map((d) => d.map(([l, v]): [number, number] => [kinhX(l), viY(v)]));
+
+/** Hai vùng tròn nằm riêng giữa biển, cùng cỡ trên quả cầu và mặt đất: Lục địa Gà (cùng một chỗ ở cả hai bản đồ) và vùng an toàn quanh Đảo Sinh Tồn */
+export const ST_CAU = { x: 16500, y: 2700 };
+export const ST_DAT = { x: 16300, y: 3700 };
+const TRON = [
+  { cx: 3200, cy: 3200, x: 3200, y: 3200, r: 3250 },
+  { cx: ST_CAU.x, cy: ST_CAU.y, x: ST_DAT.x, y: ST_DAT.y, r: 3800 },
+];
+/** Ai Cập nằm trong châu Phi nên phải xét trước */
+const THU_TU = [6, ...KHAI.map((_, i) => i).filter((i) => i !== 6)];
+/** Đổi toạ độ: trong vùng nào thì đúng phép đổi của vùng đó, giữa biển thì pha các vùng theo độ gần (1 / khoảng cách²). `tl` = tỉ lệ mặt đất / quả cầu ở đó */
+function doi(x: number, y: number, len: boolean): { x: number; y: number; tl: number } {
+  let sx = 0, sy = 0, sw = 0, st = 0;
+  const cong = (w: number, tx: number, ty: number, tl: number) => { sx += tx * w; sy += ty * w; st += tl * w; sw += w; };
+  for (const t of TRON) {
+    const ax = len ? t.x : t.cx, ay = len ? t.y : t.cy, tx = x - ax + (len ? t.cx : t.x), ty = y - ay + (len ? t.cy : t.y), d = hyp(x - ax, y - ay) - t.r;
+    if (d <= 0) return { x: tx, y: ty, tl: 1 };
+    cong(1 / (d * d), tx, ty, 1);
+  }
+  for (const i of THU_TU) {
+    const q = DOI[i]!, d = -sauVung((len ? LUC_DIA : CAU_DIA)[i]!, x, y);
+    const tx = len ? (x - q.dx) / q.tl : x * q.tl + q.dx, ty = len ? (y - q.dy) / q.tl : y * q.tl + q.dy;
+    if (d <= 0) return { x: tx, y: ty, tl: q.tl };
+    cong(1 / (d * d), tx, ty, q.tl);
+  }
+  return { x: sx / sw, y: sy / sw, tl: st / sw };
+}
+/** Điểm trên quả cầu → chỗ dưới mặt đất */
+export const xuongDat = (x: number, y: number) => doi(x, y, false);
+/** Điểm trên mặt đất → chỗ trên quả cầu */
+export const lenCau = (x: number, y: number) => doi(x, y, true);
 
 /** Điểm nằm trong đa giác */
 export function trongDaGiac(d: [number, number][], x: number, y: number): boolean {
@@ -184,18 +254,17 @@ export function datTai(v: VungDat, x: number, y: number): Dat {
 const KY: [string, TenHinh, number, number][] = [
   // Ai Cập chỉ có đúng 4 công trình này, không cây cối / vật nhỏ nào khác
   ['Ai Cập', 'kimTuCua', 27.6, 27.5], ['Ai Cập', 'kimTuThap', 23.6, 24.3], ['Ai Cập', 'obelisk', 30, 24.2], ['Ai Cập', 'nhanSu', 31.5, 22.8],
-  ['Châu Phi', 'baobab', 30, -16], ['Châu Phi', 'baobab', 20, -14],
-  ['Châu Á', 'chuaMotCot', 105.5, 21.3], ['Châu Á', 'truongThanh', 104, 40], ['Châu Á', 'truongThanh', 113, 41], ['Châu Á', 'taj', 78, 26], ['Châu Á', 'chuaThap', 113, 31], ['Châu Á', 'leuCo', 97, 52], ['Châu Á', 'leuCo', 102, 50.5],
+  ['Châu Phi', 'baobab', 31, -18], ['Châu Phi', 'baobab', 19, -13],
+  ['Châu Á', 'chuaMotCot', 105.5, 21.3], ['Châu Á', 'truongThanh', 104, 36], ['Châu Á', 'taj', 78, 26], ['Châu Á', 'chuaThap', 115, 31], ['Châu Á', 'leuCo', 95, 52.5], ['Châu Á', 'leuCo', 102.5, 50.5],
   ['Châu Á', 'leuCo', 72, 50], ['Châu Á', 'igloo', 140, 68], ['Châu Á', 'igloo', 95, 70],
-  ['Châu Âu', 'eiffel', 2.6, 48], ['Châu Âu', 'coiXayGio', 7, 52], ['Châu Âu', 'coiXayGio', 23, 53.5], ['Châu Âu', 'dauTruong', 12, 43.4], ['Châu Âu', 'acropolis', 22.86, 40.9], ['Châu Âu', 'vuongMien', 37.6, 56], ['Châu Âu', 'coiXayGio', -4, 39.5],
+  ['Châu Âu', 'eiffel', 2.6, 48], ['Châu Âu', 'coiXayGio', 9.5, 52], ['Châu Âu', 'coiXayGio', 23, 53.5], ['Châu Âu', 'dauTruong', 12, 43.4], ['Châu Âu', 'acropolis', 22, 41], ['Châu Âu', 'vuongMien', 37.6, 56], ['Châu Âu', 'coiXayGio', -4, 39.5],
   ['Đảo Anh', 'dongHo', -1.8, 54], ['Đảo Anh', 'daHenge', -3, 51.3],
-  ['Bắc Mỹ', 'nuThan', -74.5, 41.3], ['Bắc Mỹ', 'nhaChocTroi', -87, 42], ['Bắc Mỹ', 'mesa', -110, 36], ['Bắc Mỹ', 'mesa', -112, 33], ['Bắc Mỹ', 'mesa', -106, 31], ['Bắc Mỹ', 'maya', -101.6, 20.5], ['Bắc Mỹ', 'igloo', -110, 65], ['Bắc Mỹ', 'igloo', -145, 65],
+  ['Bắc Mỹ', 'nuThan', -74.5, 41.3], ['Bắc Mỹ', 'nhaChocTroi', -87, 42], ['Bắc Mỹ', 'mesa', -116, 38.5], ['Bắc Mỹ', 'mesa', -105, 38], ['Bắc Mỹ', 'mesa', -106.5, 30.5], ['Bắc Mỹ', 'maya', -101.6, 20.5], ['Bắc Mỹ', 'igloo', -110, 65], ['Bắc Mỹ', 'igloo', -145, 65],
   ['Nam Mỹ', 'chuaCuuThe', -44.5, -21.5], ['Nam Mỹ', 'maya', -71, -12.5], ['Nam Mỹ', 'moai', -68.5, -29],
   ['Châu Úc', 'uluru', 131, -23.5], ['Châu Úc', 'nhaHat', 148, -33.2],
   ['Nhật Bản', 'phuSi', 137.2, 36],
 ];
-const datLl = (lon: number, lat: number) => ({ x: Math.round(kinhX(lon)), y: Math.round(viY(lat)) });
-export const KY_QUAN: { hinh: TenHinh; x: number; y: number }[] = KY.map(([, hinh, lon, lat]) => ({ hinh, ...datLl(lon, lat) }));
+export const KY_QUAN: { hinh: TenHinh; x: number; y: number }[] = KY.map(([ten, hinh, lon, lat]) => ({ hinh, ...datLl(ten, lon, lat) }));
 /** Kim tự tháp có cửa: lối vào mê cung bom (đứng trước cửa là vào) */
 export const KIM_TU_CUA = KY_QUAN.find((k) => k.hinh === 'kimTuCua')!;
 /** Đồi Acropolis ở Hy Lạp: cổng ở chân đồi là lối vào thần điện */
@@ -209,13 +278,13 @@ export const LANG: { nha: TenHinh; phu: TenHinh[]; so: number; x: number; y: num
   ['Bắc Mỹ', 'nhaBac', ['biNgoRuong', 'luaMach', 'hangRao'], 5, -98, 42], ['Bắc Mỹ', 'nhaBac', ['biNgoRuong', 'hangRao'], 3, -112, 51], ['Bắc Mỹ', 'nhaTuyet', ['nguoiTuyet', 'luongTuyet'], 3, -103, 63],
   ['Nam Mỹ', 'nhaNam', ['duongXi', 'hoa'], 5, -61, -5], ['Nam Mỹ', 'nhaNam', ['luaMach', 'bui'], 3, -58, -29],
   ['Châu Úc', 'nhaUc', ['rom', 'hangRao'], 4, 143, -28], ['Châu Úc', 'nhaUc', ['coKho', 'rom'], 3, 119, -30],
-] as [string, TenHinh, TenHinh[], number, number, number][]).map(([, nha, phu, so, lon, lat]) => ({ nha, phu, so, ...datLl(lon, lat) }));
-/** Vật trên biển (thuyền, cá voi) và chim cánh cụt ở Nam Cực, theo kinh, vĩ độ */
+] as [string, TenHinh, TenHinh[], number, number, number][]).map(([ten, nha, phu, so, lon, lat]) => ({ nha, phu, so, ...datLl(ten, lon, lat) }));
+/** Vật trên biển (thuyền, cá voi) và chim cánh cụt ở Nam Cực, theo kinh, vĩ độ trên quả cầu */
 export const TREN_BIEN: { hinh: TenHinh; x: number; y: number }[] = ([
   ['thuyenBuom', -40, 5], ['thuyenBuom', -30, 30], ['thuyenBuom', 18, 34.7], ['thuyenBuom', 62, 14], ['thuyenBuom', 114, 15], ['thuyenBuom', -115, 10], ['thuyenBuom', 155, 25],
   ['caVoi', -50, 40], ['caVoi', -25, 5], ['caVoi', 42, -42], ['caVoi', 165, 30], ['caVoi', -100, -25], ['caVoi', 10, -48], ['caVoi', 105, -45],
   ['chimCanhCut', -100, -74.5], ['chimCanhCut', -20, -76], ['chimCanhCut', 15, -73], ['chimCanhCut', 70, -72], ['chimCanhCut', 120, -70],
-] as [TenHinh, number, number][]).map(([hinh, lon, lat]) => ({ hinh, ...datLl(lon, lat) }));
+] as [TenHinh, number, number][]).map(([hinh, lon, lat]) => { const p = xuongDat(kinhX(lon), viY(lat)); return { hinh, x: Math.round(p.x), y: Math.round(p.y) }; });
 
 /** Cây cối / vật nhỏ theo loại đất: `cay` đổ được khi trúng đòn (đấm, đá, chưởng), `vat` chỉ chưởng mới phá */
 export const THAM_THUC: Record<Dat, { cay: TenHinh[]; vat: TenHinh[] }> = {

@@ -1,13 +1,13 @@
 // Màn bay (máy bay / phi thuyền đã lên trời): quả địa cầu khối vuông to đùng xoay theo chỗ đang bay, thay cho cảnh mặt đất.
 // Mặt cầu (kèm nền trời) vẽ bằng một canvas WebGL2 riêng, đặt thẳng dưới canvas chính cho trình duyệt tự ghép: chép ảnh WebGL sang canvas 2D mỗi khung rất chậm
 // (đo: gần như toàn bộ thời gian vẽ màn bay), nên chỉ chép lúc đang chuyển cảnh cất / hạ cánh. Tên lục địa, ảnh quái, xe bay do VeCanvas vẽ ở canvas chính.
-// Kinh / vĩ độ tính ngược từ phép chiếu của bản đồ (trai-dat.ts) nên hình, vị trí các lục địa trên cầu đúng như Trái Đất thật.
+// Mọi toạ độ ở đây là toạ độ quả cầu (CAU_DIA, `lenCau()` trong trai-dat.ts), khác mặt đất: hình, vị trí, diện tích các lục địa đúng như Trái Đất thật.
 
-import { AI_CAP, CONG_THAN, DAO, DAO_ST, doSau, loaiDat, VUON, NUI, sauVuon, TG, trongMeCung, trongThan, trongVuon } from './ban-do';
+import { AI_CAP, CONG_THAN, DAO, DAO_ST, doSauCau, loaiDatCau, VUON, NUI, sauVuon, trongVuon } from './ban-do';
 import { CELL_NGOI_DAO, CELL_SO_DAO } from './cell';
 import type { Dat } from './khoi-hinh';
 import { ST_TG, trenDaoSt } from './sinh-ton';
-import { AC, LUC_DIA, TD_K, TD_MERC, TD_R, TD_SIN, UC, XICH_DAO, yVi } from './trai-dat';
+import { AC, CAU, lenCau, LUC_DIA, ST_CAU, TD_K, TD_MERC, TD_R, TD_SIN, UC, XICH_DAO, yVi } from './trai-dat';
 
 /** Màu trên quả địa cầu */
 const MAU_DAT: Record<Dat, string> = { cat: '#ecd592', bien: '#efe0b0', xavan: '#c9a94c', rung: '#3f9f3c', co: '#6cc24a', au: '#5cb85c', thu: '#b9a040', thao: '#9ab85c', ruong: '#86cc4a', tuyet: '#f4f8fc', bang: '#cfe6fa', nuiDa: '#9a9ea3', hem: '#cf7c42', uc: '#cf5a2c', vuon: '#4a6138' };
@@ -19,19 +19,21 @@ export const CAU_Y = 1360;
 const NGHIENG = 0.76;
 /** Bề ngang da cầu (điểm ảnh), bề ngang tối đa của canvas WebGL */
 const DA_W = 1536;
+const DA_KHOI = 8;
 const GL_MAX = 1024;
 
-const kinh = (x: number) => (x - TG.x0) / TD_R;
+const kinh = (x: number) => (x - CAU.x0) / TD_R;
 
 /** Nơi có tên trên quả cầu (nhãn châu Á, châu Phi dời xuống phía nam cho máy bay khỏi che và xa nhãn Ai Cập); `quai` = ảnh đại diện (cap = cấp Cell), so = số con */
 export interface NoiCau { ten: string; x: number; y: number; quai: 'cell' | 'gy' | 'fz' | 'vua' | 'ba' | 'ngoc'; cap: number; so: number; dao: number; /** quái ở đó, ghi trên bảng dưới đáy */ moTa: string }
+const cau = (o: { x: number; y: number }) => { const { x, y } = lenCau(o.x, o.y); return { x, y }; };
 export const NOI_CAU: NoiCau[] = [
-  ...DAO.map((d, i): NoiCau => ({ ten: LUC_DIA[i]!.ten, x: d.x, y: d.y + (i === CELL_NGOI_DAO ? 1800 : i === 1 ? 2200 : 0), quai: 'cell', cap: i === CELL_NGOI_DAO ? 4 : i - 1, so: CELL_SO_DAO[i] ?? 1, dao: i, moTa: i === CELL_NGOI_DAO ? 'Cell bạo nộ' : `${CELL_SO_DAO[i]} Cell` })),
-  { ten: LUC_DIA[UC]!.ten, x: NUI.x, y: NUI.y, quai: 'gy', cap: 0, so: 1, dao: UC, moTa: 'bóng ma Goku' },
-  { ten: LUC_DIA[AC]!.ten, x: AI_CAP.x, y: AI_CAP.y, quai: 'ba', cap: 0, so: 1, dao: AC, moTa: 'mê cung boom' },
+  ...DAO.map((d, i): NoiCau => ({ ten: LUC_DIA[i]!.ten, x: cau(d).x, y: cau(d).y + (i === CELL_NGOI_DAO ? 1800 : i === 1 ? 2200 : 0), quai: 'cell', cap: i === CELL_NGOI_DAO ? 4 : i - 1, so: CELL_SO_DAO[i] ?? 1, dao: i, moTa: i === CELL_NGOI_DAO ? 'Cell bạo nộ' : `${CELL_SO_DAO[i]} Cell` })),
+  { ten: LUC_DIA[UC]!.ten, ...cau(NUI), quai: 'gy', cap: 0, so: 1, dao: UC, moTa: 'bóng ma Goku' },
+  { ten: LUC_DIA[AC]!.ten, ...cau(AI_CAP), quai: 'ba', cap: 0, so: 1, dao: AC, moTa: 'mê cung boom' },
   { ten: 'Lục địa Gà', x: VUON / 2, y: VUON / 2, quai: 'vua', cap: 0, so: 1, dao: -1, moTa: 'vua gà' },
-  { ten: 'Thần điện', x: CONG_THAN.x, y: CONG_THAN.y, quai: 'fz', cap: 0, so: 1, dao: -2, moTa: 'Frieza' },
-  { ten: 'Đảo Sinh Tồn', x: DAO_ST.x, y: DAO_ST.y, quai: 'ngoc', cap: 0, so: 1, dao: -3, moTa: '' },
+  { ten: 'Thần điện', ...cau(CONG_THAN), quai: 'fz', cap: 0, so: 1, dao: -2, moTa: 'Frieza' },
+  { ten: 'Đảo Sinh Tồn', ...ST_CAU, quai: 'ngoc', cap: 0, so: 1, dao: -3, moTa: '' },
 ];
 
 const VS = `#version 300 es
@@ -41,7 +43,7 @@ const FS = `#version 300 es
 precision highp float;
 in vec2 p0; out vec4 ra;
 uniform sampler2D da; uniform float px;
-uniform vec4 m; // bán kính Trái Đất, xích đạo − mép bắc, cao TG, kinh độ giữa
+uniform vec4 m; // bán kính Trái Đất, xích đạo − mép bắc, cao CAU, kinh độ giữa
 uniform vec2 f; // cos, sin của vĩ độ giữa
 uniform vec4 o; // khung nhìn trên mặt cầu (đơn vị bán kính): giữa x, giữa y, nửa rộng, nửa cao
 void main() {
@@ -76,9 +78,9 @@ export class DiaCau {
     this.dungGl();
   }
 
-  /** Ảnh phẳng cả Trái Đất (TG kéo vừa khít), chỉ có mảng màu trơn theo loại đất và viền nước nông quanh bờ */
+  /** Ảnh phẳng cả Trái Đất (khung CAU kéo vừa khít), chỉ có mảng màu trơn theo loại đất và viền nước nông quanh bờ */
   private taoDa(): HTMLCanvasElement {
-    const w = DA_W, o = (TG.x1 - TG.x0) / w, h = Math.round((TG.y1 - TG.y0) / o);
+    const w = DA_W, o = (CAU.x1 - CAU.x0) / w, h = Math.round((CAU.y1 - CAU.y0) / o);
     const rgb = (m: string) => [1, 3, 5].map((k) => parseInt(m.slice(k, k + 2), 16));
     const mau = Object.fromEntries(Object.entries(MAU_DAT).map(([k, m]) => [k, rgb(m)])) as Record<Dat, number[]>;
     const nong = rgb('#4fb0dc'), bien = rgb(MAU_BIEN), cuc = rgb('#f2f8fc'), st = rgb('#5fbf4a');
@@ -86,16 +88,19 @@ export class DiaCau {
     cv.width = w;
     cv.height = h;
     const g = cv.getContext('2d')!, anh = g.createImageData(w, h), D = anh.data;
+    // Dò thô từng khối DA_KHOI điểm ảnh: tâm khối cách bờ xa thì cả khối là biển, khỏi tính từng điểm
+    const nx = Math.ceil(w / DA_KHOI), xa: boolean[] = [];
+    for (let k = 0; k < nx * Math.ceil(h / DA_KHOI); k++) xa.push(doSauCau(CAU.x0 + ((k % nx) + 0.5) * DA_KHOI * o, CAU.y0 + (Math.floor(k / nx) + 0.5) * DA_KHOI * o) < -1500);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const x = TG.x0 + (i + 0.5) * o, y = TG.y0 + (j + 0.5) * o;
+      const x = CAU.x0 + (i + 0.5) * o, y = CAU.y0 + (j + 0.5) * o;
       let c = bien;
-      if (y > TG.y1 - 1500) c = cuc;
-      else if (!trongMeCung(x, y, 300) && !trongThan(x, y, 300)) {
-        const s = doSau(x, y), nua = DAO_ST.canh / 2;
-        if (s > 0 || trongVuon(x, y)) c = mau[loaiDat(x, y)];
+      if (y > CAU.y1 - 1500) c = cuc;
+      else {
+        const s = xa[Math.floor(j / DA_KHOI) * nx + Math.floor(i / DA_KHOI)] ? -1500 : doSauCau(x, y), nua = DAO_ST.canh / 2;
+        if (s > 0 || trongVuon(x, y)) c = mau[loaiDatCau(x, y)];
         else if (s > -190 || sauVuon(x, y) > -190) c = nong;
-        else if (Math.abs(x - DAO_ST.x) < nua && Math.abs(y - DAO_ST.y) < nua) {
-          const f = ST_TG / DAO_ST.canh, u = (x - DAO_ST.x + nua) * f, v = (y - DAO_ST.y + nua) * f;
+        else if (Math.abs(x - ST_CAU.x) < nua && Math.abs(y - ST_CAU.y) < nua) {
+          const f = ST_TG / DAO_ST.canh, u = (x - ST_CAU.x + nua) * f, v = (y - ST_CAU.y + nua) * f;
           c = trenDaoSt(u, v) ? st : trenDaoSt(u, v, -500) ? nong : bien;
         }
       }
@@ -135,13 +140,13 @@ export class DiaCau {
     this.cu = '';
   }
 
-  /** Xoay quả cầu cho điểm thế giới (x, y) quay về phía người xem */
+  /** Xoay quả cầu cho điểm quả cầu (x, y) quay về phía người xem */
   huong(x: number, y: number): void {
     this.l0 = kinh(x);
     this.f0 = yVi(y) - NGHIENG;
   }
 
-  /** Điểm thế giới → chỗ trên khung nhìn (tâm cầu ở (gx, CAU_Y)); z ≤ 0 là mặt khuất */
+  /** Điểm quả cầu → chỗ trên khung nhìn (tâm cầu ở (gx, CAU_Y)); z ≤ 0 là mặt khuất */
   chieu(x: number, y: number, gx: number): { x: number; y: number; z: number } {
     const l = kinh(x) - this.l0, f = yVi(y), cl = Math.cos(l), cp = Math.cos(f), sp = Math.sin(f), cf = Math.cos(this.f0), sf = Math.sin(this.f0);
     return { x: gx + CAU_R * cp * Math.sin(l), y: CAU_Y - CAU_R * (sp * cf - cp * cl * sf), z: sp * sf + cp * cl * cf };
@@ -178,7 +183,7 @@ export class DiaCau {
       gl.viewport(0, 0, rong, cao);
       gl.uniform1f(this.u['px']!, w / rong / CAU_R);
       gl.uniform4f(this.u['o']!, (x0 + w / 2 - gx) / CAU_R, (CAU_Y - y0 - h / 2) / CAU_R, w / 2 / CAU_R, h / 2 / CAU_R);
-      gl.uniform4f(this.u['m']!, TD_R, XICH_DAO - TG.y0, TG.y1 - TG.y0, this.l0);
+      gl.uniform4f(this.u['m']!, TD_R, XICH_DAO - CAU.y0, CAU.y1 - CAU.y0, this.l0);
       gl.uniform2f(this.u['f']!, Math.cos(this.f0), Math.sin(this.f0));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }

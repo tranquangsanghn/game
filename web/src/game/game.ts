@@ -9,10 +9,10 @@ import { NHAN_VAT, SUPER_BU } from './nhan-vat-du-lieu';
 import { HN } from './do-hieu-nang';
 import { CON_BU_SO, CON_BU_LAN, CON_BU_GAP, CON_BU_MAU_SAN, CON_BU_CHET_T, CON_BU_HOI_DE, CON_BU_TO, CON_BU_TOC, CON_BU_BAM, CON_BU_BAM_MIN, CON_BU_BAM_MAX, CON_BU_DOI, CON_BU_DAO, CON_BU_XA, CON_BU_DICH, CON_BU_TAM, CON_BU_TAM_DAM, CON_BU_TAM_CHUONG, CON_BU_HOI_DON, CON_BU_HOI_CHUONG, CON_BU_TI_LE_MA, type ConBu } from './con-bu';
 import { MC, MC_COT, MC_HANG, MC_O, MC_VAO, datLaiMeCung, oCua, oTrongVao, oCung, oTuongMc, oMc, tamO, trongMeCung, mcO } from './ban-do';
-import { AC, KIM_TU_CUA, KY_QUAN, LANG, LUC_DIA, sauVung, THAM_THUC, TREN_BIEN, UC } from './trai-dat';
+import { AC, CAU, CAU_DIA, KIM_TU_CUA, KY_QUAN, LANG, lenCau, LUC_DIA, sauVung, THAM_THUC, TREN_BIEN, UC, xuongDat } from './trai-dat';
 import { HINH_KHOI, type TenHinh } from './khoi-hinh';
 import { taoMeCung, O_RA_MC, MC_TO_NV, MC_HA_Y, MC_TO_ZINBU, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, MC_XONG_CHO, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, GUC_MC_T, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MC_HET_BOM_HOI, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_HANG_TONG, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_CUOI_BK, BA_CUOI_TOC, BA_CUOI_NEM, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, BA_SAO_CHO, BA_SAO_TOC, BA_SAO_NEM, taoBa, type BaMc, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
-import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, giuVuon, loaiDat, sauVuon, mepNen, raKhoiChanThan, raKhoiMeCung, trongAiCap, trongNui, trongThan, trongVuon, trongVongDao, veDat, AI_CAP, CONG_THAN, DAO, NUI, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, type ThanVat, TUONG_NGUA, DAO_ST, trongVungSt } from './ban-do';
+import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, doSauCau, giuVuon, loaiDat, sauVuon, mepNen, raKhoiChanThan, raKhoiMeCung, trongAiCap, trongNui, trongThan, trongVuon, trongVongDao, veDat, AI_CAP, CONG_THAN, DAO, NUI, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, type ThanVat, TUONG_NGUA, DAO_ST, trongVungSt } from './ban-do';
 import { CONG_DC_BK, CONG_DC_RA, CONG_DC_T, M_GA, M_MC, M_NGUA, M_ST, M_THAN, MAP_CONG, taoCongDc, type CongDc } from './cong-dich-chuyen';
 import { DUA_SO_VAN, DuaNgua, NGUA, type NhapDua } from './dua-ngua';
 import { SP_NGUA } from './ve-dua-ngua';
@@ -204,8 +204,9 @@ const taoCauTron = (): CauTron[] => CAU_VI_TRI.map(([dx, dy], cua) => ({ x: MAP 
  * Máy bay (một chiếc, đặt trong vườn gà): dau = đậu · cat = đang cất cánh · bay = đang bay · ha = hạ cánh xuống `goc` (chỉ lúc chọn lục địa đầu ván) · trung = vừa trúng chưởng, lung lay · no = đã nổ, chờ MB_HOI giây hồi phục.
  * ngoi = thứ tự lên máy bay (ngoi[0] là phi công, người lên trước). z = độ cao 0..1. goc = chỗ xuất hiện lại: ban đầu là chỗ đậu đầu tiên,
  * nổ trên đất liền (vườn / sa mạc, kể cả lúc đang đậu) thì hạ cánh luôn ở đó và hồi phục đúng chỗ đó.
+ * x / y = chỗ trên mặt đất, cx / cy = chỗ đó trên quả cầu (diện tích thật): lúc bay thì cx / cy là gốc, x / y tính theo (`xeXuongDat()`).
  */
-export interface MayBay { x: number; y: number; pha: 'dau' | 'cat' | 'bay' | 'ha' | 'trung' | 'no'; t: number; z: number; ngoi: number[]; lat: boolean; chay: boolean; goc: { x: number; y: number }; }
+export interface MayBay { x: number; y: number; pha: 'dau' | 'cat' | 'bay' | 'ha' | 'trung' | 'no'; t: number; z: number; ngoi: number[]; lat: boolean; chay: boolean; goc: { x: number; y: number }; cx: number; cy: number; }
 /** Hình máy bay để vẽ (đã lọc theo khung nhìn): khung atlas, độ mờ, độ to, nâng lên (px), nhãn trên đầu */
 export interface MbHinh { x: number; y: number; nang: number; khung: number; a: number; to: number; lat: boolean; rung: number; bong: number; nhan: string | null; /** nhãn cao hơn chân bấy nhiêu px (mặc định 190) */ nhanCao?: number; }
 const SP_MB: KhungSprite = { atlas: 'assets/game/may_bay.png', atlasW: 1024, atlasH: 1536, w: 512, h: 512, cot: 2, neoX: 256, neoY: 256 };
@@ -232,19 +233,36 @@ const MB_HA = 1.6;
 const CHON_VONG = [4, 0, UC, 2, 3, AC, 1];
 /** Tâm lục địa `d` hạ cánh được (chỉ số LUC_DIA) */
 const tamLucDia = (d: number): { x: number; y: number } => (d === UC ? NUI : d === AC ? AI_CAP : DAO[d]!);
+/** Chỗ xuất phát trên quả cầu (biển phía tây châu Âu) */
 const CHON_XUAT_PHAT = { x: 1700, y: -11700 };
+/** Xe đang bay: từ chỗ trên quả cầu (cx, cy) tính ra chỗ ngay dưới trên mặt đất (x, y), và ngược lại lúc cất cánh. Trả tỉ lệ mặt đất / quả cầu ở đó.
+ *  Phần biển bắc cực trên cầu không được chạm vùng cất thần điện / mê cung bom ở phía bắc mặt đất */
+const xeXuongDat = (m: { x: number; y: number; cx: number; cy: number }): number => {
+  const g = xuongDat(m.cx, m.cy);
+  m.x = kep(g.x, TG.x0 + MB_LE, TG.x1 - MB_LE);
+  m.y = kep(g.y, THAN.y1 + MB_MC_LE, TG.y1 - MB_LE);
+  return g.tl;
+};
+const xeLenCau = (m: { x: number; y: number; cx: number; cy: number }): void => {
+  const c = lenCau(m.x, m.y);
+  m.cx = c.x;
+  m.cy = c.y;
+};
+/** Dưới xe là đất liền: đang bay thì theo quả cầu (đúng như người chơi nhìn thấy), còn thấp thì theo mặt đất */
+const datDuoiXe = (m: { x: number; y: number; z: number; cx: number; cy: number }) =>
+  m.z < 1 ? trongVuon(m.x, m.y) || doSau(m.x, m.y) > 0 : trongVuon(m.cx, m.cy) || doSauCau(m.cx, m.cy) > 0;
 /** Hạ cánh cách bờ ít nhất chừng này, người bước ra hai bên cách máy bay CHON_RA (ngoài MB_BK để không lên lại ngay) */
 const CHON_BO = 280;
 const CHON_RA = MB_BK + 60;
 const MB_LE = 260;
-const taoMayBay = (x: number, y: number): MayBay => ({ x, y, pha: 'dau', t: 0, z: 0, ngoi: [], lat: false, chay: false, goc: { x, y } });
+const taoMayBay = (x: number, y: number): MayBay => ({ x, y, pha: 'dau', t: 0, z: 0, ngoi: [], lat: false, chay: false, goc: { x, y }, cx: x, cy: y });
 
 /**
  * Phi thuyền (một chiếc, không điều khiển được; lúc còn dưới đất (đậu / cất cánh) trúng chưởng thì nổ như máy bay, hồi phục sau MB_HOI giây ở chỗ nổ): bay vòng qua mọi châu lục theo PT_BEN.
  * dau = đậu (cửa mở khi có người lại gần) · cat = đóng cửa, cất cánh · bay = tự bay tới bến kế tiếp · ha = hạ cánh · ra = mở cửa, mọi người bước ra · no = đã nổ, chờ MB_HOI giây.
  * noi = bến đang đậu / vừa rời (chỉ số PT_BEN), bến kế tiếp là noi + 1 (hết vòng thì về Lục địa Gà); mo = độ mở cửa 0..1; cho = người vừa bước ra, phải đi khỏi mới lên lại được
  */
-export interface PhiThuyen { x: number; y: number; pha: 'dau' | 'cat' | 'bay' | 'ha' | 'ra' | 'no'; t: number; z: number; mo: number; ngoi: number[]; cho: number[]; lat: boolean; noi: number; vuon: { x: number; y: number }; }
+export interface PhiThuyen { x: number; y: number; pha: 'dau' | 'cat' | 'bay' | 'ha' | 'ra' | 'no'; t: number; z: number; mo: number; ngoi: number[]; cho: number[]; lat: boolean; noi: number; vuon: { x: number; y: number }; /** chỗ ngay dưới xe trên quả cầu, như MayBay.cx / cy */ cx: number; cy: number; }
 const SP_PT: KhungSprite = { atlas: 'assets/game/phi_thuyen.png', atlasW: 1800, atlasH: 480, w: 300, h: 240, cot: 6, neoX: 150, neoY: 230 };
 const PT_TO = 2.6;
 const PT_NANG = 480;
@@ -278,14 +296,14 @@ const XE_CHE_TRUOC = 480;
 const PT_BEN: { ten: string; x: number; y: number }[] = [
   { ten: 'LỤC ĐỊA GÀ', x: 0, y: 0 },
   { ten: 'CHÂU ÚC', x: NUI.x - NUI.rx * 0.3, y: NUI.y + 100 },
-  ...([[0, 'CHÂU Á', -2300, -500], [4, 'CHÂU ÂU', -1000, 250], [1, 'CHÂU PHI', -900, 300], [AC, 'AI CẬP', KIM_TU_CUA.x - 350 - AI_CAP.x, KIM_TU_CUA.y + 1000 - AI_CAP.y], [3, 'BẮC MỸ', 700, 1300], [2, 'NAM MỸ', -900, -1100]] as const).map(([d, ten, dx, dy]) => ({ ten, x: tamLucDia(d).x + dx, y: tamLucDia(d).y + dy })),
+  ...([[0, 'CHÂU Á', -1750, -380], [4, 'CHÂU ÂU', -1050, 260], [1, 'CHÂU PHI', -600, 250], [AC, 'AI CẬP', KIM_TU_CUA.x - 350 - AI_CAP.x, KIM_TU_CUA.y + 1000 - AI_CAP.y], [3, 'BẮC MỸ', 500, 950], [2, 'NAM MỸ', -700, -860]] as const).map(([d, ten, dx, dy]) => ({ ten, x: tamLucDia(d).x + dx, y: tamLucDia(d).y + dy })),
 ];
 /** Chỗ đậu của phi thuyền `m` ở bến `k` (tự quay vòng) */
 const benPt = (m: PhiThuyen, k: number) => (k % PT_BEN.length === 0 ? m.vuon : PT_BEN[k % PT_BEN.length]!);
 const taoPhiThuyen = (mb: { x: number; y: number }): PhiThuyen => {
   const vuon = { x: mb.x + (mb.x < MAP / 2 ? 1 : -1) * PT_CACH_MB, y: mb.y };
   giuVuon(vuon, MB_LE);
-  return { ...vuon, pha: 'dau', t: 0, z: 0, mo: 0, ngoi: [], cho: [], lat: false, noi: 0, vuon };
+  return { ...vuon, pha: 'dau', t: 0, z: 0, mo: 0, ngoi: [], cho: [], lat: false, noi: 0, vuon, cx: vuon.x, cy: vuon.y };
 };
 
 /** Cứu đồng đội: nhân vật còn sống phủ mây (Mabu cứu Zinbu) hoặc socola (Zinbu cứu Mabu) lên người ngã; sống sót CUU_THOI_GIAN giây (mây / socola bám theo, nối bằng dây) thì người ngã hồi sinh */
@@ -1012,7 +1030,8 @@ const LANG_PHU: [number, number][] = [[-520, 620], [650, 760], [60, 1080], [1300
 function taoCanhTraiDat(): TrangTri[] {
   const r = taoNgau(777013);
   const chon = (ds: TenHinh[]) => ds[Math.floor(r() * ds.length)]!;
-  const kq: TrangTri[] = [...KY_QUAN, ...TREN_BIEN].map((k) => ({ x: k.x, y: k.y, loai: LOAI_VAT, sa: true, hinh: k.hinh }));
+  // Mặt đất khác tỉ lệ quả cầu nên thuyền / cá voi nào rơi trúng đất hay sát bờ thì bỏ
+  const kq: TrangTri[] = [...KY_QUAN, ...TREN_BIEN.filter((k) => k.hinh === 'chimCanhCut' ? doSau(k.x, k.y) > 0 : doSau(k.x, k.y) < -300 && !trongVuon(k.x, k.y))].map((k) => ({ x: k.x, y: k.y, loai: LOAI_VAT, sa: true, hinh: k.hinh }));
   const chua = (x: number, y: number) =>
     trongVuon(x, y) || trongAiCap(x, y, 150) || trongThan(x, y, 300) || trongMeCung(x, y, 300) || DAO.some((d) => hyp(x - d.x, y - d.y) < 900) || PT_BEN.some((b) => hyp(x - b.x, y - b.y) < 480) ||
     hyp(x - KIM_TU_CUA.x, y - KIM_TU_CUA.y) < 700 || (Math.abs(x - CONG_THAN.x) < 650 && Math.abs(y - CONG_THAN.y - 200) < 650) || TUONG_NGUA.some((t) => Math.abs(x - t.x) < 350 && y > t.y - 450 && y < t.y + 1100);
@@ -1326,7 +1345,7 @@ export class Game {
   /** Có người đang ở trong vườn gà: vật trong vườn không bị sương mù */
   private vuonRo = true;
   /** Máy bay / phi thuyền đang chở người trên trời (null = không): chỗ ngay dưới, độ cao 0..1, đang hạ cánh. Bộ vẽ thay cảnh mặt đất bằng quả địa cầu to (veManBay) */
-  xeBay: { x: number; y: number; z: number; pt: boolean; ha: boolean } | null = null;
+  xeBay: { x: number; y: number; /** chỗ đó trên quả cầu */ cx: number; cy: number; z: number; pt: boolean; ha: boolean } | null = null;
   thayDao = true;
   /** Đang thấy thần điện (có nhân vật đứng trên đó hoặc có người ngồi máy bay) */
   thayThan = true;
@@ -1423,8 +1442,9 @@ export class Game {
   /** Máy bay lên trời ngay từ đầu ván, mọi người chơi ngồi sẵn */
   private batDauChonDat(): void {
     const m = this.mayBay;
-    m.x = CHON_XUAT_PHAT.x;
-    m.y = CHON_XUAT_PHAT.y;
+    m.cx = CHON_XUAT_PHAT.x;
+    m.cy = CHON_XUAT_PHAT.y;
+    xeXuongDat(m);
     m.pha = 'bay';
     m.z = 1;
     m.ngoi = this.nguoi.flatMap((n, p) => (n.vang ? [] : [p]));
@@ -1433,11 +1453,11 @@ export class Game {
     this.chonToi = 0;
   }
 
-  /** Nơi hạ cánh được ngay dưới máy bay lúc chọn lục địa: 5 lục địa Cell, châu Úc, Ai Cập, vườn gà (dao = -1); trên biển / đảo nhỏ thì null */
-  datDuoi(m: { x: number; y: number } = this.mayBay): number | null {
-    if (trongVuon(m.x, m.y)) return -1;
+  /** Nơi hạ cánh được ngay dưới máy bay lúc chọn lục địa (xét trên quả cầu, đúng như người chơi nhìn thấy): 5 lục địa Cell, châu Úc, Ai Cập, vườn gà (dao = -1); trên biển / đảo nhỏ thì null */
+  datDuoi(m: { cx: number; cy: number } = this.mayBay): number | null {
+    if (trongVuon(m.cx, m.cy)) return -1;
     // Ai Cập nằm trong châu Phi nên xét trước
-    for (let i = AC; i >= 0; i--) if (sauVung(LUC_DIA[i]!, m.x, m.y, 0) > 0) return i;
+    for (let i = AC; i >= 0; i--) if (sauVung(CAU_DIA[i]!, m.cx, m.cy, 0) > 0) return i;
     return null;
   }
 
@@ -1548,6 +1568,7 @@ export class Game {
     const dx = d.x - DAO_ST.x, dy = d.y - DAO_ST.y, l = hyp(dx, dy);
     m.x = DAO_ST.x + (dx / l) * r;
     m.y = DAO_ST.y + (dy / l) * r;
+    xeLenCau(m);
     m.chay = false;
     this.mbVx = this.mbVy = 0;
     for (const p of m.ngoi) {
@@ -1632,7 +1653,7 @@ export class Game {
       // Đảo đóng hẳn: máy bay ở ngoài mép chặn, tự bay ra một đoạn (còn trong vùng an toàn) rồi phi công lái tiếp
       this.mbVeSt(DAO_ST.chan + 50);
       const m = this.mayBay, pl = this.nguoi[m.ngoi[0]!], k = (DAO_ST.cam - 100) / (DAO_ST.chan + 50);
-      if (pl) pl.dich = { x: DAO_ST.x + (m.x - DAO_ST.x) * k, y: DAO_ST.y + (m.y - DAO_ST.y) * k };
+      if (pl) pl.dich = { x: m.cx + (m.x - DAO_ST.x) * (k - 1), y: m.cy + (m.y - DAO_ST.y) * (k - 1) };
     }
   }
 
@@ -3529,8 +3550,8 @@ export class Game {
     // Màn bay (quả địa cầu to) khi máy bay / phi thuyền rời mặt đất; máy bay vừa nổ thì mờ dần về mặt đất
     const mbv = this.mayBay, ptv = this.phiThuyen;
     const zMb = mbv.pha === 'dau' ? 0 : mbv.pha === 'no' ? mbv.z * (1 - mbv.t / MB_NO_MO) : mbv.z;
-    this.xeBay = ptv.ngoi.length && ptv.z > 0 ? { x: ptv.x, y: ptv.y, z: ptv.z, pt: true, ha: ptv.pha === 'ha' }
-      : zMb > 0 ? { x: mbv.x, y: mbv.y, z: zMb, pt: false, ha: mbv.pha === 'ha' || mbv.pha === 'no' } : null;
+    this.xeBay = ptv.ngoi.length && ptv.z > 0 ? { x: ptv.x, y: ptv.y, cx: ptv.cx, cy: ptv.cy, z: ptv.z, pt: true, ha: ptv.pha === 'ha' }
+      : zMb > 0 ? { x: mbv.x, y: mbv.y, cx: mbv.cx, cy: mbv.cy, z: zMb, pt: false, ha: mbv.pha === 'ha' || mbv.pha === 'no' } : null;
     // Kiểm tra khung nhìn (so sánh số, rẻ nhất) trước; vật nằm ngoài màn hình bị loại ngay, không tính tiếp sương mù (thay / doRo lặp theo mọi nguồn nhìn)
     const nuaW = this.W / 2 / z, tren = -TAM_VIEW_Y / z, duoi = (H - TAM_VIEW_Y) / z;
     this.khungNhin = { x0: this.camX - nuaW, x1: this.camX + nuaW, y0: this.camY + tren, y1: this.camY + duoi };
@@ -8473,9 +8494,9 @@ export class Game {
     if (q.ngoi.length && (q.pha === 'dau' || q.pha === 'cat' || q.pha === 'bay' || q.pha === 'ha')) {
       let vx = 0, vy = 0;
       if (q.pha === 'bay') {
-        const den = benPt(q, q.noi + 1);
-        const dx = den.x - q.x, dy = den.y - q.y, d = hyp(dx, dy) || 1;
-        vx = (dx / d) * PT_TOC; vy = (dy / d) * PT_TOC;
+        const ben = benPt(q, q.noi + 1), den = lenCau(ben.x, ben.y);
+        const dx = den.x - q.cx, dy = den.y - q.cy, k = (PT_TOC * xuongDat(q.cx, q.cy).tl) / (hyp(dx, dy) || 1);
+        vx = dx * k; vy = dy * k;
       }
       return { x: q.x, y: q.y - PT_TAM - PT_NANG * q.z, gx: q.x, gy: q.y, vx, vy, pt: true };
     }
@@ -8530,6 +8551,7 @@ export class Game {
       if (m.ngoi.length >= co && m.ngoi.length > 0) {
         m.pha = 'cat';
         m.t = 0;
+        xeLenCau(m);
         this.am.phat('chuong');
         this.rungMan(0.4, 5);
         this.chu.push({ id: this.id++, x: m.x, y: m.y - 330, text: '✈ CẤT CÁNH!', mau: '#ffd23f', t: 0 });
@@ -8542,60 +8564,59 @@ export class Game {
     } else if (m.pha === 'bay') {
       const pl = this.nguoi[m.ngoi[0]];
       m.chay = false;
-      let x0 = m.x;
-      const y0 = m.y;
+      // Lái theo toạ độ quả cầu (cx, cy; đích của phi công cũng vậy), rồi mới tính ra chỗ ngay dưới máy bay trên mặt đất (x, y)
+      let x0 = m.cx;
+      const y0 = m.cy;
+      const rong = CAU.x1 - CAU.x0 - 2 * MB_LE;
       if (this.tuLai && pl) {
         if (pl.cuaCan) this.tuLai = false;
         else {
-          const i = CHON_VONG[this.chonToi]!, t = tamLucDia(i), ngang = TG.x1 - TG.x0 - 2 * MB_LE;
+          const g = tamLucDia(CHON_VONG[this.chonToi]!), t = lenCau(g.x, g.y);
           // Trái Đất tròn: đi đường ngắn hơn, có thể qua mép đông / tây
           let tx = t.x;
-          if (tx - m.x > ngang / 2) tx -= ngang;
-          else if (m.x - tx > ngang / 2) tx += ngang;
+          if (tx - m.cx > rong / 2) tx -= rong;
+          else if (m.cx - tx > rong / 2) tx += rong;
           pl.dich = { x: tx, y: t.y };
-          if (hyp(tx - m.x, t.y - m.y) < 300) this.chonToi = (this.chonToi + 1) % CHON_VONG.length;
+          if (hyp(tx - m.cx, t.y - m.cy) < 300) this.chonToi = (this.chonToi + 1) % CHON_VONG.length;
         }
       }
       if (pl?.dich) {
-        const dx = pl.dich.x - m.x;
-        const dy = pl.dich.y - m.y;
+        const dx = pl.dich.x - m.cx;
+        const dy = pl.dich.y - m.cy;
         const d = hyp(dx, dy);
         if (d < 10) pl.dich = null;
         else {
           const b = Math.min(MB_TOC * (this.chonDat ? CHON_TOC : 1) * dt, d);
-          m.x += (dx / d) * b;
-          m.y += (dy / d) * b;
+          m.cx += (dx / d) * b;
+          m.cy += (dy / d) * b;
           m.chay = true;
           if (Math.abs(dx) > d * 0.2) m.lat = dx < 0;
         }
       }
-      // Máy bay bay được khắp thế giới (qua biển, qua bờ Lục địa Gà), chỉ không ra khỏi bản đồ
-      // Trái Đất tròn: bay quá mép đông / tây thì sang mép bên kia (hai mép đều là biển)
-      const vong = TG.x1 - TG.x0 - 2 * MB_LE, lui = m.x > TG.x1 - MB_LE ? -vong : m.x < TG.x0 + MB_LE ? vong : 0;
+      // Máy bay bay được khắp Trái Đất, chỉ không quá hai cực. Trái Đất tròn: bay quá mép đông / tây thì sang mép bên kia (hai mép đều là biển)
+      const lui = m.cx > CAU.x1 - MB_LE ? -rong : m.cx < CAU.x0 + MB_LE ? rong : 0;
       if (lui) {
-        m.x += lui; x0 += lui; this.camX += lui;
+        m.cx += lui; x0 += lui;
         if (pl?.dich) pl.dich.x += lui;
       }
-      m.y = kep(m.y, TG.y0 + MB_LE, TG.y1 - MB_LE);
-      // Vùng trời cất mê cung bom và sân thần điện (phía bắc bản đồ, không nhìn thấy): máy bay bị chặn ở mép
-      const cat = (x: number, y: number) => trongMeCung(x, y, MB_MC_LE) || trongThan(x, y, MB_MC_LE);
-      if (cat(m.x, m.y) && !cat(x0, y0)) {
-        m.x = x0;
-        m.y = y0;
-        if (pl) pl.dich = null;
-      }
+      m.cy = kep(m.cy, CAU.y0 + MB_LE, CAU.y1 - MB_LE);
+      const xc = m.x, yc = m.y;
+      let tl = xeXuongDat(m);
       // Đảo Sinh Tồn đã đóng (đã thắng): không bay vào được nữa, chỉ bay ra
       const kcSt = hyp(m.x - DAO_ST.x, m.y - DAO_ST.y);
-      if (this.stDong && kcSt < DAO_ST.chan && kcSt < hyp(x0 - DAO_ST.x, y0 - DAO_ST.y)) {
-        m.x = x0;
-        m.y = y0;
+      if (this.stDong && kcSt < DAO_ST.chan && kcSt < hyp(xc - DAO_ST.x, yc - DAO_ST.y)) {
+        m.cx = x0;
+        m.cy = y0;
+        tl = xeXuongDat(m);
         if (pl) pl.dich = null;
         if (this.t - this.thanBaoLuc > 3) {
           this.thanBaoLuc = this.t;
           this.chu.push({ id: this.id++, x: m.x, y: m.y - 420, text: '🪂 ĐÃ THẮNG ĐẢO SINH TỒN: KHÔNG VÀO LẠI ĐƯỢC NỮA!', mau: '#ffd23f', t: 0 });
         }
       }
-      if (dt > 0) { this.mbVx = (m.x - x0) / dt; this.mbVy = (m.y - y0) / dt; }
+      // Vận tốc trên mặt đất để quái nhắm đón đầu
+      if (dt > 0) { this.mbVx = ((m.cx - x0) * tl) / dt; this.mbVy = ((m.cy - y0) * tl) / dt; }
+      this.camNgay = true;
     } else if (m.pha === 'ha') {
       const con = MB_HA - m.t;
       const k = con > 0 ? Math.min(1, dt / (con + dt)) : 1;
@@ -8698,7 +8719,7 @@ export class Game {
   private noMb(): void {
     const m = this.mayBay;
     const c = this.tamMb();
-    const dat = trongVuon(m.x, m.y) || doSau(m.x, m.y) > 0;
+    const dat = datDuoiXe(m);
     for (let i = 0; i < 3; i++) this.vet.push({ id: this.id++, x: c.x + ngauNhien(-60, 60), y: c.y + ngauNhien(-40, 40), t: 0, loai: 'chay', co: 1.4 + i * 0.3 });
     this.am.noMayBay();
     this.rungMan(0.5, 14);
@@ -8837,6 +8858,7 @@ export class Game {
       if (coNguoi && m.ngoi.length >= dung.length) {
         m.pha = 'cat';
         m.t = 0;
+        xeLenCau(m);
         this.am.phat('chuong');
         this.chu.push({ id: this.id++, x: m.x, y: m.y - 560, text: `🛸 PHI THUYỀN BAY TỚI ${PT_BEN[(m.noi + 1) % PT_BEN.length]!.ten}!`, mau: '#9be7ff', t: 0 });
       }
@@ -8847,20 +8869,25 @@ export class Game {
       if (m.t >= 0.5 && m.t - dt < 0.5) this.rungMan(0.4, 5);
       if (m.t >= PT_CAT) { m.pha = 'bay'; m.t = 0; m.z = 1; }
     } else if (m.pha === 'bay') {
-      const den = benPt(m, m.noi + 1);
-      const dx = den.x - m.x, dy = den.y - m.y;
+      // Bay thẳng trên quả cầu như máy bay, chỗ dưới đất tính ra từ đó
+      const ben = benPt(m, m.noi + 1), den = lenCau(ben.x, ben.y);
+      const dx = den.x - m.cx, dy = den.y - m.cy;
       const d = hyp(dx, dy);
       const b = PT_TOC * dt;
+      this.camNgay = true;
       if (Math.abs(dx) > d * 0.2) m.lat = dx < 0;
       if (d <= b) {
-        m.x = den.x;
-        m.y = den.y;
+        m.x = ben.x;
+        m.y = ben.y;
+        m.cx = den.x;
+        m.cy = den.y;
         m.noi = (m.noi + 1) % PT_BEN.length;
         m.pha = 'ha';
         m.t = 0;
       } else {
-        m.x += (dx / d) * b;
-        m.y += (dy / d) * b;
+        m.cx += (dx / d) * b;
+        m.cy += (dy / d) * b;
+        xeXuongDat(m);
       }
     } else if (m.pha === 'ha') {
       const k = kep(m.t / 0.7, 0, 1);
@@ -9069,7 +9096,7 @@ export class Game {
     if (m.pha === 'bay') {
       // Nổ giữa đường bay (quái bắn): người bên trong rơi xuống đúng chỗ dưới phi thuyền: đất liền thì đứng dậy, vực thì chết;
       // nổ trên đất liền thì phi thuyền hồi phục ngay ở đó (rồi bay tiếp tới bến đang đi tới), trên vực thì về bến vừa rời đi (không hiện xác mờ giữa trời)
-      const dat = trongVuon(m.x, m.y) || doSau(m.x, m.y) > 0;
+      const dat = datDuoiXe(m);
       m.ngoi = [];
       ra.forEach((p, i) => {
         const n = this.nguoi[p];
@@ -10352,8 +10379,8 @@ export class Game {
     // Trên máy bay: chỉ phi công (người lên trước) lái, điều khiển di chuyển bình thường đặt điểm đến của máy bay; hành khách không lái được
     if (this.trongMb(p)) {
       const m = this.mayBay;
-      // Người ngồi được vẽ cao hơn máy bay MB_NANG: cộng lại, không thì chữ thập (đích chỉ cách 200) xuống / ngang đều thành bay lên
-      if (m.ngoi[0] === p && m.pha === 'bay') n.dich = { x, y: kep(y + MB_NANG * m.z, TG.y0 + MB_LE, TG.y1 - MB_LE) };
+      // Đích của phi công tính trên quả cầu: lấy độ lệch so với chỗ đang ngồi cộng vào chỗ của máy bay trên cầu
+      if (m.ngoi[0] === p && m.pha === 'bay') n.dich = { x: m.cx + x - n.x, y: kep(m.cy + y - n.y, CAU.y0 + MB_LE, CAU.y1 - MB_LE) };
       return;
     }
     if (n.nv.khoa || n.bay || n.het || this.trongCau(p)) return;
