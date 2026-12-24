@@ -289,7 +289,7 @@ const CAY_MOC_LAI = 10;
 const CAY_MOC_LAI_VUON = CAY_MOC_LAI + 15;
 export const CAY_TO_HE_SO = 1.5;
 /** Vỡ xong bấy nhiêu giây thì không vẽ mảnh vỡ nữa */
-export const VO_T = 0.9;
+export const VO_T = 2;
 const CAY_TO_MAU = 3;
 const CAY_TO_MANA = 1;
 const CAY_DO_KINH = 90;
@@ -346,7 +346,7 @@ const THANG_CHO = 3;
 const DUA_NGOC_SAO = 6;
 const TUONG_BK = 150;
 /** Tượng rồng bị người đang nhập phá vỡ (nút Y) thì chừng này giây sau mọc lại (như máy bay nổ, MB_HOI) */
-const TUONG_HOI = 15;
+export const TUONG_HOI = 15;
 /**
  * Link test đua rồng (`?duaRong`, `?duaRong=ngay`): tượng rồng / map đua rồng có ở cả link chính; link test chỉ để thử nhanh: vào thẳng ván 2 người, đã có ngọc 2 sao (Cell đỏ đảo 0 bỏ đi cho khỏi quấy), đứng trước 6 tượng; `=ngay` thì
  * nhập tượng luôn, bay thẳng sang map đua.

@@ -2,7 +2,7 @@ import { hyp } from './toan';
 import type { ChuongTiec, Tiec } from './tiec';
 import { HN } from './do-hieu-nang';
 import type { ConBu } from './con-bu';
-import { CAY_TO_HE_SO, VO_T, type Game, type Ga, type TrangTri, type Cuu, type CauTron, type MbHinh } from './game';
+import { CAY_TO_HE_SO, TUONG_HOI, VO_T, type Game, type Ga, type TrangTri, type Cuu, type CauTron, type MbHinh } from './game';
 import type { KhungSprite } from './sprite';
 import { cellHpMax, MUC_MB, CELL_TEN, cellK, CELL_CHET_T, CELL_KHUNG, CELL_NGOI_NANG, SO_CAP, SP_CELL, type Cell } from './cell';
 import { BANH_FPS, BANH_KHUNG, SP_BANH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, TIEC_CHUONG_T, SP_CONG, CONG_TO, CONG_FPS, CONG_CHIM } from './tiec';
@@ -366,16 +366,18 @@ export class VeCanvas {
 
   // ─── Thế giới (trong nhóm camera) ───
 
-  /** Mảnh khối vuông văng ra khi một cảnh vật vỡ (đã translate tới chân; tv = giây từ lúc vỡ): mỗi mảnh là khối lập phương nhỏ 3 mặt màu của vật, bắn lên rồi rơi */
+  /** Mảnh khối vuông văng ra khi một cảnh vật vỡ (đã translate tới chân; tv = giây từ lúc vỡ): mỗi mảnh là khối lập phương nhỏ 3 mặt màu của vật, bắn lên, rơi xuống đất thì nằm yên, mờ dần rồi biến mất lúc VO_T */
   private veMieng(ctx: CanvasRenderingContext2D, t: TrangTri, tv: number): void {
     const h = HINH_KHOI[t.hinh], k = h.k * (t.to ? CAY_TO_HE_SO : 1);
     const trai = h.than[0]! * k, rong = trai + h.than[1]! * k, cao = h.than[2]! * k;
     const n = Math.min(46, 10 + Math.round((rong * cao) / 9000)), gx = Math.floor(t.x), gy = Math.floor(t.y);
     const a0 = ctx.globalAlpha;
-    ctx.globalAlpha = a0 * dongHe((VO_T - tv) / 0.3);
+    ctx.globalAlpha = a0 * dongHe((VO_T - tv) / 0.6);
     for (let i = 0; i < n; i++) {
       const a = bam(gx + i, gy), b = bam(gx, gy + i * 7), d = bam(gx + i * 3, gy + i);
-      const x = -trai + a * rong + (a - 0.5) * 520 * tv, z = Math.max(0, b * cao * 0.85 + (180 + 420 * d) * tv - 1500 * tv * tv);
+      // Chạm đất (tDat) thì thôi trượt ngang
+      const z0 = b * cao * 0.85, v = 180 + 420 * d, tDat = (v + Math.sqrt(v * v + 6000 * z0)) / 3000;
+      const x = -trai + a * rong + (a - 0.5) * 520 * Math.min(tv, tDat), z = tv < tDat ? z0 + v * tv - 1500 * tv * tv : 0;
       const c = (20 + 26 * d) * Math.min(1.7, 0.7 + rong / 900), y = (d - 0.5) * 60 - z, mau = h.mau[i % h.mau.length]!;
       ctx.fillStyle = mau;
       ctx.fillRect(x - c / 2, y - c, c, c * 1.35);
@@ -2319,8 +2321,11 @@ export class VeCanvas {
       ctx.moveTo(-50, -92); ctx.lineTo(-30, -70); ctx.lineTo(-48, -48); ctx.lineTo(-34, 0);
       ctx.moveTo(62, -88); ctx.lineTo(44, -62); ctx.lineTo(60, -44);
       ctx.stroke();
-      // Đá vụn: [x, y, cỡ]
-      for (const [x, y, r] of [[-70, -76, 20], [-22, -68, 28], [30, -80, 22], [72, -66, 16], [-128, 6, 18], [126, 12, 22], [-86, 26, 12], [70, 28, 14]] as const) {
+      // Đá vụn [x, y, cỡ]: mờ dần rồi biến mất sau VO_T như mọi vật vỡ
+      const conDa = dongHe((VO_T - (TUONG_HOI - vo)) / 0.6);
+      ctx.save();
+      ctx.globalAlpha *= conDa;
+      if (conDa > 0) for (const [x, y, r] of [[-70, -76, 20], [-22, -68, 28], [30, -80, 22], [72, -66, 16], [-128, 6, 18], [126, 12, 22], [-86, 26, 12], [70, 28, 14]] as const) {
         ctx.fillStyle = '#6f695f';
         ctx.beginPath();
         ctx.moveTo(x - r, y); ctx.lineTo(x - r * 0.6, y - r * 0.9); ctx.lineTo(x + r * 0.3, y - r * 1.1); ctx.lineTo(x + r, y - r * 0.3); ctx.lineTo(x + r * 0.7, y + r * 0.2);
@@ -2330,6 +2335,7 @@ export class VeCanvas {
         ctx.moveTo(x - r * 0.6, y - r * 0.9); ctx.lineTo(x + r * 0.3, y - r * 1.1); ctx.lineTo(x + r * 0.1, y - r * 0.45);
         ctx.fill();
       }
+      ctx.restore();
       ctx.save();
       ctx.globalAlpha = 0.3 + 0.1 * Math.sin(c.t * 4);
       ctx.translate(0, -150);

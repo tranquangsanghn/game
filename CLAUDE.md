@@ -161,7 +161,7 @@
 
 # Nguyên tắc phá cây / nhà cửa
 
-- **Mọi nhà cửa, cây cối, kỳ quan đều bắn chưởng phá được**: vỡ thành khối vuông văng ra (`veMieng()`, màu `mau` trong `khoi-hinh.ts`, `VO_T` = 0,9s).
+- **Mọi nhà cửa, cây cối, kỳ quan đều bắn chưởng phá được**: vỡ thành khối vuông văng ra (`veMieng()`, màu `mau` trong `khoi-hinh.ts`, `VO_T` = 2s: rơi xuống đất nằm yên, mờ dần 0,6s cuối rồi biến mất hẳn, không để gạch vụn nằm lại cho khỏi khó nhìn; đá vụn của tượng rồng vỡ cũng vậy).
 - **Cây rơi đồ** (`TrangTri.loai` 0: táo ở Lục địa Gà, cây đậu thần `sa` ở các lục địa): Đấm / Đá / chưởng của Mabu, Zinbu và chưởng Cell bay qua trong hộp quanh thân (`CAY_DO_KINH`, `CAY_DO_CAO`, `danDoCay()` / `doCay()`) thì vỡ, rơi đồ rồi mọc lại (`moc`, lớn dần).
 - **Cây cảnh** (`LOAI_CANH_CAY`): như trên nhưng không rơi gì và **mất hẳn** tới hết ván. **Nhà cửa / kỳ quan / vật nhỏ** (`LOAI_VAT`): chỉ chưởng (`Dan.to`) mới phá, trúng hộp thân thật (`thanVat()`, từ `than` của hình) là vỡ và mất hẳn (`phaVat()`). Kim tự tháp có cửa mê cung bị phá thì còn lại cửa hang đá (`cuaHang`, không phá được, vẫn vào mê cung được).
 
