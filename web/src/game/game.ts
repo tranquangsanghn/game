@@ -488,8 +488,8 @@ const THOI_GIAN_HOANG_HON = 90;
 // Máu: nhân vật vào ván HP_KHOI_DAU, quái HP_GA; khác nhau ở sát thương gây ra và tỉ lệ giảm sát thương khi nhận
 // HP_NV chỉ là mốc đầy bình máu (bình vẽ theo max(HP_NV, máu hiện có)); ăn máu (táo, socola, hạ gà mẹ) cộng không giới hạn.
 // Không bị thương HP_HOI_CHO giây thì tự hồi HP_HOI máu mỗi giây, nhưng chỉ hồi tới HP_HOI_TOI_DA.
-const HP_NV = 1500;
-const HP_KHOI_DAU = 1500;
+const HP_KHOI_DAU = LINK_THU ? 50000 : 1500; // link test vào ván nhiều máu cho dễ thử
+const HP_NV = HP_KHOI_DAU;
 const HP_HOI = 2;
 const HP_HOI_CHO = 5;
 const HP_HOI_TOI_DA = 150;
