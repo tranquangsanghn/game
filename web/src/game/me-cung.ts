@@ -44,7 +44,7 @@ export const BA_SAO_CHO = 30;
 /** Bản sao bay nhanh gấp BA_SAO_TOC so với bà mạng đầu; ném nhanh bằng 1/3 bà thật ở lần hồi sinh thứ 2 (BA_HOI_TANG² / 3 = 0,75 × bà mạng đầu) */
 export const BA_SAO_TOC = 2;
 export const BA_SAO_NEM = BA_HOI_TANG ** (BA_HOI_SINH - 1) / 3;
-/** Nhặt ngọc 4 sao xong chờ MC_XONG_CHO giây rồi cả đội rời mê cung về đảo 1 (mê cung đóng hẳn) */
+/** Nhặt ngọc 4 sao xong chờ MC_XONG_CHO giây rồi cả đội rời mê cung về Ai Cập (mê cung đóng hẳn) */
 export const MC_XONG_CHO = 1.5;
 /** Tốc độ bay (đơn vị / giây, mạng đầu); bay theo ô như quái, đuổi tới khi cách người gần nhất ≤ BA_GAN ô */
 export const BA_TOC = 180;

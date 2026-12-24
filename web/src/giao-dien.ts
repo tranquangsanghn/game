@@ -160,7 +160,7 @@ export class GiaoDien {
 
   private htmlKetThuc(): string {
     const g = this.game;
-    const diemHai = [0, 1].filter((i) => !g.nguoi[i].vang).map((i) => {
+    const diemHai = [0, 1].filter((i) => !g.nguoi[i].vang || g.nguoi[i].chetHan).map((i) => {
       const n = g.nguoi[i];
       return `<div class="the ${i === 0 ? 'teo' : 'ty'} ${g.nguoiThang === i ? 'thang' : ''}">${this.anhNv(n.ki, 3.2)}</div>`;
     }).join('');

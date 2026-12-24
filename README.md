@@ -32,7 +32,7 @@ hai người không đi xa nhau quá mức camera chứa nổi (màn hình hiệ
 - **A**: đấm · **X**: đá · **Y**: chưởng (chiêu đặc biệt) — giữ để đánh liên tục, đánh theo hướng đang quay mặt (không có tâm ngắm)
 - **B hoặc cần phải** (đẩy đâu cũng được): chiêu riêng — Mabu biến thành mây, Zinbu biến gà thành socola
 - **Menu**: bắt đầu / tạm dừng / tiếp tục · **View**: khi chỉ có 1 tay cầm, chuyển tay cầm sang nhân vật kia
-- Tay cầm rung khi nhân vật bị đánh / gục; rút tay cầm hoặc chuyển sang cửa sổ khác thì ván tự tạm dừng; 2 tay cầm giữ cố định vai (rút / cắm lại không đổi người)
+- Tay cầm rung khi nhân vật bị đánh / gục; chuyển sang cửa sổ khác thì ván tự tạm dừng (rút tay cầm thì không); 2 tay cầm giữ cố định vai (rút / cắm lại không đổi người)
 
 Màn chọn có 3 thẻ (Mabu · Zinbu · Mabu + Zinbu): ◀ ▶ chọn, bấm **X** (viền thẻ thành vàng) rồi **B** để vào chơi luôn.
 
@@ -43,7 +43,7 @@ Khám phá một thế giới mở duy nhất và nhặt đủ **7 viên ngọc 
 | Ngọc | Ở đâu |
 | --- | --- |
 | 1 sao | Vua gà rơi ra (Lục địa Gà) |
-| 2 sao | Cell bạo nộ ngồi giữ giữa châu Á |
+| 2 sao | Giấu trong 1 trong 4 bánh sinh nhật của Cell (Phi, Âu, Bắc Mỹ, Nam Mỹ): hạ hết Cell canh rồi chưởng vỡ bánh |
 | 3 sao | Bóng ma Goku hoá thành khi chết (châu Úc) |
 | 4 sao | Bà phù thuỷ trong mê cung bom (kim tự tháp ở Ai Cập) |
 | 5 sao | Frieza rơi ra (thần điện, qua cổng dịch chuyển ở châu Âu) |
@@ -60,7 +60,7 @@ Bản đồ là Trái Đất vẽ bằng khối vuông: mỗi châu lục có n�
 - **5 châu lục có Cell**: Á – Âu – Phi liền nhau, Bắc Mỹ – Nam Mỹ liền nhau; sang nơi khác phải đi máy bay hoặc phi thuyền. Cây có hạt đậu xanh sáng thì rơi 2 hạt đậu thần.
 - **Máy bay**: mọi người lên đủ mới cất cánh, người lên trước lái; bị chưởng trúng thì nổ, rơi xuống biển là chết. **Phi thuyền** tự bay vòng qua mọi châu lục, mỗi lần lên là tới châu lục kế tiếp.
 - **Mê cung bom** (bước vào cửa kim tự tháp ở Ai Cập, ra bằng lối thoát góc dưới trái): không có chiêu thường, chỉ có bom lửa / nước / nổ (chọn ngẫu nhiên). Giữ **A hoặc X** càng lâu ném càng xa (1–4 ô), bom tự nổ sau 1 / 2 giây. **B hoặc Y** cứu đồng đội ở ô bên cạnh (bình nước khi cháy, kim châm khi trong bong bóng). Trong lúc này thế giới bên ngoài đứng yên.
-- **Đua ngựa Mông Cổ**: mỗi người đi vào một tượng (**B** thoát, **Y** phá tượng) để chọn ngựa, rồi đua trên một con đường ngoằn ngoèo qua cồn cát, hẻm núi, thảo nguyên, sông, đèo, rừng, hồ băng. Cần trái / chữ thập: trái / phải lái, lên phi nhanh, xuống ghì cương · **A** giữ = nước rút (tốn sức bền) · **X** nhảy · **B** giữ = ôm cua gấp. Chạy qua cỏ, nước, mana, tăng tốc, giáp để ngựa khoẻ, nhanh, khéo hơn. Ngựa máy về trước thì được đua lại không giới hạn.
+- **Đua ngựa Mông Cổ**: mỗi người đi vào một tượng (**B** thoát, **Y** phá tượng) để chọn ngựa, rồi đua trên một con đường ngoằn ngoèo qua cồn cát, hẻm núi, thảo nguyên, sông, đèo, rừng, hồ băng. Cần trái / chữ thập: trái / phải lái, lên phi nhanh, xuống ghì cương · **A** giữ = nước rút (tốn sức bền) · **X** nhảy · **B** giữ = ôm cua gấp. Chạy qua cỏ, nước, mana, tăng tốc, giáp để ngựa khoẻ, nhanh, khéo hơn. Phải có người về nhất trong 5 phút; cả game chỉ được đua 2 ván, thua cả 2 là thua cả game.
 - **Đảo Sinh Tồn**: 2 người đấu 15 quái, mỗi người 4 mạng. **A** nhảy dù / giữ để bắn · **X** dựng tường · **Y** đổi súng, giữ rồi thả để ném lựu đạn · **B** lên xuống xe / dùng hộp y tế. Cả đội bị loại là thua cả ván.
 
 ## Máu, mana và chiêu
@@ -72,7 +72,7 @@ Bản đồ là Trái Đất vẽ bằng khối vuông: mỗi châu lục có n�
 - **Biến mây** (Mabu): 7 giây không nhận sát thương, quét trúng quái; hồi 25 giây. **Biến socola** (Zinbu): chưởng nổ, quái bị hạ thành thanh socola (ăn nhận một phần máu của nó vào cả máu lẫn mana, thêm sức mạnh), chưa chết thì đứng yên vài giây; quái đang hoá socola mà dính mây thì mất thêm 30% máu. Hồi 3 giây.
 - **Đánh trúng nhau vẫn mất máu**; bị đồng đội hạ thì chết hẳn.
 - **Cứu đồng đội**: người còn lại sống đủ 15 giây thì người ngã hồi sinh với một nửa máu tối đa, mỗi người 2 lần cả ván.
-- **Hợp thể Super Bư** (trên thần điện, hoặc mọi nơi từ phút 8): hai người đứng gần nhau **cùng bấm A**; còn một người thì bấm **A + B**. Kéo dài 50 giây, máu gấp 3, sát thương gấp 4,5; người ít máu hơn lái, người nhiều máu hơn ra đòn (**A** đấm / đá · **X** đẻ con Bư · **Y** chưởng · **B** bóng ma). Cùng bấm **Y** để tách; chờ 20 giây mới hợp thể lại.
+- **Hợp thể Super Bư** (trên thần điện, hoặc mọi nơi từ phút 8): hai người đứng gần nhau **cùng bấm A**; còn một người thì bấm **A + B**. Kéo dài 40 giây, máu gấp 3, sát thương gấp 4,5; người ít máu hơn lái, người nhiều máu hơn ra đòn (**A** đấm / đá · **X** đẻ con Bư · **Y** chưởng · **B** bóng ma). Cùng bấm **Y** để tách; chờ 20 giây mới hợp thể lại.
 
 Luật và số liệu đầy đủ nằm trong `CLAUDE.md`.
 

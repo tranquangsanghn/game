@@ -68,7 +68,7 @@ export interface Ga {
   // Thế phòng thủ: giây còn lại (đang né mọi đòn) và đếm ngược tới thế kế tiếp
   the?: number; hoiThe?: number;
   // Chiêu Gọi gà con: hồi chiêu còn lại và giây hiệu ứng đang gọi (để sáng nút)
-  hoiGoi?: number; dangGoi?: number;
+  hoiGoi?: number;
   // Gà mẹ gốc đã vào giai đoạn 2 (máu dưới GD2_MAU): đẻ trứng nhanh hơn
   gd2?: boolean;
   // Gà con bị Đá hất lùi: giây còn choáng (đứng yên, không đánh) và vận tốc đang bị đẩy
@@ -310,10 +310,9 @@ const CAY_DO_CAO = 220;
 const TT_O = 1024;
 const ttKhoa = (i: number, j: number) => (i + 2048) * 4096 + (j + 2048);
 
-// Chiều rộng khung nhìn (đơn vị khung) thay đổi theo tỉ lệ cửa sổ để map tràn hai bên; H cố định. Phía trên map có thanh đen cao BAR chứa các chiêu của gà mẹ (toạ độ y âm).
+// Chiều rộng khung nhìn (đơn vị khung) thay đổi theo tỉ lệ cửa sổ để map tràn hai bên; H cố định. Phía trên map có thanh đen cao BAR chứa hàng ngọc rồng và tên quái (toạ độ y âm).
 const W_MAC_DINH = 1600;
-/** Chơi tới chừng này giây thì Cell đỏ (còn sống) rời đảo đi truy sát mọi nơi (kiemTraCellTruy()); nếu tới lúc này chưa ai ra khỏi vườn gà thì
- *  máy bay / phi thuyền thôi hồi máu / mana (kiemTraOLiVuon()) */
+/** Chơi tới chừng này giây thì Cell đỏ (còn sống) rời đảo đi truy sát mọi nơi (kiemTraCellTruy()) */
 const CELL_TRUY_T = 300;
 /** Cell đỏ gốc (còn sống) tự tạo bản sao giống y hệt nó (máu, máu tối đa, sức mạnh, sát thương): lần đầu ở giây CELL_SAO_T (phút 6),
  *  sau đó cứ CELL_SAO_NHIP (1 phút) kể từ lần nhân bản trước một con,
@@ -611,7 +610,6 @@ const VUA_DUOI_TOC = 9;
 const VUA_NE_GAN = 600;
 const GOI_HOI = 30;
 const GOI_DAN: ('hen' | 'rooster' | 'flyer')[] = ['hen', 'hen', 'rooster', 'rooster', 'flyer'];
-const GOI_HIEN = 1.2;
 // Gà mẹ phụ chuyên một kiểu (xoay vòng theo thứ tự sinh), mỗi kiểu một màu riêng (nhuộm cả thân trên atlas, nhuộm sẵn) và màu thanh máu
 const KIEU_PHU = 5;
 const MAU_PHU = ['#3fa7ff', '#ffd23f', '#b46bff', '#ff6bd6', '#ff3b30'];
@@ -1246,7 +1244,7 @@ export class Game {
   mc: TrangThaiMc = taoMeCung();
   /** Khung trước có người ở map mê cung bom (lúc từ không có thành có thì mê cung làm mới, `lamMoiMeCung()`) */
   private mcCoNguoi = false;
-  /** Giây đã chờ từ lúc nhặt ngọc 4 sao mà còn người ở map mê cung: đủ MC_XONG_CHO thì cả đội về đảo 1 */
+  /** Giây đã chờ từ lúc nhặt ngọc 4 sao mà còn người ở map mê cung: đủ MC_XONG_CHO thì cả đội về Ai Cập */
   private mcXong = 0;
   mcBomView: BomMc[] = [];
   mcLuaView: LuaMc[] = [];
@@ -1395,7 +1393,7 @@ export class Game {
   get duaDong(): boolean {
     return this.ngocNhat.includes(DUA_NGOC_SAO);
   }
-  /** 6 tượng ngựa ở Mông Cổ: hiện ra sau khi lấy ngọc 2 sao của Cell (link chính và link test) */
+  /** 6 tượng ngựa ở Mông Cổ: hiện ra sau khi lấy ngọc 2 sao (link chính và link test) */
   get tuongNguaHien(): boolean {
     return this.ngocNhat.includes(NGOC_TIEC_SAO);
   }
@@ -1628,8 +1626,6 @@ export class Game {
     if (st.pha === 'ra') return Math.min(1, st.t / ST_RA_T);
     return 0;
   }
-  // Gà mẹ đang đánh (phụ gần nhân vật nhất; chưa có thì gà mẹ gốc): chiêu hiện trên thanh đen phía trên
-  tuongBang: Ga | null = null;
   // Vật phẩm máu trên map (vatPhamView: chỉ cái nằm trong khung nhìn)
   vatPham: VatPham[] = [];
   vatPhamView: VatPham[] = [];
@@ -2830,7 +2826,6 @@ export class Game {
         g.choChieu = Math.max(0, (g.choChieu ?? 0) - dt);
         // Gọi gà con bảo vệ khi máu dưới GOI_MAU
         g.hoiGoi = Math.max(0, (g.hoiGoi ?? 0) - dt);
-        g.dangGoi = Math.max(0, (g.dangGoi ?? 0) - dt);
         if (g.hp < hpToiDa(g) * GOI_MAU && g.hoiGoi <= 0 && !g.chieu && this.choGaCon() > 0 && this.gaTrenCam(g)) this.goiGaCon(g);
         if (g.goc) { if (!this.gaBayTruy(g)) this.dieuTuongGoc(g, dt); }
         else if (!this.gaBayTruy(g)) this.dieuTuong(g, dt);
@@ -3441,6 +3436,13 @@ export class Game {
       if (!dk(n)) return false;
       co = true;
     }
+    if (co) return true;
+    // Cả đội vừa gục (màn thua): xét theo chỗ người gục, để thanh đen / nhạc vẫn đúng map đó chứ không nhảy về vườn gà
+    for (const n of this.nguoi) {
+      if (n.vang) continue;
+      if (!dk(n)) return false;
+      co = true;
+    }
     return co;
   }
 
@@ -3620,19 +3622,6 @@ export class Game {
     // Chỉ nhân vật và gà mẹ (gốc + phụ) có thanh máu trên đầu; chỉ lấy khi nằm trong khung nhìn
     const cacTuong = this.ga.filter((g) => g.loai === 'boss' && !g.chet);
     this.tuongSong = cacTuong.find((g) => g.goc) ?? null;
-    const song = this.nguoi.filter((n) => !n.het);
-    // Tướng gà gần nhân vật nhất: một lượt tìm min, không sort (sort gọi hàm khoảng cách nhiều lần mỗi khung)
-    let tuongGan: Ga | null = null;
-    let dGan = Infinity;
-    for (const g of cacTuong) {
-      if (!laMePhu(g)) continue;
-      for (const n of song) {
-        const d = hyp(n.x - g.x, n.y - g.y);
-        if (d < dGan || !tuongGan) { dGan = d; tuongGan = g; }
-      }
-      if (!song.length && !tuongGan) tuongGan = g;
-    }
-    this.tuongBang = tuongGan ?? this.tuongSong;
     this.trumBang = this.timTrumGan();
     // Gà mẹ báo hiệu Lao / Bay không còn vệt đỏ (chỉ nháy màu thân, locGa())
     this.vachView = [];
@@ -4043,7 +4032,6 @@ export class Game {
   // Gọi gà con ra bảo vệ gà mẹ
   private goiGaCon(g: Ga): void {
     g.hoiGoi = GOI_HOI;
-    g.dangGoi = GOI_HIEN;
     // Không vượt giới hạn gà con
     const dan = GOI_DAN.slice(0, this.choGaCon());
     dan.forEach((loai, i) => {
@@ -7195,7 +7183,7 @@ export class Game {
         c.lat = doAn.x < c.x;
         continue;
       }
-      // Cell đỏ truy sát: đã mất ngọc 2 sao thì bám theo Mabu / Zinbu khắp nơi tới khi nó chết
+      // Cell đỏ truy sát: ngọc 2 sao đã bị nhặt thì bám theo Mabu / Zinbu khắp nơi tới khi nó chết
       if (this.cellTruy(c)) {
         this.cellTruyChon(c);
         if (c.muc === undefined) { c.chay = false; c.nap = undefined; c.chien = false; continue; }
@@ -7449,7 +7437,7 @@ export class Game {
     this.vetGa({ id: this.id++, x: t.x, y: t.y, t: 0, loai: 'chay', co: 0.8 });
   }
 
-  /** Cell đỏ (cấp cao nhất) còn sống mà ngọc 2 sao của nó đã bị lấy, hoặc đã chơi tới CELL_TRUY_T: truy sát tới bất kỳ đâu, bỏ qua vòng đảo */
+  /** Cell đỏ (cấp cao nhất) còn sống mà ngọc 2 sao đã bị lấy, hoặc đã chơi tới CELL_TRUY_T: truy sát tới bất kỳ đâu, bỏ qua vòng đảo */
   private cellTruy(c: Cell): boolean {
     return !c.chet && (c.trieu !== undefined || this.cellDiCuu(c) || (c.cap === SO_CAP - 1 && (this.cellTruyT || this.ngocNhat.includes(NGOC_TIEC_SAO))));
   }
@@ -7721,10 +7709,10 @@ export class Game {
     return ds;
   }
 
-  /** Phút 25 (SANG_MC_T, đã triệu hồi): còn người sống thì cả đội được thưởng 4 viên ngọc rồng của các đảo (1 sao vua gà · 2 sao Cell đỏ ·
+  /** Phút 25 (SANG_MC_T, đã triệu hồi): còn người sống thì cả đội được thưởng 4 viên ngọc rồng của các đảo (1 sao vua gà · 2 sao trong bánh sinh nhật ·
    *  3 sao bóng ma Goku · 5 sao Frieza; trùm còn sống cũng vậy), rồi chưa có ngọc 4 sao thì cả đội (cả người gục) bị dịch chuyển vào cửa mê cung bom
-   *  chơi lần cuối: không ra khỏi mê cung được (lối thoát khoá) cho tới khi nhặt ngọc 4 sao, sau đó về đảo 1 đi lấy nốt ngọc 6 / 7 sao.
-   *  Đã có ngọc 4 sao thì về thẳng đảo 1 */
+   *  chơi lần cuối: không ra khỏi mê cung được (lối thoát khoá) cho tới khi nhặt ngọc 4 sao, sau đó về Ai Cập đi lấy nốt ngọc 6 / 7 sao.
+   *  Đã có ngọc 4 sao thì về thẳng Ai Cập */
   private kiemTraSangMc(): void {
     if (!this.trieuHoi || this.sangMc || this.tThang >= 0) return;
     if (this.hetTrumT < 0 && this.hetTrum()) this.hetTrumT = this.tGame;
@@ -7743,7 +7731,7 @@ export class Game {
     }
     if (this.hopThe) this.tachHopThe(false);
     if (this.ngocNhat.includes(MC_NGOC_SAO)) {
-      // Đã có ngọc 4 sao: thả cả đội về đảo 1 đi lấy nốt ngọc còn thiếu (trùm vẫn bị giam trên thần điện)
+      // Đã có ngọc 4 sao: thả cả đội về Ai Cập đi lấy nốt ngọc còn thiếu (trùm vẫn bị giam trên thần điện)
       this.mcRaDao(song, '🏝 RỜI THẦN ĐIỆN: ĐI TÌM NỐT NGỌC RỒNG CÒN THIẾU!');
       return;
     }
@@ -7756,7 +7744,7 @@ export class Game {
     }
   }
 
-  /** Ngọc của 4 trùm (1 sao vua gà · 2 sao Cell đỏ · 3 sao bóng ma Goku · 5 sao Frieza) chưa nhặt: chỉ những viên này được thưởng */
+  /** Ngọc của 4 trùm (1 sao vua gà · 2 sao trong bánh sinh nhật · 3 sao bóng ma Goku · 5 sao Frieza) chưa nhặt: chỉ những viên này được thưởng */
   private ngocThuong(): number[] {
     return [1, NGOC_TIEC_SAO, GY_NGOC_SAO, FZ_NGOC_SAO].filter((s) => !this.ngocNhat.includes(s));
   }
@@ -7823,7 +7811,7 @@ export class Game {
     return thieu.length ? { chu: `⭐ Còn thiếu ngọc: ${thieu.join(', ')} sao`, mau: '#ffd23f' } : null;
   }
 
-  /** Đã nhặt đủ NGOC_THANG viên ngọc rồng (1 sao vua gà · 2 sao Cell đỏ · 3 sao bóng ma Goku · 4 sao mê cung bom · 5 sao Frieza · 6 sao đua ngựa · 7 sao Đảo Sinh Tồn) chưa */
+  /** Đã nhặt đủ NGOC_THANG viên ngọc rồng (1 sao vua gà · 2 sao trong bánh sinh nhật · 3 sao bóng ma Goku · 4 sao mê cung bom · 5 sao Frieza · 6 sao đua ngựa · 7 sao Đảo Sinh Tồn) chưa */
   private duNgoc(): boolean {
     for (let s = 1; s <= NGOC_THANG; s++) if (!this.ngocNhat.includes(s)) return false;
     return true;
@@ -10274,43 +10262,6 @@ export class Game {
     return this.nguoi[p].y + MC_HA_Y * Math.max(0, (this.toMc[p]! - 1) / (MC_TO_NV - 1));
   }
 
-  // Bảng chiêu của gà mẹ (thanh đen phía trên): 0 Mổ + đá · 1 Lao · 2 Bay · 3 Đen · 4 Vàng · 5 Đỏ · 6 Gọi gà con.
-  // tien 0..1 là vòng tiến độ (hồi chiêu, hoặc thời gian còn lại khi màu đang chạy); không bấm được, chỉ để xem
-  bangTuong(): { k: number; x: number; y: number; dung: boolean; tien: number; op: number }[] {
-    const g = this.tuongBang;
-    return [0, 1, 2, 3, 4, 5, 6].map((k) => {
-      let dung = false;
-      let tien = 0;
-      let san = false;
-      let co = true;
-      if (g) {
-        if (k === 0) { dung = !g.chieu; tien = 1; san = true; }
-        else if (k <= 2) {
-          const loai = k === 1 ? 'lao' : 'bay';
-          const hoi = (k === 1 ? g.hoiLao : g.hoiBay) ?? 0;
-          co = k === 1 ? duocLao(g) : duocBay(g);
-          dung = g.chieu?.loai === loai;
-          tien = 1 - hoi / (k === 1 ? hoiLaoCua(g) : hoiBayCua(g));
-          san = hoi <= 0;
-        } else if (k === 6) {
-          // Gọi gà con: sẵn sàng khi hết hồi (chỉ dùng khi máu dưới GOI_MAU)
-          dung = (g.dangGoi ?? 0) > 0;
-          tien = 1 - (g.hoiGoi ?? 0) / GOI_HOI;
-          san = (g.hoiGoi ?? 0) <= 0;
-        } else {
-          const m = MAU_TUONG[k - 3];
-          const ds = dsMauCua(g);
-          co = ds.includes(m);
-          dung = g.mau === m;
-          if (dung) tien = (g.conMau ?? 0) / MAU_KEO_DAI;
-          else if (co && ds[(g.luotMau ?? 0) % ds.length] === m) tien = 1 - (g.hoiMau ?? 0) / chuKyMau(g, ds);
-          san = dung || tien > 0;
-        }
-      }
-      return { k, x: this.GIUA + (k - 3) * 44, y: -BAR / 2, dung, tien: kep(tien, 0, 1), op: !g ? 0.15 : !co ? 0.1 : dung ? 1 : san ? 0.55 : 0.25 };
-    });
-  }
-
   // Bộ lọc màu của gà: nháy sáng khi trúng đòn, báo hiệu trước khi lao / bay, đổi màu đen / vàng / đỏ
   locGa(g: Ga): string | null {
     if (g.loai === 'boss') {
@@ -10859,7 +10810,7 @@ export class Game {
       if (n.chetHan) n.chetMc = this.mauVaoMc(p);
     });
     this.vet.push({ id: this.id++, x: dx, y: dy - 200, t: 0, loai: 'chay', co: 1.6 });
-    this.chu.push({ id: this.id++, x: dx, y: dy - 600, text: chu ?? (daLay ? '🧨 ĐÃ LẤY NGỌC 4 SAO: MÊ CUNG BOM KẾT THÚC, VỀ CHÂU PHI!' : '🧨 RA KHỎI MÊ CUNG: VỀ CHÂU PHI!'), mau: '#ffd23f', t: 0 });
+    this.chu.push({ id: this.id++, x: dx, y: dy - 600, text: chu ?? (daLay ? '🧨 ĐÃ LẤY NGỌC 4 SAO: MÊ CUNG BOM KẾT THÚC, VỀ AI CẬP!' : '🧨 RA KHỎI MÊ CUNG: VỀ AI CẬP!'), mau: '#ffd23f', t: 0 });
     this.am.phat('chuong');
     this.rungMan(0.3, 8);
     this.camNgay = true;
@@ -10881,7 +10832,7 @@ export class Game {
     const coNguoi = this.nguoi.some((n, p) => !n.vang && !this.trongMb(p) && this.vungMc(n));
     if (coNguoi && !this.mcCoNguoi && !this.ngocNhat.includes(MC_NGOC_SAO) && !this.mc.ba.chet) this.lamMoiMeCung();
     this.mcCoNguoi = coNguoi;
-    // Đã nhặt ngọc 4 sao (hạ bà phù thuỷ lần cuối): kết thúc map mê cung bom, chờ MC_XONG_CHO giây cho thấy ngọc bay lên rồi cả đội về đảo 1
+    // Đã nhặt ngọc 4 sao (hạ bà phù thuỷ lần cuối): kết thúc map mê cung bom, chờ MC_XONG_CHO giây cho thấy ngọc bay lên rồi cả đội về Ai Cập
     // đúng chỗ trước cửa kim tự tháp như lúc mới vào (đủ NGOC_THANG viên thì để màn thắng chạy, không dịch chuyển)
     if (coNguoi && this.ngocNhat.includes(MC_NGOC_SAO) && this.tThang < 0) {
       this.mcXong += dt;

@@ -2872,7 +2872,8 @@ export class VeCanvas {
     ctx.clip();
     const k = Math.min(90 / 72, 90 / 76) / (ng.nv.sp.to ?? 1);
     ctx.scale(k, k);
-    ctx.translate(0, 28);
+    // Super Bư: khung cao và neo nằm dưới chân nên đặt giữa khung hình vào giữa ô, không thì mất đầu
+    ctx.translate(0, ng.nv.sp.toBanDo ? ng.nv.sp.neoY - ng.nv.sp.h / 2 : 28);
     this.sprite(ctx, ng.nv.sp, ng.nv.khung, ng.nv.lat, !!ng.nv.sp.muot);
     ctx.restore();
 
