@@ -224,7 +224,7 @@ const MB_HA = 1.6;
 const CHON_VONG = [4, 0, UC, 2, 3, AC, 1];
 /** Tâm lục địa `d` hạ cánh được (chỉ số LUC_DIA) */
 const tamLucDia = (d: number): { x: number; y: number } => (d === UC ? NUI : d === AC ? AI_CAP : DAO[d]!);
-const CHON_XUAT_PHAT = { x: 3000, y: -7300 };
+const CHON_XUAT_PHAT = { x: 1700, y: -11700 };
 /** Hạ cánh cách bờ ít nhất chừng này, người bước ra hai bên cách máy bay CHON_RA (ngoài MB_BK để không lên lại ngay) */
 const CHON_BO = 280;
 const CHON_RA = MB_BK + 60;
@@ -252,7 +252,7 @@ const CONG_BK = 200;
 /** Đứng trong bán kính này quanh thảm đỏ trước cửa kim tự tháp là vào mê cung bom */
 const CUA_BK = 170;
 /** Ở Ai Cập mà quái gần nhất còn xa hơn chừng này thì thanh đen ghi Ai Cập (bangAiCap) */
-const AC_QUAI_XA = 2600;
+const AC_QUAI_XA = 1300;
 const CONG_RA = 450;
 const CONG_RA_Y = 320;
 const PT_MO_BK = 520;
@@ -270,7 +270,7 @@ const XE_CHE_TRUOC = 480;
 const PT_BEN: { ten: string; x: number; y: number }[] = [
   { ten: 'LỤC ĐỊA GÀ', x: 0, y: 0 },
   { ten: 'CHÂU ÚC', x: NUI.x - NUI.rx * 0.3, y: NUI.y + 100 },
-  ...([[0, 'CHÂU Á', -2300, -500], [4, 'CHÂU ÂU', -1000, 250], [1, 'CHÂU PHI', -900, 300], [AC, 'AI CẬP', 0, 1000], [3, 'BẮC MỸ', 700, 1300], [2, 'NAM MỸ', -900, -1100]] as const).map(([d, ten, dx, dy]) => ({ ten, x: tamLucDia(d).x + dx, y: tamLucDia(d).y + dy })),
+  ...([[0, 'CHÂU Á', -2300, -500], [4, 'CHÂU ÂU', -1000, 250], [1, 'CHÂU PHI', -900, 300], [AC, 'AI CẬP', KIM_TU_CUA.x - 350 - AI_CAP.x, KIM_TU_CUA.y + 1000 - AI_CAP.y], [3, 'BẮC MỸ', 700, 1300], [2, 'NAM MỸ', -900, -1100]] as const).map(([d, ten, dx, dy]) => ({ ten, x: tamLucDia(d).x + dx, y: tamLucDia(d).y + dy })),
 ];
 /** Chỗ đậu của phi thuyền `m` ở bến `k` (tự quay vòng) */
 const benPt = (m: PhiThuyen, k: number) => (k % PT_BEN.length === 0 ? m.vuon : PT_BEN[k % PT_BEN.length]!);
@@ -956,7 +956,7 @@ function taoCanhTraiDat(): TrangTri[] {
   const chon = (ds: TenHinh[]) => ds[Math.floor(r() * ds.length)]!;
   const kq: TrangTri[] = [...KY_QUAN, ...TREN_BIEN].map((k) => ({ x: k.x, y: k.y, loai: LOAI_VAT, sa: true, hinh: k.hinh }));
   const chua = (x: number, y: number) =>
-    trongVuon(x, y) || trongThan(x, y, 300) || trongMeCung(x, y, 300) || DAO.some((d) => hyp(x - d.x, y - d.y) < 900) || PT_BEN.some((b) => hyp(x - b.x, y - b.y) < 480) ||
+    trongVuon(x, y) || trongAiCap(x, y, 150) || trongThan(x, y, 300) || trongMeCung(x, y, 300) || DAO.some((d) => hyp(x - d.x, y - d.y) < 900) || PT_BEN.some((b) => hyp(x - b.x, y - b.y) < 480) ||
     hyp(x - KIM_TU_CUA.x, y - KIM_TU_CUA.y) < 700 || TUONG_RONG.some((t) => Math.abs(x - t.x) < 350 && y > t.y - 450 && y < t.y + 1100);
   // Làng mạc: né kỳ quan và nhà đã đặt trước đó
   const vuong = (hinh: TenHinh, x: number, y: number) => {
@@ -1365,7 +1365,8 @@ export class Game {
   /** Nơi hạ cánh được ngay dưới máy bay lúc chọn lục địa: 5 lục địa Cell, châu Úc, Ai Cập, vườn gà (dao = -1); trên biển / đảo nhỏ thì null */
   datDuoi(m: { x: number; y: number } = this.mayBay): number | null {
     if (trongVuon(m.x, m.y)) return -1;
-    for (let i = 0; i <= AC; i++) if (sauVung(LUC_DIA[i]!, m.x, m.y, 0) > 0) return i;
+    // Ai Cập nằm trong châu Phi nên xét trước
+    for (let i = AC; i >= 0; i--) if (sauVung(LUC_DIA[i]!, m.x, m.y, 0) > 0) return i;
     return null;
   }
 

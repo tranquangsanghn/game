@@ -1,18 +1,17 @@
 // Màn bay (máy bay / phi thuyền đã lên trời): quả địa cầu khối vuông to đùng xoay theo chỗ đang bay, thay cho cảnh mặt đất.
 // Mặt cầu (kèm nền trời) vẽ bằng một canvas WebGL2 riêng, đặt thẳng dưới canvas chính cho trình duyệt tự ghép: chép ảnh WebGL sang canvas 2D mỗi khung rất chậm
 // (đo: gần như toàn bộ thời gian vẽ màn bay), nên chỉ chép lúc đang chuyển cảnh cất / hạ cánh. Tên lục địa, ảnh quái, xe bay do VeCanvas vẽ ở canvas chính.
-// Thế giới coi như bản đồ Mercator: cả bề ngang TG là 360 độ kinh, xích đạo ở y = XICH_DAO.
+// Kinh / vĩ độ tính ngược từ phép chiếu của bản đồ (trai-dat.ts) nên hình, vị trí các lục địa trên cầu đúng như Trái Đất thật.
 
 import { AI_CAP, DAO, DAO_ST, doSau, loaiDat, VUON, NUI, sauVuon, TG, THAN, trongMeCung, trongThan, trongVuon } from './ban-do';
 import { CELL_NGOI_DAO, CELL_SO_DAO } from './cell';
 import type { Dat } from './khoi-hinh';
 import { ST_TG, trenDaoSt } from './sinh-ton';
-import { AC, LUC_DIA, UC } from './trai-dat';
+import { AC, LUC_DIA, TD_K, TD_MERC, TD_R, TD_SIN, UC, XICH_DAO, yVi } from './trai-dat';
 
 /** Màu trên quả địa cầu */
 const MAU_DAT: Record<Dat, string> = { cat: '#ecd592', bien: '#efe0b0', xavan: '#c9a94c', rung: '#3f9f3c', co: '#6cc24a', au: '#5cb85c', thu: '#b9a040', thao: '#9ab85c', ruong: '#86cc4a', tuyet: '#f4f8fc', bang: '#cfe6fa', nuiDa: '#9a9ea3', hem: '#cf7c42', uc: '#cf5a2c', vuon: '#7ad04a' };
 const MAU_BIEN = '#2a86c0';
-const XICH_DAO = -2500;
 /** Bán kính quả cầu (đơn vị khung nhìn, H = 900) và y tâm cầu: đỉnh cầu nằm dưới nửa vòng tròn avatar, chỉ khoảng 1/4 quả cầu nằm trong màn hình */
 export const CAU_R = 1200;
 export const CAU_Y = 1360;
@@ -22,14 +21,12 @@ const NGHIENG = 0.76;
 const DA_W = 1536;
 const GL_MAX = 1024;
 
-const S = (TG.x1 - TG.x0) / (2 * Math.PI);
-const kinh = (x: number) => (x - TG.x0) / S;
-const vi = (y: number) => 2 * Math.atan(Math.exp((XICH_DAO - y) / S)) - Math.PI / 2;
+const kinh = (x: number) => (x - TG.x0) / TD_R;
 
-/** Nơi có tên trên quả cầu (nhãn châu Á dời xuống phía nam cho máy bay khỏi che); `quai` = ảnh đại diện (cap = cấp Cell), so = số con */
+/** Nơi có tên trên quả cầu (nhãn châu Á, châu Phi dời xuống phía nam cho máy bay khỏi che và xa nhãn Ai Cập); `quai` = ảnh đại diện (cap = cấp Cell), so = số con */
 export interface NoiCau { ten: string; x: number; y: number; quai: 'cell' | 'gy' | 'fz' | 'vua' | 'ba' | 'ngoc'; cap: number; so: number; dao: number; /** quái ở đó, ghi trên bảng dưới đáy */ moTa: string }
 export const NOI_CAU: NoiCau[] = [
-  ...DAO.map((d, i): NoiCau => ({ ten: LUC_DIA[i]!.ten, x: d.x, y: d.y + (i === CELL_NGOI_DAO ? 1800 : 0), quai: 'cell', cap: i === CELL_NGOI_DAO ? 4 : i - 1, so: CELL_SO_DAO[i] ?? 1, dao: i, moTa: i === CELL_NGOI_DAO ? 'Cell bạo nộ' : `${CELL_SO_DAO[i]} Cell` })),
+  ...DAO.map((d, i): NoiCau => ({ ten: LUC_DIA[i]!.ten, x: d.x, y: d.y + (i === CELL_NGOI_DAO ? 1800 : i === 1 ? 2200 : 0), quai: 'cell', cap: i === CELL_NGOI_DAO ? 4 : i - 1, so: CELL_SO_DAO[i] ?? 1, dao: i, moTa: i === CELL_NGOI_DAO ? 'Cell bạo nộ' : `${CELL_SO_DAO[i]} Cell` })),
   { ten: LUC_DIA[UC]!.ten, x: NUI.x, y: NUI.y, quai: 'gy', cap: 0, so: 1, dao: UC, moTa: 'bóng ma Goku' },
   { ten: LUC_DIA[AC]!.ten, x: AI_CAP.x, y: AI_CAP.y, quai: 'ba', cap: 0, so: 1, dao: AC, moTa: 'mê cung boom' },
   { ten: 'Lục địa Gà', x: VUON / 2, y: VUON / 2, quai: 'vua', cap: 0, so: 1, dao: -1, moTa: 'vua gà' },
@@ -44,7 +41,7 @@ const FS = `#version 300 es
 precision highp float;
 in vec2 p0; out vec4 ra;
 uniform sampler2D da; uniform float px;
-uniform vec4 m; // S, xích đạo − mép bắc, cao TG, kinh độ giữa
+uniform vec4 m; // bán kính Trái Đất, xích đạo − mép bắc, cao TG, kinh độ giữa
 uniform vec2 f; // cos, sin của vĩ độ giữa
 uniform vec4 o; // khung nhìn trên mặt cầu (đơn vị bán kính): giữa x, giữa y, nửa rộng, nửa cao
 void main() {
@@ -53,7 +50,8 @@ void main() {
   vec3 nen = d2 < 1.015 ? vec3(0.184, 0.373, 0.620) : vec3(0.043, 0.078, 0.188);
   if (a <= 0.0) { ra = vec4(nen, 1.0); return; }
   float z = sqrt(max(0.0, 1.0 - d2)), s = clamp(p.y * f.x + z * f.y, -0.9999, 0.9999);
-  vec2 v = vec2((m.w + atan(p.x, z * f.x - p.y * f.y)) / 6.2831853, (m.y - 0.5 * log((1.0 + s) / (1.0 - s)) * m.x) / m.z);
+  float q = abs(s), g = q <= ${TD_SIN} ? ${TD_K} * q : ${TD_K * TD_SIN - TD_MERC} + 0.5 * log((1.0 + q) / (1.0 - q));
+  vec2 v = vec2((m.w + atan(p.x, z * f.x - p.y * f.y)) / 6.2831853, (m.y - sign(s) * g * m.x) / m.z);
   ra = vec4(mix(nen, textureLod(da, v, 0.0).rgb * min(1.0, 0.62 + 0.5 * z), a), 1.0);
 }`;
 
@@ -141,12 +139,12 @@ export class DiaCau {
   /** Xoay quả cầu cho điểm thế giới (x, y) quay về phía người xem */
   huong(x: number, y: number): void {
     this.l0 = kinh(x);
-    this.f0 = vi(y) - NGHIENG;
+    this.f0 = yVi(y) - NGHIENG;
   }
 
   /** Điểm thế giới → chỗ trên khung nhìn (tâm cầu ở (gx, CAU_Y)); z ≤ 0 là mặt khuất */
   chieu(x: number, y: number, gx: number): { x: number; y: number; z: number } {
-    const l = kinh(x) - this.l0, f = vi(y), cl = Math.cos(l), cp = Math.cos(f), sp = Math.sin(f), cf = Math.cos(this.f0), sf = Math.sin(this.f0);
+    const l = kinh(x) - this.l0, f = yVi(y), cl = Math.cos(l), cp = Math.cos(f), sp = Math.sin(f), cf = Math.cos(this.f0), sf = Math.sin(this.f0);
     return { x: gx + CAU_R * cp * Math.sin(l), y: CAU_Y - CAU_R * (sp * cf - cp * cl * sf), z: sp * sf + cp * cl * cf };
   }
 
@@ -181,7 +179,7 @@ export class DiaCau {
       gl.viewport(0, 0, rong, cao);
       gl.uniform1f(this.u['px']!, w / rong / CAU_R);
       gl.uniform4f(this.u['o']!, (x0 + w / 2 - gx) / CAU_R, (CAU_Y - y0 - h / 2) / CAU_R, w / 2 / CAU_R, h / 2 / CAU_R);
-      gl.uniform4f(this.u['m']!, S, XICH_DAO - TG.y0, TG.y1 - TG.y0, this.l0);
+      gl.uniform4f(this.u['m']!, TD_R, XICH_DAO - TG.y0, TG.y1 - TG.y0, this.l0);
       gl.uniform2f(this.u['f']!, Math.cos(this.f0), Math.sin(this.f0));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }

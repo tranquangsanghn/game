@@ -6,7 +6,7 @@ import { hyp } from './toan';
 import type { KhungSprite } from './sprite';
 import type { Cell } from './cell';
 import { cellK } from './cell';
-import { daoCua, doSau, DAO, SO_DAO } from './ban-do';
+import { daoCua, doSau, DAO, SO_DAO, trongAiCap } from './ban-do';
 import { HINH_KHOI, type TenHinh } from './khoi-hinh';
 import type { TrangTri } from './game';
 
@@ -106,7 +106,7 @@ export function taoTiec(cell: Cell[], canh: TrangTri[], loaiVat: number): Tiec[]
       for (let i = 0; i < 12; i++) {
         const g = (i / 12) * Math.PI * 2;
         const x = cx + Math.cos(g) * bk, y = cy + Math.sin(g) * bk;
-        if (doSau(x, y) < 220 || daoCua(x, y) !== dao) return false;
+        if (doSau(x, y) < 220 || daoCua(x, y) !== dao || trongAiCap(x, y, 250)) return false;
       }
       // Đảo có cổng dịch chuyển: vòng tiệc không đè lên cổng (giữa đảo)
       if (dao === CONG_DAO && hyp(cx - d.x, cy - d.y) < bk + CONG_CACH) return false;

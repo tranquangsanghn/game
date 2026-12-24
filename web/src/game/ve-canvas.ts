@@ -1714,12 +1714,12 @@ export class VeCanvas {
    *  Chỉ khi khung (kể cả vách) chạm khung nhìn; ảnh nhỏ (720×480) vẽ một lần, canvas tự cắt phần ngoài màn hình */
   // ─── Mê cung bom (trong lòng kim tự tháp): nền ô, bom, lửa / nước, quái, vật phẩm ───
 
-  /** Nền mê cung (lăng mộ Ai Cập): bóng tối quanh, tường sa thạch khắc chữ tượng hình với đuốc, cửa vào và các ô trong khung nhìn; vẽ trên canvas chính */
+  /** Nền mê cung (lăng mộ Ai Cập): bóng tối quanh, tường đá tối khắc chữ tượng hình với đuốc, cửa vào và các ô trong khung nhìn; vẽ trên canvas chính */
   private veMeCung(ctx: CanvasRenderingContext2D, c: Game): void {
     const cam = c.gocCamera();
     const x0 = -cam.x / cam.k, x1 = (c.W - cam.x) / cam.k, y0 = -cam.y / cam.k, y1 = (c.H - cam.y) / cam.k;
     ctx.save();
-    ctx.fillStyle = '#17110b';
+    ctx.fillStyle = '#0c0b0d';
     ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
     // Mỗi loại ô dựng sẵn thành ảnh (bậc √2 của tỉ lệ phóng) rồi dán: cả mê cung ~250 ô vẽ từng khối nhỏ mỗi khung rất tốn
     const m = ctx.getTransform();
@@ -1780,7 +1780,7 @@ export class VeCanvas {
     ctx.fillRect(x - 9, y - 22 - (Math.sin(t * 13) > 0 ? 10 : 0), 18, 24);
   }
 
-  /** Một ô mê cung kiểu lăng mộ Ai Cập, vẽ bằng khối vuông nhỏ 24 × 24 điểm: '.' nền đá lát, 'D' nền vàng mặt trời, '#' tường sa thạch khắc chữ tượng hình
+  /** Một ô mê cung kiểu lăng mộ Ai Cập, vẽ bằng khối vuông nhỏ 24 × 24 điểm: nền / tường đá bazan tối hẳn để chum, rương, vật phẩm, bom, quái sáng màu nổi lên. '.' nền đá lát, 'D' nền vàng mặt trời, '#' tường khắc chữ tượng hình
    *  (T = tường ngoài, sẫm), 'C' cột hoa sen, 'w' chum gốm, '?' rương vàng mắt Horus, 'H' quan tài mở nắp; thêm đuôi 'N' = ô nằm trong đại sảnh (nền gạch men).
    *  Góc trên trái ô ở gốc toạ độ, khối cao nhô lên trên ô 40; v = kiểu vân / chữ */
   private veOMc(ctx: CanvasRenderingContext2D, loai: string, v: number): void {
@@ -1804,24 +1804,24 @@ export class VeCanvas {
     if (sanh) {
       // Đại sảnh: gạch men xanh lam ngọc xen gạch vàng cát
       for (const [x, y, m] of [[0, 0, 0], [12, 0, 1], [0, 12, 1], [12, 12, 0]] as const) {
-        o(x, y, 12, 12, m ? '#c2a163' : '#4d8583');
-        o(x + 0.8, y + 0.8, 10.4, 10.4, m ? '#ceae70' : '#58938f');
-        o(x + 4.5, y + 4.5, 3, 3, m ? '#4d8583' : '#ceae70');
+        o(x, y, 12, 12, m ? '#40372a' : '#1f3a3d');
+        o(x + 0.8, y + 0.8, 10.4, 10.4, m ? '#473d2e' : '#234145');
+        o(x + 4.5, y + 4.5, 3, 3, m ? '#1f3a3d' : '#473d2e');
       }
     } else {
-      o(0, 0, N, N, '#a17f4d');
-      hat(0, N, ['#967544', '#ac8b58', '#9b7a49'], 0.28);
+      o(0, 0, N, N, '#2f2a27');
+      hat(0, N, ['#2a2523', '#36302c', '#2c2724'], 0.28);
       // Phiến đá lát so le
-      const m = '#80623a';
+      const m = '#1f1b19';
       o(0, 0, N, 0.8, m); o(0, 12, N, 0.8, m); o(v % 2 ? 7 : 12, 0, 0.8, 12, m); o(v % 2 ? 17 : 5, 12, 0.8, 12, m);
-      if (k === '.' && v === 0) chu(9.5, 9.5, 4, '#80623a');
+      if (k === '.' && v === 0) chu(9.5, 9.5, 4, '#1f1b19');
     }
     if (k === 'D') {
       // Đĩa mặt trời vàng viền xanh lam
       o(2, 2, 20, 20, '#2f5f9e'); o(3, 3, 18, 18, '#dcae3c'); o(5, 5, 14, 14, '#c08f28');
       for (const [x, y, w, h] of [[8, 6, 8, 12], [6, 8, 12, 8], [7, 7, 10, 10]] as const) o(x, y, w, h, '#f3cf5c');
     } else if (k === '#' || k === 'T') {
-      const s = k === 'T' ? ['#8f7448', '#7f653b', '#9d8453', '#55411f', '#735b34'] : ['#ead49c', '#dcc389', '#f5e3b3', '#a5844a', '#cfb072'];
+      const s = k === 'T' ? ['#33343f', '#2d2e38', '#393a46', '#1b1c24', '#282932'] : ['#565a6e', '#4e5265', '#5f6378', '#2c2e3a', '#3d4051'];
       // Mặt trên: đá liền khối, mạch thưa
       o(0, -2.6, N, 18, s[0]!);
       hat(-2, 13, [s[1]!, s[2]!], 0.22);
@@ -1831,20 +1831,20 @@ export class VeCanvas {
       const toi = k === 'T';
       o(0, 13, N, 11, s[4]!);
       hat(15, 22, [s[3]!, s[1]!], 0.08);
-      o(0, 12.6, N, 1, toi ? '#a5802a' : '#f0c544');
-      for (let x = 0; x < N; x += 4) { o(x, 13.6, 2, 1.4, toi ? '#274a75' : '#2f6db3'); o(x + 2, 13.6, 2, 1.4, toi ? '#7c3220' : '#b8452c'); }
-      const mau = toi ? ['#3d2c12', '#3d2c12', '#3d2c12'] : ['#2b5f9e', '#8f3520', '#4e3a18'];
+      o(0, 12.6, N, 1, toi ? '#5c4a22' : '#8f7434');
+      for (let x = 0; x < N; x += 4) { o(x, 13.6, 2, 1.4, toi ? '#1c2f47' : '#2a4a70'); o(x + 2, 13.6, 2, 1.4, toi ? '#47241c' : '#6b3428'); }
+      const mau = toi ? ['#17181f', '#17181f', '#17181f'] : ['#23252f', '#23252f', '#23252f'];
       for (const [q, x] of [1.5, 9.5, 17.5].entries()) chu(x, 16, v + q * 2 + (v > 2 ? 1 : 0), mau[(v + q) % 3]!);
-      o(0, 22.2, N, 1.8, toi ? '#4a3517' : '#96603a');
+      o(0, 22.2, N, 1.8, toi ? '#17181f' : '#23252f');
     } else if (k === 'C') {
       // Cột hoa sen: đế đá, thân sọc màu, đầu cột xoè
       o(3, 20, 19, 3.4, 'rgba(40,20,0,0.35)');
-      o(3, 17, 18, 5, '#cfb072'); o(3, 17, 18, 1.2, '#f0dca8'); o(3, 21, 18, 1.2, '#96793f');
-      tron([[5, 12.5, 5.5, '#e6cf95'], [6, 1.2, 5.5, '#2f6db3'], [8, 1, 5.5, '#b8452c'], [13, 1, 5.5, '#b8452c'], [14.6, 1.4, 5.5, '#2f6db3']]);
-      chu(10, 9.4, v, '#7a5a26', 0.7);
-      tron([[3.2, 2, 6.5, '#3f8f5c'], [1, 2.4, 8, '#57a86c'], [-1.4, 2.6, 9.4, '#f0c544']]);
-      for (let x = 3; x < 21; x += 3) o(x, 1, 1.2, 2.4, '#2f6db3');
-      o(3.4, -2.6, 17.2, 1.8, '#f5e3b3');
+      o(3, 17, 18, 5, '#3d4051'); o(3, 17, 18, 1.2, '#5f6378'); o(3, 21, 18, 1.2, '#2c2e3a');
+      tron([[5, 12.5, 5.5, '#4e5265'], [6, 1.2, 5.5, '#2a4a70'], [8, 1, 5.5, '#6b3428'], [13, 1, 5.5, '#6b3428'], [14.6, 1.4, 5.5, '#2a4a70']]);
+      chu(10, 9.4, v, '#23252f', 0.7);
+      tron([[3.2, 2, 6.5, '#2c5140'], [1, 2.4, 8, '#38604b'], [-1.4, 2.6, 9.4, '#8f7434']]);
+      for (let x = 3; x < 21; x += 3) o(x, 1, 1.2, 2.4, '#2a4a70');
+      o(3.4, -2.6, 17.2, 1.8, '#5f6378');
     } else if (k === 'w') {
       // Chum gốm đất nung vẽ hoa văn
       o(5, 19.6, 16, 3, 'rgba(40,20,0,0.35)');
@@ -2017,6 +2017,12 @@ export class VeCanvas {
       ctx.fillText(`${Math.ceil(ba.hoi)}`, 0, -BA_NGOC_R * BA_TO - 520);
       ctx.restore();
     }
+    // Quầng sáng tím nhạt sau lưng: áo đen của bà nổi lên trên nền tối
+    const q = ctx.createRadialGradient(0, -190, 60, 0, -190, 330);
+    q.addColorStop(0, 'rgba(226,200,255,0.6)');
+    q.addColorStop(1, 'rgba(190,140,255,0)');
+    ctx.fillStyle = q;
+    ctx.fillRect(-330, -520, 660, 660);
     // Viên ngọc 4 sao (sprite ngọc: bán kính quả ~120 điểm ảnh); bản sao bay không cưỡi ngọc
     if (!ba.sao) {
       ctx.save();
@@ -2255,6 +2261,10 @@ export class VeCanvas {
       ctx.fill();
     }
     ctx.translate(x, y);
+    // Đĩa sáng lót dưới quả bom (nền mê cung tối, bom đen dễ bị chìm)
+    ctx.fillStyle = b.loai === 'lua' ? '#ffcfae' : b.loai === 'nuoc' ? '#c2e6ff' : '#f6ecc8';
+    duongElip(ctx, 92, 92, 0, 14);
+    ctx.fill();
     const dat = b.t - bayBom(b);
     const nhip = bay >= 1 ? 1 + 0.06 * Math.sin(dat * (b.loai === 'no' ? 18 : 10)) : 1;
     ctx.scale(7 * nhip, 7 * nhip);

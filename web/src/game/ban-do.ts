@@ -7,7 +7,7 @@ import { hyp } from './toan';
 import { THAN_ANH_H, THAN_ANH_W, THAN_VIEN } from './than-dien-vien';
 import { THAN_VAT } from './than-dien-vat';
 import type { Dat } from './khoi-hinh';
-import { AC, datTai, DUONG_NOI, LUC_DIA, sauVung, tamVung, UC } from './trai-dat';
+import { AC, datTai, DUONG_NOI, LUC_DIA, sauVung, tamVung, TD_X0, TD_X1, UC } from './trai-dat';
 
 /** Khung vuông chứa Lục địa Gà, đặt ở 0..VUON */
 export const VUON = 6400;
@@ -23,7 +23,7 @@ export const NUI = (() => {
   const v = LUC_DIA[UC]!, t = tamVung(v);
   return { x: t.x, y: t.y, rx: (v.x1 - v.x0) / 2, ry: (v.y1 - v.y0) / 2 };
 })();
-/** Ai Cập (lục địa của kim tự tháp mê cung bom): tâm, và điểm nằm trong đó (nới thêm `le`) */
+/** Ai Cập (góc đông bắc châu Phi, có kim tự tháp mê cung bom): tâm, và điểm nằm trong đó (nới thêm `le`) */
 export const AI_CAP = tamVung(LUC_DIA[AC]!);
 export const trongAiCap = (x: number, y: number, le = 0) => sauVung(LUC_DIA[AC]!, x, y, -le - 1) >= -le;
 /** Khung bao châu Úc (để rải đá) */
@@ -74,15 +74,14 @@ function kcDuong(x: number, y: number): number {
  *  Chỉ là hình trên biển (không phải đất đi bộ được), chỉ tới bằng máy bay. `canh` = cạnh ảnh cả đảo, `vao` = bay vào trong bán kính này là nhảy dù,
  *  `cam` = bán kính vùng an toàn (máy bay không bị bắn, quái không vào được; không chạm đất liền nên không chắn đường đi bộ),
  *  `chan` = đảo đã đóng (đã thắng) thì máy bay không vào gần hơn bán kính này */
-export const DAO_ST = { x: 17300, y: 4500, canh: 6400, vao: 1500, cam: 3750, chan: 3300 };
+export const DAO_ST = { x: 16500, y: 2700, canh: 6400, vao: 1500, cam: 3750, chan: 3300 };
 /** (x, y) nằm trong vùng an toàn quanh Đảo Sinh Tồn */
 export const trongVungSt = (x: number, y: number) => hyp(x - DAO_ST.x, y - DAO_ST.y) < DAO_ST.cam;
 
 /** Khung bao mọi lục địa (chưa cộng biển), chưa tính thần điện */
 const LE_BIEN = 1400;
 const KHUNG_DAT = {
-  x0: Math.min(...LUC_DIA.map((v) => v.x0)), y0: Math.min(...LUC_DIA.map((v) => v.y0)),
-  x1: Math.max(...LUC_DIA.map((v) => v.x1)), y1: Math.max(...LUC_DIA.map((v) => v.y1)),
+  y0: Math.min(...LUC_DIA.map((v) => v.y0)), y1: Math.max(...LUC_DIA.map((v) => v.y1)),
 };
 
 /** Thần điện: khối đất nổi ở Bắc Cực (ảnh than_dien.png cắt từ ảnh người dùng gửi, tools/tao-than-dien.py),
@@ -284,10 +283,10 @@ export function raKhoiMeCung(o: { x: number; y: number }, le = 90): { cx: boolea
   return r;
 }
 
-/** Giới hạn thế giới: mọi lục địa + thần điện + một dải biển (bội của 400) */
+/** Giới hạn thế giới: ngang đúng 360 độ kinh, dọc mọi lục địa + thần điện + một dải biển (bội của 400) */
 export const TG = {
-  x0: Math.floor((KHUNG_DAT.x0 - LE_BIEN) / 400) * 400, y0: Math.floor((THAN.y0 - LE_BIEN) / 400) * 400,
-  x1: Math.ceil((KHUNG_DAT.x1 + LE_BIEN) / 400) * 400, y1: Math.ceil((KHUNG_DAT.y1 + LE_BIEN) / 400) * 400,
+  x0: TD_X0, y0: Math.floor((THAN.y0 - LE_BIEN) / 400) * 400,
+  x1: TD_X1, y1: Math.ceil((KHUNG_DAT.y1 + LE_BIEN) / 400) * 400,
 };
 
 // Nhiễu giá trị (value noise) có hạt giống cố định: bờ đảo lượn sóng tự nhiên, mỗi ván như nhau
@@ -481,16 +480,17 @@ export function diemTrenDao(i: number, cachBo = 300): { x: number; y: number } {
     const g = Math.random() * Math.PI * 2;
     const r = Math.sqrt(Math.random()) * d.r * 0.75;
     const x = d.x + Math.cos(g) * r, y = d.y + Math.sin(g) * r;
-    if (doSau(x, y) > cachBo && daoCua(x, y) === i) return { x, y };
+    if (doSau(x, y) > cachBo && daoCua(x, y) === i && trongVongDao(x, y, i)) return { x, y };
   }
   return { x: d.x, y: d.y };
 }
 
-/** Điểm nằm trong lục địa i (nới thêm `them`): Cell không ra khỏi đây, chỉ đuổi nhân vật ở đây. VONG_LE bù phần bờ bị nhiễu đẩy ra ngoài đa giác */
+/** Điểm nằm trong lục địa i (nới thêm `them`; Ai Cập không tính là vùng của Cell châu Phi): Cell không ra khỏi đây, chỉ đuổi nhân vật ở đây. VONG_LE bù phần bờ bị nhiễu đẩy ra ngoài đa giác */
 const VONG_LE = 200;
+const PHI = 1;
 export function trongVongDao(x: number, y: number, i: number, them = 0): boolean {
   const v = LUC_DIA[i];
-  return !!v && i < SO_DAO && sauVung(v, x, y, -them - VONG_LE) >= -them - VONG_LE;
+  return !!v && i < SO_DAO && sauVung(v, x, y, -them - VONG_LE) >= -them - VONG_LE && !(i === PHI && trongAiCap(x, y, -them));
 }
 
 // Tìm đường đi bộ trong một lục địa (vịnh, biển kín, bán đảo): lưới thô O_DUONG, loang từ ô đích, nhớ theo ô đích
