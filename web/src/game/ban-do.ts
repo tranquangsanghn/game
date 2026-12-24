@@ -82,7 +82,7 @@ const KHUNG_DAT = {
   x1: Math.max(...LUC_DIA.map((v) => v.x1)), y1: Math.max(...LUC_DIA.map((v) => v.y1)),
 };
 
-/** Thần điện: khối đất nổi ở Bắc Cực (phía bắc Greenland) (ảnh than_dien.png cắt từ ảnh người dùng gửi, tools/tao-than-dien.py),
+/** Thần điện: khối đất nổi ở Bắc Cực (ảnh than_dien.png cắt từ ảnh người dùng gửi, tools/tao-than-dien.py),
  *  mỗi điểm ảnh = THAN_TL đơn vị thế giới (9: khung 6480 × 4320 ≈ 0,68 diện tích vườn gà). Không nối với đâu: vào bằng cổng dịch chuyển giữa châu Âu (hoặc máy bay).
  *  Bờ là đa giác bậc thang THAN_VIEN (đất = trong đa giác). Cây cối / vật dụng là vật riêng THAN_VAT (tools/tao-vat-than-dien.py):
  *  mỗi vật có vật cản riêng, trúng chưởng thì biến mất (thanVo), chỉ còn nền gạch. */

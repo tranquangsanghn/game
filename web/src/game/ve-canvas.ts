@@ -426,7 +426,7 @@ export class VeCanvas {
   /** Mặt đất khối vuông của cả thế giới (mọi lục địa và Lục địa Gà), dán từ các ô ảnh dựng sẵn; biển là màu nền CSS của canvas */
   private veNenDat(ctx: CanvasRenderingContext2D, c: Game): void {
     // Dựng sẵn da quả địa cầu lúc mới vào ván, khỏi khựng lúc lên máy bay
-    this.diaCau.chuanBi(() => this.veSt.layDaoTheGioi());
+    this.diaCau.chuanBi();
     const img = this.lay(KHOI_DAT);
     if (!img) return;
     const cam = c.gocCamera(), T = O_KHOI * KHOI;
@@ -521,11 +521,11 @@ export class VeCanvas {
     return k * k * (3 - 2 * k);
   }
 
-  /** Màn bay (máy bay / phi thuyền đã lên trời): nền trời trơn ít sao, quả địa cầu to xoay theo chỗ đang bay, tên + ảnh quái từng lục địa, xe bay lơ lửng
+  /** Màn bay (máy bay / phi thuyền đã lên trời): nền trời trơn, quả địa cầu to xoay theo chỗ đang bay, tên + ảnh quái từng lục địa, xe bay lơ lửng
    *  phía trên chỗ ngay dưới đất. Lúc cất / hạ cánh (ro < 1) thì phóng to quanh chỗ đó và mờ dần sang cảnh mặt đất */
   private veManBay(ctx: CanvasRenderingContext2D, c: Game, b: NonNullable<Game['xeBay']>, ro: number, cam: { x: number; y: number; k: number }): void {
     const { W, H } = c, gx = W / 2, q = this.diaCau;
-    q.chuanBi(() => this.veSt.layDaoTheGioi());
+    q.chuanBi();
     q.huong(b.x, b.y);
     ctx.save();
     ctx.beginPath();
@@ -534,15 +534,6 @@ export class VeCanvas {
     ctx.globalAlpha = ro;
     ctx.fillStyle = TROI_BAY;
     ctx.fillRect(0, 0, W, H);
-    // Sao thưa, trôi ngang khi quả cầu xoay
-    const rong = W + 40, troi = (q.goc / TAU) * rong * 2;
-    ctx.fillStyle = '#fff';
-    for (let i = 0; i < 46; i++) {
-      const x = (((bam(i, 3) * rong - troi) % rong) + rong) % rong, a = 2 + Math.floor(bam(i, 9) * 3);
-      ctx.globalAlpha = ro * (0.25 + 0.5 * bam(i, 7));
-      ctx.fillRect(x - 20, bam(i, 5) * H * 0.75, a, a);
-    }
-    ctx.globalAlpha = ro;
     // Chỗ ngay dưới xe: gần mặt đất thì ở đúng chỗ xe đang hiện trong cảnh mặt đất, lên cao thì về chỗ của nó trên quả cầu
     const d = q.chieu(b.x, b.y, gx);
     const dx = cam.x + b.x * cam.k, dy = cam.y + b.y * cam.k;
@@ -551,18 +542,16 @@ export class VeCanvas {
     ctx.translate(px, py);
     ctx.scale(phong, phong);
     ctx.translate(-d.x, -d.y);
-    const g = ctx.createRadialGradient(gx, CAU_Y, CAU_R * 0.98, gx, CAU_Y, CAU_R * 1.09);
-    g.addColorStop(0, 'rgba(150,215,255,0.85)');
-    g.addColorStop(1, 'rgba(90,170,255,0)');
-    ctx.fillStyle = g;
-    duongTron(ctx, CAU_R * 1.09, gx, CAU_Y);
+    // Viền khí quyển: một vòng màu trơn
+    ctx.fillStyle = '#2f5f9e';
+    duongTron(ctx, CAU_R + 9, gx, CAU_Y);
     ctx.fill();
-    q.ve(ctx, gx, c.t, d.y + (H - py) / phong);
+    q.ve(ctx, gx, d.y + (H - py) / phong);
     // Bóng xe trên mặt đất + vòng vàng đánh dấu chỗ ngay dưới xe
     duongElip(ctx, 34, 13, d.x, d.y);
     ctx.fillStyle = 'rgba(0,0,0,0.4)';
     ctx.fill();
-    duongElip(ctx, 46 + 5 * Math.sin(c.t * 5), 19 + 2 * Math.sin(c.t * 5), d.x, d.y);
+    duongElip(ctx, 46, 19, d.x, d.y);
     ctx.strokeStyle = '#ffe14d';
     ctx.lineWidth = 4;
     ctx.stroke();

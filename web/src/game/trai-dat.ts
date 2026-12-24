@@ -75,9 +75,6 @@ const KHAI: Khai[] = [
       [136, -12], [131, -11.8], [128.5, -15], [122, -18]],
     vung: [{ dat: 'co', da: [[144, -42], [156, -42], [156, -8], [147, -16], [149, -26], [146, -34]] }, { dat: 'co', da: [[110, -30], [117, -31], [120, -37], [110, -37]] }] },
   // Đảo nhỏ, chỉ để đẹp (đi máy bay tới được), không nối với lục địa nào
-  { ten: 'Greenland', dat: 'bang', X: (l) => 600 + (l + 43) * 60, Y: (m) => -11500 - (m - 75.5) * 49, da: [[-44, 60], [-41, 65], [-24, 70], [-20, 75.5], [-30, 78.3], [-50, 78.6], [-66, 76.5], [-55, 71], [-52, 65]] },
-  { ten: 'Đảo Baffin', dat: 'tuyet', X: bmX, Y: bmY, da: [[-81, 73], [-70, 71], [-61, 66.5], [-65, 63.3], [-74, 65.2], [-80, 69.5]] },
-  { ten: 'Iceland', dat: 'bang', X: (l) => 4300 + (l + 19) * 75, Y: (m) => -11300 - (m - 86) * 61, da: [[-24, 65.5], [-20, 66.3], [-14.5, 66], [-14, 64.5], [-19, 63.4], [-23, 64]] },
   { ten: 'Đảo Anh', dat: 'au', X: (l) => 6900 + (l + 2) * 80, Y: (m) => -9950 - (m - 64) * 66, da: [[-5.5, 50.2], [1, 51.2], [0.5, 53], [-2, 56], [-2, 58], [-5.5, 58.5], [-5, 55], [-3, 53.5], [-5, 52]] },
   { ten: 'Madagascar', dat: 'xavan', X: (l) => 12600 + (l - 43) * 175, Y: (m) => 1700 - (m + 12) * 200, da: [[49, -12], [50.5, -16], [47.5, -25], [44, -25], [43.5, -21], [44.5, -16.5]] },
   { ten: 'Nhật Bản', dat: 'ruong', X: (l) => aX(l) + 450, Y: aY, da: [[130.5, 31.5], [135, 34], [140.5, 35.3], [142, 39.5], [145.5, 43.3], [141.8, 45.3], [140, 41], [137, 37.2], [131, 34.3]] },
@@ -173,7 +170,7 @@ const KY: [string, TenHinh, number, number][] = [
   ['Bắc Mỹ', 'nuThan', -71, 45.5], ['Bắc Mỹ', 'nhaChocTroi', -80, 40], ['Bắc Mỹ', 'mesa', -110, 36], ['Bắc Mỹ', 'mesa', -112, 33], ['Bắc Mỹ', 'mesa', -104, 31], ['Bắc Mỹ', 'maya', -100.5, 22], ['Bắc Mỹ', 'igloo', -110, 65], ['Bắc Mỹ', 'igloo', -145, 65],
   ['Nam Mỹ', 'chuaCuuThe', -45, -20.5], ['Nam Mỹ', 'maya', -71, -12.5], ['Nam Mỹ', 'moai', -68.5, -29],
   ['Châu Úc', 'uluru', 131, -23.5], ['Châu Úc', 'nhaHat', 148, -32.5],
-  ['Nhật Bản', 'phuSi', 139, 36.8], ['Greenland', 'igloo', -40, 72], ['Greenland', 'igloo', -46, 70], ['Iceland', 'tangBang', -18, 65],
+  ['Nhật Bản', 'phuSi', 139, 36.8],
 ];
 const datLl = (ten: string, lon: number, lat: number) => {
   const k = KHAI.find((v) => v.ten === ten)!;
@@ -192,11 +189,10 @@ export const LANG: { nha: TenHinh; phu: TenHinh[]; so: number; x: number; y: num
   ['Nam Mỹ', 'nhaNam', ['duongXi', 'hoa'], 5, -61, -5], ['Nam Mỹ', 'nhaNam', ['luaMach', 'bui'], 3, -58, -29],
   ['Châu Úc', 'nhaUc', ['rom', 'hangRao'], 4, 143, -28], ['Châu Úc', 'nhaUc', ['coKho', 'rom'], 3, 119, -30],
 ] as [string, TenHinh, TenHinh[], number, number, number][]).map(([ten, nha, phu, so, lon, lat]) => ({ nha, phu, so, ...datLl(ten, lon, lat) }));
-/** Vật trên biển (thuyền, cá voi, núi băng trôi) theo toạ độ thế giới, và chim cánh cụt / băng ở Nam Cực */
+/** Vật trên biển (thuyền, cá voi) theo toạ độ thế giới, và chim cánh cụt / băng ở Nam Cực */
 export const TREN_BIEN: { hinh: TenHinh; x: number; y: number }[] = [
   ['thuyenBuom', 800, -4200], ['thuyenBuom', 2300, -7600], ['thuyenBuom', 9100, -7900], ['thuyenBuom', 14600, 900], ['thuyenBuom', 20900, -4300], ['thuyenBuom', -9900, -4300], ['thuyenBuom', 25200, -5200],
   ['caVoi', -2300, -7100], ['caVoi', 2300, -1700], ['caVoi', 10900, 5600], ['caVoi', 26400, -7600], ['caVoi', -9500, 1500], ['caVoi', 7300, 7400], ['caVoi', 19600, 6400],
-  ['nuiBangTroi', -3100, -13200], ['nuiBangTroi', 3000, -13100], ['nuiBangTroi', 5900, -12900], ['nuiBangTroi', -8600, -15300], ['nuiBangTroi', 10100, -14300], ['nuiBangTroi', 12600, -14600], ['nuiBangTroi', -3500, 7500], ['nuiBangTroi', 4500, 7900], ['nuiBangTroi', 13500, 7300],
   ['chimCanhCut', -5500, 10400], ['chimCanhCut', -1800, 10000], ['chimCanhCut', 2800, 9800], ['chimCanhCut', 8000, 10300], ['chimCanhCut', 13500, 10000],
 ].map(([hinh, x, y]) => ({ hinh: hinh as TenHinh, x: x as number, y: y as number }));
 
