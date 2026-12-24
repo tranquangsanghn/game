@@ -125,7 +125,6 @@ export class VeSinhTon {
         this.chu(ctx, l.ten, v.x, v.y - 22, 17, MAU_NGUOI[l.p]!);
         if (l.trang === 'guc') this.chu(ctx, `🆘 ${l.cuu > 0 ? `${Math.round(l.cuu * 100)}%` : Math.ceil(l.gucHp)}`, v.x, v.y - 44 + Math.sin(t * 6) * 3, 24, '#ff6b6b');
         this.thanh(ctx, v.x, v.y - 8, 64, 7, l.trang === 'guc' ? l.gucHp / 100 : l.hp / ST_HP, l.trang === 'guc' ? '#ff8a3b' : '#5be36b');
-        if (d > 900) this.chu(ctx, `${Math.round(d / O_ST)}m`, v.x, v.y + 12, 13, '#e8e8e8');
         continue;
       }
       // Kẻ địch: tam giác đỏ + thanh máu, chỉ khi thật sự nhìn thấy
@@ -135,25 +134,13 @@ export class VeSinhTon {
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(v.x, v.y); ctx.lineTo(v.x - 7, v.y - 10); ctx.lineTo(v.x + 7, v.y - 10); ctx.closePath(); ctx.stroke(); ctx.fill();
       if (l.biBanT < 3 || d < 700) this.thanh(ctx, v.x, v.y - 20, 56, 6, l.hp / ST_HP, '#ff5a5a');
-      if (l.biBanT < 3) this.chu(ctx, l.ten, v.x, v.y - 31, 14, '#ffd0d0');
     }
-    // Tên món đồ gần nhất trước mặt
-    if (toi.trang === 'dat' && !toi.xe) {
-      let gan: DoSt | null = null, dMin = 620;
-      for (const o of st.do) {
-        const d = hyp(o.x - toi.x, o.y - toi.y);
-        if (d < dMin && Math.abs(gocLech(Math.atan2(o.y - toi.y, o.x - toi.x), toi.huong)) < 0.6 && thayNhau(toi.x, toi.y, o.x, o.y)) { dMin = d; gan = o; }
-      }
-      const v = gan && this.chieu(gan.x, gan.y, 92);
-      if (v) this.chu(ctx, gan!.sung ? SUNG[gan!.sung].ten : gan!.loai === 'yte' ? 'Hộp y tế' : gan!.loai === 'bua' ? 'Búa' : 'Lựu đạn', v.x, v.y, 16, gan!.sung ? MAU_HIEM[SUNG[gan!.sung].hiem]! : '#fff');
-    }
-    // Số sát thương bay lên ở kẻ địch, tên món vừa nhặt hiện trên ô súng (chỉ người đó thấy)
-    let hang = 0;
+    // Số sát thương bay lên ở kẻ địch (chỉ người bắn thấy)
     for (const s of st.so) {
       if (s.xem !== toi.p) continue;
       ctx.globalAlpha = Math.min(1, 2 * (0.9 - s.t));
-      if (s.nhat) this.chu(ctx, s.text, this.w / 2, this.h - 150 - hang++ * 28 - s.t * 30, 21, s.mau);
-      else { const v = this.chieu(s.x, s.y, s.z); if (v) this.chu(ctx, s.text, v.x, v.y, Math.round(s.t < 0.12 ? 18 + s.t * 80 : 27), s.mau); }
+      const v = this.chieu(s.x, s.y, s.z);
+      if (v) this.chu(ctx, s.text, v.x, v.y, Math.round(s.t < 0.12 ? 18 + s.t * 80 : 27), s.mau);
     }
     ctx.globalAlpha = 1;
   }
@@ -174,7 +161,7 @@ export class VeSinhTon {
       }
       ctx.fillStyle = '#fff';
       ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
-      if (st.so.some((s) => s.xem === l.p && !s.nhat && s.t < 0.16)) {
+      if (st.so.some((s) => s.xem === l.p && s.t < 0.16)) {
         ctx.strokeStyle = '#ff4b3b';
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -195,11 +182,11 @@ export class VeSinhTon {
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-7, -11); ctx.lineTo(-2, 0); ctx.lineTo(-7, 11); ctx.closePath(); ctx.stroke(); ctx.fill();
       ctx.restore();
-      this.chu(ctx, `${chu} ${Math.round(hyp(tx - l.x, ty - l.y) / O_ST)}m`, w / 2 + Math.cos(a) * (R + 36), H / 2 + Math.sin(a) * (R + 30), 14, mau);
+      if (chu) this.chu(ctx, chu, w / 2 + Math.cos(a) * (R + 36), H / 2 + Math.sin(a) * (R + 30), 14, mau);
     };
-    for (const o of st.linh) if (o !== l && o.p >= 0 && (o.trang === 'dat' || o.trang === 'guc')) chi(o.x, o.y, o.trang === 'guc' ? '🆘' : o.ten, MAU_NGUOI[o.p]!);
+    for (const o of st.linh) if (o !== l && o.p >= 0 && (o.trang === 'dat' || o.trang === 'guc')) chi(o.x, o.y, o.trang === 'guc' ? '🆘' : '', MAU_NGUOI[o.p]!);
     const b = st.bo, d = hyp(l.x - b.x1, l.y - b.y1);
-    if (st.ngoaiBo(l.x, l.y) || (!b.xong && d > b.r1 && b.co)) chi(b.x1, b.y1, '🛡 Vòng', '#ffffff', true);
+    if (st.ngoaiBo(l.x, l.y) || (!b.xong && d > b.r1 && b.co)) chi(b.x1, b.y1, '', '#ffffff', true);
     if (!sc) {
       let gan: DoSt | null = null, dMin = 6000;
       for (const o of st.do) { const k = hyp(o.x - l.x, o.y - l.y); if (o.sung && k < dMin) { dMin = k; gan = o; } }
@@ -363,12 +350,6 @@ export class VeSinhTon {
       ctx.fillRect(0, 0, w, H);
       this.chu(ctx, '⚠ NGOÀI BO! CHẠY VÀO VÒNG TRẮNG', w / 2, yChu, 28, '#ff9de2');
     }
-    // Tin hạ gục (chung cả đội: chỉ hiện một lần, góc trên trái)
-    if (ben < 1) st.tin.forEach((x, i) => {
-      ctx.globalAlpha = Math.min(1, 6 - x.t);
-      this.chu(ctx, x.text, 16, 24 + i * 23, 15, x.ta ? '#ffe27a' : '#e8e8e8', 'left');
-    });
-    ctx.globalAlpha = 1;
     // Bị bắn: viền đỏ + vạch chỉ hướng kẻ bắn
     if (toi.biBanT < 1 && toi.trang !== 'chet') {
       // Vạch nằm phía trên tâm = bị bắn từ trước mặt, phía dưới = từ sau lưng
@@ -404,18 +385,16 @@ export class VeSinhTon {
     [cam, 1 - cam].forEach((i, k) => {
       const sc = l.sung[i], x = k ? x0 + W1 + 8 : x0, cw = k ? W2 : W1;
       this.khung(ctx, x, y, cw, 72, sc ? MAU_HIEM[SUNG[sc.loai].hiem] : '#5b5f68');
-      if (!sc) { this.chu(ctx, k ? 'trống' : '👊 Đi qua súng để nhặt', x + cw / 2, y + 36, k ? 15 : 16, '#b8bcc6'); return; }
+      if (!sc) { if (!k) this.chu(ctx, '👊', x + cw / 2, y + 38, 30, '#fff'); return; }
       const dl = SUNG[sc.loai];
       veDo3(ctx, sc.loai, x + (k ? 58 : 62), y + (k ? 32 : 36), 0, k ? 0.62 : 0.78);
       if (k) { this.chu(ctx, `${sc.dan}`, x + cw / 2, y + 58, 15, '#dfe3ea'); return; }
-      this.chu(ctx, dl.ten, x + W1 - 10, y + 18, 15, MAU_HIEM[dl.hiem]!, 'right');
-      this.chu(ctx, `${sc.dan}`, x + W1 - 48, y + 47, 30, sc.dan < dl.bang * 0.25 ? '#ff6b6b' : '#fff', 'right');
-      this.chu(ctx, `/ ${dl.bang}`, x + W1 - 44, y + 51, 15, '#b8bcc6', 'left');
+      this.chu(ctx, `${sc.dan}`, x + W1 - 48, y + 35, 30, sc.dan < dl.bang * 0.25 ? '#ff6b6b' : '#fff', 'right');
+      this.chu(ctx, `/ ${dl.bang}`, x + W1 - 44, y + 39, 15, '#b8bcc6', 'left');
       if (l.nap > 0) { ctx.fillStyle = '#ffe27a'; ctx.fillRect(x + 3, y + 64, (W1 - 6) * (1 - l.nap / dl.nap), 5); }
     });
-    if (l.nap > 0) this.chu(ctx, 'ĐANG NẠP ĐẠN…', w / 2, y - 18, 17, '#ffe27a');
-    if (l.dungYte > 0) this.chu(ctx, `➕ Đang hồi máu ${l.dungYte.toFixed(1)}s`, w / 2, y - 44, 20, '#5be36b');
-    if (l.xe) this.chu(ctx, l.xe.nguoi[0] === l.id ? '🚙 Đẩy cần để lái · B xuống xe' : '🚙 Giữ A để bắn · B xuống xe', w / 2, l.nap > 0 ? y - 44 : y - 18, 19, '#ffe27a');
+    if (l.dungYte > 0) this.chu(ctx, `➕ Đang hồi máu ${l.dungYte.toFixed(1)}s`, w / 2, y - 18, 20, '#5be36b');
+    if (l.xe) this.chu(ctx, l.xe.nguoi[0] === l.id ? '🚙 Đẩy cần để lái · B xuống xe' : '🚙 Giữ A để bắn · B xuống xe', w / 2, y - 18, 19, '#ffe27a');
     else if (st.xeGan(l)) this.chu(ctx, '🚙 B: LÊN XE', w / 2, H / 2 + 110, 26, '#ffe27a');
     const g = st.linh.find((o) => o.p >= 0 && o.trang === 'guc' && o.cuu > 0 && hyp(o.x - l.x, o.y - l.y) < 200);
     if (g) this.chu(ctx, `🤝 Đang đỡ ${g.ten} dậy ${Math.round(g.cuu * 100)}%  (${Math.ceil((1 - g.cuu) * CUU_T)}s)`, w / 2, H / 2 + 150, 24, '#5be36b');
@@ -423,11 +402,11 @@ export class VeSinhTon {
 
   /** Bảng nút bấm lúc còn trên máy bay */
   private veHuongDan(ctx: Ctx, st: SinhTon, w: number, H: number, t: number): void {
-    const cw = Math.min(560, w - 60), x = (w - cw) / 2, y = H - 340;
+    const cw = Math.min(560, w - 60), x = (w - cw) / 2, y = H - 306;
     ctx.globalAlpha = 0.75 + 0.25 * Math.sin(t * 5);
     this.chu(ctx, '✈ BẤM A ĐỂ NHẢY DÙ', w / 2, y - 34, 38, '#ffe27a');
     ctx.globalAlpha = 1;
-    this.khung(ctx, x, y, cw, 296, '#ffd23f');
+    this.khung(ctx, x, y, cw, 262, '#ffd23f');
     this.chu(ctx, '🕹 Cần trái: đi lại · Cần phải (hoặc chữ thập ◀ ▶): xoay người', w / 2, y + 26, Math.min(17, cw / 33), '#9fe8ff');
     const NUT: [string, string, string][] = [
       ['A', '#5be36b', 'Giữ để bắn (tự ngắm địch trước mặt, tự nạp đạn)'], ['X', '#4da3ff', 'Dùng búa dựng tường gỗ chắn đạn trước mặt'],
@@ -440,8 +419,7 @@ export class VeSinhTon {
       this.chu(ctx, s, x + 62, yy, Math.min(17, cw / 32), '#fff', 'left');
     });
     this.chu(ctx, `❤ Mỗi người ${ST_MANG} mạng · Cả đội hết mạng là THUA CẢ GAME`, w / 2, y - 76, Math.min(22, w / 28), '#ff8a65');
-    this.chu(ctx, 'Đi qua đồ là tự nhặt · Núp bụi khó bị thấy · Bắn thùng phuy đỏ là nổ', w / 2, y + 234, Math.min(16, cw / 34), '#cfe8ff');
-    this.thanh(ctx, w / 2, y + 264, cw - 60, 12, st.mb.k, '#ffd23f');
+    this.thanh(ctx, w / 2, y + 232, cw - 60, 12, st.mb.k, '#ffd23f');
   }
 
   private veKetQua(ctx: Ctx, st: SinhTon, toi: Linh, w: number, H: number): void {
@@ -568,8 +546,7 @@ export class VeSinhTon {
     };
     const cam: LoaiSung | null = (l.sung[l.cam] ?? l.sung[1 - l.cam])?.loai ?? null;
     const phu = l.sung[l.cam] ? l.sung[1 - l.cam] : null;
-    const dan = l.sung[l.cam] ?? l.sung[1 - l.cam];
-    o(0, 'A', '#5be36b', true, dan ? `${dan.dan}` : '', cam, 0.44);
+    o(0, 'A', '#5be36b', true, '', cam, 0.44);
     o(1, 'Y', '#ffd23f', !!phu || l.luu > 0, `💣×${l.luu}`, phu ? phu.loai : 'luu', phu ? 0.4 : 0.55);
     o(2, 'X', '#4da3ff', l.bua > 0, `×${l.bua}`, 'bua', 0.55);
     o(3, 'B', '#ff5a5a', l.yte > 0, `×${l.yte}`, 'yte', 0.55);

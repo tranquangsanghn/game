@@ -3298,7 +3298,8 @@ export class VeCanvas {
   // ─── Góc trên trái (phần đen ngoài map): đồng hồ ván mm:ss; mê cung bom dừng thế giới thì đồng hồ đứng, hiện ⏸ ───
 
   private veDongHo(ctx: CanvasRenderingContext2D, c: Game): void {
-    if (c.man !== 'play' && c.man !== 'pause' && c.man !== 'over') return;
+    // Đảo Sinh Tồn: đồng hồ ván đứng yên suốt trận nên không hiện
+    if (c.stMan || (c.man !== 'play' && c.man !== 'pause' && c.man !== 'over')) return;
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -3390,11 +3391,8 @@ export class VeCanvas {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `800 24px ${FONT}`;
-    ctx.fillStyle = '#ffd27a';
-    ctx.fillText('🪂 Đảo Sinh Tồn', c.GIUA, -c.BAR + 24);
-    ctx.font = `700 19px ${FONT}`;
     ctx.fillStyle = tt.mau;
-    ctx.fillText(tt.chu, c.GIUA, -c.BAR + 57);
+    ctx.fillText(tt.chu, c.GIUA, -c.BAR / 2);
     const rong = ctx.measureText(tt.chu).width;
     ctx.restore();
     this.veNgoc(ctx, c.SP_NGOC, c.GIUA - rong / 2 - 40, -c.BAR / 2, c.t, 0.2, 7);
