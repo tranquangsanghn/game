@@ -289,7 +289,7 @@ const CAY_MOC_LAI = 10;
 const CAY_MOC_LAI_VUON = CAY_MOC_LAI + 15;
 export const CAY_TO_HE_SO = 1.5;
 /** Vỡ xong bấy nhiêu giây thì không vẽ mảnh vỡ nữa */
-export const VO_T = 2;
+export const VO_T = 1.5;
 const CAY_TO_MAU = 3;
 const CAY_TO_MANA = 1;
 const CAY_DO_KINH = 90;
