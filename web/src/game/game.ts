@@ -16,7 +16,7 @@ import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
 import { SinhTon, type NhapSt } from './sinh-ton';
 import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_AN_DAN_T, CELL_AN_DAN_CHO, CELL_AN_DAN_TL, CELL_AN_DAN_HUT, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
-import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
+import { taoTiec, BANH_CAO, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
 import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, fzBietHuyet, FZ_DO_HUT, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_HUYET_T, FZ_DO_MOC, FZ_DO_T, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_CHO, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_TRON_DUOI, FZ_TRON_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
 import { CON_GIA_TI_LE, CON_GIA_GAP, CON_GIA_NE, CON_GIA_BAM, CON_GIA_DICH, CON_GIA_DANH, CON_GIA_HOI_CHUONG, CON_GIA_HOI_SOCOLA, CON_GIA_TAM_MAY, CON_GIA_CHET_T, CON_GIA_DIEM, type ConGia } from './con-gia';
 import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_SB_NE_HUONG, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_SOLO_CHO, GY_TRIEU_NHIP, GY_TRIEU_T, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
@@ -1826,7 +1826,9 @@ export class Game {
     this.ga = [];
     this.keoGa = [];
     this.cell = taoCell(() => this.id++);
-    this.tiec = taoTiec(this.cell);
+    this.tiec = taoTiec(this.cell, this.trangTri, LOAI_VAT);
+    // Cây cảnh / vật nhỏ mọc đúng chỗ bánh thì bỏ
+    this.trangTri = this.trangTri.filter((t) => !this.tiec.some((tc) => { const h = thanVat(tc.banh); return Math.abs(t.x - tc.x) < h.t + 80 && t.y > tc.y - h.d - 120 && t.y < tc.y + h.d + 60; }));
     this.cong = viTriCong(this.tiec);
     this.ginyu = taoGinyu();
     this.frieza = taoFrieza();
@@ -2209,7 +2211,6 @@ export class Game {
     HN.moc('cn.cay');
     this.capNhatVatPham(dt, dung);
     HN.moc('cn.vatPham');
-    if (!dung) this.capNhatNgocTiec();
     HN.moc('cn.ngocTiec');
     this.capNhatHieuUng(dt);
     HN.moc('cn.hieuUng');
@@ -2290,22 +2291,6 @@ export class Game {
   /** Cell giữ ngọc đang ngồi trên viên ngọc (còn sống, ở đúng chỗ ngồi, không chạy, ngọc chưa ai nhặt) */
   cellNgoiNgoc(c: Cell): boolean {
     return !!c.ngoi && !c.chet && !c.chay && c.danh <= 0 && c.nap === undefined && hyp(c.x - c.hx, c.y - c.hy) < 5 && !this.ngocNhat.includes(NGOC_TIEC_SAO);
-  }
-
-  /** Ngọc rồng giữa vòng tiệc của Cell: nhân vật (không ẩn / gục / mây, không đang bay) chạm vào thì nhặt; chỗ đó thành bánh sinh nhật thường */
-  private capNhatNgocTiec(): void {
-    for (const tc of this.tiec) {
-      if (!tc.ngoc) continue;
-      const m = this.nguoi.find((q) => !q.vang && !this.khuat(q) && !q.bay && hyp(q.x - tc.x, q.y - tc.y) < NGOC_BAN_KINH + 60 * this.ngocTiecTo(tc));
-      if (!m) continue;
-      this.nhatNgoc(m, tc.x, tc.y - 60, tc.ngoc);
-      delete tc.ngoc;
-    }
-  }
-
-  /** Độ to viên ngọc rồng nằm giữa vòng tiệc (theo độ to bánh của đảo, không nhỏ hơn ngọc rơi trên đất) */
-  ngocTiecTo(tc: Tiec): number {
-    return Math.max(0.55, tc.to * 1.2);
   }
 
   /** dung: mê cung bom đang dừng thế giới (vật phẩm ngoài mê cung không đếm giờ hết hạn, vẫn nhặt được ngọc trong mê cung) */
@@ -3338,7 +3323,7 @@ export class Game {
       this.fzView = (!fz.chet || fz.tChet < FZ_CHET_T) && (fzVang(fz) ? trong(fz.x, fz.y - 230, 330) : trong(fz.x, fz.y - 120, 220)) && (this.doRo(fz.x, fz.y) > 0 || this.fzVangThay());
       if (this.fzView) xep.push({ loai: 'fz', y: fz.y, phu: id !== -2 });
     });
-    this.banhView = this.tiec.filter((tc) => !tc.vo && trong(tc.x, tc.y - 250 * tc.to, 400 * tc.to) && this.doRo(tc.x, tc.y) > 0);
+    this.banhView = this.tiec.filter((tc) => (tc.banh.doLuc === undefined || this.t - tc.banh.doLuc < VO_T) && trong(tc.x, tc.y, leHinh(tc.banh))); // luôn hiện rõ như nhà cửa, không bị sương mù
     for (const tc of this.banhView) xep.push({ loai: 'banh', y: tc.y, tc });
     // Cổng luôn hiện (không bị sương mù), chỉ lọc theo khung nhìn / khối đất
     this.congView = !this.trieuHoi && trong(this.cong.x, this.cong.y - 150 * CONG_TO, 260 * CONG_TO);
@@ -7897,7 +7882,7 @@ export class Game {
       this.chuongTiec.push({
         id: this.id++, k, loai: c.loaiChuong ?? 0,
         x0: hx, y0: hy,
-        x1: tc.x + ngauNhien(-50, 50) * tc.to / 0.6, y1: tc.y - 150 * tc.to + ngauNhien(-60, 60) * tc.to / 0.6, t: 0,
+        x1: tc.x + ngauNhien(-120, 120), y1: tc.y - BANH_CAO * ngauNhien(0.2, 0.6), t: 0,
       });
       this.vetGa({ id: this.id++, x: hx, y: hy, t: 0, loai: 'chay', co: 0.25 + 0.05 * k });
     }
@@ -8357,28 +8342,25 @@ export class Game {
     const dx = d.x1 - d.x0, dy = d.y1 - d.y0;
     const buoc = Math.max(1, Math.ceil((hyp(dx, dy) * (k1 - k0)) / 40));
     for (const tc of this.tiec) {
-      if (tc.vo || tc.ngoc || d.da?.includes(-1000 - tc.dao)) continue;
-      const rx = 90 * tc.to + 50, tren = 480 * tc.to + 40;
+      if (tc.banh.doLuc !== undefined || d.da?.includes(-1000 - tc.dao)) continue;
+      const h = thanVat(tc.banh);
       let trung = false;
       for (let i = 0; i <= buoc && !trung; i++) {
         const k = k0 + ((k1 - k0) * i) / buoc;
         const px = d.x0 + dx * k, py = d.y0 + dy * k;
-        trung = Math.abs(px - tc.x) < rx && py > tc.y - tren && py < tc.y + 60;
+        trung = px > tc.x - h.t && px < tc.x + h.p && py > tc.y - h.c && py < tc.y + h.d;
       }
       if (!trung) continue;
       (d.da ??= []).push(-1000 - tc.dao);
-      const yTam = tc.y - 200 * tc.to;
       const conCell = this.cell.filter((c) => !c.chet).length;
       if (conCell > 0) {
-        this.chu.push({ id: this.id++, x: tc.x, y: yTam - 120, text: `🎂 CÒN ${conCell} CELL! HẠ HẾT CELL ĐÃ`, mau: '#ffd166', t: 0 });
+        // Bánh to nên hay trúng lúc đang đánh nhau: Cell của đảo này đã chết hết mới nhắc
+        if (!this.cell.some((c) => !c.chet && c.dao === tc.dao)) this.chu.push({ id: this.id++, x: tc.x, y: tc.y - h.c - 40, text: `🎂 CÒN ${conCell} CELL! HẠ HẾT CELL ĐÃ`, mau: '#ffd166', t: 0 });
         continue;
       }
-      const conBanh = this.tiec.filter((t) => !t.vo && !t.ngoc).length;
-      this.vet.push({ id: this.id++, x: tc.x, y: yTam, t: 0, loai: 'chay', co: 1.4 });
-      this.rungMan(0.2, 10);
-      // Ngọc 2 sao giờ do Cell giữ ngọc ngồi lên (đảo 0): bánh nào (kể cả bánh cuối) cũng chỉ nổ
-      tc.vo = true;
-      this.chu.push({ id: this.id++, x: tc.x, y: yTam - 120, text: conBanh > 1 ? `🎂 BÙM! CÒN ${conBanh - 1} BÁNH` : '🎂 BÙM!', mau: '#ffd166', t: 0 });
+      this.phaVat(tc.banh);
+      const conBanh = this.tiec.filter((t) => t.banh.doLuc === undefined).length;
+      this.chu.push({ id: this.id++, x: tc.x, y: tc.y - h.c - 40, text: conBanh > 0 ? `🎂 BÙM! CÒN ${conBanh} BÁNH` : '🎂 BÙM!', mau: '#ffd166', t: 0 });
     }
   }
 

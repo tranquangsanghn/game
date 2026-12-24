@@ -1,11 +1,11 @@
 import { hyp } from './toan';
-import type { ChuongTiec, Tiec } from './tiec';
+import type { ChuongTiec } from './tiec';
 import { HN } from './do-hieu-nang';
 import type { ConBu } from './con-bu';
 import { CAY_TO_HE_SO, TUONG_HOI, VO_T, type Game, type Ga, type TrangTri, type Cuu, type CauTron, type MbHinh } from './game';
 import type { KhungSprite } from './sprite';
 import { cellHpMax, MUC_MB, CELL_TEN, cellK, CELL_CHET_T, CELL_KHUNG, CELL_NGOI_NANG, SO_CAP, SP_CELL, type Cell } from './cell';
-import { BANH_FPS, BANH_KHUNG, SP_BANH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, TIEC_CHUONG_T, SP_CONG, CONG_TO, CONG_FPS, CONG_CHIM } from './tiec';
+import { BANH_FPS, BANH_HINH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, TIEC_CHUONG_T, SP_CONG, CONG_TO, CONG_FPS, CONG_CHIM } from './tiec';
 import type { NhanVatSprite } from './nhan-vat-sprite';
 import { MABU } from './nhan-vat-du-lieu';
 import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_VANG, FZ_TEN, FZ_TEN_VANG, FZ_TO, FZ_VANG_TO, FZ_VANG_AURA, FZ_VANG_T, FZ_KHUNG, FZ_CHET_T, FZ_DANH_T, fzNap, fzKhung, fzVang, fzKhungVang, fzHpMax, fzGap } from './frieza';
@@ -843,10 +843,7 @@ export class VeCanvas {
         };
         if (o.phu) c.fzPhu(ve); else ve();
       } else if (o.loai === 'banh') {
-        ctx.globalAlpha = c.doRo(o.tc.x, o.tc.y);
-        // Tiệc có ngọc rồng (chưa nhặt): giữa vòng là viên ngọc thay cho bánh
-        if (o.tc.ngoc) this.veNgoc(ctx, c.SP_NGOC, o.tc.x, o.tc.y, c.t, c.ngocTiecTo(o.tc), o.tc.ngoc);
-        else this.veBanh(ctx, c, o.tc);
+        this.veTrangTri(ctx, { ...o.tc.banh, hinh: BANH_HINH[Math.floor(c.t * BANH_FPS) % BANH_HINH.length]! }, c.t, dung);
         ctx.globalAlpha = 1;
       } else if (o.loai === 'cong') {
         if (o.mc) {
@@ -2460,30 +2457,6 @@ export class VeCanvas {
     ctx.beginPath();
     ctx.arc(0, 0, rx * 1.05, 0, TAU);
     ctx.fill();
-    ctx.restore();
-  }
-
-  // Bánh sinh nhật giữa vòng Cell: sprite 8 khung lửa lặp, quầng sáng cam
-  private veBanh(ctx: CanvasRenderingContext2D, c: Game, tc: Tiec): void {
-    const BANH_TO = tc.to;
-    ctx.save();
-    ctx.translate(tc.x, tc.y);
-    // Quầng sáng dưới đáy
-    ctx.save();
-    ctx.scale(1, 0.35);
-    const R = 330 * BANH_TO;
-    const q = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
-    q.addColorStop(0, `rgba(255,150,40,${0.35 + 0.1 * Math.sin(c.t * 9)})`);
-    q.addColorStop(1, 'rgba(255,120,20,0)');
-    ctx.fillStyle = q;
-    ctx.beginPath();
-    ctx.arc(0, 0, R, 0, TAU);
-    ctx.fill();
-    ctx.restore();
-    ctx.save();
-    ctx.scale(BANH_TO, BANH_TO);
-    this.sprite(ctx, SP_BANH, Math.floor(c.t * BANH_FPS) % BANH_KHUNG, false, true);
-    ctx.restore();
     ctx.restore();
   }
 

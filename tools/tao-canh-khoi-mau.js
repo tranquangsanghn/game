@@ -86,6 +86,20 @@ const GACH = {
   mayTinh: { b: ['kinh', '#7fc4e8', '#e9f6fb'] },
   den2: { b: ['min', '#ffd76a', '#ffe9a6'], sang: 1 },
   lua: { b: ['nhieu', '#ff9d2e', '#ffd34d', '#ff6a1f'], sang: 1 },
+  // Bánh sinh nhật
+  cotSocola: { b: ['nhieu', '#6b3d22', '#7a4929', '#59311a'] },
+  cotVani: { b: ['nhieu', '#e9bd72', '#f3cd88', '#d6a659'] },
+  nhanDau: { b: ['lop', '#e8476f', '#f6789a', '#fff3e6'] },
+  socolaKem: { b: ['kemChay', '#fff6ee', '#6b3d22', '#59311a'], t: ['com', '#fff6ee', '#f4e6da'] },
+  hongKem: { b: ['kemChay', '#ff9fc0', '#e9bd72', '#d6a659'], t: ['com', '#ffadc9', '#ff9fc0'] },
+  daoKem: { b: ['kemChay', '#7a3f20', '#ff9fc0', '#ef8bae'], t: ['com', '#7a3f20', '#8a4a28'] },
+  hongTron: { b: ['min', '#ff9fc0', '#ef8bae'] },
+  bongKem: { b: ['min', '#ffffff', '#f1e9e4'] },
+  dauTay: { b: ['com', '#e3263c', '#c81d33'], t: ['min', '#3f9b35', '#57b548'] },
+  nenHong: { b: ['soc', '#ff5d8f', '#ffffff'], t: ['min', '#ffffff', '#ffe3ec'] },
+  nenXanh: { b: ['soc', '#3ba7ee', '#ffffff'], t: ['min', '#ffffff', '#e3f3ff'] },
+  nenVang: { b: ['soc', '#ffc928', '#ffffff'], t: ['min', '#ffffff', '#fff4d0'] },
+  lua2: { b: ['min', '#fff0a0', '#ffd34d'], sang: 1 },
   biNgo: { b: ['vo', '#e07f1f', '#ec9130', '#b8620f'], t: ['khoanh', '#d9791b', '#c96d14', '#e58a28'] },
   matSang: { b: ['dau', '#ece6d8', '#25262c'], t: ['min', '#ece6d8', '#ded6c4'] },
   // Hai tấm chéo
@@ -110,6 +124,25 @@ const maiChua = (K, cx, cy, z, r, t, cao = 2, vien = 'vangKhoi') => { for (let i
 const tan = (K, cx, cy, z, rx, rz, l1, l2, r) => K.S(cx, cy, z, rx, rx, rz, (x, y, c, d) => (d > 0.72 && r() < 0.28 ? null : r() < 0.35 ? l2 : l1));
 const RAO = [0.36, 0.36, 0, 0.64, 0.64, 1];
 
+/** Bánh sinh nhật 3 tầng to bằng căn nhà (đĩa, tầng socola, tầng vani dâu, tầng hồng phủ socola, dâu tây, nến); i = khung ngọn lửa. Ba khung chỉ khác ngọn lửa nên thân đứng yên khi lặp */
+const banhKem = (i) => ({ f(K) {
+  for (let x = -5; x <= 5; x++) for (let y = -5; y <= 5; y++) if (Math.abs(x) + Math.abs(y) < 10) K.P(x, y, 0, 'caThach', [0, 0, 0, 1, 1, 0.45]);
+  const tang = (q, z, h, cot, kem) => K.B(-q, -q, z, 2 * q + 1, 2 * q + 1, h, (a, b, c) => (c === h - 1 ? kem : cot(c)));
+  tang(4, 0, 5, (c) => (c === 2 ? 'nhanDau' : 'cotSocola'), 'socolaKem');
+  tang(3, 5, 3, (c) => (c === 0 ? 'cotVani' : 'nhanDau'), 'hongKem');
+  tang(2, 8, 2, () => 'hongTron', 'daoKem');
+  // Viền bông kem dưới chân mỗi tầng, dâu tây quanh mép trên
+  const vien = (q, z, t, buoc, hinh) => { for (let a = -q; a <= q; a += buoc) for (const [x, y] of [[a, -q], [a, q], [-q, a], [q, a]]) K.P(x, y, z, t, hinh); };
+  vien(4, 5, 'dauTay', 2, [0.2, 0.2, 0, 0.8, 0.8, 0.62]);
+  vien(3, 8, 'bongKem', 2, [0.18, 0.18, 0, 0.82, 0.82, 0.5]);
+  const nen = (x, y, z, t, cao, k) => {
+    for (let c = 0; c < cao; c++) K.P(x, y, z + c, t, [0.32, 0.32, 0, 0.68, 0.68, 1]);
+    const [dx, l] = [[0, 0.75], [0.1, 0.95], [-0.1, 0.62]][(i + k) % 3];
+    K.P(x, y, z + cao, 'lua', [0.27, 0.27, 0.08, 0.73, 0.73, l]);
+    K.P(x, y, z + cao + 1, 'lua2', [0.38 + dx, 0.38 + dx, l - 1, 0.62 + dx, 0.62 + dx, l - 0.62]);
+  };
+  [[-2, -2, 'nenXanh'], [2, -2, 'nenHong'], [-2, 2, 'nenHong'], [2, 2, 'nenXanh'], [0, 0, 'nenVang']].forEach(([x, y, t], k) => nen(x, y, 10, t, k === 4 ? 3 : 2, k));
+} });
 const HINH = {
   // ─── Cây ───
   soi: { f(K, r) { K.B(0, 0, 0, 1, 1, 4, 'goSoi'); tan(K, 0, 0, 5, 2.6, 2.2, 'laSoi', 'laSoi2', r); K.B(0, 0, 7, 1, 1, 1, 'laSoi2'); } },
@@ -148,6 +181,7 @@ const HINH = {
   namDo: { f(K) { K.B(0, 0, 0, 1, 1, 3, 'trang'); K.B(-1, -1, 3, 3, 3, 1, (x, y) => ((x + y) % 3 === 1 ? 'trang' : 'do')); K.P(2, 1, 0, 'trang', [0.3, 0.3, 0, 0.7, 0.7, 0.6]); K.P(2, 1, 1, 'do', [0, 0, -0.4, 1, 1, 0]); } },
   // ─── Nhà dân từng vùng ───
   nhaA: { neo: 'truoc', f(K) { K.B(0, 0, 0, 9, 7, 1, 'gachDa'); K.T(1, 1, 1, 7, 5, 3, (x, y) => (x % 3 === 0 ? 'vanTram' : 'trang')); K.B(4, 5, 1, 1, 1, 2, 'vanDo'); K.P(2, 5, 2, 'cuaGo'); K.P(6, 5, 2, 'cuaGo'); K.P(7, 3, 2, 'cuaGo'); mai(K, 0, 0, 4, 9, 7, 'ngoiDo', 'trang'); for (const x of [-1, 9]) { K.P(x, 0, 5, 'ngoiDo'); K.P(x, 6, 5, 'ngoiDo'); K.P(x, 3, 8, 'ngoiDo'); } K.P(3, 6, 3, 'den2', [0.3, 0.3, 0, 0.7, 0.7, 0.7]); K.P(5, 6, 3, 'den2', [0.3, 0.3, 0, 0.7, 0.7, 0.7]); } },
+  banhKem0: banhKem(0), banhKem1: banhKem(1), banhKem2: banhKem(2),
   nhaPhi: { neo: 'truoc', f(K) { K.C(0, 0, 0, 2.7, 3, (x, y) => (x * x + y * y > 3.5 ? 'bun' : null)); K.B(0, 3, 0, 1, 1, 2, 'hocToi'); K.B(-3, 2, 0, 1, 1, 1, 'nau'); for (let i = 0; i < 4; i++) K.C(0, 0, 3 + i, 3.7 - i, 1, 'tranh'); K.P(0, 0, 7, 'tranh', RAO); K.P(2, 2, 1, 'cuaBun'); } },
   nhaAu: { neo: 'truoc', f(K) { K.B(0, 0, 0, 7, 7, 1, 'daCuoi'); const t = (x, y, z) => (x % 6 === 0 && y % 6 === 0 ? 'vanTram' : z === 2 || (x + z) % 4 === 3 ? 'vanTram' : 'caThach'); K.T(0, 0, 1, 7, 7, 5, t); K.B(3, 6, 0, 1, 1, 2, 'vanThong'); for (const [x, z] of [[1, 1], [5, 1], [1, 4], [3, 4], [5, 4]]) K.P(x, 6, z, 'cuaTrang'); for (const [y, z] of [[2, 4], [4, 1]]) K.P(6, y, z, 'cuaTrang'); maiHoi(K, -1, -1, 6, 9, 9, 'gachDo', 'caThach'); K.P(3, 6, 7, 'cuaTrang'); K.B(5, 2, 7, 1, 1, 4, 'daCuoi'); K.P(1, 7, 1, 'hoaDo'); K.P(5, 7, 1, 'hoaVang'); } },
   nhaBac: { neo: 'truoc', f(K) { K.B(0, 0, 0, 9, 7, 1, 'daCuoi'); K.T(0, 0, 1, 9, 6, 3, (x, y) => (x % 8 === 0 && y % 5 === 0 ? 'goThong' : 'vanThong')); K.B(4, 5, 1, 1, 1, 2, 'vanTram'); K.P(2, 5, 2, 'cuaGo'); K.P(6, 5, 2, 'cuaGo'); K.P(8, 3, 2, 'cuaGo'); for (const x of [0, 8]) K.B(x, 6, 1, 1, 1, 2, 'goThong'); mai(K, -1, -1, 4, 11, 9, 'vanTram', 'vanThong'); K.B(7, 1, 5, 1, 1, 5, 'gachDo'); K.P(1, 6, 1, 'rom'); } },

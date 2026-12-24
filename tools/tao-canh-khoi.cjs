@@ -34,6 +34,9 @@ function may(MAU) {
     kinh: (p, a, b) => p((x, y) => (x === 0 || y === 0 || x === 15 || y === 15 ? b : (x + y) % 11 < 2 ? '#ffffff' : a)),
     vachNgang: (p, a, b) => p((x, y) => ((y >> 2) % 2 ? a : b)),
     phu: (p, a, b, c) => { const k = [...Array(16)].map(() => 3 + (r() * 4 | 0)); p((x, y) => (y < k[x] ? a : r() < 0.2 ? c : b)); }, // cỏ / tuyết phủ mép trên
+    kemChay: (p, a, b, c) => { const k = [...Array(8)].map(() => 3 + (r() * 9 | 0)); p((x, y) => (y < k[x >> 1] ? a : y === k[x >> 1] ? c : r() < 0.22 ? c : b)); }, // kem chảy giọt từ mép trên xuống cốt bánh
+    com: (p, a, b) => p((x, y) => (r() < 0.11 ? ['#ff5d8f', '#ffd23f', '#57c7f2', '#7ed957', '#b469e0'][(r() * 5) | 0] : r() < 0.15 ? b : a)), // cốm màu rắc trên mặt kem
+    soc: (p, a, b) => p((x, y) => (((x + y) >> 2) % 2 ? a : b)), // sọc chéo (nến)
     dau: (p, a, b) => { const S = ['.XXXXXX.', 'X......X', 'X.X..X.X', 'X......X', 'X.XXXX.X', 'X......X']; p((x, y) => (S[y >> 1 > 5 ? 5 : y >> 1][x >> 1] === 'X' ? b : a)); },
   };
   /** Khối: [mặt bên, mặt trên] theo bảng GACH của file mẫu */

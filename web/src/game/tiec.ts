@@ -1,20 +1,23 @@
 // Tiệc sinh nhật của Cell: lúc bắt đầu ván, Cell của MỌI đảo (1 con hay nhiều con) đi vòng tròn quanh một cái bánh, bắn chưởng vào bánh (đi vòng 2s rồi dừng bắn); nhạc "Happy Birthday" là nhạc nền của khu đảo (am-thanh.ts).
 // Có nhân vật ở bất kỳ đâu trong vòng đảo hoặc Cell bị đánh thì đội Cell xuất trận (xem `doiHinhCell()` trong game.ts): một con tách đàn đuổi một người,
 // cả đàn đuổi người còn lại; chỉ có một người thì cả đàn cùng đuổi người đó. Hết người trên đảo thì cả đội về vòng tiệc. Bánh không bao giờ mất.
-// File này chỉ có dữ liệu + hàm thuần; logic chạy trong Game (`capNhatTiec()`), vẽ trong ve-canvas.ts (`veBanh()`).
+// File này chỉ có dữ liệu + hàm thuần; logic chạy trong Game (`capNhatTiec()`), bánh vẽ như cảnh vật (`veTrangTri()` trong ve-canvas.ts).
 import { hyp } from './toan';
 import type { KhungSprite } from './sprite';
 import type { Cell } from './cell';
 import { cellK } from './cell';
 import { daoCua, doSau, DAO, SO_DAO } from './ban-do';
-import { KY_QUAN } from './trai-dat';
+import { HINH_KHOI, type TenHinh } from './khoi-hinh';
+import type { TrangTri } from './game';
 
-/** Bánh: 8 khung ngọn lửa (4 cột × 2 hàng, khung 256×512), neo ở đáy đĩa bánh */
-export const SP_BANH: KhungSprite = { atlas: 'assets/game/banh_sinh_nhat.png', atlasW: 1024, atlasH: 1024, w: 256, h: 512, cot: 4, neoX: 128, neoY: 500 };
-export const BANH_KHUNG = 8;
-/** Độ to của bánh (nhân kích thước khung) và số khung lửa mỗi giây */
-export const BANH_TO = 0.3; // bánh nhỏ: cho Cell có k ≈ 3,9 (đảo 4); đảo khác nhân theo k
-export const BANH_FPS = 9;
+/** Bánh sinh nhật khối vuông 3 tầng to bằng căn nhà (hình trong khoi/canh.webp, mô hình `banhKem` ở tools/tao-canh-khoi-mau.js): 3 khung chỉ khác ngọn nến */
+export const BANH_HINH: TenHinh[] = ['banhKem0', 'banhKem1', 'banhKem2'];
+/** Số khung ngọn nến mỗi giây */
+export const BANH_FPS = 7;
+/** Thân bánh (đơn vị thế giới): nửa bề ngang · cao tới ngọn nến */
+const BANH_THAN = HINH_KHOI.banhKem0;
+const BANH_RONG = BANH_THAN.than[0]! * BANH_THAN.k;
+export const BANH_CAO = BANH_THAN.than[2]! * BANH_THAN.k;
 /** Chưởng (kamehameha) bay tới bánh trong `TIEC_CHUONG_T` giây */
 export const TIEC_CHUONG_T = 0.7;
 /** Chu trình của Cell dự tiệc (giây), lặp liên tục: biến hình (người méo + gió xanh) → vận nội công (hào quang bùng lên) → phóng một trong 3 loại chưởng (ngẫu nhiên) → biến hình… */
@@ -65,14 +68,12 @@ export function viTriCong(tiec: Tiec[]): { x: number; y: number } {
 
 export interface Tiec {
   dao: number; x: number; y: number; on: boolean; t: number;
-  /** độ to bánh (nhân khung) và bán kính vòng quanh bánh */
-  to: number; bk: number;
-  /** Bánh đã bị chưởng của nhân vật bắn nổ (không vẽ nữa) */
-  vo?: boolean;
-  /** Bánh cuối cùng đã hoá ngọc rồng (số sao, NGOC_TIEC_SAO): vẽ viên ngọc thay bánh; nhặt rồi thì bỏ trường này, chỗ đó thành bánh thường */
-  ngoc?: number;
+  /** bán kính vòng Cell đi quanh bánh */
+  bk: number;
+  /** Cái bánh (cảnh vật khối vuông, không nằm trong trangTri): `doLuc` = lúc bị chưởng của nhân vật bắn vỡ, vỡ rồi là mất hẳn */
+  banh: TrangTri;
 }
-/** Hạ hết sạch Cell rồi bắn chưởng vào các bánh sinh nhật: mỗi phát làm nổ một bánh, bánh cuối cùng hoá ngọc rồng 2 sao */
+/** Ngọc rồng do Cell đỏ (đảo 0) ngồi giữ */
 export const NGOC_TIEC_SAO = 2;
 /** Chưởng đang bay từ Cell tới bánh (chỉ để đẹp) hoặc tới nhân vật (chưởng chiến đấu: có `sat`, `cap`; đầu chùm tới nơi thì ai nằm trên chùm bị trúng). */
 export interface ChuongTiec { id: number; x0: number; y0: number; x1: number; y1: number; t: number; k: number; loai: number; sat?: number; cap?: number; /** id con Cell bắn (combo đôi Cell đỏ) */ cid?: number; /** chưởng của Cell đi ăn đậu: chỉ số cây đích, tới nơi thì cây đổ */ cay?: number; /** chưởng của Frieza (Game `chuongFzTrung()`) */ fz?: boolean; /** chưởng của Frieza triệu hồi (không phải Frieza thật): thân nào bắn thì thân đó hút máu */ fzTrieu?: boolean; /** kamehameha của bóng ma Goku bắn xe (máy bay / phi thuyền): chỉ làm nổ xe, không sát thương người */ xe?: boolean }
@@ -84,18 +85,21 @@ export const TIEC_TOC = 12;
 
 /**
  * Dựng tiệc cho MỌI đảo: Cell của mỗi đảo (1 con cũng vậy) đi vòng tròn quanh một cái bánh đặt trên cát (cả vòng nằm trên cát, tìm không được thì thu nhỏ vòng).
- * Bánh và vòng to theo độ to Cell của đảo.
+ * Bánh đảo nào cũng to bằng căn nhà, vòng to theo độ to / số Cell của đảo. `canh` = cảnh vật đã rải: bánh không đè lên nhà cửa, kỳ quan, cây đậu thần (cây cảnh / vật nhỏ ở chỗ bánh thì Game bỏ đi).
  */
-export function taoTiec(cell: Cell[]): Tiec[] {
+export function taoTiec(cell: Cell[], canh: TrangTri[], loaiVat: number): Tiec[] {
   const kq: Tiec[] = [];
+  // Nhà cửa / công trình (rộng trên 400) và cây đậu thần: bánh phải tránh
+  const can = canh.filter((t) => t.sa && (t.loai === 0 || HINH_KHOI[t.hinh].than[0]! + HINH_KHOI[t.hinh].than[1]! > 400 / HINH_KHOI[t.hinh].k)).map((t) => { const h = HINH_KHOI[t.hinh], k = h.k; return { x0: t.x - h.than[0]! * k, x1: t.x + h.than[1]! * k, y0: t.y - Math.min(700, h.than[2]! * k), y1: t.y + h.than[3]! * k }; });
   for (let dao = 0; dao < SO_DAO; dao++) {
     // Cell giữ ngọc (ngồi im giữa đảo) không dự tiệc: đảo đó không có bánh
     const ds = cell.filter((c) => daoCua(c.x, c.y) === dao && !c.chet && !c.ngoi);
     if (!ds.length) continue;
     const d = DAO[dao]!;
     const k = cellK(ds[0]!);
-    const to = (BANH_TO * k) / 3.9;
-    const bk0 = Math.max(125 * to + 28 * k, (ds.length * 60 * k) / (Math.PI * 2));
+    // Cell đi vòng sát ngoài thân bánh
+    const bkMin = BANH_RONG + 22 * k;
+    const bk0 = Math.max(BANH_RONG + 32 * k, (ds.length * 60 * k) / (Math.PI * 2));
     const hop = (cx: number, cy: number, bk: number) => {
       for (let i = 0; i < 12; i++) {
         const g = (i / 12) * Math.PI * 2;
@@ -105,19 +109,19 @@ export function taoTiec(cell: Cell[]): Tiec[] {
       // Đảo có cổng dịch chuyển: vòng tiệc không đè lên cổng (giữa đảo)
       if (dao === CONG_DAO && hyp(cx - d.x, cy - d.y) < bk + CONG_CACH) return false;
       // Không đè lên công trình của lục địa
-      if (KY_QUAN.some((k) => Math.abs(cx - k.x) < bk + 550 && Math.abs(cy - k.y) < bk + 450)) return false;
+      if (can.some((v) => cx + BANH_RONG + 60 > v.x0 && cx - BANH_RONG - 60 < v.x1 && cy + 260 > v.y0 && cy - BANH_CAO * 0.7 < v.y1)) return false;
       return doSau(cx, cy) > 220;
     };
     let tam = { x: d.x, y: d.y }, bk = bk0, xong = false;
     for (let thu = 0; thu < 6 && !xong; thu++) {
-      bk = bk0 * (1 - thu * 0.1);
+      bk = Math.max(bkMin, bk0 * (1 - thu * 0.1));
       for (let n = 0; n < 400; n++) {
         const g = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * d.r * 0.7;
         const x = d.x + Math.cos(g) * r, y = d.y + Math.sin(g) * r;
         if (hop(x, y, bk)) { tam = { x, y }; xong = true; break; }
       }
     }
-    const tc: Tiec = { dao, x: tam.x, y: tam.y, on: true, t: 0, to, bk };
+    const tc: Tiec = { dao, x: tam.x, y: tam.y, on: true, t: 0, bk, banh: { x: tam.x, y: tam.y, loai: loaiVat, sa: true, hinh: BANH_HINH[0]! } };
     const g0 = Math.random() * Math.PI * 2;
     ds.forEach((c, i) => {
       c.goc = g0 + (i / ds.length) * Math.PI * 2;
