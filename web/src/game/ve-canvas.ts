@@ -4,7 +4,7 @@ import { HN } from './do-hieu-nang';
 import type { ConBu } from './con-bu';
 import { CAY_TO_HE_SO, VO_T, type Game, type Ga, type TrangTri, type Cuu, type CauTron, type MbHinh } from './game';
 import type { KhungSprite } from './sprite';
-import { cellHpMax, CELL_SO_DAO, CELL_TEN, cellK, CELL_CHET_T, CELL_KHUNG, CELL_NGOI_NANG, SO_CAP, SP_CELL, type Cell } from './cell';
+import { cellHpMax, MUC_MB, CELL_TEN, cellK, CELL_CHET_T, CELL_KHUNG, CELL_NGOI_NANG, SO_CAP, SP_CELL, type Cell } from './cell';
 import { BANH_FPS, BANH_KHUNG, SP_BANH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, TIEC_CHUONG_T, SP_CONG, CONG_TO, CONG_FPS, CONG_CHIM } from './tiec';
 import type { NhanVatSprite } from './nhan-vat-sprite';
 import { MABU } from './nhan-vat-du-lieu';
@@ -12,10 +12,11 @@ import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_
 import type { ConGia } from './con-gia';
 import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG } from './ginyu';
 import { MC, MC_O, MC_COT, MC_HANG, MC_VAO, mcO, tamO } from './ban-do';
-import { HANG_DAT, HINH_KHOI, type Dat } from './khoi-hinh';
+import { HANG_DAT, HINH_KHOI } from './khoi-hinh';
 import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
-import { DAO, DAO_ST, doSau, loaiDat, sauVuon, TG, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongMeCung, trongThan, trongVuon } from './ban-do';
+import { DAO_ST, doSau, loaiDat, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, thanVo, TUONG_RONG, trongMeCung, trongThan, trongVuon } from './ban-do';
 import { RONG } from './dua-rong';
+import { CAU_R, CAU_Y, DiaCau, NOI_CAU, type NoiCau } from './ve-dia-cau';
 import { VeSinhTon } from './ve-sinh-ton';
 import { VeDuaRong, MAU_NGUOI, SP_RONG, RONG_HANG_DA, RONG_KHUNG, rongTheoBen } from './ve-dua-rong';
 
@@ -97,8 +98,6 @@ const O_AP = 16;
 const O_KHOI = 16;
 const O_NEN_MAX = 120;
 const O_NEN_TAO = 5;
-/** Màu trên quả địa cầu */
-const MAU_DAT: Record<Dat, string> = { cat: '#ecd592', bien: '#efe0b0', xavan: '#c9a94c', rung: '#3f9f3c', co: '#6cc24a', au: '#5cb85c', thu: '#b9a040', thao: '#9ab85c', ruong: '#86cc4a', tuyet: '#f4f8fc', bang: '#cfe6fa', nuiDa: '#9a9ea3', hem: '#cf7c42', uc: '#cf5a2c', vuon: '#7ad04a' };
 /** Màu biển (trùng màu nền CSS của canvas.canvas-nen) và bóng sẫm dưới chân vách */
 const BIEN_SAU = '#0f4c73';
 /** Vách thần điện: cao SA_VACH_CAO lộ ra ở mép nam, dưới nữa tới SA_VACH_SAU là bóng sẫm dưới nước */
@@ -120,23 +119,19 @@ const O_MC_LE_X = 10;
 const O_MC_LE_TREN = 50;
 /** Thanh máu Cell đỏ: cao hơn chân bấy nhiêu đơn vị khung sprite (× độ to), ngay trên đầu */
 const CELL_THANH_CAO = 56;
-/** Quả địa cầu: độ phân giải ảnh, số lần xoay lại mỗi giây, y thế giới của xích đạo, góc nghiêng bắc / nam tối đa, cạnh hình Đảo Sinh Tồn */
-const CAU_PX = 240;
-const CAU_FPS = 20;
-const CAU_XICH_DAO = -2500;
-const CAU_NGHIENG = 1.15;
-const CAU_ST = 34;
-interface DaCau {
-  w: number; h: number; px: Uint8ClampedArray; ra: HTMLCanvasElement; rx: CanvasRenderingContext2D; anh: ImageData; luc: number; l0: number; f0: number;
-  nx: Float32Array; ny: Float32Array; nz: Float32Array; sg: Float32Array; vt: Int32Array;
-}
-/** Quả địa cầu khi ngồi máy bay / phi thuyền: đường kính BDN_W (đơn vị khung nhìn), cách mép BDN_LE */
-const BDN_W = 300;
-const BDN_LE = 14;
+/** Màn bay: xe bay cao hơn chỗ dưới đất bấy nhiêu đơn vị khung nhìn, to bấy nhiêu lần sprite; quãng lệch quanh xe (chữ bay, đầu chưởng) thu lại XE_QUANH */
+const XE_CAO = 300;
+const XE_TO_MB = 0.58;
+const XE_TO_PT = 1;
+const XE_QUANH = 0.35;
+/** Nền trời của màn bay */
+const TROI_BAY = '#0b1430';
+/** Màu chưởng quái bắn xe trên màn bay, theo loại: xanh, vàng, tím */
+const MAU_CHUONG_BAY = ['#5fd4ff', '#ffd84a', '#d06bff'];
 
 export class VeCanvas {
-  /** Ảnh bản đồ nhỏ dựng một lần */
-  private daCau: DaCau | null = null;
+  /** Quả địa cầu to của màn bay */
+  private diaCau = new DiaCau();
   /** Ô ảnh mặt đất theo khoá i·100003 + j (cv null = ô toàn biển sâu) và số khung để bỏ ô cũ */
   private oNen = new Map<number, { cv: HTMLCanvasElement | null; dung: number }>();
   private oNenKhung = 0;
@@ -287,7 +282,9 @@ export class VeCanvas {
     this.quangNen.clear();
     // Cảnh 3D Đảo Sinh Tồn (canvas WebGL riêng) che hết map nên khỏi vẽ nền đảo
     if (!c.stMan) this.veSt.an();
-    if (ctxNen && !c.stMan) this.veNenRieng(ctxNen, c, dprNen);
+    // Đang bay trên cao: quả địa cầu che kín map nên khỏi vẽ mặt đất (lúc hạ cánh thì dựng ô nền trước cho kịp)
+    const roBay = c.stMan || c.dua ? 0 : this.roBay(c);
+    if (ctxNen && !c.stMan && (roBay < 1 || c.xeBay!.ha)) this.veNenRieng(ctxNen, c, dprNen);
     HN.moc('ve.nenDao');
     // Canvas chính trong suốt trong map (nền cát / biển ở canvas riêng bên dưới); chỉ vẽ thanh đá phía trên và hai thanh bên
     this.khungDa(ctx, -SIDE, -BAR, W + 2 * SIDE, BAR, 'duoi');
@@ -331,11 +328,11 @@ export class VeCanvas {
     const cam = c.gocCamera();
     ctx.translate(cam.x, cam.y);
     ctx.scale(cam.k, cam.k);
-    this.veTheGioi(ctx, c);
+    if (roBay < 1) this.veTheGioi(ctx, c);
     ctx.restore();
     HN.moc('ve.theGioi');
-    if (c.banDoNho) this.veBanDoNho(ctx, c, c.banDoNho);
-    HN.moc('ve.banDoNho');
+    if (roBay > 0) this.veManBay(ctx, c, c.xeBay!, roBay, cam);
+    HN.moc('ve.manBay');
     }
     const trang = c.duaChuyen() || c.stChuyen();
     if (trang > 0) {
@@ -429,7 +426,7 @@ export class VeCanvas {
   /** Mặt đất khối vuông của cả thế giới (mọi lục địa và Lục địa Gà), dán từ các ô ảnh dựng sẵn; biển là màu nền CSS của canvas */
   private veNenDat(ctx: CanvasRenderingContext2D, c: Game): void {
     // Dựng sẵn da quả địa cầu lúc mới vào ván, khỏi khựng lúc lên máy bay
-    this.daCau ??= this.taoDaCau();
+    this.diaCau.chuanBi(() => this.veSt.layDaoTheGioi());
     const img = this.lay(KHOI_DAT);
     if (!img) return;
     const cam = c.gocCamera(), T = O_KHOI * KHOI;
@@ -518,138 +515,203 @@ export class VeCanvas {
     return cv;
   }
 
-  /** Ảnh phẳng cả Trái Đất (TG kéo vừa khít) làm da cho quả địa cầu, mỗi điểm một khối lớn, dựng một lần */
-  private taoDaCau(): DaCau {
-    const RX = TG.x1 - TG.x0, RY = TG.y1 - TG.y0;
-    const w = 512, h = Math.round((w * RY) / RX), o = RX / w;
-    const da = new Uint8ClampedArray(w * h * 4);
-    const rgb = (m: string) => [1, 3, 5].map((k) => parseInt(m.slice(k, k + 2), 16));
-    const mau = Object.fromEntries(Object.entries(MAU_DAT).map(([k, m]) => [k, rgb(m)])) as Record<Dat, number[]>;
-    const than = rgb('#d9c7ff'), nong = rgb('#4fb0dc'), bien = rgb('#2a86c0'), cuc = rgb('#f2f8fc');
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const x = TG.x0 + (i + 0.5) * o, y = TG.y0 + (j + 0.5) * o;
-      const m = y > TG.y1 - 1500 ? cuc : trongThan(x, y, 0) ? than : trongMeCung(x, y, 300) ? bien
-        : trongVuon(x, y) || doSau(x, y) > 0 ? mau[loaiDat(x, y)] : doSau(x, y) > -190 || sauVuon(x, y) > -190 ? nong : bien;
-      const k = (j * w + i) * 4;
-      da[k] = m[0]!; da[k + 1] = m[1]!; da[k + 2] = m[2]!; da[k + 3] = 255;
-    }
-    // Bảng điểm ảnh của mặt cầu: hướng nhìn từng điểm + độ sáng
-    const N = CAU_PX, nx: number[] = [], ny: number[] = [], nz: number[] = [], vt: number[] = [], sg: number[] = [];
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const a = ((i + 0.5) / N) * 2 - 1, b = 1 - ((j + 0.5) / N) * 2, d = a * a + b * b;
-      if (d >= 1) continue;
-      const z = Math.sqrt(1 - d);
-      nx.push(a); ny.push(b); nz.push(z); vt.push(j * N + i);
-      sg.push(Math.min(1.12, 0.42 + 0.72 * Math.max(0, -0.42 * a + 0.45 * b + 0.79 * z)));
-    }
-    const ra = document.createElement('canvas');
-    ra.width = ra.height = N;
-    const rx = ra.getContext('2d')!;
-    return {
-      w, h, px: da, ra, rx, anh: rx.createImageData(N, N), luc: -1, l0: 0, f0: 0,
-      nx: Float32Array.from(nx), ny: Float32Array.from(ny), nz: Float32Array.from(nz), sg: Float32Array.from(sg), vt: Int32Array.from(vt),
-    };
+  /** Màn bay hiện rõ 0..1 theo độ cao của xe (0 = còn thấy mặt đất như thường, 1 = chỉ còn quả địa cầu) */
+  private roBay(c: Game): number {
+    const k = c.xeBay ? dongHe((c.xeBay.z - 0.15) / 0.45) : 0;
+    return k * k * (3 - 2 * k);
   }
 
-  /** Quả địa cầu góc trên phải (chỉ khi ngồi máy bay / phi thuyền): xoay theo chỗ đang bay (chiếu trực giao), tối đa CAU_FPS lần mỗi giây.
-   *  Thế giới coi như bản đồ Mercator: cả bề ngang TG là 360 độ kinh, xích đạo ở y = CAU_XICH_DAO */
-  private veBanDoNho(ctx: CanvasRenderingContext2D, c: Game, b: { x: number; y: number; huong: number }): void {
-    const q = (this.daCau ??= this.taoDaCau());
-    const S = (TG.x1 - TG.x0) / (2 * Math.PI);
-    const kinh = (x: number) => (x - TG.x0) / S;
-    const vi = (y: number) => 2 * Math.atan(Math.exp((CAU_XICH_DAO - y) / S)) - Math.PI / 2;
-    const l0 = kinh(b.x), f0 = Math.max(-CAU_NGHIENG, Math.min(CAU_NGHIENG, vi(b.y)));
-    const cf = Math.cos(f0), sf = Math.sin(f0);
-    const gio = performance.now();
-    if (q.luc < 0 || (gio - q.luc > 1000 / CAU_FPS && (q.l0 !== l0 || q.f0 !== f0))) {
-      q.luc = gio;
-      q.l0 = l0;
-      q.f0 = f0;
-      const { px, w, h, nx, ny, nz, sg, vt, anh } = q, D = anh.data;
-      const kx = w / (2 * Math.PI), ky = h / (TG.y1 - TG.y0);
-      for (let i = 0; i < vt.length; i++) {
-        const y = ny[i]!, z = nz[i]!;
-        const s = y * cf + z * sf;
-        let u = ((l0 + Math.atan2(nx[i]!, z * cf - y * sf)) * kx) % w;
-        if (u < 0) u += w;
-        let v = (CAU_XICH_DAO - 0.5 * Math.log((1 + s) / (1 - s)) * S - TG.y0) * ky;
-        v = v < 0 ? 0 : v > h - 1 ? h - 1 : v;
-        const k = ((v | 0) * w + (u | 0)) * 4, o = vt[i]! * 4, a = sg[i]!;
-        D[o] = px[k]! * a; D[o + 1] = px[k + 1]! * a; D[o + 2] = px[k + 2]! * a; D[o + 3] = 255;
-      }
-      q.rx.putImageData(anh, 0, 0);
-    }
-    const R = BDN_W / 2, gx = c.W - BDN_LE - R, gy = BDN_LE + R;
-    /** Điểm thế giới → chỗ trên quả cầu; z ≤ 0 là mặt khuất */
-    const chieu = (x: number, y: number) => {
-      const l = kinh(x) - l0, f = vi(y), cl = Math.cos(l), cp = Math.cos(f), sp = Math.sin(f);
-      return { x: gx + R * cp * Math.sin(l), y: gy - R * (sp * cf - cp * cl * sf), z: sp * sf + cp * cl * cf };
-    };
+  /** Màn bay (máy bay / phi thuyền đã lên trời): nền trời trơn ít sao, quả địa cầu to xoay theo chỗ đang bay, tên + ảnh quái từng lục địa, xe bay lơ lửng
+   *  phía trên chỗ ngay dưới đất. Lúc cất / hạ cánh (ro < 1) thì phóng to quanh chỗ đó và mờ dần sang cảnh mặt đất */
+  private veManBay(ctx: CanvasRenderingContext2D, c: Game, b: NonNullable<Game['xeBay']>, ro: number, cam: { x: number; y: number; k: number }): void {
+    const { W, H } = c, gx = W / 2, q = this.diaCau;
+    q.chuanBi(() => this.veSt.layDaoTheGioi());
+    q.huong(b.x, b.y);
     ctx.save();
-    // Khí quyển
-    const g = ctx.createRadialGradient(gx, gy, R * 0.96, gx, gy, R * 1.1);
-    g.addColorStop(0, 'rgba(170,225,255,0.95)');
-    g.addColorStop(1, 'rgba(120,200,255,0)');
-    ctx.fillStyle = g;
-    duongTron(ctx, R * 1.1, gx, gy);
-    ctx.fill();
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(q.ra, gx - R, gy - R, 2 * R, 2 * R);
-    duongTron(ctx, R - 0.5, gx, gy);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(10,40,70,0.8)';
-    ctx.stroke();
-    // Số Cell ban đầu của từng lục địa (cố định, không đổi khi Cell chết)
-    ctx.font = `700 17px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineWidth = 3.5;
-    ctx.lineJoin = 'round';
-    DAO.forEach((d, i) => {
-      const t = chieu(d.x, d.y);
-      if (t.z < 0.2) return;
-      const so = String(CELL_SO_DAO[i] ?? 0);
-      ctx.strokeStyle = '#000';
-      ctx.strokeText(so, t.x, t.y);
-      ctx.fillStyle = '#fff';
-      ctx.fillText(so, t.x, t.y);
-    });
-    ctx.lineJoin = 'miter';
-    const st = chieu(DAO_ST.x, DAO_ST.y);
-    if (st.z > 0.25) this.veStBanDo(ctx, c, st.x, st.y, CAU_ST);
-    const { x: px, y: py } = chieu(b.x, b.y);
-    // Máy bay: vòng nhấp nháy + mũi máy bay theo hướng bay
-    const t = performance.now() / 1000;
-    ctx.globalAlpha = 0.5 + 0.4 * Math.sin(t * 6);
-    duongTron(ctx, 15, px, py);
-    ctx.strokeStyle = '#ffe14d';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    ctx.translate(px, py);
-    ctx.rotate(b.huong);
-    ctx.scale(1.5, 1.5);
     ctx.beginPath();
-    ctx.moveTo(9, 0); ctx.lineTo(2, -2); ctx.lineTo(-1, -9); ctx.lineTo(-4, -9); ctx.lineTo(-2, -2); ctx.lineTo(-7, -2);
-    ctx.lineTo(-9, -5); ctx.lineTo(-10, -5); ctx.lineTo(-9, 0); ctx.lineTo(-10, 5); ctx.lineTo(-9, 5); ctx.lineTo(-7, 2);
-    ctx.lineTo(-2, 2); ctx.lineTo(-4, 9); ctx.lineTo(-1, 9); ctx.lineTo(2, 2); ctx.closePath();
-    ctx.fillStyle = '#ffd23f';
-    ctx.strokeStyle = '#3a2400';
-    ctx.lineWidth = 1.5;
+    ctx.rect(0, 0, W, H);
+    ctx.clip();
+    ctx.globalAlpha = ro;
+    ctx.fillStyle = TROI_BAY;
+    ctx.fillRect(0, 0, W, H);
+    // Sao thưa, trôi ngang khi quả cầu xoay
+    const rong = W + 40, troi = (q.goc / TAU) * rong * 2;
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 46; i++) {
+      const x = (((bam(i, 3) * rong - troi) % rong) + rong) % rong, a = 2 + Math.floor(bam(i, 9) * 3);
+      ctx.globalAlpha = ro * (0.25 + 0.5 * bam(i, 7));
+      ctx.fillRect(x - 20, bam(i, 5) * H * 0.75, a, a);
+    }
+    ctx.globalAlpha = ro;
+    // Chỗ ngay dưới xe: gần mặt đất thì ở đúng chỗ xe đang hiện trong cảnh mặt đất, lên cao thì về chỗ của nó trên quả cầu
+    const d = q.chieu(b.x, b.y, gx);
+    const dx = cam.x + b.x * cam.k, dy = cam.y + b.y * cam.k;
+    const px = dx + (d.x - dx) * ro, py = dy + (d.y - dy) * ro, phong = 1 + 3 * (1 - ro) * (1 - ro);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(phong, phong);
+    ctx.translate(-d.x, -d.y);
+    const g = ctx.createRadialGradient(gx, CAU_Y, CAU_R * 0.98, gx, CAU_Y, CAU_R * 1.09);
+    g.addColorStop(0, 'rgba(150,215,255,0.85)');
+    g.addColorStop(1, 'rgba(90,170,255,0)');
+    ctx.fillStyle = g;
+    duongTron(ctx, CAU_R * 1.09, gx, CAU_Y);
     ctx.fill();
+    q.ve(ctx, gx, c.t, d.y + (H - py) / phong);
+    // Bóng xe trên mặt đất + vòng vàng đánh dấu chỗ ngay dưới xe
+    duongElip(ctx, 34, 13, d.x, d.y);
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.fill();
+    duongElip(ctx, 46 + 5 * Math.sin(c.t * 5), 19 + 2 * Math.sin(c.t * 5), d.x, d.y);
+    ctx.strokeStyle = '#ffe14d';
+    ctx.lineWidth = 4;
     ctx.stroke();
+    // Tên lục địa + ảnh quái: chỗ đang bay ngang thì viền vàng, vẽ sau cùng
+    const noi = c.noiXeBay();
+    const nhan = ro * dongHe((b.z - 0.55) / 0.35);
+    for (const n of [...NOI_CAU].sort((x, y) => Number(x.dao === noi) - Number(y.dao === noi))) {
+      const v = q.chieu(n.x, n.y, gx), a = dongHe((v.z - 0.12) / 0.2);
+      if (a > 0 && nhan > 0) this.veNhanCau(ctx, c, n, v.x, v.y, 0.75 + 0.6 * v.z, a * nhan, n.dao === noi);
+    }
+    // Cell đang nhắm bắn xe: chấm đỏ nhấp nháy ở chỗ nó đứng
+    ctx.fillStyle = '#ff3b30';
+    for (const ce of c.cell) {
+      if (ce.chet || ce.muc !== MUC_MB) continue;
+      const v = q.chieu(ce.x, ce.y, gx);
+      ctx.globalAlpha = ro * (0.55 + 0.45 * Math.sin(c.t * 12));
+      ctx.fillRect(v.x - 7, v.y - 7, 14, 14);
+    }
+    ctx.restore();
+    // Xe bay lơ lửng phía trên
+    const h = b.pt ? c.ptView : c.mbView;
+    const xeY0 = h ? cam.y + (h.y - h.nang) * cam.k : py, xeY = xeY0 + (d.y - XE_CAO + 5 * Math.sin(c.t * 2) - xeY0) * ro;
+    if (h) {
+      const to = h.to * cam.k + ((b.pt ? XE_TO_PT : XE_TO_MB) * (h.to / (b.pt ? 2.6 : 1.25)) - h.to * cam.k) * ro;
+      ctx.globalAlpha = ro * h.a;
+      ctx.save();
+      ctx.translate(px + h.rung * to, xeY + (b.pt ? 90 * ro : 0));
+      ctx.scale(to, to);
+      this.sprite(ctx, b.pt ? c.SP_PT : c.SP_MB, h.khung, h.lat, !b.pt);
+      ctx.restore();
+    }
+    // Chưởng quái bắn lên xe: vệt sáng từ chỗ quái đứng tới xe
+    const tam = c.tamXeBay();
+    ctx.lineCap = 'round';
+    for (const ch of c.chuongTiec) {
+      if (!tam || hyp(ch.x1 - tam.x, ch.y1 - tam.y) > 900) continue;
+      const v = q.chieu(ch.x0, ch.y0, gx), k = dongHe(ch.t / TIEC_CHUONG_T);
+      const x1 = px + (ch.x1 - tam.x) * XE_QUANH, y1 = xeY + (ch.y1 - tam.y) * XE_QUANH;
+      for (const [day, mau] of [[16, MAU_CHUONG_BAY[ch.loai] ?? '#5fd4ff'], [6, '#fff']] as const) {
+        ctx.globalAlpha = ro * 0.9;
+        ctx.strokeStyle = mau;
+        ctx.lineWidth = day;
+        ctx.beginPath();
+        ctx.moveTo(v.x, v.y);
+        ctx.lineTo(v.x + (x1 - v.x) * k, v.y + (y1 - v.y) * k);
+        ctx.stroke();
+      }
+    }
+    ctx.lineCap = 'butt';
+    // Chữ bay quanh xe (lên máy bay, trúng chưởng, bị chặn…)
+    if (tam) for (const t of c.chu) {
+      if (Math.abs(t.x - tam.x) > 700 || Math.abs(t.y - tam.y) > 700) continue;
+      ctx.save();
+      ctx.globalAlpha = ro * dongHe(1 - t.t);
+      this.chuSan(ctx, t.text, 30, t.mau, '#000', 5, px + (t.x - tam.x) * XE_QUANH, xeY + 110 - 40 * t.t);
+      ctx.restore();
+    }
+    if (nhan > 0.5) {
+      ctx.globalAlpha = (nhan - 0.5) * 2;
+      this.veBangBay(ctx, c, noi);
+    }
     ctx.restore();
   }
 
-  /** Đảo Sinh Tồn trên bản đồ nhỏ: hình thu nhỏ của đảo (cạnh `canh`), không ghi tên; đã đóng thì mờ */
-  private veStBanDo(ctx: CanvasRenderingContext2D, c: Game, x: number, y: number, canh: number): void {
+  /** Bảng nhỏ giữa đáy map lúc đang bay: ảnh quái + tên nơi ngay dưới xe; đầu ván chọn lục địa thì thêm dòng nhắc nút (trên biển: nhắc lái tới lục địa) */
+  private veBangBay(ctx: CanvasRenderingContext2D, c: Game, noi: number | null): void {
+    const n = NOI_CAU.find((q) => q.dao === noi), chon = c.chonDat;
+    if (!n && !chon) return;
+    const d = chon ? c.datDuoi() : null, w = 620, h = 104;
     ctx.save();
-    ctx.globalAlpha = c.stDong ? 0.5 : 1;
-    ctx.translate(x, y);
-    this.sanHop(ctx, 'stBanDo', -canh / 2, -canh / 2, canh, canh, (k) => {
-      k.imageSmoothingQuality = 'high';
-      k.drawImage(this.veSt.layDaoTheGioi(), -canh / 2, -canh / 2, canh, canh);
+    ctx.translate(c.W / 2, c.H - 24);
+    this.sanHop(ctx, `bangBay|${noi}|${chon}`, -w / 2, -h, w, h, (k) => {
+      k.fillStyle = n ? '#ffd23f' : '#8a8a95';
+      k.fillRect(-w / 2, -h, w, h);
+      k.fillStyle = '#101014';
+      k.fillRect(-w / 2 + 4, -h + 4, w - 8, h - 8);
+      k.fillStyle = '#34343d';
+      k.fillRect(-w / 2 + 8, -h + 8, w - 16, h - 16);
+      k.textAlign = 'center';
+      k.textBaseline = 'middle';
+      k.font = `800 34px ${FONT}`;
+      k.fillStyle = n ? '#ffd23f' : '#fff';
+      const x = n ? 45 : 0;
+      k.fillText(n ? `${n.ten.toUpperCase()}${n.moTa ? ` · ${n.moTa}` : ''}` : '🌍 CHỌN LỤC ĐỊA ĐỂ CHƠI', x, chon ? -h + 34 : -h / 2);
+      if (!chon) return;
+      k.font = `700 24px ${FONT}`;
+      k.fillStyle = '#fff';
+      k.fillText(d !== null ? 'Bấm A để hạ cánh xuống đây' : 'Lái máy bay tới lục địa muốn chơi', x, -h + 74);
     });
+    if (n) {
+      ctx.translate(-w / 2 + 58, -h + 17);
+      ctx.fillStyle = '#101014';
+      ctx.fillRect(-37, -2, 74, 74);
+      ctx.beginPath();
+      ctx.rect(-35, 0, 70, 70);
+      ctx.clip();
+      this.veAnhQuai(ctx, c, n);
+    }
+    ctx.restore();
+  }
+
+  /** Ảnh đại diện quái của một nơi, trong ô 70 × 70 (gốc = giữa mép trên ô) */
+  private veAnhQuai(ctx: CanvasRenderingContext2D, c: Game, n: NoiCau): void {
+    if (n.quai === 'cell') {
+      ctx.translate(0, 66);
+      ctx.scale(1.3, 1.3);
+      this.sprite(ctx, SP_CELL, n.cap * SP_CELL.cot + CELL_KHUNG.dung[Math.floor(c.t * 2.5) % CELL_KHUNG.dung.length]!, false, false);
+    } else if (n.quai === 'gy') {
+      ctx.translate(0, 98);
+      ctx.scale(0.5, 0.5);
+      this.sprite(ctx, SP_GINYU, GY_KHUNG.quay[Math.floor(c.t * 4) % GY_KHUNG.quay.length]!, false, true);
+    } else if (n.quai === 'fz') {
+      ctx.translate(0, 72);
+      ctx.scale(1.1, 1.1);
+      this.sprite(ctx, SP_FRIEZA, FZ_KHUNG.dung[Math.floor(c.t * 1.5) % FZ_KHUNG.dung.length]!, false, false);
+    } else if (n.quai === 'vua') {
+      ctx.translate(0, 64);
+      ctx.scale(70 / 110, 70 / 110);
+      this.sprite(ctx, c.SP_TUONG, 8, false, true);
+    } else this.veNgoc(ctx, c.SP_NGOC, 0, 36, c.t, 0.2, 7);
+  }
+
+  /** Nhãn một nơi trên quả địa cầu: ô vuông ảnh quái (kèm số con) và tên ở dưới; sang = nơi ngay dưới xe */
+  private veNhanCau(ctx: CanvasRenderingContext2D, c: Game, n: NoiCau, x: number, y: number, k: number, a: number, sang: boolean): void {
+    ctx.save();
+    ctx.globalAlpha = a * (n.quai === 'ngoc' && c.stDong ? 0.5 : 1);
+    ctx.translate(x, y);
+    ctx.scale(sang ? k * 1.15 : k, sang ? k * 1.15 : k);
+    this.sanHop(ctx, `nhanCau|${sang}`, -42, -84, 84, 84, (g) => {
+      g.fillStyle = sang ? '#ffd23f' : '#e8e8f0';
+      g.fillRect(-41, -83, 82, 82);
+      g.fillStyle = '#101014';
+      g.fillRect(-37, -79, 74, 74);
+      g.fillStyle = '#34343d';
+      g.fillRect(-35, -77, 70, 70);
+    });
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-35, -77, 70, 70);
+    ctx.clip();
+    ctx.translate(0, -77);
+    this.veAnhQuai(ctx, c, n);
+    ctx.restore();
+    if (n.so > 1) {
+      ctx.save();
+      this.chuSan(ctx, `×${n.so}`, 22, '#fff', '#000', 5, 26, -8);
+      ctx.restore();
+    }
+    this.chuSan(ctx, n.ten, 27, sang ? '#ffd23f' : '#fff', '#000', 6, 0, 24);
     ctx.restore();
   }
 
@@ -679,7 +741,7 @@ export class VeCanvas {
     if (c.thayThan) this.veThan(ctx, c);
     if (c.thayMc) this.veMeCung(ctx, c);
     // Đảo Sinh Tồn chỉ thấy khi có người ngồi máy bay / phi thuyền
-    if (c.banDoNho) this.veDaoSt(ctx, c);
+    if (c.xeBay) this.veDaoSt(ctx, c);
 
     HN.moc('ve.nenVuon');
     for (const v of c.vetView) {
@@ -3108,34 +3170,7 @@ export class VeCanvas {
 
   // ─── HUD: dây buộc, cảnh báo, mũi tên chỉ đồng đội, FPS ───
 
-  /** Đầu ván đang bay chọn lục địa: bảng nhỏ giữa đáy map ghi lục địa ngay dưới máy bay (kèm quái ở đó) và nút hạ cánh */
-  private veChonDat(ctx: CanvasRenderingContext2D, c: Game): void {
-    if (c.mayBay.pha !== 'bay') return;
-    const d = c.datDuoi();
-    const w = 620, h = 104;
-    ctx.save();
-    ctx.translate(c.W / 2, c.H - 24);
-    this.sanHop(ctx, `chonDat|${d?.dao ?? 'bien'}`, -w / 2, -h, w, h, (k) => {
-      k.fillStyle = d ? '#ffd23f' : '#8a8a95';
-      k.fillRect(-w / 2, -h, w, h);
-      k.fillStyle = '#101014';
-      k.fillRect(-w / 2 + 4, -h + 4, w - 8, h - 8);
-      k.fillStyle = '#34343d';
-      k.fillRect(-w / 2 + 8, -h + 8, w - 16, h - 16);
-      k.textAlign = 'center';
-      k.textBaseline = 'middle';
-      k.font = `800 34px ${FONT}`;
-      k.fillStyle = d ? '#ffd23f' : '#fff';
-      k.fillText(d ? `${d.ten.toUpperCase()} · ${d.quai}` : '🌍 CHỌN LỤC ĐỊA ĐỂ CHƠI', 0, -h + 34);
-      k.font = `700 24px ${FONT}`;
-      k.fillStyle = '#fff';
-      k.fillText(d ? 'Bấm A để hạ cánh xuống đây' : 'Lái máy bay tới lục địa muốn chơi', 0, -h + 74);
-    });
-    ctx.restore();
-  }
-
   private veHud(ctx: CanvasRenderingContext2D, c: Game): void {
-    if (c.chonDat) this.veChonDat(ctx, c);
     const P = duong();
     const tet = c.tetDo;
     if (tet > 0.7) {

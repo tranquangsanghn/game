@@ -10,7 +10,7 @@ import type { Dat } from './khoi-hinh';
 import { datTai, DUONG_NOI, LUC_DIA, sauVung, tamVung, UC } from './trai-dat';
 
 /** Khung vuông chứa Lục địa Gà, đặt ở 0..VUON */
-const VUON = 6400;
+export const VUON = 6400;
 
 /** 5 "đảo" Cell = 5 lục địa đầu của LUC_DIA: tâm (điểm trong đất xa bờ), bán kính tương đương √(diện tích / π) */
 export const DAO: { x: number; y: number; r: number }[] = LUC_DIA.slice(0, 5).map(tamVung);
