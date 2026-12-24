@@ -164,10 +164,8 @@ void main() { vH = uF + uR * aP.x * uT.x + uU * aP.y * uT.y; gl_Position = vec4(
 const FS_TROI = `${FS_CHUNG}
 in vec3 vH;
 void main() {
-  vec3 h = normalize(vH); vec3 c = mix(uMauSuong, vec3(.27, .55, .93), clamp(h.z * 2.4, 0., 1.));
-  // Mặt trời khối vuông ở phía tây
-  vec3 m = normalize(vec3(-.8, .25, .62)); vec3 a = normalize(cross(m, vec3(0., 0., 1.))); vec3 b = cross(a, m);
-  if (dot(h, m) > 0.) { vec2 q = abs(vec2(dot(h, a), dot(h, b))); float e = max(q.x, q.y); if (e < .055) c = vec3(1., .97, .78); else if (e < .085) c = mix(c, vec3(1., .92, .6), .45); }
+  // Trời trắng nhạt, trơn (không mặt trời, không mây) cho dễ nhìn: chân trời cùng màu sương xa, lên cao hơi xanh xám rất nhẹ
+  vec3 c = mix(uMauSuong, vec3(.86, .9, .94), clamp(normalize(vH).z * 1.6, 0., 1.));
   ra = vec4(c, 1.);
 }`;
 

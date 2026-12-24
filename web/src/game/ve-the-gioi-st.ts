@@ -31,7 +31,7 @@ const NEM_BK = 270;
 
 // ─── Bảng lớp ảnh gạch ───
 
-const LOP_THEM = ['trang', 'cuaSo', 'coCao', 'hoa', 'mai', 'song', 'ke', 'luoiBo', 'may'] as const;
+const LOP_THEM = ['trang', 'cuaSo', 'coCao', 'hoa', 'mai', 'song', 'ke', 'luoiBo'] as const;
 const LOP_GACH: Gach[] = ['phuTuyet', 'da', 'gach', 'go', 'goTrang', 'la', 'laSang', 'laThong', 'laRung', 'laDua', 'rom', 'thung', 'cat2', 'thach', 'cuoi', 'van', 'betong', 'gachda', 'dat'];
 type TenLop = Gach | (typeof LOP_THEM)[number];
 /** 8 lớp đầu là nước (cho sóng trôi trong shader mặt đất): 2 loại × 4 biến thể, rồi tới các loại đất khác */
@@ -50,7 +50,6 @@ function anhThem(ten: (typeof LOP_THEM)[number]): HTMLCanvasElement {
   if (ten === 'song') { o('#fff', 0, 0, 16, 16); for (let x = 0; x < 16; x += 4) { o('#bdbdbd', x, 0, 1, 16); o('#dedede', x + 1, 0, 1, 16); } }
   if (ten === 'ke') { o('#7d5b32', 0, 0, 16, 16); for (let h = 0; h < 2; h++) { o('#4a3018', 1, 1 + h * 8, 14, 6); for (let b = 0; b < 7; b++) o(['#c0392b', '#2f6fb0', '#3f8f4c', '#e2a52e', '#8a4fb0'][Math.floor(bam(b, h, 7) * 5)]!, 1 + b * 2, 2 + h * 8, 1, 5); } }
   if (ten === 'luoiBo') { g.globalAlpha = 0.45; o('#fff', 0, 0, 16, 16); g.globalAlpha = 1; o('#fff', 0, 0, 16, 1); o('#fff', 0, 0, 1, 16); }
-  if (ten === 'may') { o('#fff', 0, 0, 16, 16); for (let i = 0; i < 20; i++) o('#f3f7fb', Math.floor(bam(i, 1) * 14), Math.floor(bam(i, 2) * 14), 3, 2); }
   return c;
 }
 
@@ -360,7 +359,7 @@ export class TheGioiSt {
     }
     const b = st.bo, nem = l.trang === 'dat' && st.mucNem(l) > 0 ? st.tamNem(l) : null;
     const v: CanhVe = {
-      suong, mauSuong: [0.72, 0.85, 0.95], bo: [b.x, b.y, b.r], bo1: [b.x1, b.y1, b.xong ? 0 : b.r1], nem: nem ? [nem.x, nem.y, NEM_BK] : [0, 0, 0], gio: t,
+      suong, mauSuong: [0.92, 0.94, 0.96], bo: [b.x, b.y, b.r], bo1: [b.x1, b.y1, b.xong ? 0 : b.r1], nem: nem ? [nem.x, nem.y, NEM_BK] : [0, 0, 0], gio: t,
     };
     this.may!.ve(x, w, cam, v, manh, duc, nguoi, trong, tay, tayDa);
   }
@@ -495,15 +494,6 @@ export class TheGioiSt {
     for (const h of st.hu) if (thay(h.x, h.y, 300)) this.hieuUng(h);
     this.veNem(st, toi, t);
     this.veBo(st, cam, t);
-    // Mây khối trôi trên cao
-    const G = 3000, troi = t * 40;
-    for (let j = Math.floor((cam.y - 13000) / G); j <= (cam.y + 13000) / G; j++) for (let i = Math.floor((cam.x - 13000 - troi) / G); i <= (cam.x + 13000 - troi) / G; i++) {
-      if (bam(i, j, 51) < 0.35) continue;
-      const x = (i + bam(i, j, 52)) * G + troi, y = (j + bam(i, j, 53)) * G, w = 500 + bam(i, j, 54) * 700, z = 3000 + bam(i, j, 55) * 500, L = this.mot('may');
-      if (!thay(x, y, w, 15000)) continue;
-      this.duc.hop(x, x + w, y, y + w * 0.6, z, z + 110, L, TRANG);
-      this.duc.hop(x + w * 0.2, x + w * 0.75, y + w * 0.1, y + w * 0.45, z + 110, z + 190, L, TRANG);
-    }
   }
 
   private veLinh(st: SinhTon, l: Linh, t: number): void {
