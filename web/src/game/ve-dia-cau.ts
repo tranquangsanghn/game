@@ -19,7 +19,7 @@ export const CAU_Y = 1360;
 const NGHIENG = 0.76;
 /** Bề ngang da cầu (điểm ảnh), bề ngang tối đa của canvas WebGL */
 const DA_W = 1536;
-const DA_KHOI = 8;
+const DA_LUOI = 4;
 const GL_MAX = 1024;
 
 const kinh = (x: number) => (x - CAU.x0) / TD_R;
@@ -88,16 +88,20 @@ export class DiaCau {
     cv.width = w;
     cv.height = h;
     const g = cv.getContext('2d')!, anh = g.createImageData(w, h), D = anh.data;
-    // Dò thô từng khối DA_KHOI điểm ảnh: tâm khối cách bờ xa thì cả khối là biển, khỏi tính từng điểm
-    const nx = Math.ceil(w / DA_KHOI), xa: boolean[] = [];
-    for (let k = 0; k < nx * Math.ceil(h / DA_KHOI); k++) xa.push(doSauCau(CAU.x0 + ((k % nx) + 0.5) * DA_KHOI * o, CAU.y0 + (Math.floor(k / nx) + 0.5) * DA_KHOI * o) < -1500);
+    // Độ sâu tính ở lưới thưa mỗi DA_LUOI điểm ảnh rồi nội suy (tính thẳng từng điểm ảnh rất chậm)
+    const nx = Math.ceil(w / DA_LUOI) + 2, L = new Float32Array(nx * (Math.ceil(h / DA_LUOI) + 2));
+    for (let k = 0; k < L.length; k++) L[k] = doSauCau(CAU.x0 + (k % nx) * DA_LUOI * o, CAU.y0 + Math.floor(k / nx) * DA_LUOI * o);
+    const sau = (i: number, j: number) => {
+      const u = (i + 0.5) / DA_LUOI, v = (j + 0.5) / DA_LUOI, a = Math.floor(u), b = Math.floor(v), k = b * nx + a, p = u - a, q = v - b;
+      return (L[k]! * (1 - p) + L[k + 1]! * p) * (1 - q) + (L[k + nx]! * (1 - p) + L[k + nx + 1]! * p) * q;
+    };
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const x = CAU.x0 + (i + 0.5) * o, y = CAU.y0 + (j + 0.5) * o;
       let c = bien;
       if (y > CAU.y1 - 1500) c = cuc;
       else {
-        const s = xa[Math.floor(j / DA_KHOI) * nx + Math.floor(i / DA_KHOI)] ? -1500 : doSauCau(x, y), nua = DAO_ST.canh / 2;
-        if (s > 0 || trongVuon(x, y)) c = mau[loaiDatCau(x, y)];
+        const s = sau(i, j), nua = DAO_ST.canh / 2;
+        if (s > 0 || trongVuon(x, y)) c = mau[loaiDatCau(x, y, s)];
         else if (s > -190 || sauVuon(x, y) > -190) c = nong;
         else if (Math.abs(x - ST_CAU.x) < nua && Math.abs(y - ST_CAU.y) < nua) {
           const f = ST_TG / DAO_ST.canh, u = (x - ST_CAU.x + nua) * f, v = (y - ST_CAU.y + nua) * f;

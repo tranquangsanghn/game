@@ -607,9 +607,9 @@ export function buocToi(x: number, y: number, tx: number, ty: number, dao: numbe
 
 // ─── Loại đất từng khối vuông (chỉ để vẽ và rải cây) ───
 const O_LOAI = 200;
-/** Bộ tra loại đất của khối tâm (x, y) cho một bản đồ (các vùng `vung`, độ sâu `sauBo`, khung `g`): ranh giới các vùng lấm tấm khối vuông,
+/** Bộ tra loại đất của khối tâm (x, y) cho một bản đồ (các vùng `vung`, độ sâu `sauBo`, khung `g`; người gọi đã có độ sâu thì truyền vào `sau`): ranh giới các vùng lấm tấm khối vuông,
  *  sát bờ là bãi cát (xứ lạnh thì băng ra tận bờ) */
-function taoLoaiDat(vung: VungDat[], sauBo: (x: number, y: number) => number, g: { x0: number; y0: number; x1: number }): (x: number, y: number) => Dat {
+function taoLoaiDat(vung: VungDat[], sauBo: (x: number, y: number) => number, g: { x0: number; y0: number; x1: number }): (x: number, y: number, sau?: number) => Dat {
   const nx = Math.ceil((g.x1 - g.x0) / O_LOAI) + 1, o = new Map<number, Dat>();
   /** Theo vùng khí hậu của khối đất gần nhất (nhớ theo ô O_LOAI) */
   const loaiVung = (x: number, y: number): Dat => {
@@ -623,11 +623,11 @@ function taoLoaiDat(vung: VungDat[], sauBo: (x: number, y: number) => number, g:
     }
     return v;
   };
-  return (x, y) => {
+  return (x, y, sauSan) => {
     const vuon = sauVuon(x, y);
     const lech = (nhieu(x / 190, y / 190) - 0.5) * 420, lech2 = (nhieu(x / 190 + 40, y / 190 + 9) - 0.5) * 420;
     const v = vuon >= 0 ? 'vuon' : loaiVung(x + lech, y + lech2);
-    const sau = vuon >= 0 ? vuon : sauBo(x, y);
+    const sau = vuon >= 0 ? vuon : sauSan ?? sauBo(x, y);
     return !LANH[v] && sau < 90 + nhieu(x / 260 + 3, y / 260) * 130 ? 'bien' : v;
   };
 }
