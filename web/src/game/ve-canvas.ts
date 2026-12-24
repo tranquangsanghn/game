@@ -14,11 +14,11 @@ import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG 
 import { MC, MC_O, MC_COT, MC_HANG, MC_VAO, mcO, oSanhMc, tamO } from './ban-do';
 import { HANG_DAT, HINH_KHOI } from './khoi-hinh';
 import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
-import { DAO_ST, doSau, loaiDat, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, TUONG_RONG, trongMeCung, trongThan, trongVuon } from './ban-do';
-import { RONG } from './dua-rong';
+import { DAO_ST, doSau, loaiDat, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, TUONG_NGUA, trongMeCung, trongThan, trongVuon } from './ban-do';
+import { NGUA } from './dua-ngua';
 import { DiaCau, NOI_CAU, type NoiCau } from './ve-dia-cau';
 import { VeSinhTon } from './ve-sinh-ton';
-import { VeDuaRong, MAU_NGUOI, SP_RONG, RONG_HANG_DA, RONG_KHUNG, rongTheoBen } from './ve-dua-rong';
+import { VeDuaNgua, MAU_NGUOI, SP_NGUA, NGUA_HANG_DA, NGUA_KHUNG, nguaTheoBen, type HinhDua } from './ve-dua-ngua';
 
 /** Con ma của chiêu Bóng ma (Super Bư), tách nền bằng tools/tao-atlas-super-buu.py */
 const SP_SB_MA: KhungSprite = { atlas: 'assets/game/super_buu_ma.png', atlasW: 161, atlasH: 256, w: 161, h: 256, cot: 1, neoX: 80, neoY: 128 };
@@ -147,8 +147,8 @@ export class VeCanvas {
   /** Canvas ô nền rảnh để dùng lại */
   private oNenKho: HTMLCanvasElement[] = [];
   private mauVach: CanvasPattern | null = null;
-  /** Bộ vẽ map đua rồng (màn chia đôi dọc) */
-  private veDua = new VeDuaRong();
+  /** Bộ vẽ map đua ngựa (màn chia đôi dọc) */
+  private veDua = new VeDuaNgua();
   private veSt = new VeSinhTon();
   private anh = new Map<string, HTMLImageElement>();
   // Atlas đã nhuộm sẵn theo bộ lọc màu (nháy sáng, đen, vàng, đỏ…): nhuộm cả atlas MỘT lần rồi dùng lại.
@@ -301,25 +301,17 @@ export class VeCanvas {
     this.khungDa(ctx, -SIDE, 0, SIDE, H, 'phai');
     this.khungDa(ctx, W, 0, SIDE, H, 'trai');
 
-    // Đua rồng (map Long Mạch): màn chia đôi dọc thay cho thế giới; lúc bay sang / bay về thì màn hình trắng dần
+    // Đua ngựa Mông Cổ: màn chia đôi dọc thay cho thế giới; lúc bay sang / bay về thì màn hình trắng dần
     const duaMan = !!c.dua && c.dua.pha !== 'vao';
     if (duaMan) {
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, 0, W, H);
       ctx.clip();
-      this.veDua.ve(ctx, c.dua!.d, W, H, c.t, (cx, x, y, k) => this.veNgoc(cx, c.SP_NGOC, x, y, c.t, k, 6), (cx, hang, k) => this.sprite(cx, SP_RONG, hang * SP_RONG.cot + k, false, true), (url) => this.lay(url), (cx, p) => {
-        // Bản đồ nhỏ đua rồng: hình nhân vật của người chơi p đứng (thu về cỡ thật nếu sprite phóng to)
-        const sp = c.nguoi[p]?.nv.sp;
-        if (!sp) return;
-        // Zinbu sprite nhỏ hơn Mabu: phóng thêm cho vừa vòng tròn
-        const to = (c.nguoi[p]!.ki === 1 ? 1.4 : 1) / (sp.to ?? 1);
-        cx.scale(to, to);
-        this.sprite(cx, sp, sp.anim['idle']!.f[0]!, false, false);
-      }, (cx, loai, k, lat) => this.sprite(cx, loai === 'quai' ? SP_QUAI : SP_BOM, k, lat, false));
+      this.veDua.ve(ctx, c.dua!.d, W, H, c.t, this.hinhDua(c));
       if (c.dua!.pha === 'huongDan') this.veDua.veHuongDan(ctx, c.dua!.d, W, H, c.t, c.duaSan);
       ctx.restore();
-      HN.moc('ve.duaRong');
+      HN.moc('ve.duaNgua');
     } else if (c.stMan) {
       // Đảo Sinh Tồn: màn chia đôi (2 người) thay cho thế giới
       ctx.save();
@@ -401,6 +393,32 @@ export class VeCanvas {
       ctx.fillRect(x + c * 0.2, y - c * 0.55, c * 0.3, c * 0.9);
     }
     ctx.globalAlpha = a0;
+  }
+
+  /** Các hình map đua ngựa mượn của bộ vẽ chính */
+  private hinhDua(c: Game): HinhDua {
+    return {
+      ngoc: (cx, x, y, k) => this.veNgoc(cx, c.SP_NGOC, x, y, c.t, k, 6),
+      ngua: (cx, k, lat) => this.sprite(cx, SP_NGUA, k, !!lat, true),
+      nguoi: (cx, p, kieu, di) => {
+        const sp = c.nguoi[p]?.nv.sp;
+        if (!sp) return;
+        const lung = kieu === 'lung' ? sp.huong?.len : undefined;
+        const ds = lung ? (di ? lung.di : lung.dung) : sp.anim['idle']!.f;
+        // Zinbu sprite nhỏ hơn Mabu: phóng thêm cho vừa
+        const to = (c.nguoi[p]!.ki === 1 ? (lung ? 1.2 : 1.4) : 1) / (sp.to ?? 1);
+        cx.save();
+        cx.scale(to, to);
+        this.sprite(cx, sp, ds[di ? Math.floor(c.t * 9) % ds.length : 0]!, di && ds.length < 3 && Math.floor(c.t * 5) % 2 === 1, false);
+        cx.restore();
+      },
+      canh: (cx, hinh) => {
+        const o = HINH_KHOI[hinh], img = this.lay(KHOI_CANH);
+        if (!img) return;
+        const a = this.catAnh(img, o.sx, o.sy, o.w, o.h);
+        cx.drawImage(a.cv, a.x, a.y, o.w, o.h, -o.ax * o.k, -o.ay * o.k, o.w * o.k, o.h * o.k);
+      },
+    };
   }
 
   /** Cảnh vật khối vuông (ảnh cắt sẵn từ canh.webp, đặt theo điểm chân ax / ay): vỡ thì văng khối vuông, mọc lại thì lớn dần */
@@ -909,7 +927,7 @@ export class VeCanvas {
       else if (o.loai === 'ba') this.veBa(ctx, c, o.ba);
       else if (o.loai === 'conbu') this.veConBu(ctx, c, o.cb);
       else if (o.loai === 'conGia') this.veConGia(ctx, c, o.cg);
-      else if (o.loai === 'rongDa') this.veTuongRong(ctx, c, o.i);
+      else if (o.loai === 'nguaDa') this.veTuongNgua(ctx, c, o.i);
       else if (o.loai === 'mb') this.veMayBay(ctx, c.mbView, c.SP_MB, true);
       else if (o.loai === 'pt') this.veMayBay(ctx, c.ptView, c.SP_PT, false);
       else this.veNhanVat(ctx, c, o.p);
@@ -2466,13 +2484,13 @@ export class VeCanvas {
   }
 
   /**
-   * Tượng rồng đá trên đảo Cell đỏ (6 tượng, mỗi tượng một màu theo RONG): bệ đá + rồng cuộn mình ngẩng đầu. Có người nhập thì phát sáng
-   * màu người chơi (P1 xanh, P2 đỏ), lúc bay sang map đua thì rồng bay vút lên; đường đua đã đóng (đã lấy ngọc 6 sao) thì xám, nứt.
-   * Bị người nhập phá vỡ thì chỉ còn bệ nứt + đá vụn, rồng mờ và số giây đếm ngược tới lúc mọc lại.
+   * Tượng ngựa ở Mông Cổ (6 tượng, mỗi tượng một màu theo NGUA): bệ đá + ngựa đứng. Có người chọn thì phát sáng
+   * màu người chơi (P1 xanh, P2 đỏ), lúc sang map đua thì ngựa phi vút lên; đường đua đã đóng (đã lấy ngọc 6 sao) thì xám, nứt.
+   * Bị người nhập phá vỡ thì chỉ còn bệ nứt + đá vụn, ngựa mờ và số giây đếm ngược tới lúc mọc lại.
    */
-  private veTuongRong(ctx: CanvasRenderingContext2D, c: Game, i: number): void {
-    const tg = TUONG_RONG[i]!, dl = RONG[i]!;
-    const p = c.nhapRong.indexOf(i);
+  private veTuongNgua(ctx: CanvasRenderingContext2D, c: Game, i: number): void {
+    const tg = TUONG_NGUA[i]!, dl = NGUA[i]!;
+    const p = c.nhapNgua.indexOf(i);
     const dong = c.duaDong;
     const bay = p >= 0 && c.dua?.pha === 'vao' ? c.duaChuyen() : 0;
     ctx.save();
@@ -2514,33 +2532,31 @@ export class VeCanvas {
       ctx.restore();
       ctx.save();
       ctx.globalAlpha = 0.3 + 0.1 * Math.sin(c.t * 4);
-      ctx.translate(0, -150);
-      ctx.scale(1.3, 1.3);
-      this.sprite(ctx, SP_RONG, (dong ? RONG_HANG_DA : i) * SP_RONG.cot + RONG_KHUNG.thang[0]!, false, true);
+      ctx.translate(0, -108);
+      ctx.scale(1.5, 1.5);
+      this.sprite(ctx, SP_NGUA, (dong ? NGUA_HANG_DA : i) * SP_NGUA.cot, false, true);
       ctx.restore();
-      this.chuSan(ctx, `🐉 ${Math.ceil(vo)}`, 56, '#ffd23f', 'rgba(0,0,0,0.8)', 9, 0, -290);
+      this.chuSan(ctx, `🐎 ${Math.ceil(vo)}`, 56, '#ffd23f', 'rgba(0,0,0,0.8)', 9, 0, -290);
       ctx.restore();
       return;
     }
-    // Rồng (sprite SP_RONG, màu theo từng con; đường đua đã đóng thì hàng đá xám) đậu trên bệ, đầu hướng lên;
-    // có người nhập thì vỗ cánh, lúc sang map đua vỗ cánh nhanh rồi vút lên
-    ctx.translate(0, -150 - bay * bay * 900);
+    // Ngựa đứng trên bệ (đường đua đã đóng thì hàng đá xám); có người chọn thì giậm chân, lúc sang map đua thì phi vút lên
+    ctx.translate(0, -108 - bay * bay * 900);
     if (p >= 0) {
       ctx.shadowColor = MAU_NGUOI[p]!;
       ctx.shadowBlur = (24 + 10 * Math.sin(c.t * 6)) * ctx.getTransform().a;
     }
-    const ds = bay > 0 ? RONG_KHUNG.vo : RONG_KHUNG.thang;
-    const k = p >= 0 ? ds[Math.floor(c.t * (bay > 0 ? 12 : 4) + i) % ds.length]! : RONG_KHUNG.thang[0]!;
+    const k = p >= 0 ? NGUA_KHUNG.phi[Math.floor(c.t * (bay > 0 ? 14 : 5) + i) % 6]! : NGUA_KHUNG.dung;
     ctx.save();
-    ctx.scale(1.3, 1.3);
-    this.sprite(ctx, SP_RONG, (dong ? RONG_HANG_DA : i) * SP_RONG.cot + k, false, true);
+    ctx.scale(1.5, 1.5);
+    this.sprite(ctx, SP_NGUA, (dong ? NGUA_HANG_DA : i) * SP_NGUA.cot + k, false, true);
     ctx.restore();
     ctx.shadowBlur = 0;
     if (dong) {
       ctx.strokeStyle = '#3a3a3a';
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(-20, 40); ctx.lineTo(10, -10); ctx.lineTo(-10, -50); ctx.lineTo(25, -90);
+      ctx.moveTo(-14, -6); ctx.lineTo(10, -36); ctx.lineTo(-10, -66); ctx.lineTo(14, -96);
       ctx.stroke();
     }
     ctx.restore();
@@ -2872,23 +2888,23 @@ export class VeCanvas {
     const tn = c.tamNv(p);
     const xt = c.xThanh(p);
     this.vongKhoi(ctx, c, c.R_NV, tn.x, tn.y);
-    // Đua rồng: nửa vòng tròn chỉ có con rồng người này đang cưỡi (vỗ cánh), bỏ máu / mana / nút chiêu
+    // Đua ngựa: nửa vòng tròn chỉ có con ngựa người này đang cưỡi (đang chạy bộ thì mờ), bỏ máu / mana / nút chiêu
     if (c.dua && c.dua.pha !== 'vao') {
       // Bên trái / phải theo tượng đã nhập (tượng trái ⇒ nửa màn hình và thanh đen trái), không theo Mabu / Zinbu
-      const ben = rongTheoBen(c.dua.d);
+      const ben = nguaTheoBen(c.dua.d);
       const r = ben.length > 1 ? ben[p] : ben.find((o) => o.nguoi === p);
       if (r) {
-        const ds = RONG_KHUNG.vo;
         ctx.save();
-        ctx.translate(tn.x + (p === 0 ? 66 : -66), tn.y - 66);
-        ctx.scale(0.52, 0.52);
-        this.sprite(ctx, SP_RONG, r.ki * SP_RONG.cot + ds[Math.floor(c.t * 8) % ds.length]!, false, true);
+        ctx.translate(tn.x + (p === 0 ? 58 : -58), tn.y - 22);
+        ctx.scale(0.74, 0.74);
+        if (!r.cuoi) ctx.globalAlpha = r.coNgua ? 0.6 : 0.22;
+        this.sprite(ctx, SP_NGUA, r.kn * SP_NGUA.cot + (r.toc > 0.02 && r.cuoi ? NGUA_KHUNG.phi[Math.floor(c.t * 12) % 6]! : 0), false, true);
         ctx.restore();
-        // 3 skill của rồng (X · Y · B) ở chỗ nút chiêu của Mabu / Zinbu, từ dưới lên
+        // 3 nút X · Y · B ở chỗ nút chiêu của Mabu / Zinbu, từ dưới lên: cưỡi ngựa = 2 chiêu + xuống ngựa, chạy bộ = nhảy / đấm / lên ngựa
         this.veDua.veNutSkill(ctx, r, [0, 1, 2].map((i) => ({ x: xt, y: c.H - 50 - i * 70 })), c.R_NUT * 0.8, p === 1);
-        // Vật phẩm đang giữ (A) ngay trên 3 skill
+        // Vật phẩm đang giữ (A) ngay trên 3 nút
         this.veDua.veNutVp(ctx, r, xt, c.H - 50 - 3 * 70, c.R_NUT * 0.8, p === 1);
-        // Tim và hạng (n/6) trên nút vật phẩm
+        // Lượt đổi ngựa và hạng (n/6) trên nút vật phẩm
         this.veDua.veHangTim(ctx, c.dua.d, r, xt, c.H - 50 - 3 * 70 - 62);
       }
       return;
@@ -3207,7 +3223,7 @@ export class VeCanvas {
     let ten: string;
     let mo: boolean;
     let so: number | string | null = null;
-    if (c.dua && c.dua.pha !== 'vao') { ten = '🐉 Đua rồng Long Mạch'; so = 'Về đích trước nhận ngọc rồng 6 sao'; mo = false; }
+    if (c.dua && c.dua.pha !== 'vao') { ten = '🐎 Đua ngựa Mông Cổ'; so = 'Về đích trước nhận ngọc rồng 6 sao'; mo = false; }
     else if (c.trenMeCung) { ten = c.baSong ? BA_TEN : MC_TEN; so = c.baSong ? `🔁 ${BA_HOI_SINH - c.mc.ba.hoiSinh}${c.baCuoi() ? (c.mc.baSao && !c.mc.baSao.chet ? ' · 🧬 Có bản sao' : ` · 🧬 Bản sao sau ${Math.ceil(Math.max(0, c.mc.baSaoCho))}s`) : ''}` : null; mo = false; }
     else if (c.bangAiCap) { ten = 'Ai Cập'; so = c.cuaMo ? 'Lối vào mê cung boom' : 'Mê cung boom đã đóng'; mo = false; }
     else if (c.trumBang === 'fz') {
@@ -3284,7 +3300,7 @@ export class VeCanvas {
     ctx.rect(-35, 0, 70, 70);
     ctx.clip();
     if (c.dua && c.dua.pha !== 'vao') {
-      // Đua rồng: avatar là viên ngọc rồng 6 sao (phần thưởng)
+      // Đua ngựa: avatar là viên ngọc rồng 6 sao (phần thưởng)
       ctx.globalAlpha = 1;
       this.veNgoc(ctx, c.SP_NGOC, 0, 38, c.t, 0.2, 6);
     } else if (c.trenMeCung || c.bangAiCap) {

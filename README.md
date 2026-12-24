@@ -47,7 +47,7 @@ Khám phá một thế giới mở duy nhất và nhặt đủ **7 viên ngọc 
 | 3 sao | Bóng ma Goku hoá thành khi chết (châu Úc) |
 | 4 sao | Bà phù thuỷ trong mê cung bom (kim tự tháp ở Ai Cập) |
 | 5 sao | Frieza rơi ra (thần điện, qua cổng dịch chuyển ở châu Âu) |
-| 6 sao | Về đích đầu tiên ở đua rồng (6 tượng rồng ở châu Á, hiện sau khi lấy ngọc 2 sao) |
+| 6 sao | Về đích đầu tiên ở đua ngựa (6 tượng ngựa ở Mông Cổ, châu Á, hiện sau khi lấy ngọc 2 sao) |
 | 7 sao | Đội sống sót cuối cùng ở Đảo Sinh Tồn (bay máy bay tới) |
 
 Càng chơi lâu trùm càng nguy hiểm: phút 5 Cell bạo nộ, phút 10 Frieza, phút 15 bóng ma Goku và đàn gà bay đi truy sát. **Phút 20** quái còn sống và cả đội bị triệu hồi về thần điện (4 trùm đã chết thì vào mê cung bom lượt cuối; đã có cả ngọc 4 sao thì chơi tự do). Trụ tới **phút 25** thì được thưởng các viên 1 / 2 / 3 / 5 sao còn thiếu.
@@ -60,7 +60,7 @@ Bản đồ là Trái Đất vẽ bằng khối vuông: mỗi châu lục có n�
 - **5 châu lục có Cell**: Á – Âu – Phi liền nhau, Bắc Mỹ – Nam Mỹ liền nhau; sang nơi khác phải đi máy bay hoặc phi thuyền. Cây có hạt đậu xanh sáng thì rơi 2 hạt đậu thần.
 - **Máy bay**: mọi người lên đủ mới cất cánh, người lên trước lái; bị chưởng trúng thì nổ, rơi xuống biển là chết. **Phi thuyền** tự bay vòng qua mọi châu lục, mỗi lần lên là tới châu lục kế tiếp.
 - **Mê cung bom** (bước vào cửa kim tự tháp ở Ai Cập, ra bằng lối thoát góc dưới trái): không có chiêu thường, chỉ có bom lửa / nước / nổ (chọn ngẫu nhiên). Giữ **A hoặc X** càng lâu ném càng xa (1–4 ô), bom tự nổ sau 1 / 2 giây. **B hoặc Y** cứu đồng đội ở ô bên cạnh (bình nước khi cháy, kim châm khi trong bong bóng). Trong lúc này thế giới bên ngoài đứng yên.
-- **Đua rồng**: mỗi người đi vào một tượng (**B** thoát, **Y** phá tượng). Cần trái / chữ thập lên tăng tốc, xuống giảm tốc, trái / phải đổi luồng · **A** vật phẩm · **X / Y / B** 3 skill. Hồi sinh 7 lần; rồng máy về trước thì được đua lại, mọi người hết lượt hồi sinh thì thua cả ván.
+- **Đua ngựa Mông Cổ**: mỗi người đi vào một tượng (**B** thoát, **Y** phá tượng). Cần trái / chữ thập lên chạy nhanh, xuống chậm lại, trái / phải đổi luồng · **A** vật phẩm · **B** lên / xuống ngựa · cưỡi ngựa: **X / Y** 2 chiêu của ngựa · chạy bộ (chậm hơn 3 lần): **X** nhảy, **Y** đấm cướp ngựa, chui được vào đường tắt. Mất ngựa thì chạy bộ tới trạm lấy con mới (7 lượt); ngựa máy về trước thì được đua lại, mọi người hết lượt thì thua cả ván.
 - **Đảo Sinh Tồn**: 2 người đấu 15 quái, mỗi người 4 mạng. **A** nhảy dù / giữ để bắn · **X** dựng tường · **Y** đổi súng, giữ rồi thả để ném lựu đạn · **B** lên xuống xe / dùng hộp y tế. Cả đội bị loại là thua cả ván.
 
 ## Máu, mana và chiêu

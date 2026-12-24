@@ -7,7 +7,7 @@ import { hyp } from './toan';
 import { THAN_ANH_H, THAN_ANH_W, THAN_VIEN } from './than-dien-vien';
 import { THAN_VAT } from './than-dien-vat';
 import type { Dat } from './khoi-hinh';
-import { AC, datTai, DUONG_NOI, LUC_DIA, sauVung, tamVung, TD_X0, TD_X1, UC } from './trai-dat';
+import { AC, datTai, DUONG_NOI, kinhX, LUC_DIA, sauVung, tamVung, TD_X0, TD_X1, UC, viY } from './trai-dat';
 
 /** Khung vuông chứa Lục địa Gà, đặt ở 0..VUON */
 export const VUON = 6400;
@@ -106,10 +106,9 @@ export const THAN_VAT_TG = THAN_VAT.map((v) => ({
 export const thanVo: boolean[] = THAN_VAT.map(() => false);
 /** Cổng dịch chuyển trên thần điện: sân dưới, giữa hai hàng cọ gần mép nam (điểm ảnh 360, 420), xa bậc thềm điện thờ */
 export const THAN_CONG = { x: THAN.x0 + 360 * THAN_TL, y: THAN.y0 + 420 * THAN_TL };
-/** 6 tượng rồng trên đảo 0 (đảo Cell đỏ): một hàng ngang phía nam chỗ Cell ngồi (0,4 bán kính đảo, cát sâu ≥ 2000),
- *  cách nhau 540 để hai người đứng ở hai tượng xa nhất vẫn trong tầm dây buộc; chỉ hiện sau khi lấy ngọc 2 sao.
- * Đứng vào tượng nào là nhập vào rồng đó (thứ tự theo RONG trong dua-rong.ts) */
-export const TUONG_RONG = [0, 1, 2, 3, 4, 5].map((i) => ({ x: DAO[0]!.x + (i - 2.5) * 540, y: DAO[0]!.y + DAO[0]!.r * 0.4 }));
+/** 6 tượng ngựa ở Mông Cổ (châu Á, đảo 0; một hàng ngang quanh 104°Đ, 46,5°B), chỉ hiện sau khi lấy ngọc 2 sao;
+ *  cách nhau 540 để hai người đứng ở hai tượng xa nhất vẫn trong tầm dây buộc. Đứng vào tượng nào là chọn con ngựa đó (thứ tự theo NGUA trong dua-ngua.ts) */
+export const TUONG_NGUA = [0, 1, 2, 3, 4, 5].map((i) => ({ x: kinhX(104) + (i - 2.5) * 540, y: viY(46.5) }));
 /** Đường viền thần điện (toạ độ thế giới) để bộ vẽ dựng vách đá */
 export const THAN_DA_GIAC = THAN_DA;
 /** Điểm nằm trong khung thần điện (nới thêm `le`) */

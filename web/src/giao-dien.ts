@@ -1,4 +1,4 @@
-import { DOI_HINH, Game, THE_CHON, THU_DUA_RONG, THU_SINH_TON, type CheNguoi } from './game/game';
+import { DOI_HINH, Game, THE_CHON, THU_DUA_NGUA, THU_SINH_TON, type CheNguoi } from './game/game';
 import { NHAN_VAT } from './game/nhan-vat-du-lieu';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -64,8 +64,8 @@ export class GiaoDien {
 
   khoiDong(): void {
     this.game.khoiDong();
-    // Link test đua rồng: vào thẳng ván 2 người trước 6 tượng rồng
-    if (THU_DUA_RONG) this.game.batDauThuDua();
+    // Link test đua ngựa: vào thẳng ván 2 người trước 6 tượng ngựa
+    if (THU_DUA_NGUA) this.game.batDauThuDua();
     else if (THU_SINH_TON) this.game.batDauThuSt();
     this.veManPhu();
   }

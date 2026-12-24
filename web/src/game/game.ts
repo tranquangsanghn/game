@@ -11,9 +11,9 @@ import { MC, MC_COT, MC_HANG, MC_O, MC_VAO, datLaiMeCung, oCua, oTrongVao, oCung
 import { AC, KIM_TU_CUA, KY_QUAN, LANG, LUC_DIA, sauVung, THAM_THUC, TREN_BIEN, UC } from './trai-dat';
 import { HINH_KHOI, type TenHinh } from './khoi-hinh';
 import { taoMeCung, O_RA_MC, MC_TO_NV, MC_HA_Y, MC_TO_ZINBU, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, MC_XONG_CHO, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, GUC_MC_T, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MC_HET_BOM_HOI, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_HANG_TONG, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_CUOI_BK, BA_CUOI_TOC, BA_CUOI_NEM, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, BA_SAO_CHO, BA_SAO_TOC, BA_SAO_NEM, taoBa, type BaMc, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
-import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, giuVuon, loaiDat, sauVuon, raKhoiChanThan, raKhoiMeCung, trongAiCap, trongNui, trongThan, trongVuon, trongVongDao, veDat, AI_CAP, DAO, NUI, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_RONG, DAO_ST, trongVungSt } from './ban-do';
-import { DuaRong, RONG, type NhapDua } from './dua-rong';
-import { SP_RONG } from './ve-dua-rong';
+import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, giuVuon, loaiDat, sauVuon, raKhoiChanThan, raKhoiMeCung, trongAiCap, trongNui, trongThan, trongVuon, trongVongDao, veDat, AI_CAP, DAO, NUI, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_NGUA, DAO_ST, trongVungSt } from './ban-do';
+import { DuaNgua, NGUA, type NhapDua } from './dua-ngua';
+import { SP_NGUA } from './ve-dua-ngua';
 import { SinhTon, type NhapSt } from './sinh-ton';
 import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_AN_DAN_T, CELL_AN_DAN_CHO, CELL_AN_DAN_TL, CELL_AN_DAN_HUT, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, BANH_CAO, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
@@ -164,7 +164,7 @@ type VatXep =
   | { loai: 'ba'; y: number; ba: BaMc }
   | { loai: 'conbu'; y: number; cb: ConBu }
   | { loai: 'conGia'; y: number; cg: ConGia }
-  | { loai: 'rongDa'; y: number; i: number };
+  | { loai: 'nguaDa'; y: number; i: number };
 
 /** Quả cầu trốn: san = sẵn sàng · trong = có nhân vật p đang trốn · vo = đang vỡ ra (hoạt ảnh) · moc = đã vỡ, chờ CAU_MOC giây mọc quả mới. t = số giây của pha hiện tại */
 /** cua = chủ quả cầu (0 Mabu · 1 Zinbu): chỉ đúng người đó chui vào được, quả cầu có avatar của người đó */
@@ -353,28 +353,28 @@ const CELL_CON_GIU = 600;
 const CELL_CON_GIU_LE = 120;
 /** Nhặt đủ ngọc rồng xong chờ chừng này giây rồi mới hiện màn chiến thắng (kiemTraThang()) */
 const THANG_CHO = 3;
-/** Đua rồng: viên ngọc thưởng cho người chơi về đích trước; bán kính đứng vào tượng thì nhập; thời gian bay lên từ tượng / bay về */
+/** Đua ngựa: viên ngọc thưởng cho người chơi về đích trước; bán kính đứng vào tượng thì nhập; thời gian bay lên từ tượng / bay về */
 const DUA_NGOC_SAO = 6;
 const TUONG_BK = 150;
-/** Tượng rồng bị người đang nhập phá vỡ (nút Y) thì chừng này giây sau mọc lại (như máy bay nổ, MB_HOI) */
+/** Tượng ngựa bị người đang nhập phá vỡ (nút Y) thì chừng này giây sau mọc lại (như máy bay nổ, MB_HOI) */
 export const TUONG_HOI = 15;
 /**
- * Link test đua rồng (`?duaRong`, `?duaRong=ngay`): tượng rồng / map đua rồng có ở cả link chính; link test chỉ để thử nhanh: vào thẳng ván 2 người, đã có ngọc 2 sao (Cell đỏ đảo 0 bỏ đi cho khỏi quấy), đứng trước 6 tượng; `=ngay` thì
+ * Link test đua ngựa (`?duaNgua`, `?duaNgua=ngay`): tượng ngựa / map đua ngựa có ở cả link chính; link test chỉ để thử nhanh: vào thẳng ván 2 người, đã có ngọc 2 sao (Cell đỏ đảo 0 bỏ đi cho khỏi quấy), đứng trước 6 tượng; `=ngay` thì
  * nhập tượng luôn, bay thẳng sang map đua.
  */
-export const THU_DUA_RONG: '' | 'tuong' | 'ngay' = (() => {
+export const THU_DUA_NGUA: '' | 'tuong' | 'ngay' = (() => {
   try {
-    const v = new URLSearchParams(location.search).get('duaRong');
+    const v = new URLSearchParams(location.search).get('duaNgua');
     return v === null ? '' : v === 'ngay' ? 'ngay' : 'tuong';
   } catch { return ''; }
 })();
-/** Link test đua rồng chơi 1 người (`?duaRong&nguoi=1`): chỉ Mabu, đứng trước tượng rồng trên đảo Cell đỏ */
+/** Link test đua ngựa chơi 1 người (`?duaNgua&nguoi=1`): chỉ Mabu, đứng trước tượng ngựa ở Mông Cổ */
 export const THU_DUA_MOT: boolean = (() => {
-  try { return !!THU_DUA_RONG && new URLSearchParams(location.search).get('nguoi') === '1'; } catch { return false; }
+  try { return !!THU_DUA_NGUA && new URLSearchParams(location.search).get('nguoi') === '1'; } catch { return false; }
 })();
 /**
  * Link test Đảo Sinh Tồn (`?sinhTon`, `?sinhTon=ngay`; link chính cũng có đảo, link test chỉ để thử nhanh): vào thẳng ván, ngồi máy bay ở mép vùng an toàn quanh đảo; `=ngay` thì vào đảo luôn.
- * `&nguoi=1` chơi 1 người, có bàn phím laptop như link test đua rồng.
+ * `&nguoi=1` chơi 1 người, có bàn phím laptop như link test đua ngựa.
  */
 export const THU_SINH_TON: '' | 'tram' | 'ngay' = (() => {
   try {
@@ -385,8 +385,8 @@ export const THU_SINH_TON: '' | 'tram' | 'ngay' = (() => {
 const THU_ST_MOT: boolean = (() => {
   try { return !!THU_SINH_TON && new URLSearchParams(location.search).get('nguoi') === '1'; } catch { return false; }
 })();
-/** Link test (đua rồng / sinh tồn): bàn phím laptop giả tay cầm */
-export const LINK_THU = !!THU_DUA_RONG || !!THU_SINH_TON;
+/** Link test (đua ngựa / sinh tồn): bàn phím laptop giả tay cầm */
+export const LINK_THU = !!THU_DUA_NGUA || !!THU_SINH_TON;
 /** Đảo Sinh Tồn (bay máy bay tới DAO_ST là nhảy dù; thua trận là thua cả ván): viên ngọc thưởng cho đội sống sót cuối cùng,
  *  thời gian bay sang / màn kết quả / bay về */
 const ST_NGOC_SAO = 7;
@@ -394,8 +394,8 @@ const ST_VAO_T = 1.2;
 const ST_KET_T = 4.5;
 const ST_RA_T = 1.2;
 /**
- * Bàn phím laptop (chỉ ở link test đua rồng): giả làm một tay cầm kiểu Xbox cho docTayCam() (taoTayCamPhim()).
- * Mũi tên = chữ thập (giữ Shift = cần trái gạt mạnh: bay) · phím A / B / X / Y = nút A / B / X / Y · Q / W / E = nút X / Y / B (skill 1 / 2 / 3 khi đua rồng) · Enter / Esc = Menu · Tab = View
+ * Bàn phím laptop (chỉ ở link test đua ngựa): giả làm một tay cầm kiểu Xbox cho docTayCam() (taoTayCamPhim()).
+ * Mũi tên = chữ thập (giữ Shift = cần trái gạt mạnh: bay) · phím A / B / X / Y = nút A / B / X / Y · Q / W / E = nút X / Y / B (skill 1 / 2 / 3 khi đua ngựa) · Enter / Esc = Menu · Tab = View
  */
 const PHIM_NUT: Record<string, number> = {
   KeyA: 0, KeyB: 1, KeyX: 2, KeyY: 3, KeyQ: 2, KeyW: 3, KeyE: 1, Tab: 8, Enter: 9, Escape: 9, ArrowUp: 12, ArrowDown: 13, ArrowLeft: 14, ArrowRight: 15,
@@ -1011,7 +1011,7 @@ function taoCanhTraiDat(): TrangTri[] {
   const kq: TrangTri[] = [...KY_QUAN, ...TREN_BIEN].map((k) => ({ x: k.x, y: k.y, loai: LOAI_VAT, sa: true, hinh: k.hinh }));
   const chua = (x: number, y: number) =>
     trongVuon(x, y) || trongAiCap(x, y, 150) || trongThan(x, y, 300) || trongMeCung(x, y, 300) || DAO.some((d) => hyp(x - d.x, y - d.y) < 900) || PT_BEN.some((b) => hyp(x - b.x, y - b.y) < 480) ||
-    hyp(x - KIM_TU_CUA.x, y - KIM_TU_CUA.y) < 700 || TUONG_RONG.some((t) => Math.abs(x - t.x) < 350 && y > t.y - 450 && y < t.y + 1100);
+    hyp(x - KIM_TU_CUA.x, y - KIM_TU_CUA.y) < 700 || TUONG_NGUA.some((t) => Math.abs(x - t.x) < 350 && y > t.y - 450 && y < t.y + 1100);
   // Làng mạc: né kỳ quan và nhà đã đặt trước đó
   const vuong = (hinh: TenHinh, x: number, y: number) => {
     const h = thanVat({ hinh });
@@ -1361,19 +1361,19 @@ export class Game {
   mcCuoi = false;
   ngocBay: { x: number; y: number; t: number; slot: number; sao: number }[] = [];
   readonly NGOC_BAY_T = 1.1;
-  /** Đang đua rồng (map Long Mạch, dừng cả thế giới): pha 'vao' = rồng bay lên từ tượng · 'huongDan' = bảng hướng dẫn nút bấm / chưởng của rồng đã chọn,
-   *  chờ mọi người bấm A · 'dua' · 'ra' = bay về đảo; null = không đua */
-  dua: { d: DuaRong; pha: 'vao' | 'huongDan' | 'dua' | 'ra'; t: number } | null = null;
-  /** Màn hướng dẫn đua rồng: người p đã bấm A (sẵn sàng) */
+  /** Đang đua ngựa Mông Cổ (dừng cả thế giới): pha 'vao' = ngựa phi lên từ tượng · 'huongDan' = bảng hướng dẫn nút bấm / chiêu của ngựa đã chọn,
+   *  chờ mọi người bấm A · 'dua' · 'ra' = trở về tượng; null = không đua */
+  dua: { d: DuaNgua; pha: 'vao' | 'huongDan' | 'dua' | 'ra'; t: number } | null = null;
+  /** Màn hướng dẫn đua ngựa: người p đã bấm A (sẵn sàng) */
   duaSan: boolean[] = [false, false];
-  /** Người chơi p đang nhập vào tượng rồng i (chỉ số TUONG_RONG / RONG), -1 = không */
-  nhapRong: number[] = [-1, -1];
+  /** Người chơi p đang nhập vào tượng ngựa i (chỉ số TUONG_NGUA / NGUA), -1 = không */
+  nhapNgua: number[] = [-1, -1];
   /** Người phải bước ra khỏi vùng tượng mới nhập được (vừa thoát / vừa bay về) */
   private choTuong: boolean[] = [true, true];
   /** Vừa bấm B / Y thoát khỏi tượng: phải thả nút ra rồi mới ra đòn được (không thì khung sau bắn luôn chiêu của nút đó) */
   private choNha: boolean[] = [false, false];
-  /** Tượng rồng i đã bị phá vỡ: số giây còn lại tới lúc mọc lại, 0 = còn nguyên */
-  tuongVo: number[] = TUONG_RONG.map(() => 0);
+  /** Tượng ngựa i đã bị phá vỡ: số giây còn lại tới lúc mọc lại, 0 = còn nguyên */
+  tuongVo: number[] = TUONG_NGUA.map(() => 0);
   /** Điều khiển của từng người trong map đua (docTayCam() ghi, capNhatDua() dùng) */
   private duaNhap: (NhapDua | null)[] = [null, null];
   /** Đang ở Đảo Sinh Tồn (dừng cả thế giới): 'vao' = bay sang (màn trắng dần) · 'choi' · 'ket' = hiện kết quả · 'ra' = bay về; null = không */
@@ -1396,12 +1396,12 @@ export class Game {
   get stMan(): boolean {
     return !!this.st && this.st.pha !== 'vao';
   }
-  /** Đường đua rồng đã đóng (đã lấy ngọc 6 sao); chưa lấy thì đua lại bao nhiêu lần cũng được vì ngọc 6 sao cần để thắng */
+  /** Đường đua ngựa đã đóng (đã lấy ngọc 6 sao); chưa lấy thì đua lại bao nhiêu lần cũng được vì ngọc 6 sao cần để thắng */
   get duaDong(): boolean {
     return this.ngocNhat.includes(DUA_NGOC_SAO);
   }
-  /** 6 tượng rồng trên đảo Cell đỏ: hiện ra sau khi lấy ngọc 2 sao của Cell (link chính và link test) */
-  get tuongRongHien(): boolean {
+  /** 6 tượng ngựa ở Mông Cổ: hiện ra sau khi lấy ngọc 2 sao của Cell (link chính và link test) */
+  get tuongNguaHien(): boolean {
     return this.ngocNhat.includes(NGOC_TIEC_SAO);
   }
 
@@ -1499,7 +1499,7 @@ export class Game {
     this.rungMan(0.3, 6);
   }
 
-  /** Link test đua rồng: ván 2 người, đã có ngọc 2 sao, Cell đỏ bỏ đi, hai người đứng trước tượng (ngay = nhập tượng luôn) */
+  /** Link test đua ngựa: ván 2 người, đã có ngọc 2 sao, Cell đỏ bỏ đi, hai người đứng trước tượng (ngay = nhập tượng luôn) */
   batDauThuDua(): void {
     this.batDau(THU_DUA_MOT ? 'mabu' : 'ca2');
     this.chonDat = this.tuLai = false;
@@ -1509,11 +1509,11 @@ export class Game {
     [1, 4].forEach((i, p) => {
       const n = this.nguoi[p];
       if (!n) return;
-      n.x = TUONG_RONG[i]!.x;
-      n.y = TUONG_RONG[i]!.y + (THU_DUA_RONG === 'ngay' ? 0 : 330);
+      n.x = TUONG_NGUA[i]!.x;
+      n.y = TUONG_NGUA[i]!.y + (THU_DUA_NGUA === 'ngay' ? 0 : 330);
       n.dich = null;
     });
-    if (THU_DUA_RONG === 'ngay') { this.nhapRong = [1, 4]; this.choTuong = [true, true]; }
+    if (THU_DUA_NGUA === 'ngay') { this.nhapNgua = [1, 4]; this.choTuong = [true, true]; }
     this.camNgay = true;
   }
 
@@ -1786,7 +1786,7 @@ export class Game {
       this.canvasNen.setAttribute('aria-hidden', 'true');
       this.canvasEl.before(this.canvasNen);
       this.ctxNen = this.canvasNen.getContext('2d');
-      this.ve.napTruoc(...NHAN_VAT.map((v) => v.atlas), SP_VG_CHUONG.atlas, SP_CAU.atlas, SP_NGOC.atlas, SP_MB.atlas, SP_PT.atlas, SP_CELL.atlas, SP_CELL_TIEC.atlas, SP_CONG.atlas, SP_GINYU.atlas, SP_FRIEZA.atlas, SP_FRIEZA_VANG.atlas, SP_BOM.atlas, SP_BA.atlas, SP_QUAI.atlas, SP_RONG.atlas, ...CHUONG_LOAI.map((l) => l.atlas));
+      this.ve.napTruoc(...NHAN_VAT.map((v) => v.atlas), SP_VG_CHUONG.atlas, SP_CAU.atlas, SP_NGOC.atlas, SP_MB.atlas, SP_PT.atlas, SP_CELL.atlas, SP_CELL_TIEC.atlas, SP_CONG.atlas, SP_GINYU.atlas, SP_FRIEZA.atlas, SP_FRIEZA_VANG.atlas, SP_BOM.atlas, SP_BA.atlas, SP_QUAI.atlas, SP_NGUA.atlas, ...CHUONG_LOAI.map((l) => l.atlas));
       for (const sp of [GA_TRANG, GA_DO, GA_DEN]) this.ve.nhuomTruoc(sp.atlas, [MAU_SANG, LOC_SOCOLA, LOC_SOCOLA_HONG]);
       this.ve.nhuomTruoc(GA_TUONG.atlas, [MAU_SANG, LOC_BAO, LOC_DEN, LOC_VANG, LOC_DO, LOC_SOCOLA, LOC_THE, LOC_LAO, LOC_BAY, LOC_TRON, LOC_SO_HO]);
       this.ve.nhuomTruoc(SP_CELL.atlas, [LOC_SOCOLA]);
@@ -1808,7 +1808,7 @@ export class Game {
       // Luôn chặn menu chuột phải của trình duyệt (kể cả chế độ tay cầm mặc định): hiện menu sẽ cướp focus, mất điều khiển
       nghe(window, 'contextmenu', (e: Event) => e.preventDefault(), true);
       nghe(window, 'keydown', (e: KeyboardEvent) => this.phimXuong(e), true);
-      // Link test đua rồng: bàn phím laptop giả làm tay cầm (taoTayCamPhim())
+      // Link test đua ngựa: bàn phím laptop giả làm tay cầm (taoTayCamPhim())
       if (LINK_THU) {
         const ghi = (e: KeyboardEvent, bam: boolean) => {
           const t = e.target as HTMLElement | null;
@@ -1879,7 +1879,7 @@ export class Game {
     const hai = this.soNguoi > 1;
     this.nguoi.forEach((n, p) => { n.x = gx + (hai ? (p === 0 ? 0 : 170 * vao) : 0); n.y = gy + (hai ? (p === 0 ? 0 : 60 * xuong) : 0); });
     this.chonNguoiDau();
-    // Chỗ của máy bay trên Lục địa Gà (phi thuyền đậu cạnh đó; link test đua rồng dùng luôn); vào ván thì máy bay đã ở trên trời, xem batDauChonDat()
+    // Chỗ của máy bay trên Lục địa Gà (phi thuyền đậu cạnh đó; link test đua ngựa dùng luôn); vào ván thì máy bay đã ở trên trời, xem batDauChonDat()
     const cho = { x: gx + vao * 700, y: gy + xuong * 380 };
     giuVuon(cho, MB_LE);
     this.mayBay = taoMayBay(cho.x, cho.y);
@@ -1935,7 +1935,7 @@ export class Game {
     this.dua = null;
     this.st = null;
     this.choSt = this.trongSt = false;
-    this.nhapRong = [-1, -1];
+    this.nhapNgua = [-1, -1];
     this.choTuong = [true, true];
     this.tuongVo.fill(0);
     // Quả cầu trốn nằm trong vườn gà (giữa thế giới mở)
@@ -2171,10 +2171,10 @@ export class Game {
 
   private capNhat(dt: number): void {
     HN.moc('cn.khac');
-    // Đua rồng: cả thế giới đứng yên, chỉ chạy cuộc đua
+    // Đua ngựa: cả thế giới đứng yên, chỉ chạy cuộc đua
     if (this.dua) {
       this.capNhatDua(dt);
-      HN.moc('cn.duaRong');
+      HN.moc('cn.duaNgua');
       return;
     }
     // Đảo Sinh Tồn: cả thế giới đứng yên, chỉ chạy trận bắn súng
@@ -2235,7 +2235,7 @@ export class Game {
     this.nguoi.forEach((n, p) => { if (!this.trongMb(p)) giuTrongMap(n, leNhanVat(n.nv.heSoTo * this.toNv(p)), !!n.bay, vungCua(truoc[p])); });
     this.capNhatCuaMc();
     if (this.biGiam) this.nguoi.forEach((n, p) => { if (!n.vang && !this.trongMb(p)) giamThan(n, !!n.bay); });
-    this.capNhatTuongRong(dt);
+    this.capNhatTuongNgua(dt);
     HN.moc('cn.nhanVat');
     if (!dung) {
       this.capNhatMb(dt);
@@ -3588,8 +3588,8 @@ export class Game {
     this.mbDemView = dem && trong(dem.x, dem.y, 300) ? dem : null;
     const ptDem = this.phiThuyen.pha === 'no' ? { x: this.phiThuyen.x, y: this.phiThuyen.y, con: Math.max(1, Math.ceil(MB_HOI - this.phiThuyen.t)) } : null;
     this.ptDemView = ptDem && trong(ptDem.x, ptDem.y, 400) ? ptDem : null;
-    TUONG_RONG.forEach((tg, i) => { if (this.tuongRongHien && trong(tg.x, tg.y - 160, 260)) xep.push({ loai: 'rongDa', y: tg.y, i }); });
-    this.nguoi.forEach((n, i) => { if (!n.vang && !this.dangCuu(i) && !this.trongCau(i) && !this.trongMb(i) && !this.biNhap(i) && this.nhapRong[i]! < 0 && !this.nhaCua(n) && trong(n.x, n.y, n.nv.laMay ? 600 : 200)) xep.push({ loai: 'nv', y: n.y, p: i }); });
+    TUONG_NGUA.forEach((tg, i) => { if (this.tuongNguaHien && trong(tg.x, tg.y - 160, 260)) xep.push({ loai: 'nguaDa', y: tg.y, i }); });
+    this.nguoi.forEach((n, i) => { if (!n.vang && !this.dangCuu(i) && !this.trongCau(i) && !this.trongMb(i) && !this.biNhap(i) && this.nhapNgua[i]! < 0 && !this.nhaCua(n) && trong(n.x, n.y, n.nv.laMay ? 600 : 200)) xep.push({ loai: 'nv', y: n.y, p: i }); });
     const xe = this.xeDuoiDat();
     const kn = this.khungNhin;
     for (const t of this.ttTrong(kn.x0 - 1300, kn.y0 - 700, kn.x1 + 900, kn.y1 + 1700, this.ttTamView)) if ((t.doLuc === undefined || this.t - t.doLuc < VO_T) && trong(t.x, t.y, leHinh(t)) && !this.cayCheXe(t, xe)) xep.push({ loai: 'td', y: t.y, td: t });
@@ -6704,7 +6704,7 @@ export class Game {
     if (!a) return false;
     let trung = false;
     this.nguoi.forEach((n, q) => {
-      // Người ẩn (gục / mây / cầu / máy bay / bị nhập / nhập rồng) và người trong lưới mê cung bom (1 mạng) không dính
+      // Người ẩn (gục / mây / cầu / máy bay / bị nhập / đang ở tượng ngựa) và người trong lưới mê cung bom (1 mạng) không dính
       if (q === d.p || n.vang || this.khuat(n) || this.oMeCung(q) || d.da?.includes(-10 - q)) return;
       if (hyp(n.x - x, n.y - 80 - y) >= r || this.biChe(n.x, n.y, this.nhaCua(n), d.p)) return;
       (d.da ??= []).push(-10 - q);
@@ -7600,7 +7600,7 @@ export class Game {
     if (this.trieuHoi || this.trieuMc || this.tGame < TRIEU_HOI_T || this.tThang >= 0) return;
     if (!this.nguoi.some((m) => !m.vang && !m.het)) return;
     if (this.hetTrum()) {
-      // Đã có cả ngọc 4 sao thì không còn gì để triệu hồi: cả đội cứ tự do đi lấy ngọc còn thiếu (6 sao đua rồng, 7 sao Đảo Sinh Tồn)
+      // Đã có cả ngọc 4 sao thì không còn gì để triệu hồi: cả đội cứ tự do đi lấy ngọc còn thiếu (6 sao đua ngựa, 7 sao Đảo Sinh Tồn)
       if (!this.ngocNhat.includes(MC_NGOC_SAO)) this.trieuVeMc();
       return;
     }
@@ -7666,7 +7666,7 @@ export class Game {
 
   /** Mọi người chơi ra khỏi máy bay / phi thuyền / quả cầu trốn (lúc bị triệu hồi) */
   private raKhoiXe(): void {
-    this.nhapRong = [-1, -1];
+    this.nhapNgua = [-1, -1];
     const m = this.mayBay;
     if (m.ngoi.length) { m.ngoi = []; m.pha = 'dau'; m.t = 0; m.z = 0; m.x = m.goc.x; m.y = m.goc.y; }
     const pt = this.phiThuyen;
@@ -7814,13 +7814,13 @@ export class Game {
     return thieu.length ? { chu: `⭐ Còn thiếu ngọc: ${thieu.join(', ')} sao`, mau: '#ffd23f' } : null;
   }
 
-  /** Đã nhặt đủ NGOC_THANG viên ngọc rồng (1 sao vua gà · 2 sao Cell đỏ · 3 sao bóng ma Goku · 4 sao mê cung bom · 5 sao Frieza · 6 sao đua rồng · 7 sao Đảo Sinh Tồn) chưa */
+  /** Đã nhặt đủ NGOC_THANG viên ngọc rồng (1 sao vua gà · 2 sao Cell đỏ · 3 sao bóng ma Goku · 4 sao mê cung bom · 5 sao Frieza · 6 sao đua ngựa · 7 sao Đảo Sinh Tồn) chưa */
   private duNgoc(): boolean {
     for (let s = 1; s <= NGOC_THANG; s++) if (!this.ngocNhat.includes(s)) return false;
     return true;
   }
 
-  /** Nhặt đủ NGOC_THANG viên ngọc rồng (hạ 4 trùm, thắng mê cung bom, đua rồng và Đảo Sinh Tồn) thì thắng sau THANG_CHO giây (cho hoạt ảnh chạy xong) */
+  /** Nhặt đủ NGOC_THANG viên ngọc rồng (hạ 4 trùm, thắng mê cung bom, đua ngựa và Đảo Sinh Tồn) thì thắng sau THANG_CHO giây (cho hoạt ảnh chạy xong) */
   private kiemTraThang(dt: number): void {
     if (this.tThang < 0) {
       if (!this.duNgoc()) return;
@@ -8306,7 +8306,7 @@ export class Game {
   // Trả về true nếu thật sự trúng (không né, không trong cầu / máy bay)
   // mcKieu: trong mê cung bom gục vì lửa (chờ xô nước) hay vì nước / quái (bong bóng, chờ kiếm / kim châm)
   private nhanSatThuong(n: NguoiChoi, sat: number, khongNe = false, mauChu = '#ff4d4d', mcKieu: 'chay' | 'bong' = 'bong'): boolean {
-    if (this.trongCau(this.nguoi.indexOf(n)) || this.trongMb(this.nguoi.indexOf(n)) || this.biNhap(this.nguoi.indexOf(n)) || this.nhapRong[this.nguoi.indexOf(n)]! >= 0) return false;
+    if (this.trongCau(this.nguoi.indexOf(n)) || this.trongMb(this.nguoi.indexOf(n)) || this.biNhap(this.nguoi.indexOf(n)) || this.nhapNgua[this.nguoi.indexOf(n)]! >= 0) return false;
     // Đang trong nhà: đòn của quái / bản sao trúng vào nhà (đấm đá 1 điểm; chưởng đã bị nhà chặn từ trước), đốt cháy / phản đòn thì vô hiệu.
     // Đồng đội ở ngoài đánh vào thì đã chặn ở danTrungDongDoi(), cùng ở trong nhà thì trúng thật
     const nha = this.nhaCua(n);
@@ -9065,7 +9065,7 @@ export class Game {
   /** Gà không thấy / không đánh được nhân vật này: đã gục, đang là mây hoặc đang trốn trong quả cầu */
   private khuat(n: NguoiChoi): boolean {
     const p = this.nguoi.indexOf(n);
-    return n.het || n.nv.laMay || this.trongCau(p) || this.trongMb(p) || this.biNhap(p) || this.nhapRong[p]! >= 0 || this.anTrongNha(n);
+    return n.het || n.nv.laMay || this.trongCau(p) || this.trongMb(p) || this.biNhap(p) || this.nhapNgua[p]! >= 0 || this.anTrongNha(n);
   }
 
   // Chạm quả cầu thì chui vào; trong cầu hồi máu tới đầy bình, đầy mana; hết CAU_TRON giây thì vỡ ra (hoạt ảnh) và thả nhân vật ra đúng chỗ đó
@@ -9166,10 +9166,10 @@ export class Game {
     return { s, ox: (this.cssW - s * (this.W + 2 * SIDE)) / 2 + SIDE * s, oy: (this.cssH - s * (H + BAR)) / 2 + BAR * s };
   }
 
-  /** Bàn phím (link test đua rồng): nút đang giữ theo chỉ số nút tay cầm, Shift đang giữ */
+  /** Bàn phím (link test đua ngựa): nút đang giữ theo chỉ số nút tay cầm, Shift đang giữ */
   private phimBam: boolean[] = new Array(16).fill(false);
   private phimShift = false;
-  /** Tay cầm giả từ bàn phím (link test đua rồng): mũi tên = chữ thập, Shift + mũi tên = cần trái gạt mạnh (bay) */
+  /** Tay cầm giả từ bàn phím (link test đua ngựa): mũi tên = chữ thập, Shift + mũi tên = cần trái gạt mạnh (bay) */
   private taoTayCamPhim(): Gamepad {
     const b = this.phimBam;
     const x = (b[15] ? 1 : 0) - (b[14] ? 1 : 0);
@@ -9186,7 +9186,7 @@ export class Game {
   }
 
   private phimXuong(e: KeyboardEvent): void {
-    // Link test đua rồng: phím Y đã là nút Y của tay cầm giả (thoát game ở màn kết thúc)
+    // Link test đua ngựa: phím Y đã là nút Y của tay cầm giả (thoát game ở màn kết thúc)
     if (LINK_THU) return;
     if (this.man === 'over' && (e.key === 'y' || e.key === 'Y') && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) {
       const t = e.target as HTMLElement | null;
@@ -9198,7 +9198,7 @@ export class Game {
   // Dành cho trẻ em, chỉ các nút đơn giản: Chữ thập: chạy · Cần trái: bay · A đấm · X đá · Y chưởng · B / Cần phải: chiêu riêng
   // Menu: bắt đầu / tạm dừng · View: khi chỉ có 1 tay cầm thì đổi sang điều khiển nhân vật kia
 
-  // ─── Đua rồng (tượng rồng trên thần điện → map Long Mạch) ───
+  // ─── Đua ngựa (6 tượng ngựa ở Mông Cổ) ───
 
   /** Báo chữ trên đầu nhân vật (không lặp dày) */
   private baoTuong(n: NguoiChoi, text: string): void {
@@ -9206,67 +9206,67 @@ export class Game {
   }
 
   /**
-   * 6 tượng rồng trên đảo Cell đỏ (sau khi lấy ngọc 2 sao): nhân vật (chưa gục, không bay / mây / máy bay / quả cầu, không hợp thể) bước vào TUONG_BK quanh chân tượng
-   * thì nhập vào con rồng đó (ẩn, không bị đánh, đứng yên ở tượng; B thoát, Y phá vỡ tượng). Mọi người có mặt đã nhập (mỗi người một tượng) thì bay sang
-   * map đua rồng. Đã lấy ngọc 6 sao thì đường đua đóng, tượng không nhận nữa.
+   * 6 tượng ngựa ở Mông Cổ (châu Á, sau khi lấy ngọc 2 sao): nhân vật (chưa gục, không bay / mây / máy bay / quả cầu, không hợp thể) bước vào TUONG_BK quanh chân tượng
+   * thì nhập vào con ngựa đó (ẩn, không bị đánh, đứng yên ở tượng; B thoát, Y phá vỡ tượng). Mọi người có mặt đã nhập (mỗi người một tượng) thì bay sang
+   * map đua ngựa. Đã lấy ngọc 6 sao thì đường đua đóng, tượng không nhận nữa.
    */
-  private capNhatTuongRong(dt: number): void {
+  private capNhatTuongNgua(dt: number): void {
     for (let i = 0; i < this.tuongVo.length; i++) if (this.tuongVo[i]! > 0) this.tuongVo[i] = Math.max(0, this.tuongVo[i]! - dt);
     // Đang bị giam trên thần điện / trong mê cung bom lần cuối: không còn ai ở trong tượng
-    if (this.biGiam || this.giamMc || !this.tuongRongHien) { this.nhapRong = [-1, -1]; return; }
+    if (this.biGiam || this.giamMc || !this.tuongNguaHien) { this.nhapNgua = [-1, -1]; return; }
     for (let p = 0; p < this.nguoi.length; p++) {
       const n = this.nguoi[p]!;
       if (n.vang) continue;
-      const i = this.nhapRong[p]!;
+      const i = this.nhapNgua[p]!;
       if (i >= 0) {
-        const tg = TUONG_RONG[i]!;
+        const tg = TUONG_NGUA[i]!;
         n.x = tg.x;
         n.y = tg.y + 20;
         n.dich = null;
         n.dangDi = false;
         continue;
       }
-      const gan = TUONG_RONG.findIndex((tg) => hyp(n.x - tg.x, (n.y - tg.y) / EP_GA) < TUONG_BK);
+      const gan = TUONG_NGUA.findIndex((tg) => hyp(n.x - tg.x, (n.y - tg.y) / EP_GA) < TUONG_BK);
       if (gan < 0) { this.choTuong[p] = false; continue; }
       if (this.choTuong[p]) continue;
       this.choTuong[p] = true;
-      if (this.duaDong) { this.baoTuong(n, '🐉 ĐÃ LẤY NGỌC 6 SAO: ĐƯỜNG ĐUA RỒNG ĐÃ ĐÓNG!'); continue; }
-      if (this.hopThe) { this.baoTuong(n, '🐉 TÁCH HỢP THỂ MỚI NHẬP RỒNG ĐƯỢC!'); continue; }
+      if (this.duaDong) { this.baoTuong(n, '🐎 ĐÃ LẤY NGỌC 6 SAO: ĐƯỜNG ĐUA NGỰA ĐÃ ĐÓNG!'); continue; }
+      if (this.hopThe) { this.baoTuong(n, '🐎 TÁCH HỢP THỂ MỚI CƯỠI NGỰA ĐƯỢC!'); continue; }
       if (n.het || n.bay || n.nv.laMay || this.trongMb(p) || this.trongCau(p)) continue;
-      if (this.tuongVo[gan]! > 0) { this.baoTuong(n, `🐉 TƯỢNG ĐÃ VỠ: CHỜ ${Math.ceil(this.tuongVo[gan]!)}s MỌC LẠI!`); continue; }
-      if (this.nhapRong.includes(gan)) { this.baoTuong(n, '🐉 ĐỒNG ĐỘI ĐÃ NHẬP TƯỢNG NÀY!'); continue; }
-      this.nhapRong[p] = gan;
-      this.vet.push({ id: this.id++, x: TUONG_RONG[gan]!.x, y: TUONG_RONG[gan]!.y - 120, t: 0, loai: 'chay', co: 0.8 });
-      const conCho = this.nguoi.some((m, q) => q !== p && !m.vang && this.nhapRong[q]! < 0);
-      this.baoTuong(n, `🐉 NHẬP VÀO ${RONG[gan]!.ten.toUpperCase()}!${conCho ? ' CHỜ ĐỒNG ĐỘI (B: THOÁT · Y: PHÁ TƯỢNG)' : ''}`);
+      if (this.tuongVo[gan]! > 0) { this.baoTuong(n, `🐎 TƯỢNG ĐÃ VỠ: CHỜ ${Math.ceil(this.tuongVo[gan]!)}s MỌC LẠI!`); continue; }
+      if (this.nhapNgua.includes(gan)) { this.baoTuong(n, '🐎 ĐỒNG ĐỘI ĐÃ CHỌN NGỰA NÀY!'); continue; }
+      this.nhapNgua[p] = gan;
+      this.vet.push({ id: this.id++, x: TUONG_NGUA[gan]!.x, y: TUONG_NGUA[gan]!.y - 120, t: 0, loai: 'chay', co: 0.8 });
+      const conCho = this.nguoi.some((m, q) => q !== p && !m.vang && this.nhapNgua[q]! < 0);
+      this.baoTuong(n, `🐎 CƯỠI ${NGUA[gan]!.ten.toUpperCase()}!${conCho ? ' CHỜ ĐỒNG ĐỘI (B: THOÁT · Y: PHÁ TƯỢNG)' : ''}`);
     }
     const coMat = this.nguoi.map((n, p) => (n.vang ? -1 : p)).filter((p) => p >= 0);
-    if (!this.dua && coMat.length && coMat.every((p) => this.nhapRong[p]! >= 0)) {
-      const chon = this.nguoi.map((n, p) => (n.vang ? -1 : this.nhapRong[p]!));
+    if (!this.dua && coMat.length && coMat.every((p) => this.nhapNgua[p]! >= 0)) {
+      const chon = this.nguoi.map((n, p) => (n.vang ? -1 : this.nhapNgua[p]!));
       const ten = this.nguoi.map((n) => NHAN_VAT[n.ki]?.ten ?? '');
-      this.dua = { d: new DuaRong(chon, ten), pha: 'vao', t: 0 };
+      this.dua = { d: new DuaNgua(chon, ten), pha: 'vao', t: 0 };
       this.duaNhap = [null, null];
       this.duaSan = [false, false];
     }
   }
 
-  /** Người p thoát khỏi tượng rồng (đang chờ đồng đội): bước ra trước tượng */
+  /** Người p thoát khỏi tượng ngựa (đang chờ đồng đội): bước ra trước tượng */
   private thoatTuong(p: number): void {
-    const i = this.nhapRong[p]!;
+    const i = this.nhapNgua[p]!;
     if (i < 0 || this.dua) return;
     const n = this.nguoi[p]!;
-    this.nhapRong[p] = -1;
+    this.nhapNgua[p] = -1;
     this.choTuong[p] = true;
     this.choNha[p] = true;
-    n.x = TUONG_RONG[i]!.x;
-    n.y = TUONG_RONG[i]!.y + 200;
+    n.x = TUONG_NGUA[i]!.x;
+    n.y = TUONG_NGUA[i]!.y + 200;
   }
 
   /** Người p đang nhập tượng (chờ đồng đội) phá vỡ tượng để thoát ra: nổ như máy bay, đứng dậy trước tượng, tượng mọc lại sau TUONG_HOI giây */
   private phaTuong(p: number): void {
-    const i = this.nhapRong[p]!;
+    const i = this.nhapNgua[p]!;
     if (i < 0 || this.dua) return;
-    const tg = TUONG_RONG[i]!;
+    const tg = TUONG_NGUA[i]!;
     this.thoatTuong(p);
     this.tuongVo[i] = TUONG_HOI;
     for (let k = 0; k < 3; k++) this.vet.push({ id: this.id++, x: tg.x + ngauNhien(-80, 80), y: tg.y - 130 + ngauNhien(-70, 70), t: 0, loai: 'chay', co: 1.4 + k * 0.3 });
@@ -9276,11 +9276,11 @@ export class Game {
     const n = this.nguoi[p]!;
     n.combo = 0;
     n.nv.tiepDat();
-    this.baoTuong(n, '💥 PHÁ VỠ TƯỢNG RỒNG!');
+    this.baoTuong(n, '💥 PHÁ VỠ TƯỢNG NGỰA!');
   }
 
-  /** Cuộc đua: bay lên từ tượng → đua (tới khi một rồng bất kỳ về đích, hoặc cả 2 rồng người chơi cùng chết) → bay về đảo; rồng người chơi về đích đầu tiên thì người đó nhận ngọc 6 sao,
-   *  rồng máy về trước thì thua (không ngọc, đua lại được), cả 2 cùng chết thì thua cả ván */
+  /** Cuộc đua: phi lên từ tượng → đua (tới khi có người về đích, hoặc mọi người chơi bị loại) → trở về tượng; người chơi về đích đầu tiên thì nhận ngọc 6 sao,
+   *  ngựa máy về trước thì thua (không ngọc, đua lại được), mọi người chơi bị loại thì thua cả ván */
   private capNhatDua(dt: number): void {
     const du = this.dua!;
     du.t += dt;
@@ -9288,7 +9288,7 @@ export class Game {
       if (du.t >= DUA_VAO_T) { du.pha = 'huongDan'; du.t = 0; }
       return;
     }
-    // Bảng hướng dẫn: đứng yên tới khi mọi người có mặt (có tay cầm) đã bấm A; người không có tay cầm (rồng máy lái) coi như sẵn sàng
+    // Bảng hướng dẫn: đứng yên tới khi mọi người có mặt (có tay cầm) đã bấm A; người không có tay cầm (máy lái) coi như sẵn sàng
     if (du.pha === 'huongDan') {
       if (this.nguoi.every((n, p) => n.vang || this.duaSan[p] || (this.dangGan[p] ?? -1) < 0)) { du.pha = 'dua'; du.t = 0; }
       this.duaNhap = [null, null];
@@ -9308,12 +9308,12 @@ export class Game {
     const ketQua = du.d.ketQua;
     this.dua = null;
     this.nguoi.forEach((n, p) => {
-      const i = this.nhapRong[p]!;
+      const i = this.nhapNgua[p]!;
       if (i < 0) return;
-      n.x = TUONG_RONG[i]!.x;
-      n.y = TUONG_RONG[i]!.y + 200;
+      n.x = TUONG_NGUA[i]!.x;
+      n.y = TUONG_NGUA[i]!.y + 200;
       n.dich = null;
-      this.nhapRong[p] = -1;
+      this.nhapNgua[p] = -1;
       this.choTuong[p] = true;
     });
     this.camNgay = true;
@@ -9321,11 +9321,11 @@ export class Game {
       const m = this.nguoi[thang];
       if (m && !this.ngocNhat.includes(DUA_NGOC_SAO)) this.nhatNgoc(m, m.x, m.y - 120, DUA_NGOC_SAO);
     } else if (ketQua === 'thua') {
-      // Rồng máy về đích trước: thua cuộc, không có ngọc 6 sao, vẫn nhập tượng đua lại được
-      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '🐉 RỒNG MÁY VỀ ĐÍCH TRƯỚC: THUA CUỘC, KHÔNG CÓ NGỌC! NHẬP TƯỢNG ĐỂ ĐUA LẠI');
+      // Ngựa máy về đích trước: thua cuộc, không có ngọc 6 sao, vẫn nhập tượng đua lại được
+      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '🐎 NGỰA MÁY VỀ ĐÍCH TRƯỚC: KHÔNG CÓ NGỌC! VÀO TƯỢNG ĐỂ ĐUA LẠI');
     } else if (ketQua === 'chet') {
-      // Rồng người chơi hết tim (bị loại) / cả hai cùng chết trong đua rồng: thua cả ván
-      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '💀 RỒNG HẾT TIM / CÙNG CHẾT TRONG ĐUA RỒNG: THUA CUỘC!');
+      // Mọi người chơi hết lượt đổi ngựa: thua cả ván
+      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '💀 HẾT LƯỢT ĐỔI NGỰA: THUA CUỘC!');
       this.ketThuc(false);
     }
   }
@@ -9924,7 +9924,7 @@ export class Game {
         n.cuaCan = false;
         continue;
       }
-      // Đua rồng: chữ thập / cần trái lái (lên tăng tốc, xuống giảm tốc, trái / phải đổi luồng), A vật phẩm, X / Y / B skill 1 / 2 / 3
+      // Đua ngựa: chữ thập / cần trái lái (lên tăng tốc, xuống giảm tốc, trái / phải đổi luồng), A vật phẩm, X / Y chiêu (chạy bộ: nhảy / đấm), B lên / xuống ngựa
       if (this.dua) {
         // Bảng hướng dẫn trước khi đua: chỉ đọc nút A (sẵn sàng)
         if (this.dua.pha === 'huongDan') {
@@ -9942,8 +9942,8 @@ export class Game {
         n.cuaCan = false;
         continue;
       }
-      // Đang nhập vào tượng rồng chờ đồng đội: B thoát ra, Y phá vỡ tượng mà ra
-      if (this.nhapRong[p]! >= 0) {
+      // Đang nhập vào tượng ngựa chờ đồng đội: B thoát ra, Y phá vỡ tượng mà ra
+      if (this.nhapNgua[p]! >= 0) {
         if (moi(g, 1)) this.thoatTuong(p);
         else if (moi(g, 3)) this.phaTuong(p);
         n.dich = null;
