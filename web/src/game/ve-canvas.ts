@@ -9,6 +9,7 @@ import { BANH_FPS, BANH_KHUNG, SP_BANH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, T
 import type { NhanVatSprite } from './nhan-vat-sprite';
 import { MABU } from './nhan-vat-du-lieu';
 import { fzDo, fzVangChien, FZ_TEN_DO, FZ_DO_T, LOC_FZ_DO, SP_FRIEZA, SP_FRIEZA_VANG, FZ_TEN, FZ_TEN_VANG, FZ_TO, FZ_VANG_TO, FZ_VANG_AURA, FZ_VANG_T, FZ_KHUNG, FZ_CHET_T, FZ_DANH_T, fzNap, fzKhung, fzVang, fzKhungVang, fzHpMax, fzGap } from './frieza';
+import type { ConGia } from './con-gia';
 import { SP_GINYU, GY_TEN, GY_TO, GY_THANH_CAO, GY_CHET_T, GY_KHUNG, GY_LO_LUNG } from './ginyu';
 import { MC, MC_HAM, MC_O, MC_COT, MC_HANG, hamBo, mcO, tamO } from './ban-do';
 import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
@@ -1130,6 +1131,7 @@ export class VeCanvas {
       }
       else if (o.loai === 'ba') this.veBa(ctx, c, o.ba);
       else if (o.loai === 'conbu') this.veConBu(ctx, c, o.cb);
+      else if (o.loai === 'conGia') this.veConGia(ctx, c, o.cg);
       else if (o.loai === 'rongDa') this.veTuongRong(ctx, c, o.i);
       else if (o.loai === 'mb') this.veMayBay(ctx, c.mbView, c.SP_MB, true);
       else if (o.loai === 'pt') this.veMayBay(ctx, c.ptView, c.SP_PT, false);
@@ -1161,6 +1163,14 @@ export class VeCanvas {
       if (cb.chet !== undefined) continue;
       const t = c.conBuThanh(cb);
       this.veThanhNv(ctx, t.x, t.y, t.mau);
+    }
+    // Thanh máu Mabu / Zinbu con của Super Bư giả (đỏ, để phân biệt với người thật); đang là mây thì không có
+    for (const cg of c.conGiaView) {
+      if (cg.chet !== undefined || cg.nv.laMay) continue;
+      const t = c.conGiaThanh(cg);
+      ctx.globalAlpha = c.conGiaRo(cg);
+      this.veThanhNv(ctx, t.x, t.y, t.mau, '#ff4d4d');
+      ctx.globalAlpha = 1;
     }
     // Thanh máu Frieza (lượt riêng sau mọi vật): thanh xanh không số; Frieza đỏ thì chữ "BẤT TỬ - VÔ ĐỊCH"
     const veMauFz = () => { if (c.fzView && !c.frieza.chet) this.veMauFrieza(ctx, c); };
@@ -1788,6 +1798,17 @@ export class VeCanvas {
     ctx.translate(t.x, t.y);
     ctx.scale(t.k, t.k);
     this.sprite(ctx, cb.nv.sp, cb.nv.khung, cb.nv.lat, !!cb.nv.sp.muot, c.conBuLoc(cb));
+    ctx.restore();
+  }
+
+  /** Mabu / Zinbu con của Super Bư giả: sprite nhân vật thật thu nhỏ */
+  private veConGia(ctx: CanvasRenderingContext2D, c: Game, cg: ConGia): void {
+    const t = c.conGiaViTri(cg);
+    ctx.save();
+    ctx.globalAlpha *= c.conGiaRo(cg);
+    ctx.translate(t.x, t.y);
+    ctx.scale(t.k, t.k);
+    this.sprite(ctx, cg.nv.sp, cg.nv.khung, cg.nv.lat, !!cg.nv.sp.muot, c.conGiaLoc(cg));
     ctx.restore();
   }
 
@@ -2870,7 +2891,7 @@ export class VeCanvas {
   }
 
   /** Thanh máu xanh trên đầu nhân vật (dùng chung cho bản sao bóng ma Goku) */
-  private veThanhNv(ctx: CanvasRenderingContext2D, x: number, y: number, mau: number): void {
+  private veThanhNv(ctx: CanvasRenderingContext2D, x: number, y: number, mau: number, mauThanh = '#35d96a'): void {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(1.3, 1.3);
@@ -2878,7 +2899,7 @@ export class VeCanvas {
     ctx.fillStyle = 'rgba(13,27,18,0.75)';
     ctx.fill();
     tronCD(ctx, -31, -3, 62 * mau, 6, 3);
-    ctx.fillStyle = '#35d96a';
+    ctx.fillStyle = mauThanh;
     ctx.fill();
     ctx.restore();
   }
