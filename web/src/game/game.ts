@@ -1099,13 +1099,10 @@ export class Game {
   onDong: () => void = () => {};
   /** Gọi khi màn chơi / dữ liệu đổi và cần vẽ lại phần HTML phủ (màn bắt đầu, tạm dừng, kết thúc) */
   onManPhu: () => void = () => {};
-  /** Tay cầm bấm nút bắt đầu ở màn bắt đầu (giao diện quyết định mở hướng dẫn hay vào chơi) */
-  onNutBatDau: () => void = () => {};
-  /** Tay cầm bấm B ở màn bắt đầu / hướng dẫn: quay lại bước trước */
-  onNutQuay: () => void = () => {};
+  /** Tay cầm bấm B ở màn chọn: vào chơi với thẻ đã bấm X */
+  onNutB: () => void = () => {};
   /** Tay cầm bấm X ở màn chọn chế độ: đánh dấu thẻ, chờ bấm B để xác nhận */
   onNutX: () => void = () => {};
-  /** Tay cầm 1 bấm trái / phải ở màn bắt đầu (sang = -1 / 1); giao diện trả true nếu đã dùng (chọn bản đồ ở màn mục tiêu) */
   /** Thẻ đang chọn ở màn chọn chế độ (chỉ số trong THE_CHON), chữ thập / cần trái chọn (trái-phải từng thẻ, lên-xuống đổi hàng) */
   menuChon = THE_CHON.indexOf('ca2');
   /** Nút đang chọn ở màn tạm dừng (0 Tiếp tục · 1 Lưu game), chữ thập / cần trái lên-xuống để chọn, A để bấm */
@@ -1621,9 +1618,6 @@ export class Game {
   cheNguoi: CheNguoi = 'ca2';
   // Chỉ có 1 tay cầm thì nó điều khiển nhân vật này (nút View để đổi); có 2 tay cầm thì mỗi tay một nhân vật
   tayCam = 0;
-  // Thông tin tay cầm đang kết nối (hiện ở màn bắt đầu) và nút vừa bấm gần nhất (để dò tay cầm lạ)
-  tayCamTen: string[] = [];
-  tayCamNut = '';
   /** Vì sao ván bị tạm dừng (hiện ở màn tạm dừng để dò lỗi tay cầm) */
   lyDoDung = '';
   private nutCu = new Map<number, boolean[]>();
@@ -9664,25 +9658,17 @@ export class Game {
       // Bàn phím đang giữ người chơi 1 mà vừa cắm tay cầm thật: chia lại, tay cầm thật là người chơi 1
       if (ds.length > 1 && this.tayCamGan[0] === PHIM_CHI_SO) this.tayCamGan = [-1, -1];
     }
-    const ten = ds.map((g) => g.id.replace(/\s*\(.*$/, '').slice(0, 40) + (g.mapping === 'standard' ? '' : ' [không chuẩn]') + (laNintendo(g) ? ' [đã chỉnh nút]' : ''));
-    if (ten.join('|') !== this.tayCamTen.join('|')) this.tayCamTen = ten;
     const cu = (g: Gamepad) => this.nutCu.get(g.index) ?? [];
     // Tay cầm mã Nintendo trên Firefox: đổi 0↔1, 2↔3 để nút theo đúng vị trí kiểu Xbox (A dưới · B phải · X trái · Y trên)
     const doi = (g: Gamepad, i: number) => (i < 4 && laNintendo(g) ? i ^ 1 : i);
     const duoc = (g: Gamepad, i: number) => !!g.buttons[doi(g, i)]?.pressed;
     const moi = (g: Gamepad, i: number) => duoc(g, i) && !cu(g)[doi(g, i)];
 
-    // Nút bất kỳ vừa bấm (hiện ở màn bắt đầu để biết tay cầm lạ gửi nút số mấy)
-    for (const g of ds) {
-      const i = g.buttons.findIndex((_, k) => moi(g, k));
-      if (i >= 0) this.tayCamNut = `nút ${i}${i < 4 ? ` (${'ABXY'[i]})` : ''}`;
-    }
-
     // Nút chung cho cả hai tay cầm: bắt đầu / chơi lại / tạm dừng
     for (const g of ds) {
       if (this.man === 'start' || this.man === 'over') {
         if (this.man === 'start') {
-          // Chọn thẻ (trái / phải) chỉ tay cầm 1 (người chơi 1); X / A / B xác nhận thì tay cầm nào cũng được (kể cả màn hướng dẫn)
+          // Chọn thẻ (trái / phải) chỉ tay cầm 1 (người chơi 1); X / B xác nhận thì tay cầm nào cũng được
           if (g.index === ds[0]!.index) {
             const cx = g.axes[0] ?? 0;
             const canMoi = Math.abs(cx) > 0.6 ? Math.sign(cx) : 0;
@@ -9690,10 +9676,9 @@ export class Game {
             this.menuCanCu = canMoi;
             if (sang) this.menuChon = Math.max(0, Math.min(THE_CHON.length - 1, this.menuChon + sang));
           }
-          // X: đánh dấu thẻ ở màn chọn chế độ · A / Menu: Tiếp / Vào chơi ở màn hướng dẫn · B: xác nhận / quay lại
+          // X: đánh dấu thẻ · B: xác nhận, vào chơi luôn
           if (moi(g, 2)) this.onNutX();
-          else if (moi(g, 0) || moi(g, 9)) this.onNutBatDau();
-          else if (moi(g, 1)) this.onNutQuay();
+          else if (moi(g, 1)) this.onNutB();
         } else {
           // Màn kết thúc: bấm X trước rồi bấm B mới chơi lại, tránh lỡ tay chơi lại ngay
           if (moi(g, 2)) this.choiLaiChoB = true;

@@ -1,6 +1,5 @@
 import { DOI_HINH, Game, THE_CHON, THU_DUA_RONG, THU_SINH_TON, type CheNguoi } from './game/game';
 import { NHAN_VAT } from './game/nhan-vat-du-lieu';
-import { nenKhoi } from './nen-khoi';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const phut = (g: number) => `${Math.floor(g / 60)}:${String(Math.floor(g % 60)).padStart(2, '0')}`;
@@ -18,8 +17,6 @@ export class GiaoDien {
   private nutDung = document.createElement('button');
   private phu = document.createElement('div');
   private veLanCuoi = '';
-  /** Đang ở màn mục tiêu (sau khi chọn nhân vật, trước khi vào game): bấm Vào chơi mới bắt đầu ván */
-  private cheDaChon: CheNguoi | null = null;
   /** Màn chọn chế độ (tay cầm): thẻ đã bấm X, chờ bấm B để xác nhận; -1 = chưa bấm */
   private daBamX = -1;
 
@@ -56,23 +53,17 @@ export class GiaoDien {
     if (import.meta.env.DEV) (window as unknown as { __game: Game }).__game = this.game;
     this.game.onDong = () => this.onDong();
     this.game.onManPhu = () => this.veManPhu();
-    // Tay cầm bấm A / Menu ở màn mục tiêu: vào chơi
-    this.game.onNutBatDau = () => {
-      if (this.cheDaChon) this.lam('vao');
-    };
-    // Màn chọn chế độ: bấm X rồi B mới xác nhận
+    // Màn chọn: bấm X rồi B mới vào chơi
     this.game.onNutX = () => {
-      if (!this.cheDaChon) this.daBamX = this.game.menuChon;
+      this.daBamX = this.game.menuChon;
     };
-    this.game.onNutQuay = () => {
-      if (this.cheDaChon) this.lam('quay');
-      else if (this.daBamX === this.game.menuChon) this.lam(THE_CHON[this.game.menuChon]!);
+    this.game.onNutB = () => {
+      if (this.daBamX === this.game.menuChon) this.lam(THE_CHON[this.game.menuChon]!);
     };
   }
 
   khoiDong(): void {
     this.game.khoiDong();
-    void nenKhoi().then((u) => this.khung.style.setProperty('--nen', `url(${u})`));
     // Link test đua rồng: vào thẳng ván 2 người trước 6 tượng rồng
     if (THU_DUA_RONG) this.game.batDauThuDua();
     else if (THU_SINH_TON) this.game.batDauThuSt();
@@ -91,14 +82,8 @@ export class GiaoDien {
       case 'mabuVegeta':
       case 'vegetaZinbu':
         this.daBamX = -1;
-        // Chọn nhân vật xong thì sang màn mục tiêu, bấm Vào chơi mới bắt đầu
-        this.cheDaChon = act;
+        g.batDau(act);
         break;
-      case 'vao':
-        if (this.cheDaChon) g.batDau(this.cheDaChon);
-        this.cheDaChon = null;
-        break;
-      case 'quay': this.cheDaChon = null; break;
       case 'moi':
         g.batDau();
         break;
@@ -114,9 +99,11 @@ export class GiaoDien {
   private veManPhu(ep = false): void {
     const g = this.game;
     this.khung.classList.toggle('dang-choi', g.man === 'play');
+    // Màn chọn không có nút ✕ (chạy độc lập thì nó chỉ tải lại trang); nhúng trong iframe thì vẫn giữ để đóng game
+    this.khung.classList.toggle('an-nut-dong', g.man === 'start' && window.parent === window);
     this.nutDung.style.display = g.man === 'play' ? '' : 'none';
 
-    const html = g.man === 'start' ? (this.cheDaChon ? this.htmlMucTieu() : this.htmlBatDau()) : g.man === 'pause' ? this.htmlTamDung() : g.man === 'over' ? this.htmlKetThuc() : '';
+    const html = g.man === 'start' ? this.htmlBatDau() : g.man === 'pause' ? this.htmlTamDung() : g.man === 'over' ? this.htmlKetThuc() : '';
     if (!ep && html === this.veLanCuoi) return;
     this.veLanCuoi = html;
     this.phu.innerHTML = html;
@@ -135,16 +122,17 @@ export class GiaoDien {
     return `<span class="anh-nv" style="${i === 2 ? 'image-rendering:auto;' : ''}width:${(x1 - x0) * tiLe}px;height:${(y1 - y0) * tiLe}px;background-image:url(${sp.atlas});background-size:${sp.atlasW * tiLe}px ${sp.atlasH * tiLe}px;background-position:-${gx * tiLe}px -${gy * tiLe}px"></span>`;
   }
 
-  /** Hàng 7 viên ngọc rồng (1 → 7 sao, từ ngoc_rong.png) cho màn mục tiêu */
+  /** Hàng 7 viên ngọc rồng (1 → 7 sao, từ ngoc_rong.png) cho màn chọn */
   private anhNgocRong(): string {
     const sp = this.game.SP_NGOC;
     const tl = 0.3;
     return `<div class="hang-ngoc">${Array.from({ length: 7 }, (_, i) => `<span class="anh-nv" style="image-rendering:auto;width:${sp.w * tl}px;height:${sp.h * tl}px;background-image:url(${sp.atlas});background-size:${sp.atlasW * tl}px ${sp.atlasH * tl}px;background-position:-${i * sp.w * tl}px 0"></span>`).join('')}</div>`;
   }
 
+  /** Màn đầu (một màn duy nhất): ngọc rồng, câu mục tiêu và thẻ chọn nhân vật; không ảnh nền, không chữ nào khác */
   private htmlBatDau(): string {
     const the = (act: string, mau: string, anh: string, chu: string) =>
-      `<button type="button" tabindex="-1" class="the-chon${THE_CHON[this.game.menuChon] === act ? ' dang-chon' : ''}" data-act="${act}" style="--mau:${mau}"><span class="the-anh">${anh}</span><span class="the-chu">${chu}</span></button>`;
+      `<button type="button" tabindex="-1" class="the-chon${THE_CHON[this.game.menuChon] === act ? ` dang-chon${this.daBamX === this.game.menuChon ? ' da-bam' : ''}` : ''}" data-act="${act}" style="--mau:${mau}"><span class="the-anh">${anh}</span><span class="the-chu">${chu}</span></button>`;
     const mauThe = ['#ec4899', '#facc15', '#3b82f6'];
     const theChon = (c: CheNguoi) => {
       const [a, b] = DOI_HINH[c];
@@ -152,20 +140,11 @@ export class GiaoDien {
       const ten = ds.map((k) => NHAN_VAT[k]!.ten).join(' + ');
       return the(c, ds.length > 1 ? '#38bdf8' : mauThe[ds[0]!]!, ds.map((k) => this.anhNv(k, ds.length > 1 ? 2 : 2.2)).join(''), ds.length > 1 ? `2 người · ${ten}` : `1 người · ${ten}`);
     };
-    return `<div class="man-phu man-chon"><h1 class="ten-game">DRAGON BALL</h1><div class="luoi-the">
-      ${THE_CHON.map(theChon).join('')}
-    </div><p class="phu">Người chơi 1: ◀ ▶ chọn · ${this.daBamX === this.game.menuChon ? 'bấm B để vào' : 'bấm X rồi B để xác nhận'}</p><p class="phu nho">${this.game.tayCamTen.length ? `Tay cầm: ${this.game.tayCamTen.join(' · ')}` : 'Chưa thấy tay cầm (bấm một nút bất kỳ)'}${this.game.tayCamNut ? ` · vừa bấm ${this.game.tayCamNut}` : ''}</p></div>`;
-  }
-
-  /** Màn mục tiêu, sau màn chọn nhân vật: nói rõ điều kiện thắng rồi bấm Vào chơi */
-  private htmlMucTieu(): string {
-    return `<div class="man-phu man-chon man-hd">
+    return `<div class="man-phu man-chon">
       ${this.anhNgocRong()}
       <p class="muc-tieu">Bạn phải tìm đủ 7 viên ngọc rồng để chiến thắng game</p>
-      <div class="nhom-nut">
-        <button type="button" tabindex="-1" class="nut-phu" data-act="quay">◀ Quay lại</button>
-        <button type="button" tabindex="-1" class="nut-chinh" data-act="vao">Vào chơi (A)</button>
-      </div></div>`;
+      <div class="luoi-the">${THE_CHON.map(theChon).join('')}</div>
+    </div>`;
   }
 
   private htmlTamDung(): string {

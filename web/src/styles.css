@@ -144,30 +144,25 @@ canvas.canvas-3d {
 
 .anh-nv { display: block; background-repeat: no-repeat; image-rendering: pixelated; }
 
-/* Màn chọn nhân vật và màn mục tiêu: nền phong cảnh khối vuông (nen-khoi.ts) */
+/* Màn chọn nhân vật (kèm ngọc rồng + câu mục tiêu): nền trơn, không ảnh */
+.an-nut-dong .nut-dong { display: none; }
 .man-chon {
   flex-direction: column;
-  gap: 8px;
-  background: #5cb3e8 var(--nen, none) center bottom / cover no-repeat;
+  gap: clamp(14px, 3.4vh, 36px);
+  padding: 12px;
+  box-sizing: border-box;
+  background: #1c1c21;
   color: #fff;
   text-shadow: 2px 2px 0 #17171b;
 }
-.man-chon p { margin: 0; padding: 3px 14px; background: rgba(16, 16, 20, 0.62); }
-.ten-game {
-  margin: 0 0 18px;
-  font-size: clamp(54px, 9vw, 116px);
-  line-height: 0.9;
-  letter-spacing: 4px;
-  color: #ffb11f;
-  text-shadow: 3px 3px 0 #a84a00, 6px 6px 0 #6e2c00, 9px 9px 0 #17171b;
-}
-.luoi-the { display: flex; gap: clamp(12px, 2.4vw, 32px); justify-content: center; align-items: center; margin-bottom: 22px; }
+.man-chon .muc-tieu { margin: 0; font-size: clamp(22px, 3vw, 44px); text-align: center; }
+.luoi-the { display: flex; gap: clamp(12px, 2.4vw, 32px); justify-content: center; align-items: center; margin-top: 12px; }
 .the-chon {
   display: flex;
   flex-direction: column;
   align-items: center;
   width: clamp(150px, 20vw, 240px);
-  height: clamp(215px, 34vh, 270px);
+  height: clamp(245px, 34vh, 270px);
   box-sizing: border-box;
   padding: 10px;
   border: 4px solid #101014;
@@ -180,9 +175,9 @@ canvas.canvas-3d {
 }
 .the-chon:hover { background: #63636e; }
 .the-chon.dang-chon { background: var(--mau); outline: 5px solid #fff; transform: translateY(-8px) scale(1.06); }
+/* Đã bấm X, chờ bấm B: viền vàng */
+.the-chon.da-bam { outline-color: #ffd23f; }
 .the-anh { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 8px; min-height: 0; overflow: hidden; padding-bottom: 6px; }
 .the-chu { font-size: clamp(18px, 1.9vw, 25px); text-align: center; }
 
-.man-hd { gap: 14px; padding: 12px; box-sizing: border-box; }
-.man-hd p.muc-tieu { max-width: 900px; padding: 12px 26px; font-size: 36px; text-align: center; }
 .hang-ngoc { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; filter: drop-shadow(0 0 10px #f59e0b); }

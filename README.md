@@ -34,7 +34,7 @@ hai người không đi xa nhau quá mức camera chứa nổi (màn hình hiệ
 - **Menu**: bắt đầu / tạm dừng / tiếp tục · **View**: khi chỉ có 1 tay cầm, chuyển tay cầm sang nhân vật kia
 - Tay cầm rung khi nhân vật bị đánh / gục; rút tay cầm hoặc chuyển sang cửa sổ khác thì ván tự tạm dừng; 2 tay cầm giữ cố định vai (rút / cắm lại không đổi người)
 
-Màn chọn có 3 thẻ (Mabu · Zinbu · Mabu + Zinbu): ◀ ▶ chọn, bấm **X rồi B** để xác nhận, sang màn mục tiêu bấm **A** để vào chơi. Màn chọn cũng hiện tên các tay cầm đã nối và nút vừa bấm.
+Màn chọn có 3 thẻ (Mabu · Zinbu · Mabu + Zinbu): ◀ ▶ chọn, bấm **X** (viền thẻ thành vàng) rồi **B** để vào chơi luôn.
 
 ## Mục tiêu
 
