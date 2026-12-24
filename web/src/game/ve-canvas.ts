@@ -3281,6 +3281,8 @@ export class VeCanvas {
 
   private veThanhTuong(ctx: CanvasRenderingContext2D, c: Game): void {
     if (c.stMan) { this.veBangSt(ctx, c); return; }
+    // Đua ngựa: chỗ nửa vòng tròn avatar là bản đồ mê cung chung
+    if (c.dua && c.dua.pha !== 'vao') { this.veBangTen(ctx, c, null); return; }
     const tg = c.tuongSong;
     this.vongKhoi(ctx, c, c.R_TUONG, c.GIUA, 0);
 
@@ -3290,11 +3292,7 @@ export class VeCanvas {
     ctx.beginPath();
     ctx.rect(-35, 0, 70, 70);
     ctx.clip();
-    if (c.dua && c.dua.pha !== 'vao') {
-      // Đua ngựa: avatar là viên ngọc rồng 6 sao (phần thưởng)
-      ctx.globalAlpha = 1;
-      this.veNgoc(ctx, c.SP_NGOC, 0, 38, c.t, 0.2, 6);
-    } else if (c.trenMeCung || c.bangAiCap) {
+    if (c.trenMeCung || c.bangAiCap) {
       // Mê cung bom / Ai Cập: avatar bà phù thuỷ (đã bị hạ thì khỉ đột gầm)
       ctx.globalAlpha = 1;
       if (c.baSong) {

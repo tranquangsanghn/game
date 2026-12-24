@@ -1394,9 +1394,8 @@ export class Game {
   get stMan(): boolean {
     return !!this.st && this.st.pha !== 'vao';
   }
-  /** Số ván đua ngựa đã thua (đủ DUA_SO_VAN là thua cả game); các ngã rẽ đã đi qua, nhớ sang ván đua sau */
+  /** Số ván đua ngựa đã thua (đủ DUA_SO_VAN là thua cả game) */
   private duaThua = 0;
-  private duaBiet: Uint8Array | undefined;
   /** Đường đua ngựa đã đóng (đã lấy ngọc 6 sao) */
   get duaDong(): boolean {
     return this.ngocNhat.includes(DUA_NGOC_SAO);
@@ -1938,7 +1937,6 @@ export class Game {
     this.cuu = [];
     this.dua = null;
     this.duaThua = 0;
-    this.duaBiet = undefined;
     this.st = null;
     this.choSt = this.trongSt = false;
     this.nhapNgua = [-1, -1];
@@ -9320,8 +9318,7 @@ export class Game {
     if (!this.dua && coMat.length && coMat.every((p) => this.nhapNgua[p]! >= 0)) {
       const chon = this.nguoi.map((n, p) => (n.vang ? -1 : this.nhapNgua[p]!));
       const ten = this.nguoi.map((n) => NHAN_VAT[n.ki]?.ten ?? '');
-      this.dua = { d: new DuaNgua(chon, ten, Date.now(), this.duaBiet, this.duaThua + 1), pha: 'vao', t: 0 };
-      this.duaBiet = this.dua.d.biet;
+      this.dua = { d: new DuaNgua(chon, ten, Date.now(), this.duaThua + 1), pha: 'vao', t: 0 };
       this.duaNhap = [null, null];
       this.duaSan = [false, false];
     }

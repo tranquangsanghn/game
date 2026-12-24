@@ -1,4 +1,4 @@
-// Đua ngựa Mông Cổ: 6 con ngựa cùng chạy qua mạng đường kiểu mê cung (duong-dua.ts: đường chính, đường tắt, đường vòng, đường cụt), không làn, không chiêu, không bắn nhau.
+// Đua ngựa Mông Cổ: 6 con ngựa cùng chạy trong mê cung (duong-dua.ts: tường cao, ngã ba, lối tắt, lối vòng, ngõ cụt), không làn, không chiêu, không bắn nhau.
 // Thắng nhờ lái khéo: chọn đường vào cua, ghì cương đúng lúc, giữ sức để nước rút, nhảy rào đúng nhịp, tránh bùn / đá / nước sâu, núp gió sau ngựa khác.
 // Chỉ có logic (không vẽ): Game tạo DuaNgua khi cả đội đã nhập vào tượng ngựa, mỗi khung gọi capNhat(dt, nhap); ve-dua-ngua.ts và canh-dua.ts đọc ra vẽ.
 import { hyp } from './toan';
@@ -149,19 +149,19 @@ export class DuaNgua {
   rung: { p: number; ms: number; manh: number }[] = [];
   tieng: string[] = [];
   private rnd: () => number;
-  /** Điểm mẫu ngã rẽ người chơi đã đi qua (hiện trên bản đồ, giữ qua các ván đua) */
+  /** Điểm mẫu người chơi đã đi qua trong ván này (vệt sáng trên bản đồ) */
   readonly biet: Uint8Array;
 
   /** chon[p] = ngựa người chơi p chọn (chỉ số NGUA), -1 = không chơi; ten[p] = tên nhân vật */
-  constructor(chon: number[], ten: string[], hat = Date.now(), biet?: Uint8Array, /** ván đua thứ mấy (1..DUA_SO_VAN) */ readonly van = 1) {
-    this.biet = biet ?? new Uint8Array(this.duong.n);
+  constructor(chon: number[], ten: string[], hat = Date.now(), /** ván đua thứ mấy (1..DUA_SO_VAN) */ readonly van = 1) {
+    this.biet = new Uint8Array(this.duong.n);
     this.rnd = taoNgauNhien(hat);
     const nguoi = chon.map((ki, p) => ({ ki, p })).filter((x) => x.ki >= 0);
     const may = NGUA.map((_, ki) => ki).filter((ki) => !nguoi.some((x) => x.ki === ki));
     const ds = [...nguoi, ...may.map((ki) => ({ ki, p: -1 }))];
     const cho = [0, 1, 2, 3, 4, 5];
     for (let i = cho.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [cho[i], cho[j]] = [cho[j]!, cho[i]!]; }
-    const tai = [0.955, 0.945, 0.93, 0.915, 0.905, 0.895];
+    const tai = [0.935, 0.925, 0.91, 0.895, 0.885, 0.875];
     ds.forEach((x, k) => {
       const dl = NGUA[x.ki]!, u = (cho[k]! - 2.5) * 165, s = this.duong.xuatPhat, p = this.duong.diem(s, u);
       this.dua.push({
@@ -174,31 +174,22 @@ export class DuaNgua {
       });
     });
     this.raiVp();
-    // Đàn cừu ở thảo nguyên và đoạn lễ hội
-    const tn = this.duong.s0[3]!, dai = this.duong.s0[4]! - tn;
-    for (let k = 0; k < 5; k++) this.cuu.push({ s: tn + dai * (0.1 + k * 0.19), u: 0, bien: 620, nhip: 0.42 + 0.1 * this.rnd(), pha: this.rnd() * 6, huong: 1 });
+    for (const s of this.duong.choCuu) this.cuu.push({ s, u: 0, bien: 430, nhip: 0.42 + 0.1 * this.rnd(), pha: this.rnd() * 6, huong: 1 });
   }
 
   /** Ngựa máy thứ k (0 = giỏi nhất) biết đi những đường tắt nào; con kém hơn thỉnh thoảng rẽ nhầm vào đường vòng */
   private chonRe(k: number): number[] {
-    const kq: number[] = [], tat = [0.3, 0.24, 0.2, 0.16, 0.12, 0.08][Math.max(0, k)]!;
+    const kq: number[] = [], tat = [0.2, 0.16, 0.12, 0.09, 0.06, 0.04][Math.max(0, k)]!;
     this.duong.doan.forEach((g, j) => { if (g.den >= 0 && this.duong.dg[g.tu] === 0 && this.rnd() < (g.loai === 'tat' ? tat : g.loai === 'vong' ? 0.02 * Math.max(0, k) : 0)) kq.push(j); });
     return kq;
   }
 
-  /** Hàng 3 vật phẩm khác loại nhau rải đều dọc đường, né vật cản và ngã ba; mỗi ngã rẽ dài và mỗi cuối đường cụt cũng có */
+  /** Hàng 3 vật phẩm khác loại nhau rải đều dọc đường, né vật cản và ngã ba; cuối ngõ cụt cũng có */
   private raiVp(): void {
     const d = this.duong;
-    for (let s = d.xuatPhat + 2300; s < d.dich - 2600; s += 3300 + this.rnd() * 900) {
-      let q = s;
-      while (d.vat.some((v) => Math.abs(v.s - q) < 330) || d.loi.some((l) => Math.abs(l - q) < 700) || d.ganRe(q, 700)) q += 120;
-      this.hangVp(q);
-    }
-    for (const g of d.doan) if (g.loai !== 'chinh') {
-      let q = g.loai === 'cut' ? (g.b - 4) * BUOC : ((g.a + g.b) >> 1) * BUOC;
-      while (d.vat.some((v) => Math.abs(v.s - q) < 330) && q < (g.b - 12) * BUOC) q += 120;
-      this.hangVp(q);
-    }
+    const duoc = (q: number) => !d.vat.some((v) => Math.abs(v.s - q) < 330) && !d.loi.some((l) => Math.abs(l - q) < 900) && !d.ganRe(q, 650);
+    for (const g of d.doan) for (let s = g.a * BUOC + (g.a ? 900 : d.xuatPhat + 1600), het = Math.min((g.b - 1) * BUOC - 700, g.a ? 1e9 : d.dich - 1900); s < het; s += 120) if (duoc(s)) { this.hangVp(s); s += 3600 + this.rnd() * 1200; }
+    for (const g of d.doan) if (g.loai === 'cut') this.hangVp((g.b - 4) * BUOC);
   }
 
   private hangVp(q: number): void {
@@ -372,11 +363,11 @@ export class DuaNgua {
     const doanCu = d.dg[r.i];
     r.i = v.i; r.s = v.i < d.nc ? Math.min(v.s, (d.nc - 3) * BUOC) : v.s; r.u = v.u;
     r.con = d.conLai(r.i, r.s);
-    if (r.nguoi >= 0 && r.i >= d.nc) {
+    if (r.nguoi >= 0) {
       const g = d.doan[d.dg[r.i]!]!;
       for (let j = Math.max(g.a, r.i - 4); j <= Math.min(g.b - 1, r.i + 4); j++) this.biet[j] = 1;
       if (doanCu !== d.dg[r.i]) r.bao = 0;
-      if (g.loai === 'cut' && r.i > g.b - 9 && !r.bao) { r.bao = 1; this.bao(r, '⛔ ĐƯỜNG CỤT! QUAY LẠI', '#ff8a7a'); }
+      if (g.loai === 'cut' && r.i > g.b - 9 && !r.bao) { r.bao = 1; this.bao(r, '⛔ NGÕ CỤT! QUAY LẠI', '#ff8a7a'); }
     }
     const cau = d.cauTai(r.s, r.u), z = cau ? Math.max(cau.z, d.caoDat(r.x, r.y)) : d.caoDat(r.x, r.y);
     r.sauNuoc = cau ? 0 : d.sauNuoc(r.x, r.y);
