@@ -16,6 +16,7 @@ import { HANG_DAT, HINH_KHOI } from './khoi-hinh';
 import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
 import { THAN_VACH } from './than-dien-dl';
 import { DAO_ST, doSau, loaiDat, THAN, THAN_VAT_TG, TUONG_NGUA, trongMeCung, trongThan, trongVuon } from './ban-do';
+import { CONG_DC_T, MAP_CONG, type CongDc } from './cong-dich-chuyen';
 import { DUA_SO_VAN, NGUA } from './dua-ngua';
 import { DiaCau, NOI_CAU, type NoiCau } from './ve-dia-cau';
 import { VeSinhTon } from './ve-sinh-ton';
@@ -453,20 +454,20 @@ export class VeCanvas {
   }
 
   /** Biển tên lối vào trước cửa kim tự tháp / đồi Acropolis (gốc = điểm chân công trình) */
-  private veBien(ctx: CanvasRenderingContext2D, chu: string, x: number, y: number, w: number, h: number): void {
+  private veBien(ctx: CanvasRenderingContext2D, chu: string, x: number, y: number, w: number, h: number, nen = '#1f4f8c', mau = '#ffe98a'): void {
     ctx.save();
     ctx.translate(x, y);
-    this.sanHop(ctx, `bien|${chu}`, -w / 2, -h / 2, w, h, (g) => {
+    this.sanHop(ctx, `bien|${chu}|${nen}`, -w / 2, -h / 2, w, h, (g) => {
       g.fillStyle = '#5a3d0c';
       g.fillRect(-w / 2, -h / 2, w, h);
       g.fillStyle = '#f0c544';
       g.fillRect(-w / 2 + 6, -h / 2 + 6, w - 12, h - 12);
-      g.fillStyle = '#1f4f8c';
+      g.fillStyle = nen;
       g.fillRect(-w / 2 + 16, -h / 2 + 16, w - 32, h - 32);
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.font = `800 ${Math.round(h * 0.65)}px ${FONT}`;
-      g.fillStyle = '#ffe98a';
+      g.fillStyle = mau;
       g.fillText(chu, 0, 2);
     });
     ctx.restore();
@@ -902,6 +903,7 @@ export class VeCanvas {
       } else if (o.loai === 'cong') {
         this.veCongMc(ctx, c);
       }
+      else if (o.loai === 'congDc') this.veCongDc(ctx, c, o.c);
       else if (o.loai === 'quai') {
         ctx.globalAlpha = c.doRo(o.q.x, o.q.y);
         this.veQuai(ctx, c, o.q);
@@ -1903,6 +1905,54 @@ export class VeCanvas {
       o(8, -1, 8, 7.4, '#f4c63a'); o(8, -2.6, 8, 1.8, '#f4c63a'); o(11.2, -3.2, 1.6, 2, '#b8452c');
       o(9, 1, 2, 1, '#1c2d4a'); o(13, 1, 2, 1, '#1c2d4a'); o(10.6, 4, 2.8, 0.8, '#8a5f08'); o(11.2, 6, 1.6, 2.6, '#1c2d4a');
     }
+  }
+
+  /** Cổng dịch chuyển giữa các map: khung đá đen khối vuông, lòng cổng xoáy theo màu map đến, biển tên phía trên.
+   *  Map đến đã đóng / chưa mở thì cổng tắt, biển xám. Cả đội đứng trong cổng thì vạch chạy dưới chân biển đầy dần. Mọi hình dựng sẵn thành ảnh (sanHop) */
+  private veCongDc(ctx: CanvasRenderingContext2D, c: Game, q: CongDc): void {
+    const m = MAP_CONG.find((x) => x.ma === q.den)!, dong = c.congDcDong(q.den), [r, g, b] = m.mau;
+    const e = 34, n = 5, h = 8, khung = dong ? -1 : Math.floor(c.t * 8) % 12;
+    ctx.save();
+    ctx.translate(q.x, q.y);
+    if (!dong) this.sanHop(ctx, `congDcQ|${q.den}`, -190, -70, 380, 190, (k) => {
+      k.translate(0, 25);
+      k.scale(1, 0.48);
+      const s = k.createRadialGradient(0, 0, 20, 0, 0, 185);
+      s.addColorStop(0, `rgba(${r},${g},${b},0.75)`);
+      s.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      k.fillStyle = s;
+      k.fillRect(-190, -190, 380, 380);
+    });
+    this.sanHop(ctx, `congDc|${dong ? 'tat' : q.den}|${khung}`, -3.5 * e, -(h + 2) * e, 7 * e, (h + 2) * e, (k) => {
+      for (let j = 0; j < h + 2; j++) for (let i = 0; i < n + 2; i++) {
+        const x = (i - 3.5) * e, y = (j - h - 2) * e;
+        if (i > 0 && i <= n && j > 0 && j <= h) {
+          // Sóng chạy vòng tròn đúng 12 khung nên lặp không giật
+          const s = dong ? 0 : 0.5 + 0.5 * Math.sin((khung / 12) * Math.PI * 2 + hyp(i - 3, (j - 4.5) * 0.8) * 1.5 + bam(i, j) * 1.4);
+          k.fillStyle = dong ? (bam(i, j) > 0.5 ? '#2b2b31' : '#25252b') : `rgb(${Math.round(r * (0.35 + 0.5 * s) + 90 * s * s)},${Math.round(g * (0.35 + 0.5 * s) + 90 * s * s)},${Math.round(b * (0.35 + 0.5 * s) + 90 * s * s)})`;
+          k.fillRect(x, y, e + 0.5, e + 0.5);
+          continue;
+        }
+        const v = bam(i + 3, j + 5);
+        k.fillStyle = '#120d1c';
+        k.fillRect(x, y, e, e);
+        k.fillStyle = v > 0.6 ? '#3a2c55' : v > 0.3 ? '#2d2244' : '#241b37';
+        k.fillRect(x + 2, y + 2, e - 4, e - 4);
+        k.fillStyle = 'rgba(255,255,255,0.10)';
+        k.fillRect(x + 2, y + 2, e - 4, 5);
+      }
+    });
+    const yb = -(h + 2) * e - 40;
+    this.veBien(ctx, m.ten, 0, yb, 330, 72, dong ? '#4a4a52' : undefined, dong ? '#b9b9c0' : undefined);
+    if (dong) this.chuSan(ctx, dong, 34, '#ff8a7a', '#000', 6, 0, -5 * e);
+    const vao = c.congDcVao;
+    if (vao?.c === q) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(-n * e / 2, yb + 42, n * e, 20);
+      ctx.fillStyle = '#ffe98a';
+      ctx.fillRect(-n * e / 2 + 4, yb + 46, (n * e - 8) * Math.min(1, vao.t / CONG_DC_T), 12);
+    }
+    ctx.restore();
   }
 
   /** Lối ra mê cung bom (ô O_RA_MC): cổng đền Ai Cập, lòng cổng xoáy màu xanh lá, vừa một ô (gradient, không dùng shadowBlur) */

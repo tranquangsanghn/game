@@ -12,6 +12,7 @@ import { AC, KIM_TU_CUA, KY_QUAN, LANG, LUC_DIA, sauVung, THAM_THUC, TREN_BIEN, 
 import { HINH_KHOI, type TenHinh } from './khoi-hinh';
 import { taoMeCung, O_RA_MC, MC_TO_NV, MC_HA_Y, MC_TO_ZINBU, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, MC_XONG_CHO, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, GUC_MC_T, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MC_HET_BOM_HOI, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_HANG_TONG, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_CUOI_BK, BA_CUOI_TOC, BA_CUOI_NEM, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, BA_SAO_CHO, BA_SAO_TOC, BA_SAO_NEM, taoBa, type BaMc, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
 import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, giuVuon, loaiDat, sauVuon, mepNen, raKhoiChanThan, raKhoiMeCung, trongAiCap, trongNui, trongThan, trongVuon, trongVongDao, veDat, AI_CAP, CONG_THAN, DAO, NUI, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, type ThanVat, TUONG_NGUA, DAO_ST, trongVungSt } from './ban-do';
+import { CONG_DC_BK, CONG_DC_RA, CONG_DC_T, M_GA, M_MC, M_NGUA, M_ST, M_THAN, MAP_CONG, taoCongDc, type CongDc } from './cong-dich-chuyen';
 import { DUA_SO_VAN, DuaNgua, NGUA, type NhapDua } from './dua-ngua';
 import { SP_NGUA } from './ve-dua-ngua';
 import { SinhTon, type NhapSt } from './sinh-ton';
@@ -160,6 +161,7 @@ type VatXep =
   | { loai: 'fz'; y: number; phu: boolean }
   | { loai: 'banh'; y: number; tc: Tiec }
   | { loai: 'cong'; y: number }
+  | { loai: 'congDc'; y: number; c: CongDc }
   | { loai: 'quai'; y: number; q: QuaiMc }
   | { loai: 'ba'; y: number; ba: BaMc }
   | { loai: 'conbu'; y: number; cb: ConBu }
@@ -1276,6 +1278,12 @@ export class Game {
   private hopNutSolo: [number | undefined, number | undefined] | null = null;
   /** Hẹn giờ chữ báo cổng không mở (đồng đội gục / đang trốn / đang bay) */
   private congBao = 0;
+  /** Cổng dịch chuyển giữa các map của ván này (đặt ngẫu nhiên lúc bắt đầu ván) */
+  congDc: CongDc[] = [];
+  /** Cổng đang có cả đội đứng bên trong và số giây đã đứng (đủ CONG_DC_T là đi) */
+  congDcVao: { c: CongDc; t: number } | null = null;
+  /** Vừa ra khỏi cổng / máy bay: mọi người phải bước khỏi mọi cổng thì cổng mới nhận lại */
+  private congDcRoi = false;
   /** Dịch chuyển xong: khung sau camera nhảy thẳng tới chỗ mới */
   private camNgay = false;
   trungDe: TrungGa[] = [];
@@ -1489,6 +1497,7 @@ export class Game {
       giuTrongMap(n, leNhanVat(n.nv.heSoTo));
       n.nv.tiepDat();
     });
+    this.congDcRoi = true;
     this.chonDat = this.tuLai = false;
     this.vet.push({ id: this.id++, x: m.x, y: m.y, t: 0, loai: 'no' });
     this.rungMan(0.3, 6);
@@ -1600,8 +1609,9 @@ export class Game {
     if (st.t < ST_RA_T) return;
     const kq = st.s.ketQua, thang = st.s.nguoiThang;
     this.st = null;
-    // Về lại máy bay, lơ lửng cạnh đảo (còn trong vùng an toàn)
-    this.mbVeSt(DAO_ST.vao + 1700);
+    // Về lại máy bay, lơ lửng cạnh đảo (còn trong vùng an toàn); tới đảo bằng cổng dịch chuyển thì đứng lại trước cổng đã vào
+    const bay = this.mayBay.ngoi.length > 0;
+    if (bay) this.mbVeSt(DAO_ST.vao + 1700);
     if (kq === 'thang') {
       const m = this.nguoi[thang] ?? this.nguoi.find((n) => !n.vang);
       if (m && !this.ngocNhat.includes(ST_NGOC_SAO)) this.nhatNgoc(m, m.x, m.y - 120, ST_NGOC_SAO);
@@ -1610,7 +1620,7 @@ export class Game {
       this.ketThuc(false);
       return;
     }
-    if (this.stDong) {
+    if (this.stDong && bay) {
       // Đảo đóng hẳn: máy bay ở ngoài mép chặn, tự bay ra một đoạn (còn trong vùng an toàn) rồi phi công lái tiếp
       this.mbVeSt(DAO_ST.chan + 50);
       const m = this.mayBay, pl = this.nguoi[m.ngoi[0]!], k = (DAO_ST.cam - 100) / (DAO_ST.chan + 50);
@@ -1893,6 +1903,7 @@ export class Game {
     this.tiec = taoTiec(this.cell, this.trangTri, LOAI_VAT);
     // Cây cảnh / vật nhỏ mọc đúng chỗ bánh thì bỏ
     this.trangTri = this.trangTri.filter((t) => !this.tiec.some((tc) => { const h = thanVat(tc.banh); return Math.abs(t.x - tc.x) < h.t + 80 && t.y > tc.y - h.d - 120 && t.y < tc.y + h.d + 60; }));
+    this.datCongDc();
     this.ginyu = taoGinyu();
     this.frieza = taoFrieza();
     this.gyNv = null;
@@ -2238,6 +2249,7 @@ export class Game {
       this.capNhatBaySt();
       HN.moc('cn.mayBay');
       this.capNhatCong(dt);
+      this.capNhatCongDc(dt);
       this.nguoi.forEach((n, p) => this.mayQuet(n, p));
       HN.moc('cn.may');
       // Đếm khung cho cập nhật thưa "một chấm" (gà, Cell): đếm cả khi vườn gà ngủ, không thì Cell xa bị đóng băng mãi
@@ -3572,6 +3584,8 @@ export class Game {
     // Cổng luôn hiện (không bị sương mù), chỉ lọc theo khung nhìn / khối đất
     const raMc = tamO(O_RA_MC.i, O_RA_MC.j);
     if (trong(raMc.x, raMc.y, 300)) xep.push({ loai: 'cong', y: raMc.y + MC_O * 0.3 });
+    // Cổng dịch chuyển giữa các map: luôn hiện như nhà cửa; thần điện đã bị triệu hồi thì mọi cổng ở đó biến mất
+    for (const q of this.congDc) if (trong(q.x, q.y - 160, 320) && !(q.o === M_THAN && this.trieuHoi)) xep.push({ loai: 'congDc', y: q.y, c: q });
     this.chuongTiecView = this.chuongTiec.filter((q) => {
       const dai = hyp(q.x1 - q.x0, q.y1 - q.y0);
       // Chưởng hiện theo con Cell bắn ra nó (đầu x0, y0)
@@ -8915,6 +8929,80 @@ export class Game {
       this.camNgay = true;
       return;
     }
+  }
+
+  /** Đặt các cổng dịch chuyển của ván (sau khi đã có cảnh vật, bánh, phi thuyền); cây cảnh / vật nhỏ mọc đúng chỗ cổng thì bỏ */
+  private datCongDc(): void {
+    const giu = this.trangTri.filter((t) => t.loai === 0 || t.loai !== LOAI_CANH_CAY && hopChe(t)).map((t) => ({ t, h: thanVat(t) }));
+    this.congDc = taoCongDc((x, y) =>
+      giu.some(({ t, h }) => x > t.x - h.t - 150 && x < t.x + h.p + 150 && y > t.y - (t.loai === 0 ? h.c * 0.9 : Math.min(700, h.c * 0.6)) && y < t.y + h.d + (t.loai === 0 ? 60 : 160)) ||
+      this.tiec.some((tc) => hyp(x - tc.x, y - tc.y) < tc.bk + 350) || CAU_VI_TRI.some(([dx, dy]) => hyp(x - MAP / 2 - dx!, y - MAP / 2 - dy!) < 450) ||
+      hyp(x - this.phiThuyen.x, y - this.phiThuyen.y) < 600 || PT_BEN.some((b) => hyp(x - b.x, y - b.y) < 400));
+    this.trangTri = this.trangTri.filter((t) => t.loai === 0 || t.loai !== LOAI_CANH_CAY && !!hopChe(t) || !this.congDc.some((c) => Math.abs(t.x - c.x) < 280 && t.y > c.y - 120 && t.y < c.y + 640));
+    this.congDcVao = null;
+    this.congDcRoi = true;
+  }
+
+  /** Vì sao cổng tới map `den` không dùng được (map đã chơi xong / đã khoá / chưa mở); null = đang mở */
+  congDcDong(den: number): string | null {
+    if (den === M_THAN) return this.trieuHoi ? 'ĐÃ ĐÓNG' : null;
+    if (den === M_MC) return this.cuaMo ? null : 'ĐÃ ĐÓNG';
+    if (den === M_ST) return this.stDong ? 'ĐÃ ĐÓNG' : null;
+    if (den === M_NGUA) return this.duaDong ? 'ĐÃ ĐÓNG' : this.tuongNguaHien ? null : 'CẦN NGỌC 2 SAO';
+    return null;
+  }
+
+  /** Cổng dịch chuyển giữa các map: cả đội (chưa gục, không bay / mây / máy bay / quả cầu) cùng đứng trong một cổng đủ CONG_DC_T giây thì sang map đó */
+  private capNhatCongDc(dt: number): void {
+    const ds = this.nguoi.map((n, p) => ({ n, p })).filter(({ n }) => !n.vang);
+    const trong = (n: NguoiChoi, c: CongDc) => hyp(n.x - c.x, (n.y - c.y) / EP_GA) < CONG_DC_BK;
+    const vao = this.biGiam || this.chonDat ? undefined
+      : this.congDc.find((c) => ds.some(({ n, p }) => !n.het && !n.bay && !n.nv.laMay && !this.trongMb(p) && !this.trongCau(p) && this.nhapNgua[p]! < 0 && trong(n, c)));
+    if (!vao) { this.congDcVao = null; this.congDcRoi = false; return; }
+    if (this.congDcRoi) return;
+    const bao = (text: string) => {
+      this.congDcVao = null;
+      if (this.congBao > 0) return;
+      this.congBao = 2;
+      this.chu.push({ id: this.id++, x: vao.x, y: vao.y - 440, text, mau: '#c9a2ff', t: 0 });
+    };
+    const dong = this.congDcDong(vao.den);
+    if (dong) { bao(`🚫 ${dong}: CỔNG KHÔNG CÓ TÁC DỤNG!`); return; }
+    if (ds.some(({ n, p }) => n.het || n.bay || n.nv.laMay || this.trongMb(p) || this.trongCau(p) || !trong(n, vao))) { bao('🌀 CẢ 2 NGƯỜI CÙNG ĐỨNG VÀO CỔNG!'); return; }
+    if (this.congDcVao?.c !== vao) this.congDcVao = { c: vao, t: 0 };
+    this.congDcVao!.t += dt;
+    if (this.congDcVao!.t < CONG_DC_T) return;
+    this.congDcVao = null;
+    this.congDcRoi = true;
+    this.quaCongDc(vao);
+  }
+
+  /** Đưa cả đội qua cổng `c` */
+  private quaCongDc(c: CongDc): void {
+    // Mê cung bom, đua ngựa, Đảo Sinh Tồn không chơi được lúc hợp thể
+    if (this.hopThe && (c.den === M_MC || c.den === M_NGUA || c.den === M_ST)) this.tachHopThe(false);
+    this.vet.push({ id: this.id++, x: c.x, y: c.y - 150, t: 0, loai: 'chay', co: 1.4 });
+    this.am.phat('chuong');
+    this.rungMan(0.3, 8);
+    if (c.den === M_MC) { this.duaVaoMc(); return; }
+    if (c.den === M_ST) { this.vaoSt(); return; }
+    // Ra ở cổng quay về map vừa đi; map đó có lối về sẵn thì ra ở lối đó
+    const ve = this.congDc.find((q) => q.o === c.den && q.den === c.o);
+    const [x, y] = c.den === M_NGUA ? [(TUONG_NGUA[2]!.x + TUONG_NGUA[3]!.x) / 2, TUONG_NGUA[2]!.y + 500]
+      : c.den === M_THAN ? [THAN_CONG.x, THAN_CONG.y + CONG_RA_Y]
+      : ve ? [ve.x, ve.y + CONG_DC_RA] : [CONG_THAN.x, CONG_THAN.y + CONG_RA_Y];
+    const ds = this.nguoi.map((n, p) => ({ n, p })).filter(({ n }) => !n.vang);
+    ds.forEach(({ n }, i) => {
+      n.x = x + (ds.length > 1 && !this.hopThe ? (i === 0 ? -110 : 110) : 0);
+      n.y = y;
+      n.dich = null;
+      n.dangDi = false;
+      giuTrongMap(n, leNhanVat(n.nv.heSoTo), false, c.den === M_GA ? 'vuon' : 'dao');
+    });
+    this.congCho = ds.map(({ p }) => p);
+    this.vet.push({ id: this.id++, x, y: y - 150, t: 0, loai: 'chay', co: 1.4 });
+    this.chu.push({ id: this.id++, x, y: y - 420, text: `🌀 ${MAP_CONG.find((m) => m.ma === c.den)!.ten.toUpperCase()}`, mau: '#c9a2ff', t: 0 });
+    this.camNgay = true;
   }
 
   // Mọi người trong phi thuyền bước ra cửa rồi đi thêm một đoạn (ở núi đá: vào phía bóng ma Goku)
