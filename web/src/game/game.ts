@@ -1694,8 +1694,6 @@ export class Game {
   private mbVx = 0;
   /** giờ game được báo lại chữ "bà phù thuỷ đang ngồi trên ngọc" */
   private baoGiuNgoc = 0;
-  /** Lúc được nhắc lại chữ \"còn Cell canh bánh\" */
-  private baoBanh = 0;
   private mbVy = 0;
   readonly SP_MB = SP_MB;
   mbView: MbHinh | null = null;
@@ -1967,7 +1965,6 @@ export class Game {
     this.vatPham = [];
     this.ngocNhat = [];
     this.datCellNgoi();
-    this.baoBanh = 0;
     datLaiMeCung();
     this.mc = taoMeCung();
     this.toMc = [1, 1];
@@ -8195,7 +8192,8 @@ export class Game {
     const idx = doi.indexOf(c);
     const u = tc.t % TIEC_BAN_CACH;
     const luot = Math.floor(tc.t / TIEC_BAN_CACH) % Math.max(1, doi.length);
-    if (idx !== luot || u >= TIEC_BIEN + TIEC_AURA + TIEC_PHONG) {
+    // Bánh đã bị bắn vỡ thì chỉ đi vòng, không bắn vào chỗ trống
+    if (tc.banh.doLuc !== undefined || idx !== luot || u >= TIEC_BIEN + TIEC_AURA + TIEC_PHONG) {
       c.nap = undefined;
       c.chay = true;
       c.lat = Math.sin(c.goc) > 0;
@@ -8677,8 +8675,8 @@ export class Game {
   }
 
   /**
-   * Chưởng (Chiêu đặc biệt / socola) của nhân vật quét qua bánh sinh nhật. Cell của đảo còn đứng canh thì bánh không hề hấn;
-   * hết Cell canh thì một phát là vỡ, bánh nào giấu ngọc (`coNgoc`) thì rơi ra ngọc rồng 2 sao.
+   * Chưởng (Chiêu đặc biệt / socola) của nhân vật quét qua bánh sinh nhật. Một phát là vỡ, không cần hạ Cell canh;
+   * bánh nào giấu ngọc (`coNgoc`) thì rơi ra ngọc rồng 2 sao.
    */
   private danTrungBanh(d: Dan, t0: number): void {
     const k0 = Math.min(1, t0 / d.T), k1 = Math.min(1, d.t / d.T);
@@ -8695,15 +8693,6 @@ export class Game {
       }
       if (!trung) continue;
       (d.da ??= []).push(-1000 - tc.dao);
-      // Cell của đảo này còn đứng canh thì bánh không hề hấn (Cell bỏ đảo đi truy sát thì thôi canh)
-      const canh = this.cell.filter((c) => !c.chet && c.dao === tc.dao && !this.cellDiCuu(c) && trongVongDao(c.x, c.y, tc.dao)).length;
-      if (canh > 0) {
-        if (this.t >= this.baoBanh) {
-          this.baoBanh = this.t + 8;
-          this.chu.push({ id: this.id++, x: tc.x, y: tc.y - h.c - 40, text: `🎂 CÒN ${canh} CELL CANH BÁNH!`, mau: '#ffd166', t: 0 });
-        }
-        continue;
-      }
       this.phaVat(tc.banh);
       const coNgoc = tc.coNgoc && !this.ngocNhat.includes(NGOC_TIEC_SAO);
       if (coNgoc) this.vatPham.push({ id: this.id++, x: tc.x, y: tc.y, t: 0, loai: 'ngoc', sao: NGOC_TIEC_SAO });

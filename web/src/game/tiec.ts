@@ -1,6 +1,6 @@
 // Tiệc sinh nhật của Cell: lúc bắt đầu ván, Cell của MỌI đảo (1 con hay nhiều con) đi vòng tròn quanh một cái bánh, bắn chưởng vào bánh (đi vòng 2s rồi dừng bắn); nhạc "Happy Birthday" là nhạc nền của khu đảo (am-thanh.ts).
 // Có nhân vật ở bất kỳ đâu trong vòng đảo hoặc Cell bị đánh thì đội Cell xuất trận (xem `doiHinhCell()` trong game.ts): một con tách đàn đuổi một người,
-// cả đàn đuổi người còn lại; chỉ có một người thì cả đàn cùng đuổi người đó. Hết người trên đảo thì cả đội về vòng tiệc. Bánh không bao giờ mất.
+// cả đàn đuổi người còn lại; chỉ có một người thì cả đàn cùng đuổi người đó. Hết người trên đảo thì cả đội về vòng tiệc. Bánh chỉ mất khi bị chưởng của nhân vật bắn vỡ.
 // File này chỉ có dữ liệu + hàm thuần; logic chạy trong Game (`capNhatTiec()`), bánh vẽ như cảnh vật (`veTrangTri()` trong ve-canvas.ts).
 import { hyp } from './toan';
 import type { KhungSprite } from './sprite';
