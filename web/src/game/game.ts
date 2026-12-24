@@ -489,7 +489,7 @@ const NE_GA: Record<string, number> = { hen: 0, rooster: 0, flyer: 0, boss: 0 };
 // Vegeta lấy sức mạnh giữa Mabu và Zinbu
 const SAT_THUONG = [[50, 50, 50], [70, 100, 85], [130, 190, 160]];
 // Hợp thể Super Bư (chỉ đội Mabu + Zinbu, chế độ tay cầm): hai người đứng gần nhau trong HOP_THE_GAN và cùng bấm A
-// trong HOP_THE_CUA giây thì hợp thể; đang hợp thể mà cả hai cùng bấm Y (trong HOP_THE_CUA giây) thì tách ra. Super Bư mạnh gấp HOP_THE_GAP lần Mabu + Zinbu cộng lại: máu = HOP_THE_GAP × tổng máu hai người lúc hợp thể,
+// trong HOP_THE_CUA giây thì hợp thể; đang hợp thể mà cả hai cùng bấm Y (trong HOP_THE_CUA giây, đang giữ Y cũng tính) thì tách ra. Super Bư mạnh gấp HOP_THE_GAP lần Mabu + Zinbu cộng lại: máu = HOP_THE_GAP × tổng máu hai người lúc hợp thể,
 // mỗi đòn = HOP_THE_SAT_GAP × (đòn cùng nhóm của Mabu + của Zinbu). Tồn tại HOP_THE_T giây (đếm ngược trên đầu) rồi tách ra, chờ HOP_THE_HOI giây mới hợp thể lại.
 // Người ít máu hơn lúc hợp thể chỉ điều khiển đi lại / bay, người nhiều máu hơn (bằng nhau thì Mabu) chỉ điều khiển ra đòn.
 const HOP_THE_GAN = 300;
@@ -515,7 +515,7 @@ const COMBO_HE = [1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const COMBO_CUA = 4;
 /** `donDang` cho đòn mà mỗi lần chạm là một đòn mới (mây quét) */
 const DON_MOI = -1;
-const HOP_THE_T = 50;
+const HOP_THE_T = 40;
 const HOP_THE_HOI = 20;
 /** Super Bư bị hạ: tách ra sớm, mỗi người còn HOP_THE_CON_MAU máu lúc hợp thể (tối thiểu 1) */
 const HOP_THE_CON_MAU = 0.1;
@@ -1286,6 +1286,8 @@ export class Game {
   /** Lúc bấm gần nhất của từng nút A / B / X / Y (chỉ số 0..3) của từng người, để nhận ra hai người cùng bấm A (hợp thể) / Y (tách hợp thể).
    *  Nhớ riêng từng nút (không chỉ nút cuối): người ra đòn lúc hợp thể bấm liên tục A / X / B nên nút cuối hiếm khi là Y */
   private hopNut: number[][] = [[-1e9, -1e9, -1e9, -1e9], [-1e9, -1e9, -1e9, -1e9]];
+  /** Mỗi người đang giữ nút Y (người ra đòn hay giữ Y bắn chưởng liên tục: vẫn tính là đang bấm Y để tách hợp thể) */
+  private giuY: [boolean, boolean] = [false, false];
   /** Chơi 1 người: lúc vừa bấm A / B (bấm cả hai trong HOP_THE_CUA giây thì biến Super Bư) */
   private hopNutSolo: [number | undefined, number | undefined] | null = null;
   /** Hẹn giờ chữ báo cổng không mở (đồng đội gục / đang trốn / đang bay) */
@@ -9252,21 +9254,20 @@ export class Game {
   /** Chơi 2 người: cùng bấm A (cách nhau ≤ HOP_THE_CUA giây) khi đứng gần nhau thì hợp thể; đang hợp thể mà cùng bấm Y thì tách ra */
   private thuHopThe(): void {
     if (this.soNguoi === 1) { this.thuHopTheSolo(); return; }
-    // Cả hai cùng bấm nút `nut` trong HOP_THE_CUA giây (và lần bấm còn mới)
-    const cung = (nut: number) => {
-      const a = this.hopNut[0]![nut]!, b = this.hopNut[1]![nut]!;
-      return Math.abs(a - b) <= HOP_THE_CUA && this.t - Math.min(a, b) <= HOP_THE_CUA;
-    };
     const h = this.hopThe;
     if (h) {
-      if (h.solo || !cung(3)) return;
+      // Đang giữ Y cũng tính là đang bấm; phải có ít nhất một người bấm Y mới (sau lúc hợp thể) trong HOP_THE_CUA giây
+      const bam = (p: number) => this.t - this.hopNut[p]![3]! <= HOP_THE_CUA;
+      const tach = (bam(0) || bam(1)) && (bam(0) || this.giuY[0]) && (bam(1) || this.giuY[1]);
+      if (h.solo || !tach) return;
       this.xoaHopNut();
       const C = this.nguoi[h.chu]!;
       this.tachHopThe(false);
       this.chu.push({ id: this.id++, x: C.x, y: C.y - 440, text: '🤝 CÙNG BẤM Y: TÁCH HỢP THỂ!', mau: '#9be7ff', t: 0 });
       return;
     }
-    if (!cung(0)) return;
+    // Cả hai cùng bấm A trong HOP_THE_CUA giây
+    if (this.t - Math.min(this.hopNut[0]![0]!, this.hopNut[1]![0]!) > HOP_THE_CUA) return;
     this.xoaHopNut();
     if (this.hopTheHoi > 0) {
       const [m, n] = this.nguoi;
@@ -9765,6 +9766,7 @@ export class Game {
     for (const p of [0, 1]) {
       const n = this.nguoi[p];
       const g = gan[p];
+      this.giuY[p] = false;
       if (this.man !== 'play' || !g) {
         if (n.cuaCan) n.dich = null;
         n.cuaCan = false;
@@ -9820,6 +9822,7 @@ export class Game {
       }
       // Nút đánh vừa bấm (A / B / X / Y): hai người cùng bấm A khi đứng gần nhau thì hợp thể Super Bư, đang hợp thể cùng bấm Y thì tách (thuHopThe)
       for (let i = 0; i < 4; i++) if (moi(g, i)) this.hopNut[p]![i] = this.t;
+      this.giuY[p] = duoc(g, 3);
       // Chơi 1 người: nhớ lúc bấm A (0) / B (1) để bấm A + B thì biến Super Bư (thuHopTheSolo)
       if (this.soNguoi === 1 && !this.hopThe && (moi(g, 0) || moi(g, 1))) {
         const s2 = this.hopNutSolo ?? [undefined, undefined];
