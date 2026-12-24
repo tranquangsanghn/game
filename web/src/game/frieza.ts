@@ -16,13 +16,15 @@ export const FZ_TEN_DO = 'Frieza đỏ';
 
 /**
  * Frieza đỏ: máu xuống dưới mỗi mốc FZ_DO_MOC (tỉ lệ máu tối đa của dạng đang có) thì biến thành Frieza đỏ FZ_DO_T giây (sprite Frieza trắng nhuộm đỏ,
- * dùng chiêu của Frieza trắng): không nhận sát thương, mọi đòn đánh vào bị phản lại 100% cho người đánh và dồn lại (`doHut`), hết dạng đỏ thì cộng hết vào máu (không giới hạn), sức tấn công gấp FZ_DO_SAT lần Golden Frieza;
+ * dùng chiêu của Frieza trắng): không nhận sát thương, mọi đòn đánh vào bị phản lại 100% cho người đánh, FZ_DO_HUT = 60% sát thương được dồn lại (`doHut`), hết dạng đỏ thì cộng vào máu (không giới hạn), sức tấn công gấp FZ_DO_SAT lần Golden Frieza;
  * hết giờ thì về lại dạng trước đó (đang Golden Frieza thì đồng hồ dạng vàng tạm dừng trong lúc đỏ; đang dở biến hình Golden thì biến đỏ được, biến hình tạm dừng rồi chạy tiếp). Mỗi mốc chỉ dùng một lần cả ván, máu hồi lên rồi tụt lại cũng không tính nữa.
  */
 /** Mốc biến đỏ: `an` false = trước khi trốn đi ăn hồi máu, true = sau khi ăn xong; tổng cộng 5 lần cả ván */
 export const FZ_DO_MOC = [{ m: 0.8, an: false }, { m: 0.4, an: false }, { m: 0.8, an: true }, { m: 0.4, an: true }, { m: 0.2, an: true }];
 export const FZ_DO_T = 5;
 const FZ_DO_SAT = 3;
+/** Frieza đỏ: tỉ lệ sát thương trúng được chuyển thành máu */
+export const FZ_DO_HUT = 0.6;
 /** Frieza đỏ: tốc độ tấn công (hồi đấm / chưởng, vận chưởng nhanh hơn) gấp FZ_DO_TOC_DANH lần Golden Frieza, tầm chưởng gấp FZ_DO_TAM lần dạng thường (2000, giữ nguyên khi nâng Golden Frieza) */
 const FZ_DO_TOC_DANH = 2;
 const FZ_DO_TAM = 4;
@@ -170,7 +172,7 @@ export interface Frieza {
   /** Giây còn ở dạng Frieza đỏ (> 0 là đang đỏ, không lưu ván); mốc máu đã dùng (bit k = FZ_DO_MOC[k], lưu ván) */
   doT?: number;
   doMoc?: number;
-  /** Tổng sát thương đã trúng trong lượt Frieza đỏ này: hết dạng đỏ thì chuyển hết thành máu (`capNhatFrieza()`) */
+  /** Máu đang dồn trong lượt Frieza đỏ này (FZ_DO_HUT sát thương đã trúng): hết dạng đỏ thì cộng vào máu (`capNhatFrieza()`) */
   doHut?: number;
   /** Chiến đấu (không lưu ván trừ hp / chet): đang ra đòn (giây còn lại), chờ đòn / chưởng kế tiếp (giây), đang vận chưởng (giây đã vận, mục tiêu) */
   danh: number; choDanh: number; choChuong: number;
@@ -383,13 +385,18 @@ export function fzVang(f: Frieza): boolean {
   return !fzDo(f) && (f.bien >= 0 || f.vang > 0);
 }
 
-/** Điểm huyệt (chỉ Frieza trắng): mỗi đòn đấm trúng có FZ_HUYET_TI_LE khả năng làm Mabu / Zinbu / Super Bư đứng yên FZ_HUYET_T giây */
+/** Điểm huyệt (Frieza trắng và Frieza đỏ, `fzBietHuyet()`): mỗi đòn đấm trúng có FZ_HUYET_TI_LE khả năng làm Mabu / Zinbu / Super Bư đứng yên FZ_HUYET_T giây */
 export const FZ_HUYET_TI_LE = 0.3;
 export const FZ_HUYET_T = 4;
 
 /** Frieza trắng: dạng thường, không đang biến hình Golden, không vàng, không đỏ */
 export function fzTrang(f: Frieza): boolean {
   return !fzDo(f) && !fzVang(f);
+}
+
+/** Dạng biết điểm huyệt khi đấm trúng: Frieza trắng và Frieza đỏ (Golden Frieza thì không) */
+export function fzBietHuyet(f: Frieza): boolean {
+  return fzTrang(f) || fzDo(f);
 }
 
 /** Khung Golden Frieza hiện tại: đang biến hình thì theo thời gian, dạng vàng thì đứng thủ thế (khung 0) */

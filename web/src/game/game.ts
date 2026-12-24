@@ -15,7 +15,7 @@ import { SP_RONG } from './ve-dua-rong';
 import { SinhTon, type NhapSt } from './sinh-ton';
 import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_AN_DAN_T, CELL_AN_DAN_CHO, CELL_AN_DAN_TL, CELL_AN_DAN_HUT, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
-import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, fzHpGoc, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_CHO, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_TRON_DUOI, FZ_TRON_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
+import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, fzBietHuyet, FZ_DO_HUT, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, fzHpGoc, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_CHO, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_TRON_DUOI, FZ_TRON_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
 import { CON_GIA_TI_LE, CON_GIA_GAP, CON_GIA_NE, CON_GIA_BAM, CON_GIA_DICH, CON_GIA_DANH, CON_GIA_HOI_CHUONG, CON_GIA_HOI_SOCOLA, CON_GIA_TAM_MAY, CON_GIA_CHET_T, CON_GIA_DIEM, type ConGia } from './con-gia';
 import { taoGinyu, SP_GINYU, GY_KHUNG, GY_BK, GY_TAM_CAO, GY_TOC, GY_NUI_LE, GY_LAO_TOC, GY_LAO_CHAM, GY_CHET_T, GY_SOCOLA_T, GY_DIEM, GY_TEN, GY_KHIEU_T, GY_LAO_QUANG, GY_NGHI_T, GY_SAO_T, GY_SAO_TI_LE, GY_SAO_TI_LE_DAU, GY_SAO_SAT, GY_SB_NE_HUONG, GY_NHAP_MAU, GY_NHAP_SAT, GY_NHAP_TOI_DA, GY_SAO_DANH, GY_CHUONG_HOI, GY_SAT_GAN, GY_HOP_T, GY_HOP_GAN, GY_HOP_CHO, GY_HOP_TOC, GY_HOP_GAP, GY_HOP_HOI, GY_SOLO_CHO, GY_TRIEU_NHIP, GY_TRIEU_T, GY_SAO_TAM, GY_NGOC_SAO, GY_HOI_SINH, GY_HOI_NE, GY_HOI_MAU, GY_HP_GOC, type Ginyu } from './ginyu';
 import { GA_DEN, GA_DO, GA_TRANG, GA_TUONG, KHUNG_BAY, KHUNG_CHAY, KHUNG_CHET, KHUNG_DUNG } from './ga-du-lieu';
@@ -125,7 +125,7 @@ export interface NguoiChoi {
   hpMax: number;
   /** Nhân vật ở ô này: 0 Mabu · 1 Zinbu · 2 Vegeta (NHAN_VAT); ván lưu cũ thiếu thì theo ô (0 Mabu, 1 Zinbu) */
   ki: number;
-  /** Giây còn bị Frieza trắng điểm huyệt (đứng yên, không đi / bay / ra đòn); không lưu ván */
+  /** Giây còn bị Frieza trắng / đỏ điểm huyệt (đứng yên, không đi / bay / ra đòn); không lưu ván */
   huyet?: number;
   /** Đồng đội đánh nhau như đánh quái (không lưu ván): chuỗi combo trên người này (COMBO_HE), giây còn hoá socola
    *  (Biến socola của đồng đội, đứng yên như điểm huyệt), đã combo socola + mây trong lần hoá này, mốc mây chạm lần sau (MAY_NHIP) */
@@ -5108,8 +5108,8 @@ export class Game {
     // đòn của con Bư thì phản vào con Bư đó, không phản vào Super Bư / nhân vật khác (mây không bị phản)
     if (fzDo(f)) {
       const phan = (sat * (n?.suc ?? 1) + (n?.satDau ?? 0)) * this.heCombo(f);
-      // Dồn sát thương lại, hết dạng đỏ thì chuyển hết thành máu
-      f.doHut = (f.doHut ?? 0) + Math.round(phan);
+      // Dồn FZ_DO_HUT = 60% sát thương lại, hết dạng đỏ thì chuyển thành máu
+      f.doHut = (f.doHut ?? 0) + Math.round(phan * FZ_DO_HUT);
       if (conId !== undefined) {
         const cb = this.conBu.find((c) => c.id === conId);
         if (cb) this.conBuNhan(cb, phan);
@@ -5297,7 +5297,7 @@ export class Game {
         if (this.fzDanhTrung(muc, satDam, 'ĐẤM')) {
           // Đấm cũng hút máu: thân Frieza đang đánh (this.frieza lúc này là đúng thân đó, thật hay triệu hồi) nhận đúng số máu người bị mất
           if (!f.chet && hpTruoc > muc.hp) f.hp += hpTruoc - muc.hp;
-          if (fzTrang(f) && Math.random() < FZ_HUYET_TI_LE) this.diemHuyet(muc);
+          if (fzBietHuyet(f) && Math.random() < FZ_HUYET_TI_LE) this.diemHuyet(muc);
         }
       }
       return;
@@ -5477,7 +5477,7 @@ export class Game {
     f.hp += mat;
   }
 
-  /** Frieza trắng điểm huyệt nhân vật n (Mabu / Zinbu / thân Super Bư): đứng yên FZ_HUYET_T giây, không đi / bay / ra đòn */
+  /** Frieza trắng / đỏ điểm huyệt nhân vật n (Mabu / Zinbu / thân Super Bư): đứng yên FZ_HUYET_T giây, không đi / bay / ra đòn */
   private diemHuyet(n: NguoiChoi): void {
     if (n.het) return;
     n.huyet = FZ_HUYET_T;
@@ -10052,7 +10052,7 @@ export class Game {
         n.cuaCan = false;
         continue;
       }
-      // Bị Frieza trắng điểm huyệt: không đi / bay / ra đòn / hợp thể (lúc hợp thể cả người lái lẫn người ra đòn)
+      // Bị Frieza trắng / đỏ điểm huyệt: không đi / bay / ra đòn / hợp thể (lúc hợp thể cả người lái lẫn người ra đòn)
       if (this.biHuyet(p)) {
         n.dich = null;
         n.cuaCan = false;
