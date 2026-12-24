@@ -13,7 +13,7 @@ import { chuanBiSaMac, daoCua, diemTrenDao, doSau, raKhoiChanThan, raKhoiMeCung,
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
 import { SinhTon, type NhapSt } from './sinh-ton';
-import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_HOI_TREN, CELL_HOI_T_MAX, CELL_HOI_DAU_GAP, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
+import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_AN_DAN_T, CELL_AN_DAN_CHO, CELL_AN_DAN_TL, CELL_AN_DAN_HUT, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
 import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_MOC, FZ_DO_T, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, fzHpGoc, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_CHO, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_TRON_DUOI, FZ_TRON_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
 import { CON_GIA_TI_LE, CON_GIA_GAP, CON_GIA_NE, CON_GIA_BAM, CON_GIA_DICH, CON_GIA_DANH, CON_GIA_HOI_CHUONG, CON_GIA_HOI_SOCOLA, CON_GIA_TAM_MAY, CON_GIA_CHET_T, CON_GIA_DIEM, type ConGia } from './con-gia';
@@ -327,7 +327,7 @@ const W_MAC_DINH = 1600;
 const CELL_TRUY_T = 300;
 /** Cell đỏ gốc (còn sống) tự tạo bản sao giống y hệt nó (máu, máu tối đa, sức mạnh, sát thương): lần đầu ở giây CELL_SAO_T (phút 6)
  *  hoặc lúc đi ăn đậu hồi máu đầy máu quay lại (nếu sớm hơn), sau đó cứ CELL_SAO_NHIP (1 phút) kể từ lần nhân bản trước một con,
- *  tối đa CELL_SAO_TOI_DA bản sao còn sống cùng lúc (kiemTraCellSao() / taoCellSao()). Bản sao không trốn đi ăn đậu hồi máu */
+ *  tối đa CELL_SAO_TOI_DA bản sao còn sống cùng lúc (kiemTraCellSao() / taoCellSao()). Bản sao không ăn đàn Cell con */
 const CELL_SAO_T = 360;
 /** Bản sao mới xuất hiện cách Cell đỏ gốc khoảng CELL_SAO_CACH × cellK (ngang; dọc ×0,6), chọn trong CELL_SAO_HUONG hướng chỗ xa
  *  mọi Cell đỏ (gốc / bản sao) còn sống nhất để các con không đứng chồng lên nhau */
@@ -1352,7 +1352,7 @@ export class Game {
   /** Giây `tGame` của lần tạo bản sao Cell đỏ kế tiếp (đầu ván CELL_SAO_T; mỗi lần nhân bản, kể cả lúc hồi máu quay lại,
    *  đặt lại = lúc đó + CELL_SAO_NHIP; lưu ván `truyVuon.csT`) */
   private cellSaoMoc = CELL_SAO_T;
-  /** Cell đỏ đã xuống dưới CELL_HOI_DUOI và trốn đi ăn đậu: mọi Cell còn lại (cấp 0–3) dịch chuyển tới cạnh Mabu / Zinbu, truy sát khắp nơi, không ăn đậu nữa (cả ván) */
+  /** Cell đỏ đã triệu hồi đàn Cell con (để ăn, hoặc lúc bị hạ) hay đã tới phút 20: Cell con không theo đội hình đảo, truy sát khắp nơi, không ăn đậu nữa (cả ván) */
   private cellCuuDo = false;
   /** Giây đã trôi từ lúc nhặt đủ ngọc rồng (-1 = chưa đủ); đủ THANG_CHO thì thắng (kiemTraThang(), không lưu ván) */
   private tThang = -1;
@@ -2495,25 +2495,22 @@ export class Game {
           && this.cellDuocAnDau(c, v));
         if (ce) {
           // Như Mabu / Zinbu: +DAU_MAU máu; Cell không có mana nên sát thương cộng thêm nhiều hơn (CELL_DAU_SAT mỗi đòn, không giới hạn)
-          // Cell đỏ đang trốn đi ăn hồi máu: máu mỗi hạt gấp CELL_HOI_DAU_GAP
-          const mauDau = DAU_MAU * (ce.hoi === 'dang' ? CELL_HOI_DAU_GAP : 1);
-          ce.hp += mauDau;
+          ce.hp += DAU_MAU;
           ce.satDau = (ce.satDau ?? 0) + CELL_DAU_SAT[ce.cap]!;
           ce.suc = (ce.suc ?? 1) + CELL_DAU_SUC[ce.cap]!;
           const t = this.tamCell(ce);
-          this.chu.push({ id: this.id++, x: t.x, y: t.y - 90, text: `🫘 CELL ĂN ĐẬU THẦN +${mauDau} ❤ +${CELL_DAU_SAT[ce.cap]} ⚔` + (CELL_DAU_SUC[ce.cap]! > 0 ? ` SỨC MẠNH x${ce.suc.toFixed(2)}` : ''), mau: '#7be04a', t: 0 });
+          this.chu.push({ id: this.id++, x: t.x, y: t.y - 90, text: `🫘 CELL ĂN ĐẬU THẦN +${DAU_MAU} ❤ +${CELL_DAU_SAT[ce.cap]} ⚔` + (CELL_DAU_SUC[ce.cap]! > 0 ? ` SỨC MẠNH x${ce.suc.toFixed(2)}` : ''), mau: '#7be04a', t: 0 });
           this.vet.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'bui' });
           continue;
         }
       }
-      // Cell đi qua ăn táo (Cell truy sát: cả táo vườn gà): +VP_HOI máu; Cell đỏ đang trốn đi ăn hồi máu thì gấp CELL_HOI_DAU_GAP như đậu thần
+      // Cell đi qua ăn táo (Cell truy sát: cả táo vườn gà): +VP_HOI máu
       if (v.loai === 'do' || v.loai === 'xanh') {
         const ce = this.cell.find((c) => !c.chet && !((c.socola ?? 0) > 0) && this.cellAnTao(c, v) && hyp(c.x - v.x, c.y - v.y) < CELL_BK * cellK(c));
         if (ce) {
-          const mauTao = VP_HOI * (ce.hoi === 'dang' ? CELL_HOI_DAU_GAP : 1);
-          ce.hp += mauTao;
+          ce.hp += VP_HOI;
           const t = this.tamCell(ce);
-          this.chu.push({ id: this.id++, x: t.x, y: t.y - 90, text: `🍎 ${ce.cap === SO_CAP - 1 ? 'CELL ĐỎ' : 'CELL'} ĂN TÁO +${mauTao} ❤`, mau: '#ff3b3b', t: 0 });
+          this.chu.push({ id: this.id++, x: t.x, y: t.y - 90, text: `🍎 ${ce.cap === SO_CAP - 1 ? 'CELL ĐỎ' : 'CELL'} ĂN TÁO +${VP_HOI} ❤`, mau: '#ff3b3b', t: 0 });
           this.vet.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'bui' });
           continue;
         }
@@ -3314,9 +3311,9 @@ export class Game {
       }
     }
     this.trumChet = !coSong;
-    // Cell con (cấp 0–3) còn sống gần hơn mọi trùm còn sống thì thanh đen hiện Cell con đó (tên, máu, sức mạnh)
+    // Cell con (cấp 0–3) còn sống gần hơn mọi trùm còn sống thì thanh đen hiện Cell con đó (tên, máu, sức mạnh); Cell đỏ đang ăn đàn thì vẫn hiện Cell đỏ
     this.trumCell = null;
-    if (coSong) {
+    if (coSong && cd?.hoi !== 'dang') {
       for (const ce of this.cell) {
         if (ce.chet || ce.cap >= SO_CAP - 1 || ce.trieu !== undefined) continue;
         for (const n of song) {
@@ -5143,12 +5140,24 @@ export class Game {
     return !this.frieza.chet && !this.trieuFz && (!!this.frieza.hoi || this.fzCanAn());
   }
 
-  /** Cell đỏ gốc còn lượt trốn đi ăn đậu hồi máu (bản sao / Cell triệu hồi không có) */
-  private cellConAn(c: Cell): boolean {
-    return c.cap === SO_CAP - 1 && !c.banSao && c.trieu === undefined && c.hoi === undefined;
+  /** Cell con (cấp 0–3) còn sống */
+  private laCellCon(c: Cell): boolean {
+    return !c.chet && c.cap < SO_CAP - 1;
   }
 
-  /** Cell đỏ gốc bất tử: như `fzBatTu()` (mốc CELL_HOI_DUOI) */
+  /** Số Cell con còn sống (thanh đen lúc Cell đỏ đang ăn đàn) */
+  get soCellCon(): number {
+    let n = 0;
+    for (const c of this.cell) if (this.laCellCon(c)) n++;
+    return n;
+  }
+
+  /** Cell đỏ gốc còn lượt ăn đàn Cell con (bản sao / Cell triệu hồi không có) và còn Cell con sống để ăn */
+  private cellConAn(c: Cell): boolean {
+    return c.cap === SO_CAP - 1 && !c.banSao && c.trieu === undefined && c.hoi === undefined && this.soCellCon > 0;
+  }
+
+  /** Cell đỏ gốc bất tử (dưới mốc / đang ăn đàn Cell con): như `fzBatTu()` (mốc CELL_HOI_DUOI) */
   cellBatTu(c: Cell): boolean {
     return !c.chet && (c.hoi === 'dang' || (this.cellConAn(c) && c.hp < cellHpMax(c) * CELL_HOI_DUOI));
   }
@@ -5530,7 +5539,7 @@ export class Game {
   }
 
   /**
-   * Frieza (trên thần điện hay đang truy sát) mà máu dưới FZ_HOI_DUOI thì làm như Cell đỏ / con Cell đi ăn đậu: bỏ đánh, thấy táo / đậu thần thì bay tới ăn
+   * Frieza (trên thần điện hay đang truy sát) mà máu dưới FZ_HOI_DUOI thì làm như con Cell đi ăn đậu: bỏ đánh, thấy táo / đậu thần thì bay tới ăn
    * (`capNhatVatPham()`), không thì bay tới cây khô, vận chưởng bắn đổ cây cho rơi đậu / táo rồi ăn. Nhân vật lại gần (CELL_AN_GAP) thì dịch chuyển sang
    * cây khác xa nhân vật nhất (đang ở thần điện thì dịch chuyển xuống cây trên đảo / vườn gà). Máu đạt FZ_HOI_TREN × máu tối đa thì quay lại tìm
    * Mabu / Zinbu (không truy sát mà đang ở ngoài thần điện thì dịch chuyển về thần điện). Cả ván chỉ trốn tối đa FZ_HOI_LAN lần. Trả về true khi đang đi ăn (bỏ qua phần đánh).
@@ -6941,7 +6950,7 @@ export class Game {
     this.cellBiDanh(c, p);
     const n = this.nguoi[p];
     const tam = this.tamCell(c);
-    // Cell đỏ dưới 20% máu chưa đi ăn / đang đi ăn hồi máu: bất tử, mọi đòn vô hiệu
+    // Cell đỏ dưới 20% máu sắp ăn / đang ăn đàn Cell con: bất tử, mọi đòn vô hiệu
     if (this.cellBatTu(c)) {
       this.chu.push({ id: this.id++, x: tam.x + ngauNhien(-40, 40), y: tam.y - 80, text: 'BẤT TỬ!', mau: '#ffd23f', t: 0 });
       return false;
@@ -6966,7 +6975,7 @@ export class Game {
     }
     const mat = Math.max(1, Math.round(sat * he));
     c.hp -= mat;
-    // Cell đỏ chưa trốn đi ăn: đòn mạnh cỡ nào cũng chỉ đưa máu xuống ngay dưới 20%; đang hoá socola cũng giải ngay để đi ăn liền
+    // Cell đỏ chưa ăn đàn Cell con: đòn mạnh cỡ nào cũng chỉ đưa máu xuống ngay dưới 20%; đang hoá socola cũng giải ngay để ăn liền
     const san = cellHpMax(c) * CELL_HOI_DUOI - 1;
     if (c.hp <= san && this.cellConAn(c)) { c.hp = san; c.socola = 0; }
     c.yen = 0; c.tang = 0;
@@ -6987,7 +6996,7 @@ export class Game {
     }
     // Sức mạnh lúc vừa chết (Super Bư giả triệu hồi lại với sức này)
     if (c.cap === SO_CAP - 1 && !c.banSao) this.cellDoChet = { suc: c.suc, satDau: c.satDau, hpThem: c.hpThem };
-    // Cell đỏ gốc bị hạ (chưa kịp trốn đi ăn đậu dưới 20%): vẫn triệu hồi cả đàn Cell các đảo về chỗ nó chết để đánh (bản sao chết thì không)
+    // Cell đỏ gốc bị hạ mà còn Cell con (ván lưu cũ đã dùng lượt hồi máu): cả đàn Cell các đảo về chỗ nó chết để đánh (bản sao chết thì không)
     if (c.cap === SO_CAP - 1 && !c.banSao) this.batDauCellCuu({ x: c.x, y: c.y });
     // Biến socola đủ giết: Cell biến hẳn thành thanh socola (không còn hình Cell), ăn được
     if (soc) {
@@ -7166,6 +7175,7 @@ export class Game {
   private capNhatCell(dt: number): void {
     this.doiHinhCell();
     const dtKhung = dt;
+    const doAn = this.cell.find((c) => c.hoi === 'dang' && !c.chet);
     for (const c of this.cell) {
       if (c.chet) { c.tChet += dtKhung; continue; }
       // Cell đỏ triệu hồi hết giờ: tan đi
@@ -7176,8 +7186,7 @@ export class Game {
       // Cell đỏ đầy máu và không bị đánh CELL_DO_TANG_CHO giây: cứ mỗi giây máu tối đa (và máu hiện có) +CELL_DO_TANG, không giới hạn
       if (c.cap === SO_CAP - 1 && c.trieu === undefined) {
         c.yen = (c.yen ?? CELL_DO_TANG_CHO) + dtKhung;
-        // Đang đi ăn đậu hồi máu thì không tăng (mốc CELL_HOI_TREN × máu tối đa sẽ chạy nhanh hơn máu, không bao giờ tới)
-        if (c.hp >= hpMax && c.yen >= CELL_DO_TANG_CHO && c.hoi !== 'dang') {
+        if (c.hp >= hpMax && c.yen >= CELL_DO_TANG_CHO) {
           c.tang = (c.tang ?? 0) + dtKhung;
           while (c.tang >= 1) { c.tang -= 1; c.hpThem = (c.hpThem ?? 0) + CELL_DO_TANG; c.hp += CELL_DO_TANG; }
         } else c.tang = 0;
@@ -7205,8 +7214,14 @@ export class Game {
         c.nap = undefined;
         continue;
       }
-      // Cell đỏ dưới 20% máu (một lần mỗi ván): dịch chuyển đi phá cây ăn đậu thần tới khi trên 60% máu
-      if (this.cellHoiPhuc(c, dt)) continue;
+      // Cell đỏ dưới 20% máu (một lần mỗi ván): đứng im bất tử, triệu hồi rồi ăn đàn Cell con
+      if (this.cellAnDan(c, dt)) continue;
+      // Cell con đã bị triệu hồi: đứng chờ bị ăn, không đánh (vẫn bị người chơi hạ được)
+      if (doAn && this.laCellCon(c)) {
+        c.chay = c.id === doAn.anCon;
+        c.lat = doAn.x < c.x;
+        continue;
+      }
       // Cell đỏ truy sát: đã mất ngọc 2 sao thì bám theo Mabu / Zinbu khắp nơi tới khi nó chết
       if (this.cellTruy(c)) {
         this.cellTruyChon(c);
@@ -7261,18 +7276,18 @@ export class Game {
     this.cell = this.cell.filter((c) => !c.chet || c.tChet < CELL_CHET_T);
   }
 
-  /** Đậu thần Cell được ăn: trong vòng đảo của nó (Cell đỏ đang hồi máu / truy sát thì ở đâu cũng được), khớp với điều kiện ăn trong `capNhatVatPham()` */
+  /** Đậu thần Cell được ăn: trong vòng đảo của nó (Cell đỏ truy sát thì ở đâu cũng được), khớp với điều kiện ăn trong `capNhatVatPham()` */
   private cellDuocAnDau(c: Cell, v: VatPham): boolean {
-    if (this.cellDiCuu(c) || c.trieu !== undefined) return false;
-    if (c.hoi === 'dang' || this.cellTruy(c)) return true;
+    if (this.cellDiCuu(c) || c.trieu !== undefined || c.hoi === 'dang') return false;
+    if (this.cellTruy(c)) return true;
     const dao = this.daoCell(c);
     return daoCua(v.x, v.y) === dao && trongVongDao(v.x, v.y, dao);
   }
 
-  /** Táo (đỏ / xanh) Cell được ăn: mọi Cell (trừ con triệu hồi), trong vòng đảo của nó; đang hồi máu / truy sát (kể cả đàn Cell con đi cứu Cell đỏ) thì ở đâu cũng được, kể cả vườn gà */
+  /** Táo (đỏ / xanh) Cell được ăn: mọi Cell (trừ con triệu hồi), trong vòng đảo của nó; đang truy sát (kể cả đàn Cell con đi cứu Cell đỏ) thì ở đâu cũng được, kể cả vườn gà */
   private cellAnTao(c: Cell, v: VatPham): boolean {
-    if ((v.loai !== 'do' && v.loai !== 'xanh') || c.trieu !== undefined) return false;
-    if (c.hoi === 'dang' || this.cellTruy(c)) return true;
+    if ((v.loai !== 'do' && v.loai !== 'xanh') || c.trieu !== undefined || c.hoi === 'dang') return false;
+    if (this.cellTruy(c)) return true;
     const dao = this.daoCell(c);
     return daoCua(v.x, v.y) === dao && trongVongDao(v.x, v.y, dao);
   }
@@ -7369,106 +7384,80 @@ export class Game {
   }
 
   /**
-   * Cell đỏ hồi máu một lần (`Cell.hoi`): máu dưới CELL_HOI_DUOI thì bỏ đánh, dịch chuyển tức thời tới cây khô xa nhân vật nhất (đảo của nó; đang truy sát
-   * thì mọi đảo), bắn đổ cây rồi ăn đậu thần (`capNhatVatPham()`); nhân vật lại gần (CELL_AN_GAP) thì dịch chuyển đi chỗ khác. Trên CELL_HOI_TREN thì đánh tiếp.
-   * Trả về true khi đang hồi (capNhatCell() bỏ qua phần đánh).
+   * Cell đỏ gốc ăn đàn Cell con, một lần mỗi ván (`Cell.hoi`): máu dưới CELL_HOI_DUOI thì đứng im, bất tử, triệu hồi mọi Cell con còn sống tới quanh mình
+   * rồi ăn từng con cho tới CELL_AN_DAN_T; hết Cell con (ăn hết hoặc bị người chơi hạ hết) thì đánh tiếp. Trả về true khi đang ăn (capNhatCell() bỏ qua phần đánh).
    */
-  private cellHoiPhuc(c: Cell, dt: number): boolean {
-    if (c.cap !== SO_CAP - 1 || c.banSao || c.hoi === 'xong' || c.trieu !== undefined) return false;
-    const max = cellHpMax(c);
+  private cellAnDan(c: Cell, dt: number): boolean {
+    if (c.hoi !== 'dang' && !(this.cellConAn(c) && c.hp < cellHpMax(c) * CELL_HOI_DUOI)) return false;
     const k = cellK(c);
-    if (c.hoi === undefined) {
-      if (c.hp >= max * CELL_HOI_DUOI) return false;
+    // Ván lưu cũ đang dở trốn đi ăn đậu (chưa có anT) cũng bắt đầu từ đây
+    if (c.hoi === undefined || c.anT === undefined) {
       c.hoi = 'dang';
-      c.hoiT = 0;
-      c.choDich = 0;
-      this.chuGa({ id: this.id++, x: c.x, y: c.y - 70 * k, text: '🫘 CELL ĐỎ ĐI ĂN ĐẬU THẦN HỒI MÁU!', mau: '#7be04a', t: 0 });
-      this.batDauCellCuu();
+      c.anT = 0;
+      c.anMoc = CELL_AN_DAN_CHO;
+      c.nap = undefined; c.chien = false; c.cay = undefined; c.danh = 0;
+      this.trieuDanCon(c);
     }
-    c.hoiT = (c.hoiT ?? 0) + dt;
-    // Đủ máu, hoặc đã đi ăn quá CELL_HOI_T_MAX giây (hết cây / đậu bị nhân vật ăn trước / đường xa…) thì quay lại đánh
-    if (c.hp > max * CELL_HOI_TREN || c.hoiT >= CELL_HOI_T_MAX) {
-      c.hoi = 'xong';
-      c.cay = undefined;
-      if (c.nap !== undefined && c.chien) { c.nap = undefined; c.chien = false; }
-      this.chuGa({ id: this.id++, x: c.x, y: c.y - 70 * k, text: '🔥 CELL ĐỎ HỒI SỨC, QUAY LẠI ĐÁNH!', mau: '#ff3b30', t: 0 });
-      // Quay lại (đầy máu hay hết giờ) thì nhân bản chính mình, lấy lúc này làm mốc tính lần nhân bản kế tiếp
-      this.taoCellSao();
-      return false;
-    }
-    const truy = this.cellTruy(c);
-    const dao = this.daoCell(c);
-    // Đang truy sát thì đi khắp nơi, kể cả vườn gà (bắn cây vườn rơi táo, ăn táo)
-    const duocO = (x: number, y: number) => truy ? (trongVuon(x, y) || doSau(x, y) > 60)
-      : doSau(x, y) > 60 && !trongVuon(x, y) && daoCua(x, y) === dao && trongVongDao(x, y, dao);
-    const ke = this.nguoi.filter((m) => !m.vang && !this.khuat(m));
-    const xaNhat = (x: number, y: number) => ke.reduce((d, m) => Math.min(d, hyp(m.x - x, m.y - y)), Infinity);
-    const cayDung = (t: TrangTri) => t.loai === 0 && !t.mat && t.doLuc === undefined && (!!t.sa || trongVuon(t.x, t.y)) && duocO(t.x, t.y);
-    // Dịch chuyển tức thời: lúc mới bắt đầu, hoặc nhân vật lại gần trong CELL_AN_GAP
-    if ((c.choDich ?? 0) <= this.t && (c.hoi === 'dang' && (c.cay === undefined || xaNhat(c.x, c.y) < CELL_AN_GAP))) {
-      let tot = -1, cho: { x: number; y: number } | undefined, iCho = -1;
-      this.trangTri.forEach((t, i) => {
-        if (!cayDung(t)) return;
-        const g = Math.random() * Math.PI * 2;
-        const x = t.x + Math.cos(g) * CELL_AN_TAM * 0.5, y = t.y + Math.sin(g) * CELL_AN_TAM * 0.3;
-        if (!duocO(x, y)) return;
-        const d = xaNhat(x, y);
-        if (d > tot) { tot = d; cho = { x, y }; iCho = i; }
-      });
-      // Hết cây: dịch chuyển tới chỗ xa nhân vật nhất trên đảo để đứng tự hồi máu
-      if (!cho && ke.length) {
-        for (let i = 0; i < 16; i++) {
-          const p = diemTrenDao(dao, 250);
-          if (!duocO(p.x, p.y)) continue;
-          const d = xaNhat(p.x, p.y);
-          if (d > tot) { tot = d; cho = p; }
+    c.chay = false;
+    c.anT += dt;
+    for (;;) {
+      const con = this.cell.find((o) => o.id === c.anCon && this.laCellCon(o)) ?? this.cell.find((o) => this.laCellCon(o));
+      if (!con) break;
+      c.anCon = con.id;
+      const tCon = c.anMoc! - c.anT;
+      if (tCon > 0) {
+        // Sắp tới lượt: bị hút vào người Cell đỏ, tới nơi đúng lúc bị ăn
+        if (tCon < CELL_AN_DAN_HUT) {
+          const f = Math.min(1, dt / (tCon + dt));
+          con.x += (c.x - con.x) * f;
+          con.y += (c.y - con.y) * f;
         }
-      }
-      c.choDich = this.t + CELL_HOI_DICH;
-      if (cho && (c.cay === undefined || tot > xaNhat(c.x, c.y))) {
-        c.nap = undefined; c.chien = false; c.chay = false;
-        this.vetGa({ id: this.id++, x: c.x, y: c.y - 25 * k, t: 0, loai: 'no' });
-        c.x = cho.x; c.y = cho.y;
-        giuTrongMap(c, leCell(c), truy, 'dao');
-        this.vetGa({ id: this.id++, x: c.x, y: c.y - 25 * k, t: 0, loai: 'no' });
-        this.chuGa({ id: this.id++, x: c.x, y: c.y - 55 * k, text: '💨 CELL ĐỎ DỊCH CHUYỂN!', mau: '#7be04a', t: 0 });
-        if (iCho >= 0) c.cay = iCho;
         return true;
       }
+      this.cellAnCon(c, con);
+      const conLai = this.soCellCon;
+      if (conLai) c.anMoc! += Math.max(0, CELL_AN_DAN_T - c.anMoc!) / conLai;
     }
-    if (c.nap !== undefined && c.chien) {
-      if (c.cay !== undefined) { this.cellBanChien(c, dt); return true; }
-      c.nap = undefined; c.chien = false;
+    c.hoi = 'xong';
+    c.anT = c.anMoc = c.anCon = undefined;
+    this.chuGa({ id: this.id++, x: c.x, y: c.y - 70 * k, text: '🔥 CELL ĐỎ ĂN XONG, QUAY LẠI ĐÁNH!', mau: '#ff3b30', t: 0 });
+    // Quay lại thì nhân bản chính mình, lấy lúc này làm mốc tính lần nhân bản kế tiếp
+    this.taoCellSao();
+    return false;
+  }
+
+  /** Mọi Cell con còn sống dịch chuyển tới quanh Cell đỏ `c`, đứng chờ bị ăn */
+  private trieuDanCon(c: Cell): void {
+    this.cellCuuDo = true;
+    let i = 0;
+    for (const o of this.cell) {
+      if (!this.laCellCon(o)) continue;
+      o.tiec = false; o.vai = undefined; o.muc = undefined; o.cay = undefined; o.nap = undefined; o.chien = false; o.danh = 0;
+      this.vetGa({ id: this.id++, x: o.x, y: o.y - 25 * cellK(o), t: 0, loai: 'no' });
+      // Rải theo góc vàng trên 3 vòng để các con không đè nhau
+      const g = i * 2.399, r = 380 + (i % 3) * 170;
+      i++;
+      o.x = c.x + Math.cos(g) * r; o.y = c.y + Math.sin(g) * r * 0.6;
+      giuTrongMap(o, leCell(o), true, 'dao');
+      this.vetGa({ id: this.id++, x: o.x, y: o.y - 25 * cellK(o), t: 0, loai: 'no' });
     }
-    // Có đậu thần / táo gần (trong vùng được đi) thì chạy tới ăn
-    let gan = Infinity, dau: VatPham | undefined;
-    for (const v of this.vatPham) {
-      if ((v.loai !== 'dau' && v.loai !== 'do' && v.loai !== 'xanh') || !duocO(v.x, v.y)) continue;
-      const d = hyp(v.x - c.x, v.y - c.y);
-      if (d < gan) { gan = d; dau = v; }
-    }
-    if (dau && gan < CELL_AN_TRON) { this.cellDiToi(c, dau.x, dau.y, dt, 1); return true; }
-    // Bắn cây đang nhắm (đổ rồi thì chọn cây đứng gần nhất)
-    let cay = c.cay !== undefined ? this.trangTri[c.cay] : undefined;
-    if (!cay || !cayDung(cay)) {
-      gan = Infinity; c.cay = undefined; cay = undefined;
-      this.trangTri.forEach((t, i) => {
-        if (!cayDung(t)) return;
-        const d = hyp(t.x - c.x, t.y - c.y);
-        if (d < gan) { gan = d; c.cay = i; cay = t; }
-      });
-    }
-    if (!cay) { c.chay = false; return true; }
-    if (hyp(cay.x - c.x, cay.y - c.y) < CELL_AN_TAM) {
-      c.chay = false;
-      c.lat = cay.x < c.x;
-      if ((c.choChuong ?? 0) > this.t) return true;
-      if (this.cellTrenCam(c)) this.cellVanChuong(c);
-      else { this.doCay(cay, cay.x - c.x); c.choChuong = this.t + CELL_CHUONG_HOI[c.cap]!; }
-      return true;
-    }
-    this.cellDiToi(c, cay.x, cay.y, dt, 1);
-    return true;
+    this.chuGa({ id: this.id++, x: c.x, y: c.y - 70 * cellK(c), text: '🛡 CELL ĐỎ BẤT TỬ: TRIỆU HỒI ĐÀN CELL CON ĐỂ ĂN!', mau: '#ff3b30', t: 0 });
+    this.rungMan(0.4, 6);
+  }
+
+  /** Cell đỏ `c` ăn Cell con `con`: +CELL_AN_DAN_TL máu tối đa (cả máu hiện có) và sức mạnh (cộng thẳng mỗi đòn) của con đó; con đó biến mất, không tính điểm */
+  private cellAnCon(c: Cell, con: Cell): void {
+    const mau = Math.max(1, Math.round(Math.max(cellHpMax(con), con.hp) * CELL_AN_DAN_TL));
+    const sat = Math.max(1, Math.round(this.sucCell(con) * CELL_AN_DAN_TL));
+    c.hpThem = (c.hpThem ?? 0) + mau;
+    c.hp += mau;
+    c.satDau = (c.satDau ?? 0) + sat;
+    c.anCon = undefined;
+    con.chet = true;
+    con.tChet = CELL_CHET_T;
+    const t = this.tamCell(c);
+    this.vetGa({ id: this.id++, x: t.x, y: t.y, t: 0, loai: 'chay', co: 0.8 });
+    this.chuGa({ id: this.id++, x: t.x + ngauNhien(-80, 80), y: t.y - 120, text: `😋 ĂN CELL CON +${mau} ❤ +${sat} ⚔`, mau: '#ff9f1a', t: 0 });
   }
 
   /** Cell đỏ (cấp cao nhất) còn sống mà ngọc 2 sao của nó đã bị lấy, hoặc đã chơi tới CELL_TRUY_T: truy sát tới bất kỳ đâu, bỏ qua vòng đảo */
@@ -7481,22 +7470,17 @@ export class Game {
     return this.cellCuuDo && c.cap < SO_CAP - 1;
   }
 
-  /** Cell đỏ trốn đi ăn đậu (hoặc bị hạ khi chưa kịp xuống dưới 20%: `cho` = chỗ nó chết): mọi Cell còn lại (cấp 0–3) dịch chuyển tức thời
-   *  tới cạnh Mabu / Zinbu (chia đều hai người) hoặc quanh chỗ Cell đỏ chết để đánh, từ đó truy sát khắp nơi */
-  private batDauCellCuu(cho?: { x: number; y: number }): void {
+  /** Cell đỏ gốc bị hạ mà còn Cell con: cả đàn (cấp 0–3) dịch chuyển tức thời tới quanh chỗ nó chết (`cho`) để đánh, từ đó truy sát khắp nơi */
+  private batDauCellCuu(cho: { x: number; y: number }): void {
     if (this.cellCuuDo) return;
     this.cellCuuDo = true;
-    const ke: { x: number; y: number }[] = cho ? [cho] : this.nguoi.filter((n) => !n.vang && !this.khuat(n));
-    let i = 0;
     for (const c of this.cell) {
       if (c.chet || !this.cellDiCuu(c)) continue;
       c.cay = undefined;
       if (c.nap !== undefined) { c.nap = undefined; c.chien = false; }
-      const n = ke[i++ % Math.max(1, ke.length)];
-      if (n) this.cellDichChuyen(c, n, { r: CELL_CON_GIU, g: c.id * 2.399 });
+      this.cellDichChuyen(c, cho, { r: CELL_CON_GIU, g: c.id * 2.399 });
     }
-    const n0 = ke[0];
-    if (n0) this.chu.push({ id: this.id++, x: n0.x, y: n0.y - 300, text: cho ? '💀 CELL ĐỎ BỊ HẠ: CẢ ĐÀN CELL DỊCH CHUYỂN TỚI BÁO THÙ!' : '⚡ CELL ĐỎ TRỐN: CẢ ĐÀN CELL DỊCH CHUYỂN TỚI ĐÁNH!', mau: '#ff3b30', t: 0 });
+    this.chu.push({ id: this.id++, x: cho.x, y: cho.y - 300, text: '💀 CELL ĐỎ BỊ HẠ: CẢ ĐÀN CELL DỊCH CHUYỂN TỚI BÁO THÙ!', mau: '#ff3b30', t: 0 });
   }
 
   /** Chơi tới CELL_TRUY_T: Cell đỏ (còn sống) rời đảo đi truy sát Mabu / Zinbu mọi nơi cả ván (như bóng ma Goku) */
@@ -7516,8 +7500,8 @@ export class Game {
   }
 
   /** Mốc nhân bản: đặt mốc kế tiếp = bây giờ + CELL_SAO_NHIP; Cell đỏ gốc còn sống và chưa đủ CELL_SAO_TOI_DA bản sao còn sống thì đẻ một con
-   *  giống y hệt nó (máu hiện có, máu tối đa, sức mạnh, sát thương cộng thêm) đứng cạnh. Gọi ở kiemTraCellSao() và lúc Cell đỏ hồi máu đầy quay lại.
-   *  Bản sao đánh / truy sát / tăng sức như Cell đỏ nhưng không trốn đi ăn đậu hồi máu, không giữ ngọc, chết không triệu hồi đàn Cell */
+   *  giống y hệt nó (máu hiện có, máu tối đa, sức mạnh, sát thương cộng thêm) đứng cạnh. Gọi ở kiemTraCellSao() và lúc Cell đỏ ăn xong đàn Cell con.
+   *  Bản sao đánh / truy sát / tăng sức như Cell đỏ nhưng không ăn đàn Cell con, không giữ ngọc, chết không triệu hồi đàn Cell */
   private taoCellSao(): void {
     if (banDoHt !== 'sa') return;
     this.cellSaoMoc = this.tGame + CELL_SAO_NHIP;
@@ -7859,8 +7843,8 @@ export class Game {
   /** Đã triệu hồi: mọi quái còn sống (Cell, Frieza, bóng ma Goku, gà, trứng) không ra khỏi thần điện (dịch chuyển / bay ra thì bị kéo lại) */
   private giamTrumThan(): void {
     if (!this.trieuHoi) return;
-    // Cell đỏ / Frieza đang trốn đi ăn hồi máu (một lần cả ván) được rời thần điện, ăn xong bị giam lại
-    for (const c of this.cell) if (!c.chet && c.hoi !== 'dang') giamThan(c, false);
+    // Frieza đang trốn đi ăn hồi máu (một lần cả ván) được rời thần điện, ăn xong bị giam lại
+    for (const c of this.cell) if (!c.chet) giamThan(c, false);
     for (const g of this.ga) if (!g.chet) giamThan(g, !!g.truyBay);
     for (const tr of this.trungDe) giamThan(tr, false);
     if (!this.frieza.chet && !this.frieza.hoi) giamThan(this.frieza, false);
@@ -8118,7 +8102,7 @@ export class Game {
     // Bắn máy bay: nhắm đón đầu chỗ máy bay sẽ tới khi chùm bay tới (TIEC_CHUONG_T)
     const tMb = banMb ? this.xeQuai() : null;
     // Con đi ăn đậu: bắn vào thân cây đang nhắm
-    const cay = (c.vai === 'an' || c.hoi === 'dang') && c.cay !== undefined ? this.trangTri[c.cay] : undefined;
+    const cay = c.vai === 'an' && c.cay !== undefined ? this.trangTri[c.cay] : undefined;
     const ke = cay ? { x: cay.x, y: cay.y - 40 } : tMb ? { x: tMb.x + tMb.vx * TIEC_CHUONG_T / nhanh, y: tMb.y + tMb.vy * TIEC_CHUONG_T / nhanh + 70 } : banMb ? undefined : c.muc !== undefined ? this.nguoi[c.muc] : undefined;
     if (ke && truoc < luc) c.lat = ke.x < c.x;
     if (ke && truoc < luc && c.nap >= luc) {
@@ -8147,7 +8131,7 @@ export class Game {
     return c.cap === SO_CAP - 1 ? 'do' : this.cellDiCuu(c) ? 'con' : undefined;
   }
 
-  /** Cell trong nhóm vây còn sống đang đánh được (không đi ăn hồi máu, không hoá socola) */
+  /** Cell trong nhóm vây còn sống đang đánh được (không đang ăn đàn Cell con, không hoá socola) */
   private cellVayDuoc(o: Cell, nhom: 'do' | 'con'): boolean {
     return !o.chet && this.nhomVay(o) === nhom && o.hoi !== 'dang' && (o.socola ?? 0) <= 0;
   }
@@ -8268,6 +8252,8 @@ export class Game {
 
   /** Khung trong hàng của cấp Cell ở atlas `SP_CELL_TIEC`: biến hình · hào quang (xoay 3 khung) · phóng theo loại chưởng; null nếu không trong chu trình */
   cellTiecKhung(c: Cell): number | null {
+    // Cell đỏ đang ăn đàn Cell con: đứng vận hào quang
+    if (c.hoi === 'dang' && !c.chet) return TIEC_KHUNG.hao[Math.floor(this.t * 14) % 3]!;
     if (c.nap === undefined || c.chet) return null;
     if (c.nap < TIEC_BIEN) return TIEC_KHUNG.bien;
     if (c.nap < TIEC_BIEN + TIEC_AURA) return TIEC_KHUNG.hao[Math.floor(c.nap * 14) % 3]!;

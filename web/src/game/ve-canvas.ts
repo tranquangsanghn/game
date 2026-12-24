@@ -3355,7 +3355,7 @@ export class VeCanvas {
     else if (c.trumBang === 'cell') {
       const cd = c.cellDo;
       ten = CELL_TEN[SO_CAP - 1] ?? 'Cell'; mo = !cd;
-      if (cd) so = `❤ ${Math.max(0, Math.ceil(cd.hp))} / ${Math.round(Math.max(cellHpMax(cd), cd.hp))} · ⚔ ${c.sucCell(cd)}${c.cellBatTu(cd) ? ' · 🛡 Bất tử: đi ăn hồi máu' : ''}`;
+      if (cd) so = `❤ ${Math.max(0, Math.ceil(cd.hp))} / ${Math.round(Math.max(cellHpMax(cd), cd.hp))} · ⚔ ${c.sucCell(cd)}${c.cellBatTu(cd) ? ` · 🛡 Bất tử: ăn Cell con (còn ${c.soCellCon})` : ''}`;
     }
     else if (c.trumBang === 'cellCon' && c.trumCell) {
       const ce = c.trumCell;

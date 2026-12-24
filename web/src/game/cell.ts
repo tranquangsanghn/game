@@ -66,11 +66,16 @@ export const CELL_AN_TRON = 1500;
 export const CELL_AN_GAP = 900;
 export const CELL_AN_DICH_HOI = 3;
 /**
- * Cell đỏ (cấp 4) hồi máu một lần mỗi ván (`Cell.hoi`): máu dưới `CELL_HOI_DUOI` (20%) máu tối đa thì bỏ đánh, dịch chuyển tức thời tới cây khô
- * xa nhân vật nhất (trên đảo của nó; đang truy sát thì cây trên mọi đảo) để bắn đổ ăn đậu thần; gặp nhân vật lại dịch chuyển tới cây khác.
- * Máu trên `CELL_HOI_TREN` (150%) thì tiếp tục đánh Mabu / Zinbu; không bao giờ dùng lại. Dịch chuyển hồi `CELL_HOI_DICH` giây.
+ * Cell đỏ (cấp 4) ăn đàn Cell con một lần mỗi ván (`Cell.hoi`, `cellAnDan()`): máu dưới `CELL_HOI_DUOI` (20%) máu tối đa mà còn Cell con (cấp 0–3) sống
+ * thì đứng im, bất tử `CELL_AN_DAN_T` giây, triệu hồi mọi Cell con tới quanh mình rồi ăn từng con (con đầu sau `CELL_AN_DAN_CHO` giây, chia đều để con
+ * cuối bị ăn đúng lúc hết giờ). Mỗi con cho `CELL_AN_DAN_TL` máu tối đa và sức mạnh của con đó. Hết Cell con thì đánh tiếp.
  */
 export const CELL_HOI_DUOI = 0.2;
+export const CELL_AN_DAN_T = 15;
+export const CELL_AN_DAN_CHO = 1.5;
+export const CELL_AN_DAN_TL = 0.1;
+/** Cell con sắp bị ăn bay vào người Cell đỏ trong chừng này giây */
+export const CELL_AN_DAN_HUT = 0.5;
 /** Cell đỏ đầy máu và không bị đánh CELL_DO_TANG_CHO giây thì máu tối đa (và máu hiện có) tăng CELL_DO_TANG mỗi giây, không giới hạn */
 export const CELL_DO_TANG = 5;
 export const CELL_DO_TANG_CHO = 1;
@@ -80,11 +85,7 @@ export const CELL_DO_SAT_NHIP = 1;
 export const CELL_SAT_NHIP = 3;
 /** Máu tối đa của Cell: CELL_HP theo cấp + phần Cell đỏ đã tăng thêm (`hpThem`) */
 export const cellHpMax = (c: Cell) => CELL_HP[c.cap]! + (c.hpThem ?? 0);
-export const CELL_HOI_TREN = 1.5;
-/** Cell đỏ đi ăn đậu hồi máu tối đa CELL_HOI_T_MAX giây (`Cell.hoiT`): hết giờ thì quay lại đánh dù chưa đủ CELL_HOI_TREN (tránh trốn mãi không quay lại) */
-export const CELL_HOI_T_MAX = 30;
-/** Cell đỏ đang trốn đi ăn đậu hồi máu (`hoi === 'dang'`): mỗi hạt đậu thần hồi máu gấp CELL_HOI_DAU_GAP lần bình thường */
-export const CELL_HOI_DAU_GAP = 4;
+/** Frieza đi ăn hồi máu: số giây hồi giữa 2 lần dịch chuyển */
 export const CELL_HOI_DICH = 3;
 /** Cell đỏ tung chưởng (hào quang → phóng, chùm bay) nhanh hơn 30% */
 export const CELL_DO_NHANH = 1.3;
@@ -194,17 +195,17 @@ export interface Cell {
   socola?: number; comboSoc?: boolean;
   /** chuỗi combo đòn người chơi đang tính trên con này */
   cb?: ChuoiCombo;
-  /** Cell đỏ hồi máu một lần (`CELL_HOI_DUOI` → `CELL_HOI_TREN`): 'dang' = đang đi phá cây ăn đậu thần, 'xong' = đã dùng; thiếu = chưa dùng */
+  /** Cell đỏ ăn đàn Cell con một lần (dưới `CELL_HOI_DUOI`): 'dang' = đang đứng im bất tử ăn Cell con, 'xong' = đã dùng; thiếu = chưa dùng */
   hoi?: 'dang' | 'xong';
-  /** Số giây Cell đỏ đã đi ăn đậu hồi máu (không lưu ván) */
-  hoiT?: number;
+  /** Đang ăn đàn: số giây đã trôi, mốc (theo `anT`) ăn con kế tiếp, id con đó */
+  anT?: number; anMoc?: number; anCon?: number;
   /** Cell đỏ: máu tối đa tăng thêm (đầy máu và không bị đánh thì +CELL_DO_TANG mỗi giây, không giới hạn; lưu ván theo `cell`) */
   hpThem?: number;
   /** Cell đỏ do Super Bư giả (bóng ma Goku) triệu hồi: giây còn sống (không lưu ván, chết / hết giờ thì tan, không thưởng) */
   trieu?: number;
   /** Cell đỏ: số giây từ lần mất máu gần nhất, và giây dồn lại khi đang đầy máu (đủ 1s thì tăng máu tối đa) */
   yen?: number; tang?: number;
-  /** Bản sao do Cell đỏ gốc tạo ra từ phút 7 (giống y hệt, nhưng không trốn đi ăn đậu hồi máu, không giữ ngọc, không tính là trùm; lưu ván theo `cell`) */
+  /** Bản sao do Cell đỏ gốc tạo ra từ phút 7 (giống y hệt, nhưng không ăn đàn Cell con, không giữ ngọc, không tính là trùm; lưu ván theo `cell`) */
   banSao?: boolean;
   /** Giây dồn lại để tăng sát thương từ phút 5 (đủ một nhịp thì +CELL_SAT_TANG) */
   tangSat?: number;
