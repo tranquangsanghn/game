@@ -1,8 +1,8 @@
 // Màn đua ngựa Mông Cổ: cảnh 3D nhìn từ sau lưng ngựa do canh-dua.ts vẽ ở canvas WebGL riêng nằm dưới canvas chính; file này vẽ phần đè lên (Canvas 2D):
-// hạng, sức bền, mũi tên báo khúc cua, vật phẩm đang có, bản đồ nhỏ, bảng hướng dẫn, thanh đen bên. Chơi 2 người thì chia đôi dọc, dải giữa là bản đồ;
+// hạng, sức bền, mũi tên báo khúc cua, vật phẩm đang có, bản đồ quanh ngựa (ngã rẽ chưa đi qua thì chỉ thấy miệng), bản đồ cả đường, bảng hướng dẫn, thanh đen bên. Chơi 2 người thì chia đôi dọc, dải giữa là bản đồ;
 // chơi 1 người thì cả màn hình, bản đồ đè ở mép phải. Chỉ đọc DuaNgua, không đổi trạng thái (xem mục "Nguyên tắc đua ngựa" trong CLAUDE.md).
 import { BUOC, CHANG } from './duong-dua';
-import { DS_VP, VP, type DuaNgua, type TayDua } from './dua-ngua';
+import { DS_VP, DUA_SO_VAN, VP, type DuaNgua, type TayDua } from './dua-ngua';
 import { CanhDua, NGUA_LONG, hopNgua } from './canh-dua';
 import { truc, veHop } from './ve-khoi';
 import { trucCam, type Cam } from './ve-3d';
@@ -147,19 +147,26 @@ export class VeDuaNgua {
       this.chuVua(ctx, c.text, giua, H * 0.3 - c.t * 22, 38, c.mau, rong - 30);
       ctx.globalAlpha = 1;
     }
+    this.veQuanh(ctx, d, r, rong - 86, 86, 74, t);
+    // Sắp hết giờ
+    if (d.ket < 0 && d.conGio <= 30) this.chu(ctx, `⏰ ${Math.ceil(d.conGio)}`, giua, 40, 44, Math.floor(t * 4) % 2 ? '#ff5a3a' : '#ffffff');
     if (d.ket >= 0) {
       const nhat = d.nguoiVe === r.nguoi && r.nguoi >= 0;
       if (nhat) this.chuVua(ctx, '🏆 VỀ NHẤT!', giua, H * 0.4, 92 + 5 * Math.sin(t * 6), '#ffd23f', rong - 30);
       else if (d.nguoiVe >= 0) this.chuVua(ctx, '🏆 ĐỒNG ĐỘI VỀ NHẤT!', giua, H * 0.4, 60, '#7dff7d', rong - 30);
-      else this.chuVua(ctx, `HẠNG ${r.hang}`, giua, H * 0.4, 84, '#ff9a7a', rong - 30);
+      else {
+        this.chuVua(ctx, d.hetGio ? '⏰ HẾT GIỜ!' : `HẠNG ${r.hang}`, giua, H * 0.4, 84, '#ff9a7a', rong - 30);
+        this.chuVua(ctx, d.van < DUA_SO_VAN ? `THUA VÁN ${d.van}: CÒN ${DUA_SO_VAN - d.van} VÁN NỮA` : `THUA CẢ ${DUA_SO_VAN} VÁN: THUA CẢ GAME!`, giua, H * 0.4 + 68, 36, '#ffffff', rong - 30);
+      }
     }
   }
 
   /** Mũi tên báo khúc cua sắp tới: số mũi tên = độ gấp, đỏ nhấp nháy khi đang chạy quá nhanh so với khúc cua */
   private veBaoCua(ctx: Ctx, d: DuaNgua, r: TayDua, x: number, y: number, t: number): void {
-    const p = d.duong, xa = 350 + r.v * 1.5;
+    const p = d.duong, xa = 350 + r.v * 1.5, doan = p.doan[p.dg[r.i]!]!, chieu = Math.cos(p.g[r.i]! - r.huong) >= 0 ? 1 : -1;
     let k = 0;
-    for (let i = r.i + 2; i < Math.min(p.n, r.i + xa / BUOC); i++) if (Math.abs(p.k[i]!) > Math.abs(k)) k = p.k[i]!;
+    // Chạy ngược chiều đường (vừa quay đầu ở đường cụt) thì cua đổi bên
+    for (let q = 2, i = r.i + 2 * chieu; q < xa / BUOC && i >= doan.a && i < doan.b; q++, i += chieu) if (Math.abs(p.k[i]!) > Math.abs(k)) k = p.k[i]! * chieu;
     const gap = Math.abs(k);
     if (gap < 1 / 2300) return;
     const so = gap > 1 / 950 ? 3 : gap > 1 / 1500 ? 2 : 1, nhanh = r.v * r.v * gap > (800 + 90 * r.dl.kheo) * (r.vp.mana > 0 ? 1.35 : 1) * 1.02, b = Math.sign(k);
@@ -182,6 +189,44 @@ export class VeDuaNgua {
 
   // ─── Bản đồ nhỏ ───
 
+  /** Bản đồ quanh ngựa, hướng chạy ở trên: đường chính vàng, ngã rẽ xanh lơ; ngã rẽ chưa đi qua chỉ hiện cái miệng */
+  private veQuanh(ctx: Ctx, d: DuaNgua, r: TayDua, cx: number, cy: number, R: number, t: number): void {
+    const p = d.duong, k = R / 5200, cg = Math.cos(-r.troi - Math.PI / 2), sg = Math.sin(-r.troi - Math.PI / 2), X = (x: number, y: number) => ((x - r.x) * cg - (y - r.y) * sg) * k, Y = (x: number, y: number) => ((x - r.x) * sg + (y - r.y) * cg) * k;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = '#0d1420';
+    ctx.fillRect(-R - 4, -R - 4, 2 * R + 8, 2 * R + 8);
+    ctx.beginPath();
+    ctx.rect(-R, -R, 2 * R, 2 * R);
+    ctx.clip();
+    ctx.fillStyle = '#232b3c';
+    ctx.fillRect(-R, -R, 2 * R, 2 * R);
+    ctx.lineCap = ctx.lineJoin = 'round';
+    for (let j = p.doan.length - 1; j >= 0; j--) {
+      const g = p.doan[j]!;
+      ctx.beginPath();
+      let ve = false;
+      for (let i = g.a; i < g.b; i += 2) {
+        const x = p.x[i]!, y = p.y[i]!;
+        if (Math.abs(x - r.x) > 8000 || Math.abs(y - r.y) > 8000 || (j && !p.mieng[i] && !d.biet[i])) { ve = false; continue; }
+        if (ve) ctx.lineTo(X(x, y), Y(x, y)); else ctx.moveTo(X(x, y), Y(x, y));
+        ve = true;
+      }
+      ctx.lineWidth = j ? 7 : 11;
+      ctx.strokeStyle = j ? '#7fd6ff' : '#ffd23f';
+      ctx.stroke();
+    }
+    for (const o of d.dua) if (o !== r) {
+      const x = X(o.x, o.y), y = Y(o.x, o.y);
+      ctx.fillStyle = '#000'; ctx.fillRect(x - 5, y - 5, 10, 10);
+      ctx.fillStyle = o.nguoi >= 0 ? MAU_NGUOI[o.nguoi]! : o.dl.mau; ctx.fillRect(x - 3.5, y - 3.5, 7, 7);
+    }
+    const s = 9 + Math.sin(t * 6);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * 0.75, s * 0.8); ctx.lineTo(0, s * 0.35); ctx.lineTo(-s * 0.75, s * 0.8); ctx.closePath(); ctx.stroke(); ctx.fill();
+    ctx.restore();
+  }
+
   /** Tuyến đường thật thu nhỏ (kéo giãn bề ngang cho rõ khúc cua), dựng một lần */
   private layBanDo(d: DuaNgua, cao: number): { cv: HTMLCanvasElement; k: number; cao: number; w: number } {
     if (this.banDo?.cao === cao) return this.banDo;
@@ -194,7 +239,7 @@ export class VeDuaNgua {
     const X = (i: number) => ((p.x[i]! - minX) / (maxX - minX)) * w, Y = (i: number) => (p.y[i]! - minY) * k;
     for (const lop of [0, 1]) for (let c = 0; c < CHANG.length; c++) {
       g.beginPath();
-      for (let i = Math.round(p.s0[c]! / BUOC); i <= Math.min(p.n - 1, Math.round((p.s0[c + 1] ?? p.n * BUOC) / BUOC)); i += 2) g.lineTo(X(i), Y(i));
+      for (let i = Math.round(p.s0[c]! / BUOC); i <= Math.min(p.nc - 1, Math.round((p.s0[c + 1] ?? p.nc * BUOC) / BUOC)); i += 2) g.lineTo(X(i), Y(i));
       g.lineWidth = lop ? 5 : 9;
       g.strokeStyle = lop ? MAU_CHANG[c]! : '#0a0c12';
       g.stroke();
@@ -209,6 +254,9 @@ export class VeDuaNgua {
     ctx.drawImage(b.cv, x0, tren - 10, GIUA_W, cao + 20);
     this.minX ??= [Math.min(...p.x), Math.max(...p.x), Math.min(...p.y)];
     const [a, e, f] = this.minX, vt = (x: number, y: number): [number, number] => [x0 + 30 + ((x - a) / (e - a)) * b.w, tren + (y - f) * b.k];
+    // Ngã rẽ đã đi qua
+    ctx.fillStyle = '#7fd6ff';
+    for (let i = p.nc; i < p.n; i += 2) if (d.biet[i]) { const [x, y] = vt(p.x[i]!, p.y[i]!); ctx.fillRect(x - 1.5, y - 1.5, 3, 3); }
     // Biểu tượng từng chặng ở mép trống phía đối diện
     CHANG.forEach((c, i) => {
       const m = Math.round((p.s0[i]! + (p.s0[i + 1] ?? p.dich)) / 2 / BUOC), [vx, vy] = vt(p.x[m]!, p.y[m]!);
@@ -239,7 +287,7 @@ export class VeDuaNgua {
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.fillRect(0, 0, W, H);
     xem.forEach((r, i) => {
-      const x0 = i ? W - w : 0, bw = Math.min(620, w - 30), bx = x0 + (w - bw) / 2, bh = Math.min(H - 40, 560), by = (H - bh) / 2 + 8, dl = r.dl, tx = bx + 24, rong = bw - 48, cx = bx + bw / 2;
+      const x0 = i ? W - w : 0, bw = Math.min(620, w - 30), bx = x0 + (w - bw) / 2, bh = Math.min(H - 24, 590), by = (H - bh) / 2 + 8, dl = r.dl, tx = bx + 24, rong = bw - 48, cx = bx + bw / 2;
       ctx.fillStyle = 'rgba(14,18,32,0.94)';
       ctx.fillRect(bx, by, bw, bh);
       ctx.lineWidth = 5;
@@ -269,8 +317,9 @@ export class VeDuaNgua {
       dong('A', '#3f9a4a', 'Giữ: nước rút (tốn sức bền)');
       dong('X', '#2f78c4', 'Nhảy qua rào, thân cây, khe băng');
       dong('B', '#c23a3a', 'Giữ: ôm cua gấp');
-      y += 2;
-      DS_VP.forEach((l, q) => this.chuVua(ctx, `${VP[l].icon} ${VP[l].ten}: ${VP[l].mo}`, tx, y + q * 27, 21, VP[l].mau, rong, 'left'));
+      this.chuVua(ctx, '🧭 Cổng gỗ: có thể là đường tắt, đường vòng hoặc đường cụt', cx, y - 4, 21, '#7fd6ff', rong);
+      y += 24;
+      DS_VP.forEach((l, q) => this.chuVua(ctx, `${VP[l].icon} ${VP[l].ten}: ${VP[l].mo}`, tx, y + q * 25, 20, VP[l].mau, rong, 'left'));
       const yA = by + bh - 30;
       if (san[r.nguoi]) this.chuVua(ctx, hai ? '✔ SẴN SÀNG · CHỜ ĐỒNG ĐỘI' : '✔ SẴN SÀNG', cx, yA, 28, '#7dff7d', rong);
       else this.chuVua(ctx, 'Nhấn A để bắt đầu đua', cx, yA, 30 + 2 * Math.sin(t * 5), '#ffffff', rong);

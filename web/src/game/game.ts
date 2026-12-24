@@ -12,7 +12,7 @@ import { AC, KIM_TU_CUA, KY_QUAN, LANG, LUC_DIA, sauVung, THAM_THUC, TREN_BIEN, 
 import { HINH_KHOI, type TenHinh } from './khoi-hinh';
 import { taoMeCung, O_RA_MC, MC_TO_NV, MC_HA_Y, MC_TO_ZINBU, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, MC_XONG_CHO, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, GUC_MC_T, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MC_HET_BOM_HOI, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_HANG_TONG, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_CUOI_BK, BA_CUOI_TOC, BA_CUOI_NEM, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, BA_SAO_CHO, BA_SAO_TOC, BA_SAO_NEM, taoBa, type BaMc, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
 import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, giuVuon, loaiDat, sauVuon, raKhoiChanThan, raKhoiMeCung, trongAiCap, trongNui, trongThan, trongVuon, trongVongDao, veDat, AI_CAP, DAO, NUI, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, TUONG_NGUA, DAO_ST, trongVungSt } from './ban-do';
-import { DuaNgua, NGUA, type NhapDua } from './dua-ngua';
+import { DUA_SO_VAN, DuaNgua, NGUA, type NhapDua } from './dua-ngua';
 import { SP_NGUA } from './ve-dua-ngua';
 import { SinhTon, type NhapSt } from './sinh-ton';
 import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_AN_DAN_T, CELL_AN_DAN_CHO, CELL_AN_DAN_TL, CELL_AN_DAN_HUT, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
@@ -1396,7 +1396,10 @@ export class Game {
   get stMan(): boolean {
     return !!this.st && this.st.pha !== 'vao';
   }
-  /** Đường đua ngựa đã đóng (đã lấy ngọc 6 sao); chưa lấy thì đua lại bao nhiêu lần cũng được vì ngọc 6 sao cần để thắng */
+  /** Số ván đua ngựa đã thua (đủ DUA_SO_VAN là thua cả game); các ngã rẽ đã đi qua, nhớ sang ván đua sau */
+  private duaThua = 0;
+  private duaBiet: Uint8Array | undefined;
+  /** Đường đua ngựa đã đóng (đã lấy ngọc 6 sao) */
   get duaDong(): boolean {
     return this.ngocNhat.includes(DUA_NGOC_SAO);
   }
@@ -1933,6 +1936,8 @@ export class Game {
     this.ngocBay = [];
     this.cuu = [];
     this.dua = null;
+    this.duaThua = 0;
+    this.duaBiet = undefined;
     this.st = null;
     this.choSt = this.trongSt = false;
     this.nhapNgua = [-1, -1];
@@ -9244,7 +9249,8 @@ export class Game {
     if (!this.dua && coMat.length && coMat.every((p) => this.nhapNgua[p]! >= 0)) {
       const chon = this.nguoi.map((n, p) => (n.vang ? -1 : this.nhapNgua[p]!));
       const ten = this.nguoi.map((n) => NHAN_VAT[n.ki]?.ten ?? '');
-      this.dua = { d: new DuaNgua(chon, ten), pha: 'vao', t: 0 };
+      this.dua = { d: new DuaNgua(chon, ten, Date.now(), this.duaBiet, this.duaThua + 1), pha: 'vao', t: 0 };
+      this.duaBiet = this.dua.d.biet;
       this.duaNhap = [null, null];
       this.duaSan = [false, false];
     }
@@ -9280,7 +9286,7 @@ export class Game {
   }
 
   /** Cuộc đua: phi lên từ tượng → đua (tới khi có con về đích) → trở về tượng; người chơi về đích đầu tiên thì nhận ngọc 6 sao,
-   *  ngựa máy về trước thì thua (không ngọc, đua lại được, không giới hạn số lần) */
+   *  ngựa máy về trước hoặc hết giờ thì thua ván đua; thua đủ DUA_SO_VAN ván thì thua cả game */
   private capNhatDua(dt: number): void {
     const du = this.dua!;
     du.t += dt;
@@ -9323,8 +9329,9 @@ export class Game {
       const m = this.nguoi[thang];
       if (m && !this.ngocNhat.includes(DUA_NGOC_SAO)) this.nhatNgoc(m, m.x, m.y - 120, DUA_NGOC_SAO);
     } else if (ketQua === 'thua') {
-      // Ngựa máy về đích trước: thua cuộc, không có ngọc 6 sao, vẫn nhập tượng đua lại được
-      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, '🐎 NGỰA MÁY VỀ ĐÍCH TRƯỚC: KHÔNG CÓ NGỌC! VÀO TƯỢNG ĐỂ ĐUA LẠI');
+      this.duaThua++;
+      if (this.duaThua >= DUA_SO_VAN) { this.ketThuc(false); return; }
+      for (const n of this.nguoi) if (!n.vang) this.baoTuong(n, `🐎 THUA VÁN ĐUA! CÒN ${DUA_SO_VAN - this.duaThua} VÁN, THUA NỮA LÀ THUA CẢ GAME`);
     }
   }
 

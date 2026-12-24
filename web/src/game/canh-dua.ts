@@ -13,7 +13,7 @@ const TRANG: Mau = [255, 255, 255, 255];
 const MANH_O = 16;
 const MANH = MANH_O * O_DAT;
 /** Sương xa: bắt đầu / mờ hẳn */
-const SUONG: [number, number] = [5200, 15500];
+const SUONG: [number, number] = [4600, 13000];
 /** Bậc khối của đồi núi ngoài đường chạy */
 const BAC = 60;
 
@@ -372,6 +372,21 @@ export class CanhDua {
       this.hinh(l, ds, p.goc, p.x, p.y, z);
       for (let j = 0; j < 3; j++) for (let i = 0; i < 16; i++) this.mang(l, s + j * 60 - 90, s + j * 60 - 30, -rong + (i * rong) / 8, -rong + ((i + 1) * rong) / 8, 4, 'trang', (i + j) % 2 ? '#1c1c22' : '#ffffff');
     }
+    // Cổng gỗ ở hai đầu mỗi ngã rẽ: đường tắt, đường vòng hay đường cụt nhìn từ ngoài đều như nhau
+    for (const i of d.cong) {
+      const p = d.diem(i * BUOC, 0), l = o(p.x, p.y), rong = d.nua[i]! + d.le[i]!, z = d.caoDat(p.x, p.y), ds: HopVe[] = [];
+      for (const b of [-1, 1]) ds.push(mauHop(-20, 20, b * rong - 20, b * rong + 20, -120, 430, '#8a5a2c'), mauHop(-26, 26, b * rong - 26, b * rong + 26, 430, 450, '#ffd23f'));
+      ds.push(mauHop(-15, 15, -rong - 40, rong + 40, 370, 405, '#a4713c'));
+      for (let q = 0; q < 7; q++) ds.push(mauHop(-3, 3, -rong + ((q + 0.25) * rong * 2) / 7, -rong + ((q + 0.75) * rong * 2) / 7, 320, 370, ['#2f6fd8', '#ffd23f', '#e0392e', '#f6f2ea'][q % 4]!));
+      this.hinh(l, ds, p.goc, p.x, p.y, z);
+    }
+    // Cuối đường cụt: hàng rào đỏ trắng chắn ngang trước vách
+    for (const g of d.doan) if (g.tu >= 0 && g.den < 0) {
+      const i = g.b - 1, a = d.g[i]!, xa = d.nua[i]! + d.le[i]! - 10, x = d.x[i]! + Math.cos(a) * xa, y = d.y[i]! + Math.sin(a) * xa, ds: HopVe[] = [];
+      for (let q = 0; q < 6; q++) ds.push(mauHop(-8, 8, -240 + q * 80, -160 + q * 80, 60, 110, q % 2 ? '#f6f2ea' : '#e0392e'), mauHop(-8, 8, -240 + q * 80, -160 + q * 80, 140, 190, q % 2 ? '#e0392e' : '#f6f2ea'));
+      for (const b of [-230, 0, 230]) ds.push(mauHop(-10, 10, b - 10, b + 10, -60, 205, '#6b6f76'));
+      this.hinh(o(x, y), ds, a, x, y, d.caoDat(x, y));
+    }
     for (const c of d.cau) for (let s = c.s0; s < c.s1; s += 60) {
       const p = d.diem(s + 30, (c.u0 + c.u1) / 2), l = o(p.x, p.y), w = (c.u1 - c.u0) / 2;
       this.hinh(l, [mauHop(-30, 28, -w, w, -14, 0, '#ffffff')], p.goc, p.x, p.y, c.z, 1, 'van');
@@ -380,14 +395,21 @@ export class CanhDua {
     }
     // Biển mũi tên đỏ trắng ở mép ngoài khúc cua gấp, cờ nhỏ hai bên đường
     for (let i = 14; i < d.n - 6; i++) {
+      const doan = d.doan[d.dg[i]!]!;
+      if (i < doan.a + 5 || i > doan.b - 6) continue;
       const k = d.k[i]!, s = i * BUOC;
       if (Math.abs(k) > 1 / 1250 && i % 4 === 0) {
-        const ben = k > 0 ? -1 : 1, p = d.diem(s, ben * (d.nua[i]! + d.le[i]! + 40)), l = o(p.x, p.y), ds = [mauHop(-4, 4, -5, 5, -40, 60, '#6b6f76'), mauHop(-6, 0, -62, 62, 50, 132, '#f6f2ea')];
+        const ben = k > 0 ? -1 : 1, p = d.diem(s, ben * (d.nua[i]! + d.le[i]! + 40));
+        if (d.ngoaiLe(p.x, p.y) < 15) continue;
+        const l = o(p.x, p.y), ds = [mauHop(-4, 4, -5, 5, -40, 60, '#6b6f76'), mauHop(-6, 0, -62, 62, 50, 132, '#f6f2ea')];
         // Mũi tên chỉ về phía trong khúc cua (nhìn từ phía ngựa chạy tới)
         for (let q = 0; q < 2; q++) for (let e = -2; e <= 2; e++) ds.push(mauHop(-9, -6, -ben * (q * 44 - 34 + 22 - Math.abs(e) * 11) - 11, -ben * (q * 44 - 34 + 22 - Math.abs(e) * 11) + 11, 84 + e * 14, 98 + e * 14, '#e0392e'));
         this.hinh(l, ds, p.goc, p.x, p.y, d.caoDat(p.x, p.y));
-      } else if (i % 7 === 0 && !d.loi.some((q) => Math.abs(q - s) < 700)) for (const ben of [-1, 1]) {
-        const p = d.diem(s, ben * (d.nua[i]! + 30)), m = ['#2f6fd8', '#ffd23f', '#e0392e', '#5be36b'][Math.floor(i / 7) % 4]!;
+      } else if (i < d.nc && i % 7 === 0 && !d.loi.some((q) => Math.abs(q - s) < 700)) for (const ben of [-1, 1]) {
+        const p = d.diem(s, ben * (d.nua[i]! + 30));
+        // Cờ chỉ cắm dọc đường chính, chừa miệng ngã rẽ
+        if (d.chieu(p.x, p.y, i).i >= d.nc) continue;
+        const m = ['#2f6fd8', '#ffd23f', '#e0392e', '#5be36b'][Math.floor(i / 7) % 4]!;
         this.hinh(o(p.x, p.y), [mauHop(-4, 4, -4, 4, -20, 130, '#f6f2ea'), mauHop(-46, -4, -2, 2, 92, 128, m), mauHop(-66, -46, -2, 2, 101, 119, m)], p.goc, p.x, p.y, d.caoDat(p.x, p.y));
       }
     }
@@ -399,7 +421,7 @@ export class CanhDua {
   camera(g: DuaNgua, r: TayDua, i: number, w: number, h: number, t: number): Cam {
     const d = this.d;
     let c = this.cam[i];
-    const huong = r.nga > 0 ? d.g[r.i]! : r.troi + Math.atan2(Math.sin(r.huong - r.troi), Math.cos(r.huong - r.troi)) * 0.4;
+    const huong = r.nga > 0 ? g.huongDuong(r) : r.troi + Math.atan2(Math.sin(r.huong - r.troi), Math.cos(r.huong - r.troi)) * 0.4;
     if (!c || t < c.t || t - c.t > 0.8 || c.id !== r.id) c = this.cam[i] = { x: 0, y: 0, z: r.z + 250, goc: huong, doc: 0, nghieng: 0, tx: 1, ty: 1, t, rong: 0, id: r.id };
     const dt = t - c.t;
     c.t = t;
@@ -439,7 +461,7 @@ export class CanhDua {
     }
     this.veNuoc(cam, t, thay);
     // Màu trời hoà dần giữa hai chặng
-    const c0 = d.c[r.i]!, c1 = d.c[Math.min(d.n - 1, r.i + 24)]!, k = c0 === c1 ? 0 : 1 - (d.s0[c1]! - r.s) / 2400, tr = (j: 0 | 1) => [0, 1, 2].map((q) => TROI[c0]![j][q]! * (1 - k) + TROI[c1]![j][q]! * k) as [number, number, number];
+    const c0 = d.c[r.i]!, c1 = r.i < d.nc ? d.c[Math.min(d.nc - 1, r.i + 24)]! : c0, k = c0 === c1 ? 0 : 1 - (d.s0[c1]! - r.s) / 2400, tr = (j: 0 | 1) => [0, 1, 2].map((q) => TROI[c0]![j][q]! * (1 - k) + TROI[c1]![j][q]! * k) as [number, number, number];
     const v: CanhVe = { suong: SUONG, mauSuong: tr(0), troi: tr(1), khongDat: true, bo: [0, 0, 1e9], bo1: [0, 0, 0], nem: [0, 0, 0], gio: t };
     this.may!.ve(x, w, cam, v, manh, duc, nguoi, trong, this.trongLuoi, this.trongLuoi);
   }

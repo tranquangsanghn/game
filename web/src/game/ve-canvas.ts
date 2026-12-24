@@ -15,7 +15,7 @@ import { MC, MC_O, MC_COT, MC_HANG, MC_VAO, mcO, oSanhMc, tamO } from './ban-do'
 import { HANG_DAT, HINH_KHOI } from './khoi-hinh';
 import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
 import { DAO_ST, doSau, loaiDat, THAN, THAN_CONG, THAN_DA_GIAC, THAN_VAT_TG, TUONG_NGUA, trongMeCung, trongThan, trongVuon } from './ban-do';
-import { NGUA } from './dua-ngua';
+import { DUA_SO_VAN, NGUA } from './dua-ngua';
 import { DiaCau, NOI_CAU, type NoiCau } from './ve-dia-cau';
 import { VeSinhTon } from './ve-sinh-ton';
 import { VeDuaNgua, MAU_NGUOI, SP_NGUA, NGUA_HANG_DA, NGUA_KHUNG, nguaTheoBen, type HinhDua } from './ve-dua-ngua';
@@ -3200,7 +3200,7 @@ export class VeCanvas {
     let ten: string;
     let mo: boolean;
     let so: number | string | null = null;
-    if (c.dua && c.dua.pha !== 'vao') { ten = '🐎 Đua ngựa Mông Cổ'; so = 'Về đích trước nhận ngọc rồng 6 sao'; mo = false; }
+    if (c.dua && c.dua.pha !== 'vao') { ten = '🐎 Đua ngựa Mông Cổ'; const g = Math.ceil(c.dua.d.conGio); so = `Ván ${c.dua.d.van}/${DUA_SO_VAN} · ⏱ ${Math.floor(g / 60)}:${String(g % 60).padStart(2, '0')} · Phải về nhất`; mo = false; }
     else if (c.trenMeCung) { ten = c.baSong ? BA_TEN : MC_TEN; so = c.baSong ? `🔁 ${BA_HOI_SINH - c.mc.ba.hoiSinh}${c.baCuoi() ? (c.mc.baSao && !c.mc.baSao.chet ? ' · 🧬 Có bản sao' : ` · 🧬 Bản sao sau ${Math.ceil(Math.max(0, c.mc.baSaoCho))}s`) : ''}` : null; mo = false; }
     else if (c.bangAiCap) { ten = 'Ai Cập'; so = c.cuaMo ? 'Lối vào mê cung boom' : 'Mê cung boom đã đóng'; mo = false; }
     else if (c.trumBang === 'fz') {
