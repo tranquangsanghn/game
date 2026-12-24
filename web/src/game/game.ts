@@ -325,8 +325,8 @@ const W_MAC_DINH = 1600;
 /** Chơi tới chừng này giây thì Cell đỏ (còn sống) rời đảo đi truy sát mọi nơi (kiemTraCellTruy()); nếu tới lúc này chưa ai ra khỏi vườn gà thì
  *  máy bay / phi thuyền thôi hồi máu / mana (kiemTraOLiVuon()) */
 const CELL_TRUY_T = 300;
-/** Cell đỏ gốc (còn sống) tự tạo bản sao giống y hệt nó (máu, máu tối đa, sức mạnh, sát thương): lần đầu ở giây CELL_SAO_T (phút 6)
- *  hoặc lúc đi ăn đậu hồi máu đầy máu quay lại (nếu sớm hơn), sau đó cứ CELL_SAO_NHIP (1 phút) kể từ lần nhân bản trước một con,
+/** Cell đỏ gốc (còn sống) tự tạo bản sao giống y hệt nó (máu, máu tối đa, sức mạnh, sát thương): lần đầu ở giây CELL_SAO_T (phút 6),
+ *  sau đó cứ CELL_SAO_NHIP (1 phút) kể từ lần nhân bản trước một con,
  *  tối đa CELL_SAO_TOI_DA bản sao còn sống cùng lúc (kiemTraCellSao() / taoCellSao()). Bản sao không ăn đàn Cell con */
 const CELL_SAO_T = 360;
 /** Bản sao mới xuất hiện cách Cell đỏ gốc khoảng CELL_SAO_CACH × cellK (ngang; dọc ×0,6), chọn trong CELL_SAO_HUONG hướng chỗ xa
@@ -5140,7 +5140,7 @@ export class Game {
     return !this.frieza.chet && !this.trieuFz && (!!this.frieza.hoi || this.fzCanAn());
   }
 
-  /** Cell con (cấp 0–3) còn sống */
+  /** Cell con (cấp 0–3) còn sống; bản sao Cell đỏ không tính nên không bị ăn */
   private laCellCon(c: Cell): boolean {
     return !c.chet && c.cap < SO_CAP - 1;
   }
@@ -7421,8 +7421,6 @@ export class Game {
     c.hoi = 'xong';
     c.anT = c.anMoc = c.anCon = undefined;
     this.chuGa({ id: this.id++, x: c.x, y: c.y - 70 * k, text: '🔥 CELL ĐỎ ĂN XONG, QUAY LẠI ĐÁNH!', mau: '#ff3b30', t: 0 });
-    // Quay lại thì nhân bản chính mình, lấy lúc này làm mốc tính lần nhân bản kế tiếp
-    this.taoCellSao();
     return false;
   }
 
@@ -7500,7 +7498,7 @@ export class Game {
   }
 
   /** Mốc nhân bản: đặt mốc kế tiếp = bây giờ + CELL_SAO_NHIP; Cell đỏ gốc còn sống và chưa đủ CELL_SAO_TOI_DA bản sao còn sống thì đẻ một con
-   *  giống y hệt nó (máu hiện có, máu tối đa, sức mạnh, sát thương cộng thêm) đứng cạnh. Gọi ở kiemTraCellSao() và lúc Cell đỏ ăn xong đàn Cell con.
+   *  giống y hệt nó (máu hiện có, máu tối đa, sức mạnh, sát thương cộng thêm) đứng cạnh. Gọi ở kiemTraCellSao().
    *  Bản sao đánh / truy sát / tăng sức như Cell đỏ nhưng không ăn đàn Cell con, không giữ ngọc, chết không triệu hồi đàn Cell */
   private taoCellSao(): void {
     if (banDoHt !== 'sa') return;
