@@ -129,7 +129,7 @@ export class GiaoDien {
     return `<div class="hang-ngoc">${Array.from({ length: 7 }, (_, i) => `<span class="anh-nv" style="image-rendering:auto;width:${sp.w * tl}px;height:${sp.h * tl}px;background-image:url(${sp.atlas});background-size:${sp.atlasW * tl}px ${sp.atlasH * tl}px;background-position:-${i * sp.w * tl}px 0"></span>`).join('')}</div>`;
   }
 
-  /** Màn đầu (một màn duy nhất): ngọc rồng, câu mục tiêu và thẻ chọn nhân vật; không ảnh nền, không chữ nào khác */
+  /** Màn đầu (một màn duy nhất): ngọc rồng, câu mục tiêu và thẻ chọn nhân vật; dòng nhắc nút; không ảnh nền, không chữ nào khác */
   private htmlBatDau(): string {
     const the = (act: string, mau: string, anh: string, chu: string) =>
       `<button type="button" tabindex="-1" class="the-chon${THE_CHON[this.game.menuChon] === act ? ` dang-chon${this.daBamX === this.game.menuChon ? ' da-bam' : ''}` : ''}" data-act="${act}" style="--mau:${mau}"><span class="the-anh">${anh}</span><span class="the-chu">${chu}</span></button>`;
@@ -144,6 +144,7 @@ export class GiaoDien {
       ${this.anhNgocRong()}
       <p class="muc-tieu">Bạn phải tìm đủ 7 viên ngọc rồng để chiến thắng game</p>
       <div class="luoi-the">${THE_CHON.map(theChon).join('')}</div>
+      <p class="nhac-nut">${this.daBamX === this.game.menuChon ? 'Bấm B để vào chơi' : '◀ ▶ chọn · bấm X rồi B để vào chơi'}</p>
     </div>`;
   }
 
