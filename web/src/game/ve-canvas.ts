@@ -3626,7 +3626,35 @@ export class VeCanvas {
 
   // ─── HUD: dây buộc, cảnh báo, mũi tên chỉ đồng đội, FPS ───
 
+  /** Đầu ván đang bay chọn lục địa: bảng nhỏ giữa đáy map ghi lục địa ngay dưới máy bay (kèm quái ở đó) và nút hạ cánh */
+  private veChonDat(ctx: CanvasRenderingContext2D, c: Game): void {
+    if (c.mayBay.pha !== 'bay') return;
+    const d = c.datDuoi();
+    const w = 620, h = 104;
+    ctx.save();
+    ctx.translate(c.W / 2, c.H - 24);
+    this.sanHop(ctx, `chonDat|${d?.dao ?? 'bien'}`, -w / 2, -h, w, h, (k) => {
+      k.beginPath();
+      k.roundRect(-w / 2 + 3, -h + 3, w - 6, h - 6, 22);
+      k.fillStyle = 'rgba(8,24,44,0.82)';
+      k.fill();
+      k.lineWidth = 4;
+      k.strokeStyle = d ? '#ffd23f' : '#7cc4ff';
+      k.stroke();
+      k.textAlign = 'center';
+      k.textBaseline = 'middle';
+      k.font = `800 34px ${FONT}`;
+      k.fillStyle = d ? '#ffd23f' : '#fff';
+      k.fillText(d ? `${d.ten.toUpperCase()} · ${d.quai}` : '🌍 CHỌN LỤC ĐỊA ĐỂ CHƠI', 0, -h + 34);
+      k.font = `700 24px ${FONT}`;
+      k.fillStyle = '#fff';
+      k.fillText(d ? 'Bấm A để hạ cánh xuống đây' : 'Lái máy bay tới lục địa muốn chơi', 0, -h + 74);
+    });
+    ctx.restore();
+  }
+
   private veHud(ctx: CanvasRenderingContext2D, c: Game): void {
+    if (c.chonDat) this.veChonDat(ctx, c);
     const P = duong();
     const tet = c.tetDo;
     if (tet > 0.7) {
