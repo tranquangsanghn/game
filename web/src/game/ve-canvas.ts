@@ -16,7 +16,7 @@ import { HANG_DAT, HINH_KHOI } from './khoi-hinh';
 import { O_RA_MC, GUC_MC_T, bayBom, BOM_NO_BK, ngoiBom, LOAI_BOM, LUA_T, MC_TEN, QUAI_RA, QUAI_DL, QUAI_TIA_T, QUAI_CHET_T, QUAI_HU_LUA, QUAI_HU_TIA, SP_QUAI, SP_QUAI_HU, khungQuai, SP_BOM, NO_KHUNG, SP_BA, BA_TO, BA_NGOC_R, BA_TAY, BA_TEN, BA_CHET_T, BA_HOI_SINH, BA_BAY_CAO, type BaMc, type DoCuuMc, type LoaiVpMc, type BomMc, type LoaiBom, type QuaiMc, type TiaMc } from './me-cung';
 import { THAN_VACH } from './than-dien-dl';
 import { DAO_ST, doSau, loaiDat, THAN, THAN_VAT_TG, TUONG_NGUA, trongMeCung, trongThan, trongVuon } from './ban-do';
-import { CONG_DC_T, MAP_CONG, type CongDc } from './cong-dich-chuyen';
+import { CONG_DC_DOI, CONG_DC_T, MAP_CONG, type CongDc } from './cong-dich-chuyen';
 import { DUA_SO_VAN, NGUA } from './dua-ngua';
 import { lenCau } from './trai-dat';
 import { DiaCau, NOI_CAU, type NoiCau } from './ve-dia-cau';
@@ -1908,14 +1908,14 @@ export class VeCanvas {
     }
   }
 
-  /** Cổng dịch chuyển giữa các map: khung đá đen khối vuông, lòng cổng xoáy theo màu map đến, biển tên phía trên.
-   *  Map đến đã đóng / chưa mở thì cổng tắt, biển xám. Cả đội đứng trong cổng thì vạch chạy dưới chân biển đầy dần. Mọi hình dựng sẵn thành ảnh (sanHop) */
+  /** Cổng dịch chuyển giữa các map: khung đá đen khối vuông, lòng cổng xoáy theo màu lục địa đến, biển tên phía trên kèm số giây còn lại
+   *  trước khi đổi sang lục địa khác (5 giây cuối đỏ). Cả đội đứng trong cổng thì vạch chạy dưới chân biển đầy dần. Mọi hình dựng sẵn thành ảnh (sanHop) */
   private veCongDc(ctx: CanvasRenderingContext2D, c: Game, q: CongDc): void {
-    const m = MAP_CONG.find((x) => x.ma === q.den)!, dong = c.congDcDong(q.den), [r, g, b] = m.mau;
-    const e = 34, n = 5, h = 8, khung = dong ? -1 : Math.floor(c.t * 8) % 12;
+    const m = MAP_CONG.find((x) => x.ma === q.den)!, [r, g, b] = m.mau;
+    const e = 34, n = 5, h = 8, khung = Math.floor(c.t * 8) % 12;
     ctx.save();
     ctx.translate(q.x, q.y);
-    if (!dong) this.sanHop(ctx, `congDcQ|${q.den}`, -190, -70, 380, 190, (k) => {
+    this.sanHop(ctx, `congDcQ|${q.den}`, -190, -70, 380, 190, (k) => {
       k.translate(0, 25);
       k.scale(1, 0.48);
       const s = k.createRadialGradient(0, 0, 20, 0, 0, 185);
@@ -1924,13 +1924,13 @@ export class VeCanvas {
       k.fillStyle = s;
       k.fillRect(-190, -190, 380, 380);
     });
-    this.sanHop(ctx, `congDc|${dong ? 'tat' : q.den}|${khung}`, -3.5 * e, -(h + 2) * e, 7 * e, (h + 2) * e, (k) => {
+    this.sanHop(ctx, `congDc|${q.den}|${khung}`, -3.5 * e, -(h + 2) * e, 7 * e, (h + 2) * e, (k) => {
       for (let j = 0; j < h + 2; j++) for (let i = 0; i < n + 2; i++) {
         const x = (i - 3.5) * e, y = (j - h - 2) * e;
         if (i > 0 && i <= n && j > 0 && j <= h) {
           // Sóng chạy vòng tròn đúng 12 khung nên lặp không giật
-          const s = dong ? 0 : 0.5 + 0.5 * Math.sin((khung / 12) * Math.PI * 2 + hyp(i - 3, (j - 4.5) * 0.8) * 1.5 + bam(i, j) * 1.4);
-          k.fillStyle = dong ? (bam(i, j) > 0.5 ? '#2b2b31' : '#25252b') : `rgb(${Math.round(r * (0.35 + 0.5 * s) + 90 * s * s)},${Math.round(g * (0.35 + 0.5 * s) + 90 * s * s)},${Math.round(b * (0.35 + 0.5 * s) + 90 * s * s)})`;
+          const s = 0.5 + 0.5 * Math.sin((khung / 12) * Math.PI * 2 + hyp(i - 3, (j - 4.5) * 0.8) * 1.5 + bam(i, j) * 1.4);
+          k.fillStyle = `rgb(${Math.round(r * (0.35 + 0.5 * s) + 90 * s * s)},${Math.round(g * (0.35 + 0.5 * s) + 90 * s * s)},${Math.round(b * (0.35 + 0.5 * s) + 90 * s * s)})`;
           k.fillRect(x, y, e + 0.5, e + 0.5);
           continue;
         }
@@ -1944,8 +1944,9 @@ export class VeCanvas {
       }
     });
     const yb = -(h + 2) * e - 40;
-    this.veBien(ctx, m.ten, 0, yb, 330, 72, dong ? '#4a4a52' : undefined, dong ? '#b9b9c0' : undefined);
-    if (dong) this.chuSan(ctx, dong, 34, '#ff8a7a', '#000', 6, 0, -5 * e);
+    this.veBien(ctx, m.ten, 0, yb, 330, 72);
+    const con = Math.min(CONG_DC_DOI, Math.ceil(c.congDcDoi));
+    this.chuSan(ctx, `⏳ ${con}s`, 44, con <= 5 ? '#ff8a7a' : '#fff', '#000', 6, 0, yb - 56);
     const vao = c.congDcVao;
     if (vao?.c === q) {
       ctx.fillStyle = '#000';

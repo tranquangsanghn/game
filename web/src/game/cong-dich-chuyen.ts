@@ -1,11 +1,13 @@
-// Cổng dịch chuyển giữa các map: mỗi map đi bộ được (8 lục địa / vùng + thần điện) có đủ cổng tới mọi map khác, chỗ đặt ngẫu nhiên mỗi ván.
-// Chỉ dữ liệu + chỗ đặt (không đụng canvas); bước vào / đóng mở xử lý ở Game.capNhatCongDc() / congDcDong().
+// Cổng dịch chuyển giữa các lục địa: mỗi map đi bộ được (8 lục địa / vùng + thần điện) có đúng 1 cổng, chỗ đặt ngẫu nhiên mỗi ván,
+// cứ CONG_DC_DOI giây lại đổi nơi đến sang một lục địa ngẫu nhiên khác.
+// Chỉ dữ liệu + chỗ đặt (không đụng canvas); bước vào / đổi nơi đến xử lý ở Game.capNhatCongDc().
 import { DAO, NUI, THAN, THAN_CONG, THAN_VAT_TG, TUONG_NGUA, CONG_THAN, doSau, sauVuon, trongThan, trongVuon, VUON } from './ban-do';
-import { AC, KIM_TU_CUA, LUC_DIA, UC, sauVung, tamVung } from './trai-dat';
+import { AC, KIM_TU_CUA, LUC_DIA, UC, sauVung } from './trai-dat';
 import { hyp } from './toan';
 
-/** Mã map: 0..4 lục địa Cell · UC châu Úc · AC Ai Cập (chỉ số LUC_DIA), các map còn lại là số âm (-1..-3 trùng NOI_CAU.dao) */
-export const M_GA = -1, M_THAN = -2, M_ST = -3, M_MC = -4, M_NGUA = -5;
+/** Mã map: 0..4 lục địa Cell · UC châu Úc · AC Ai Cập (chỉ số LUC_DIA), Lục địa Gà và thần điện là số âm (trùng NOI_CAU.dao) */
+export const M_GA = -1, M_THAN = -2;
+/** Các lục địa cổng có thể dẫn tới. Thần điện, mê cung bom, đua ngựa, Đảo Sinh Tồn chỉ vào bằng lối riêng */
 export const MAP_CONG: { ma: number; ten: string; mau: [number, number, number] }[] = [
   { ma: 0, ten: 'Châu Á', mau: [255, 92, 60] },
   { ma: 1, ten: 'Châu Phi', mau: [255, 170, 40] },
@@ -15,26 +17,24 @@ export const MAP_CONG: { ma: number; ten: string; mau: [number, number, number] 
   { ma: UC, ten: 'Châu Úc', mau: [40, 210, 220] },
   { ma: AC, ten: 'Ai Cập', mau: [240, 205, 80] },
   { ma: M_GA, ten: 'Lục địa Gà', mau: [150, 220, 60] },
-  { ma: M_THAN, ten: 'Thần điện', mau: [165, 95, 255] },
-  { ma: M_MC, ten: 'Mê cung bom', mau: [255, 80, 150] },
-  { ma: M_NGUA, ten: 'Đua ngựa', mau: [215, 160, 110] },
-  { ma: M_ST, ten: 'Đảo Sinh Tồn', mau: [235, 50, 50] },
 ];
-/** Các map có đặt cổng (đi bộ tự do được). Mê cung bom / đua ngựa / Đảo Sinh Tồn có luật ra riêng nên chỉ là nơi đến */
-const MAP_DAT = MAP_CONG.map((m) => m.ma).filter((m) => m >= M_THAN);
-/** Map đến mà lối vào có sẵn ngay trong map đi (đồi Acropolis, cửa kim tự tháp, tượng ngựa Mông Cổ; cổng Propylaia về châu Âu) thì không đặt thêm */
-const CO_SAN: [number, number][] = [[4, M_THAN], [M_THAN, 4], [AC, M_MC], [0, M_NGUA]];
-
-export interface CongDc { x: number; y: number; /** map đang đứng */ o: number; /** map đến */ den: number }
+/** Các map có đặt cổng (đi bộ tự do được): mọi lục địa + thần điện */
+const MAP_DAT = [...MAP_CONG.map((m) => m.ma), M_THAN];
+export interface CongDc { x: number; y: number; /** map đang đứng */ o: number; /** lục địa đến lúc này */ den: number }
 
 /** Đứng trong bán kính này quanh chân cổng, đủ CONG_DC_T giây là dịch chuyển (chạy ngang qua thì không) */
 export const CONG_DC_BK = 130;
 export const CONG_DC_T = 1;
+/** Cứ bấy nhiêu giây mọi cổng đổi sang một lục địa ngẫu nhiên khác */
+export const CONG_DC_DOI = 30;
 /** Ra đứng cách chân cổng bấy nhiêu về phía trước */
 export const CONG_DC_RA = 260;
 
-/** Hai cổng không bao giờ gần nhau hơn chừng này (biển tên không đè nhau) */
-const CACH_SAN = 350;
+/** Một lục địa ngẫu nhiên cho cổng đặt ở map `o`: khác map đang đứng và khác nơi đến hiện tại */
+export function denNgauNhien(o: number, cu?: number): number {
+  const ds = MAP_CONG.filter((m) => m.ma !== o && m.ma !== cu);
+  return ds[Math.floor(Math.random() * ds.length)]!.ma;
+}
 
 /** Độ sâu trong đất của map `ma` tại (x, y), âm = ngoài map đó */
 function sauMap(ma: number, x: number, y: number): number {
@@ -56,29 +56,18 @@ function canCho(x: number, y: number): boolean {
 /** Trong hoặc khuất sau công trình thần điện */
 const vuongThan = (x: number, y: number) => trongThan(x, y) && THAN_VAT_TG.some((v) => x > v.x0 - 160 && x < v.x1 + 160 && y > v.y0 - 40 && y < v.cuoi + 220);
 
-/** Đặt ngẫu nhiên mọi cổng của ván; `vuong` = chỗ đã có vật của ván (nhà, cây đậu thần, bánh, quả cầu, bến…). Các cổng trong map rải đều, xa nhau hết mức đặt được */
+/** Số lần thử tìm chỗ trống cho một cổng; hết thì bỏ qua vật có sẵn, chỉ cần nằm trên đất */
+const THU_TOI_DA = 3000;
+
+/** Đặt ngẫu nhiên cổng của mỗi map; `vuong` = chỗ đã có vật của ván (nhà, cây đậu thần, bánh, quả cầu, bến…) */
 export function taoCongDc(vuong: (x: number, y: number) => boolean): CongDc[] {
-  const kq: CongDc[] = [];
-  for (const o of MAP_DAT) {
-    const den = MAP_CONG.map((m) => m.ma).filter((m) => m !== o && !CO_SAN.some(([a, b]) => a === o && b === m));
-    for (let i = den.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [den[i], den[j]] = [den[j]!, den[i]!]; }
-    const k = o === M_GA ? { x0: 0, y0: 0, x1: VUON, y1: VUON, r: VUON / 2 } : o === M_THAN ? { ...THAN, r: THAN.h / 2 } : { ...LUC_DIA[o]!, r: tamVung(LUC_DIA[o]!).r };
-    // Thử đặt cả bộ với khoảng cách rộng; có cổng không tìm được chỗ thì đặt lại cả bộ, xích gần hơn một chút
-    let cua: CongDc[] = [];
-    for (let cach = k.r * 0.6; cua.length < den.length; cach *= 0.93) {
-      // Chật quá (không xảy ra với bản đồ hiện tại): bỏ qua vật có sẵn, chỉ cần nằm trên đất
-      const ep = cach < CACH_SAN;
-      cua = [];
-      for (let thu = 0; thu < 200 && cua.length < den.length; thu++) {
-        const x = k.x0 + Math.random() * (k.x1 - k.x0), y = k.y0 + Math.random() * (k.y1 - k.y0);
-        // Cùng cột thì cách xa hơn để chỗ ra trước cổng này không nằm trong cổng kia
-        if (cua.some((c) => hyp(c.x - x, c.y - y) < Math.max(cach, CACH_SAN) || Math.abs(c.x - x) < 280 && Math.abs(c.y - y) < 480) || o >= 0 && trongVuon(x, y)) continue;
-        if (sauMap(o, x, y) < 180 || sauMap(o, x, y + CONG_DC_RA) < 180 || !ep && (canCho(x, y) || vuongThan(x, y) || vuong(x, y))) continue;
-        cua.push({ x, y, o, den: den[cua.length]! });
-        thu = 0;
-      }
+  return MAP_DAT.map((o) => {
+    const k = o === M_GA ? { x0: 0, y0: 0, x1: VUON, y1: VUON } : o === M_THAN ? THAN : LUC_DIA[o]!;
+    for (let thu = 0; ; thu++) {
+      const x = k.x0 + Math.random() * (k.x1 - k.x0), y = k.y0 + Math.random() * (k.y1 - k.y0);
+      if (o >= 0 && trongVuon(x, y) || sauMap(o, x, y) < 180 || sauMap(o, x, y + CONG_DC_RA) < 180) continue;
+      if (thu < THU_TOI_DA && (canCho(x, y) || vuongThan(x, y) || vuong(x, y))) continue;
+      return { x, y, o, den: denNgauNhien(o) };
     }
-    kq.push(...cua);
-  }
-  return kq;
+  });
 }
