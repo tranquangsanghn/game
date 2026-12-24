@@ -1859,7 +1859,7 @@ export class VeCanvas {
       for (const x of [3.4, 19]) { o(x, 3.6, 1.6, 4.4, '#8a4726'); }
       o(5, 3.6, 3.4, 1.2, '#8a4726'); o(15.6, 3.6, 3.4, 1.2, '#8a4726');
     } else if (k === '?') {
-      // Rương vàng: nắp có mắt Horus, mặt trước có dấu hỏi giữa hai dải xanh lam
+      // Rương vàng: nắp có mắt Horus, mặt trước để trơn giữa hai dải xanh lam (không vẽ dấu hỏi)
       o(2, N - 3, N - 3, 2.4, 'rgba(40,20,0,0.35)');
       o(2, -1, 20, 12, '#f4c63a'); o(2, -1, 20, 1.4, '#ffe88f'); o(2, 11, 20, 11, '#d9a01f');
       for (const x of [2, 19.6]) { o(x, -1, 2.4, 23, '#2f6db3'); for (let y = 0; y < 22; y += 3) o(x, y, 2.4, 1, '#f4c63a'); }
@@ -1867,7 +1867,6 @@ export class VeCanvas {
       // Mắt Horus
       o(6, 2.4, 11.6, 1.2, '#1c2d4a'); o(6.6, 4.4, 10.6, 1, '#1c2d4a'); o(5.6, 5.2, 2, 1.4, '#1c2d4a'); o(7.4, 5.4, 8.6, 2, '#fff8dc'); o(16, 5.2, 2.4, 1.2, '#1c2d4a');
       o(10, 4.8, 3.4, 3, '#1c2d4a'); o(7, 7.4, 9.6, 0.9, '#1c2d4a'); o(9.4, 8.2, 1.2, 1.8, '#1c2d4a'); o(12.6, 8.2, 1.2, 1, '#1c2d4a'); o(13.8, 8.9, 2.6, 0.9, '#1c2d4a');
-      for (const [x, y, w, h] of [[9.6, 12.8, 5, 1.6], [13, 13.4, 1.8, 3], [11, 15.6, 3, 1.4], [11, 16, 1.8, 1.6], [11, 18.6, 1.8, 1.6]] as const) { o(x + 0.6, y + 0.6, w, h, '#8a5f08'); o(x, y, w, h, '#fff8dc'); }
     } else if (k === 'H') {
       // Quan tài mở nắp: viền vàng sọc xanh, lòng tối có đôi mắt đỏ, nắp hình mặt pharaoh dựng phía sau
       o(3, 21, 20, 2.4, 'rgba(40,20,0,0.35)');
@@ -2325,7 +2324,7 @@ export class VeCanvas {
     }
   }
 
-  /** Trên đầu nhân vật trong mê cung: mức nạp bom (4 chấm), đồ đang cầm, mạng dự phòng, và trạng thái bốc cháy / bong bóng kèm thanh đếm ngược;
+  /** Trên đầu nhân vật trong mê cung: mức nạp bom (4 chấm), và trạng thái bốc cháy / bong bóng kèm thanh đếm ngược;
    *  đã gục chờ cứu thì vẫn cháy / trong bong bóng (không hoá mây / socola) kèm biểu tượng đồ cần mang tới */
   private veTrangMc(ctx: CanvasRenderingContext2D, c: Game, p: number): void {
     const n = c.nguoi[p]!;
@@ -2383,14 +2382,6 @@ export class VeCanvas {
       ctx.restore();
       ctx.restore();
       return;
-    }
-    // Mạng dự phòng: trái tim nhỏ bên trái đầu
-    for (let k = 0; k < s.mang; k++) {
-      ctx.save();
-      ctx.translate(cx - 170, ny - 400 + k * 120);
-      ctx.scale(5, 5);
-      this.veVpMc(ctx, 'mang');
-      ctx.restore();
     }
     // Đang giữ nút ném: quả bom giơ cao trên đầu (rung nhẹ theo mức nạp), ném đi khi thả nút
     const muc = c.mucNapNv(p);
