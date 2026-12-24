@@ -4,10 +4,10 @@
 // Gọi từ VeCanvas.ve() thay cho thế giới khi đang ở Đảo Sinh Tồn (xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md).
 import { hyp } from './toan';
 import {
-  SUNG, MAU_HIEM, ST_TG, O_ST, ST_HP, ST_MANG, KHU, CUU_T, CUA_RONG, banDoSt, cachDuong, gocLech, thayNhau, trenDaoSt, vungDat,
+  SUNG, MAU_HIEM, ST_TG, ST_TAM, O_ST, ST_HP, ST_MANG, KHU, CUU_T, CUA_RONG, banDoSt, banKinhDao, cachDuong, gocLech, thayNhau, trenDaoSt, vungDat,
   type SinhTon, type Linh, type DoSt, type LoaiSung,
 } from './sinh-ton';
-import { MAU_XE, PX, bam, lat, sangMau, veDo3, veMayBay, veNguoi, type Gach, type HinhDo } from './ve-khoi';
+import { PX, bam, lat, veDo3, veNguoi, type Gach, type HinhDo } from './ve-khoi';
 import { MAU_NGUOI, TheGioiSt, doCao, sungTay, tenDa } from './ve-the-gioi-st';
 import { trucCam, type Cam, type TrucCam } from './ve-3d';
 
@@ -18,14 +18,10 @@ const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const DPR_3D = 1.5;
 /** Khe đen giữa hai nửa màn hình */
 const GIUA_W = 10;
-/** Bản đồ nhỏ duy nhất, chung cả đội, sát thanh đen trên ở giữa màn hình (chỗ avatar); lúc còn người chơi trên máy bay thì phóng to để chọn chỗ nhảy */
-const BD_CO = 210;
-const BD_TO = 330;
+/** Bản đồ nhỏ duy nhất, chung cả đội, sát thanh đen trên ở giữa màn hình (chỗ avatar); lúc còn người chơi trên máy bay thì to hơn để chọn chỗ nhảy */
+const BD_CO = 105;
+const BD_TO = 165;
 const SO_O = ST_TG / O_ST;
-const MAU_O: Partial<Record<Gach, string>> = {
-  co: '#6cab47', coKho: '#b6a652', coRung: '#4a963a', tuyet: '#eff5fa', cat: '#e3d194', duong: '#b4965e', nhua: '#53555a', betong: '#9fa19b',
-  gachda: '#97968f', cuoi: '#7c7c7c', van: '#b0854f', ruong: '#a08a3a', nuoc: '#3f8fd0', nuocSau: '#2b6bae',
-};
 /** Tên / thanh máu kẻ địch chỉ hiện trong tầm này */
 const TEN_XA = 1900;
 
@@ -38,7 +34,7 @@ export class VeSinhTon {
   private h = 0;
   private o: Uint8Array | null = null;
   private tenO: Gach[] = [];
-  private toanCanh: HTMLCanvasElement | null = null;
+  private hinhDao: Path2D | null = null;
   private daoTheGioi: HTMLCanvasElement | null = null;
 
   /** Người chơi có phần màn hình riêng: chết hẳn thì mất phần của mình, màn chuyển sang chế độ 1 người cho người còn lại (cả đội chết: người chết sau cùng) */
@@ -89,7 +85,7 @@ export class VeSinhTon {
       ctx.fillRect(w, 0, GIUA_W, H);
     }
     const co = this.coBanDo(st);
-    this.veBanDo(ctx, st, (W - co) / 2, 4, co, t);
+    this.veBanDo(ctx, st, (W - co) / 2, 4, co);
   }
   private khungCss = '';
   /** Rời đảo: giấu canvas 3D (giữ lại để lần sau khỏi dựng) */
@@ -260,24 +256,6 @@ export class VeSinhTon {
     // Tính lưới trước rồi mới đọc tenO (luoiO() gán tenO ở lần đầu)
     const o = this.luoiO();
     return i < 0 || j < 0 || i >= SO_O || j >= SO_O ? 'nuocSau' : this.tenO[o[j * SO_O + i]!]!;
-  }
-
-  /** Ảnh toàn cảnh đảo (3 điểm ảnh mỗi khối) cho bản đồ nhỏ */
-  private layToanCanh(): HTMLCanvasElement {
-    if (this.toanCanh) return this.toanCanh;
-    const S = 3;
-    const c = document.createElement('canvas');
-    c.width = c.height = SO_O * S;
-    const g = c.getContext('2d')!;
-    for (let j = 0; j < SO_O; j++) for (let i = 0; i < SO_O; i++) {
-      g.fillStyle = sangMau(MAU_O[this.gachO(i, j)] ?? '#888888', 0.94 + 0.12 * Math.round(bam(i, j, 3) * 4) / 4);
-      g.fillRect(i * S, j * S, S, S);
-    }
-    const f = S / O_ST;
-    for (const o of banDoSt().tron) { g.fillStyle = o.loai === 'cay' ? 'rgba(25,80,25,0.75)' : '#77797c'; g.fillRect(o.x * f - 2, o.y * f - 2, 4, 4); }
-    for (const n of banDoSt().nha) { g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(n.x * f + 2, n.y * f + 2, n.w * f, n.h * f); g.fillStyle = n.mai; g.fillRect(n.x * f, n.y * f, n.w * f, n.h * f); }
-    this.toanCanh = c;
-    return c;
   }
 
   /** Ảnh cả đảo đặt trên bản đồ thế giới (nhìn từ máy bay) và bản đồ nhỏ: gạch khối + cây + nhà, biển quanh bờ mờ dần vào vực. Dựng một lần */
@@ -471,66 +449,50 @@ export class VeSinhTon {
     return { chu: `👥 Còn ${st.conSong}/${st.linh.length}   ·   ${st.bo.xong ? 'Bo cuối cùng!' : bc.co ? `⚠ Bo đang co ${mm}` : `⏱ Bo co sau ${mm}`}`, mau: bc.co ? '#ff7ad0' : '#ffd27a' };
   }
 
-  /** Bản đồ nhỏ: đảo (dựng sẵn thành ảnh), bo hiện tại / kế tiếp, đường máy bay, hòm tiếp tế, xe, đồng đội */
-  private veBanDo(ctx: Ctx, st: SinhTon, x: number, y: number, S: number, t: number): void {
+  /** Bản đồ nhỏ đơn giản: hình đảo (đường bờ, dựng một lần), vòng bo hiện tại, một chấm tròn cho mỗi người chơi còn sống */
+  private veBanDo(ctx: Ctx, st: SinhTon, x: number, y: number, S: number): void {
     const f = S / ST_TG;
-    this.khung(ctx, x - 4, y - 4, S + 8, S + 8, '#d8dce6');
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x, y, S, S);
-    ctx.clip();
-    ctx.drawImage(this.layToanCanh(), x, y, S, S);
-    const b = st.bo;
-    ctx.beginPath();
-    ctx.rect(x, y, S, S);
-    ctx.arc(x + b.x * f, y + b.y * f, Math.max(0.5, b.r * f), 0, TAU, true);
-    ctx.fillStyle = 'rgba(110,40,220,0.38)';
-    ctx.fill('evenodd');
-    ctx.strokeStyle = '#d58bff';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x + b.x * f, y + b.y * f, Math.max(0.5, b.r * f), 0, TAU); ctx.stroke();
-    if (!b.xong) {
-      ctx.strokeStyle = '#fff';
-      ctx.beginPath(); ctx.arc(x + b.x1 * f, y + b.y1 * f, Math.max(0.5, b.r1 * f), 0, TAU); ctx.stroke();
-      // Đang ở ngoài vòng kế tiếp: vạch chỉ đường vào
-      for (const l of st.linh) {
-        if (l.p < 0 || l.trang !== 'dat') continue;
-        const d = hyp(l.x - b.x1, l.y - b.y1);
-        if (d > b.r1) {
-          ctx.strokeStyle = MAU_NGUOI[l.p]!;
-          ctx.setLineDash([4, 3]);
-          ctx.beginPath(); ctx.moveTo(x + l.x * f, y + l.y * f); ctx.lineTo(x + (b.x1 + ((l.x - b.x1) / d) * b.r1) * f, y + (b.y1 + ((l.y - b.y1) / d) * b.r1) * f); ctx.stroke();
-          ctx.setLineDash([]);
-        }
+    if (!this.hinhDao) {
+      this.hinhDao = new Path2D();
+      for (let i = 0; i < 120; i++) {
+        const a = (i / 120) * TAU, r = banKinhDao(a);
+        this.hinhDao.lineTo(ST_TAM + Math.cos(a) * r, ST_TAM + Math.sin(a) * r);
       }
+      this.hinhDao.closePath();
     }
-    if (!st.mb.xong) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.8)';
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath(); ctx.moveTo(x + st.mb.x1 * f, y + st.mb.y1 * f); ctx.lineTo(x + st.mb.x2 * f, y + st.mb.y2 * f); ctx.stroke();
-      ctx.setLineDash([]);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.save();
+    ctx.scale(f, f);
+    ctx.fillStyle = '#1f3040';
+    ctx.fill(this.hinhDao);
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 1.5 / f;
+    ctx.lineJoin = 'round';
+    ctx.stroke(this.hinhDao);
+    ctx.restore();
+    const vong = (cx: number, cy: number, r: number) => { ctx.beginPath(); ctx.arc(cx * f, cy * f, r, 0, TAU); };
+    // Bo còn trùm hết đảo (đầu trận) thì chưa vẽ
+    if (hyp(st.bo.x - ST_TAM, st.bo.y - ST_TAM) + ST_TAM > st.bo.r) {
       ctx.save();
-      ctx.translate(x + (st.mb.x1 + (st.mb.x2 - st.mb.x1) * st.mb.k) * f, y + (st.mb.y1 + (st.mb.y2 - st.mb.y1) * st.mb.k) * f);
-      ctx.scale(0.075, 0.075);
-      veMayBay(ctx, Math.atan2(st.mb.y2 - st.mb.y1, st.mb.x2 - st.mb.x1), t);
+      ctx.beginPath();
+      ctx.rect(0, 0, S, S);
+      ctx.clip();
+      ctx.strokeStyle = '#ff5ad0';
+      ctx.lineWidth = 2;
+      vong(st.bo.x, st.bo.y, Math.max(0.5, st.bo.r * f));
+      ctx.stroke();
       ctx.restore();
-    }
-    for (const o of st.xe) { ctx.fillStyle = '#000'; ctx.fillRect(x + o.x * f - 4, y + o.y * f - 3, 8, 6); ctx.fillStyle = MAU_XE[o.mau % MAU_XE.length]!; ctx.fillRect(x + o.x * f - 3, y + o.y * f - 2, 6, 4); }
-    for (const h of st.thinh) {
-      if (h.mo && !st.do.some((d) => hyp(d.x - h.x, d.y - h.y) < 200)) continue;
-      ctx.fillStyle = Math.floor(t * 4) % 2 ? '#ff3b3b' : '#ffd23f';
-      ctx.fillRect(x + h.x * f - 4, y + h.y * f - 4, 8, 8);
     }
     for (const o of st.linh) {
       if (o.p < 0 || o.trang === 'chet') continue;
-      ctx.save();
-      ctx.translate(x + o.x * f, y + o.y * f);
-      ctx.rotate(o.trang === 'may' ? 0 : o.huong);
+      // Máy bay xuất phát ngoài đảo: chấm nằm ở mép bản đồ
+      vong(Math.max(0, Math.min(ST_TG, o.x)), Math.max(0, Math.min(ST_TG, o.y)), 4);
       ctx.fillStyle = MAU_NGUOI[o.p]!;
+      ctx.fill();
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -5); ctx.lineTo(-5, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.restore();
+      ctx.stroke();
     }
     ctx.restore();
   }

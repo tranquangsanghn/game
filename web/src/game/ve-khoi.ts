@@ -459,10 +459,6 @@ export function hopMayBay(t: number): HopVe[] {
   ds.push(mauHop(-60, 100, 34, 35, -6, 8, '#ffd23f', 30));
   return ds;
 }
-/** Máy bay trên bản đồ nhỏ (Canvas 2D) */
-export function veMayBay(ctx: Ctx, goc: number, t: number): void {
-  veHop(ctx, truc(goc, 0.9), hopMayBay(t), 1, null, false);
-}
 /** Dù vải: 5 khối cong nằm ngang (theo trục b), màu m xen trắng */
 export function hopDu(m: string): HopVe[] {
   return [-2, -1, 0, 1, 2].map((i) => mauHop(-60, 60, i * 52 - 26, i * 52 + 26, 225 - i * i * 11, 255 - i * i * 11, i % 2 ? '#f4f1e8' : m));
