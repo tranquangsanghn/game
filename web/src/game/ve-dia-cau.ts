@@ -12,14 +12,13 @@ import { LUC_DIA, UC } from './trai-dat';
 const MAU_DAT: Record<Dat, string> = { cat: '#ecd592', bien: '#efe0b0', xavan: '#c9a94c', rung: '#3f9f3c', co: '#6cc24a', au: '#5cb85c', thu: '#b9a040', thao: '#9ab85c', ruong: '#86cc4a', tuyet: '#f4f8fc', bang: '#cfe6fa', nuiDa: '#9a9ea3', hem: '#cf7c42', uc: '#cf5a2c', vuon: '#7ad04a' };
 const MAU_BIEN = '#2a86c0';
 const XICH_DAO = -2500;
-/** Bán kính quả cầu (đơn vị khung nhìn, H = 900) và y tâm cầu: đỉnh cầu nằm dưới nửa vòng tròn avatar, đáy cầu tràn khỏi màn hình */
-export const CAU_R = 630;
-export const CAU_Y = 790;
-/** Nhìn chếch từ phía nam bấy nhiêu radian: chỗ đang bay nằm phía trên tâm cầu */
-const NGHIENG = 0.42;
-const VI_MAX = 1.45;
-/** Bề ngang da cầu (điểm ảnh), cạnh tối đa của canvas WebGL */
-const DA_W = 1024;
+/** Bán kính quả cầu (đơn vị khung nhìn, H = 900) và y tâm cầu: đỉnh cầu nằm dưới nửa vòng tròn avatar, chỉ khoảng 1/4 quả cầu nằm trong màn hình */
+export const CAU_R = 1200;
+export const CAU_Y = 1360;
+/** Nhìn chếch từ phía nam bấy nhiêu radian: chỗ đang bay nằm phía trên tâm cầu, giữa màn hình */
+const NGHIENG = 0.76;
+/** Bề ngang da cầu (điểm ảnh), bề ngang tối đa của canvas WebGL */
+const DA_W = 1536;
 const GL_MAX = 1024;
 
 const S = (TG.x1 - TG.x0) / (2 * Math.PI);
@@ -37,20 +36,22 @@ export const NOI_CAU: NoiCau[] = [
 ];
 
 const VS = `#version 300 es
-in vec2 a; out vec2 p; void main() { p = a; gl_Position = vec4(a, 0.0, 1.0); }`;
+in vec2 a; out vec2 p0; void main() { p0 = a; gl_Position = vec4(a, 0.0, 1.0); }`;
 // Mỗi điểm ảnh: hướng trên mặt cầu → kinh / vĩ → một mẫu da, thêm sáng tối cho ra hình cầu. Cố ý đơn giản cho máy yếu: không mây, không lấy nhiều mẫu
 const FS = `#version 300 es
 precision highp float;
-in vec2 p; out vec4 ra;
+in vec2 p0; out vec4 ra;
 uniform sampler2D da; uniform float px;
 uniform vec4 m; // S, xích đạo − mép bắc, cao TG, kinh độ giữa
 uniform vec2 f; // cos, sin của vĩ độ giữa
+uniform vec4 o; // khung nhìn trên mặt cầu (đơn vị bán kính): giữa x, giữa y, nửa rộng, nửa cao
 void main() {
+  vec2 p = o.xy + p0 * o.zw;
   float d2 = dot(p, p), a = clamp((1.0 - sqrt(d2)) / px + 0.5, 0.0, 1.0);
   if (a <= 0.0) discard;
   float z = sqrt(max(0.0, 1.0 - d2)), s = clamp(p.y * f.x + z * f.y, -0.9999, 0.9999);
   vec2 v = vec2((m.w + atan(p.x, z * f.x - p.y * f.y)) / 6.2831853, (m.y - 0.5 * log((1.0 + s) / (1.0 - s)) * m.x) / m.z);
-  ra = vec4(textureLod(da, v, 0.0).rgb * (0.55 + 0.45 * z) * a, a);
+  ra = vec4(textureLod(da, v, 0.0).rgb * min(1.0, 0.62 + 0.5 * z) * a, a);
 }`;
 
 export class DiaCau {
@@ -117,7 +118,7 @@ export class DiaCau {
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error('Quả địa cầu:', gl.getProgramInfoLog(pr)); return; }
     gl.useProgram(pr);
-    for (const k of ['px', 'm', 'f']) this.u[k] = gl.getUniformLocation(pr, k);
+    for (const k of ['px', 'm', 'f', 'o']) this.u[k] = gl.getUniformLocation(pr, k);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(pr, 'a');
@@ -136,7 +137,7 @@ export class DiaCau {
   /** Xoay quả cầu cho điểm thế giới (x, y) quay về phía người xem */
   huong(x: number, y: number): void {
     this.l0 = kinh(x);
-    this.f0 = Math.max(-VI_MAX, Math.min(VI_MAX, vi(y) - NGHIENG));
+    this.f0 = vi(y) - NGHIENG;
   }
 
   /** Điểm thế giới → chỗ trên khung nhìn (tâm cầu ở (gx, CAU_Y)); z ≤ 0 là mặt khuất */
@@ -145,8 +146,8 @@ export class DiaCau {
     return { x: gx + CAU_R * cp * Math.sin(l), y: CAU_Y - CAU_R * (sp * cf - cp * cl * sf), z: sp * sf + cp * cl * cf };
   }
 
-  /** Vẽ mặt cầu tâm (gx, CAU_Y) vào ctx, phần dưới y = `day` nằm ngoài màn hình nên không tô; máy không có WebGL2 thì chỉ có hình tròn màu biển */
-  ve(ctx: CanvasRenderingContext2D, gx: number, day: number): void {
+  /** Vẽ phần mặt cầu tâm (gx, CAU_Y) nằm trong khung (x0, y0, w, h) đang thấy; máy không có WebGL2 thì chỉ có hình tròn màu biển */
+  ve(ctx: CanvasRenderingContext2D, gx: number, x0: number, y0: number, w: number, h: number): void {
     const gl = this.gl;
     if (!gl) {
       ctx.beginPath();
@@ -155,26 +156,25 @@ export class DiaCau {
       ctx.fill();
       return;
     }
-    // Cỡ làm tròn theo bậc 128 để lúc phóng / thu không đổi cỡ canvas mỗi khung
-    const mt = ctx.getTransform(), n = Math.min(GL_MAX, Math.ceil((2 * CAU_R * Math.hypot(mt.a, mt.b)) / 128) * 128);
-    if (this.cv.width !== n) this.cv.width = this.cv.height = n;
-    const bo = Math.max(0, Math.min(n, Math.floor(((CAU_Y + CAU_R - day) / (2 * CAU_R)) * n) - 1));
-    const khoa = `${n}|${bo}|${this.l0}|${this.f0}`;
+    const mt = ctx.getTransform(), rong = Math.min(GL_MAX, Math.round(w * Math.hypot(mt.a, mt.b))), cao = Math.round((rong * h) / w);
+    if (this.cv.width !== rong || this.cv.height !== cao) {
+      this.cv.width = rong;
+      this.cv.height = cao;
+      this.cu = '';
+    }
+    const khoa = `${x0}|${y0}|${w}|${this.l0}|${this.f0}`;
     if (khoa !== this.cu) {
       this.cu = khoa;
-      gl.viewport(0, 0, n, n);
-      gl.disable(gl.SCISSOR_TEST);
+      gl.viewport(0, 0, rong, cao);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(0, bo, n, n - bo);
-      gl.uniform1f(this.u['px']!, 2 / n);
+      gl.uniform1f(this.u['px']!, w / rong / CAU_R);
+      gl.uniform4f(this.u['o']!, (x0 + w / 2 - gx) / CAU_R, (CAU_Y - y0 - h / 2) / CAU_R, w / 2 / CAU_R, h / 2 / CAU_R);
       gl.uniform4f(this.u['m']!, S, XICH_DAO - TG.y0, TG.y1 - TG.y0, this.l0);
       gl.uniform2f(this.u['f']!, Math.cos(this.f0), Math.sin(this.f0));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     ctx.imageSmoothingEnabled = true;
-    const cao = n - bo;
-    ctx.drawImage(this.cv, 0, 0, n, cao, gx - CAU_R, CAU_Y - CAU_R, 2 * CAU_R, (2 * CAU_R * cao) / n);
+    ctx.drawImage(this.cv, x0, y0, w, h);
   }
 }

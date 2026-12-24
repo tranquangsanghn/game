@@ -546,7 +546,7 @@ export class VeCanvas {
     ctx.fillStyle = '#2f5f9e';
     duongTron(ctx, CAU_R + 9, gx, CAU_Y);
     ctx.fill();
-    q.ve(ctx, gx, d.y + (H - py) / phong);
+    q.ve(ctx, gx, d.x - px / phong, d.y - py / phong, W / phong, H / phong);
     // Bóng xe trên mặt đất + vòng vàng đánh dấu chỗ ngay dưới xe
     duongElip(ctx, 34, 13, d.x, d.y);
     ctx.fillStyle = 'rgba(0,0,0,0.4)';
@@ -560,7 +560,7 @@ export class VeCanvas {
     const nhan = ro * dongHe((b.z - 0.55) / 0.35);
     for (const n of [...NOI_CAU].sort((x, y) => Number(x.dao === noi) - Number(y.dao === noi))) {
       const v = q.chieu(n.x, n.y, gx), a = dongHe((v.z - 0.12) / 0.2);
-      if (a > 0 && nhan > 0) this.veNhanCau(ctx, c, n, v.x, v.y, 0.75 + 0.6 * v.z, a * nhan, n.dao === noi);
+      if (a > 0 && nhan > 0 && v.x > -120 && v.x < W + 120 && v.y > 0 && v.y < H + 120) this.veNhanCau(ctx, c, n, v.x, v.y, 0.75 + 0.6 * v.z, a * nhan, n.dao === noi);
     }
     // Cell đang nhắm bắn xe: chấm đỏ nhấp nháy ở chỗ nó đứng
     ctx.fillStyle = '#ff3b30';
