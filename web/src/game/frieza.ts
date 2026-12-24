@@ -385,9 +385,11 @@ export function fzVang(f: Frieza): boolean {
   return !fzDo(f) && (f.bien >= 0 || f.vang > 0);
 }
 
-/** Điểm huyệt (Frieza trắng và Frieza đỏ, `fzBietHuyet()`): mỗi đòn đấm trúng có FZ_HUYET_TI_LE khả năng làm Mabu / Zinbu / Super Bư đứng yên FZ_HUYET_T giây */
+/** Điểm huyệt (Frieza trắng và Frieza đỏ, `fzBietHuyet()`): mỗi đòn đấm trúng có FZ_HUYET_TI_LE khả năng làm Mabu / Zinbu / Super Bư đứng yên FZ_HUYET_T giây (Frieza đỏ: FZ_DO_HUYET_T) */
 export const FZ_HUYET_TI_LE = 0.3;
 export const FZ_HUYET_T = 4;
+/** Frieza đỏ điểm huyệt ngắn hơn (giây) */
+export const FZ_DO_HUYET_T = 2;
 
 /** Frieza trắng: dạng thường, không đang biến hình Golden, không vàng, không đỏ */
 export function fzTrang(f: Frieza): boolean {
