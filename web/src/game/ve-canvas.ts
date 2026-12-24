@@ -914,7 +914,7 @@ export class VeCanvas {
       else if (o.loai === 'conbu') this.veConBu(ctx, c, o.cb);
       else if (o.loai === 'conGia') this.veConGia(ctx, c, o.cg);
       else if (o.loai === 'nguaDa') this.veTuongNgua(ctx, c, o.i);
-      else if (o.loai === 'mb') this.veMayBay(ctx, c.mbView, c.SP_MB, true);
+      else if (o.loai === 'mb') this.veMayBay(ctx, o.h, c.SP_MB, true);
       else if (o.loai === 'pt') this.veMayBay(ctx, c.ptView, c.SP_PT, false);
       else this.veNhanVat(ctx, c, o.p);
     }
@@ -1371,7 +1371,7 @@ export class VeCanvas {
 
   // Máy bay đã nổ: bóng mờ ở chỗ nó sẽ xuất hiện lại kèm số giây đếm ngược
   private veMbDem(ctx: CanvasRenderingContext2D, c: Game): void {
-    this.veXeDem(ctx, c, c.mbDemView, c.SP_MB, 105, 1.25, true, '✈', 250);
+    for (const d of c.mbDemView) this.veXeDem(ctx, c, d, c.SP_MB, 105, 1.25, true, '✈', 250);
     this.veXeDem(ctx, c, c.ptDemView, c.SP_PT, 0, 2.6, false, '🛸', 560);
   }
 

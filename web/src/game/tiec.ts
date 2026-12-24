@@ -41,6 +41,8 @@ export const CHUONG_LOAI = [
 
 /** Khoảng trống tối thiểu giữa vòng tiệc và cổng thần điện (đồi Acropolis) */
 const CONG_CACH = 700;
+/** Khoảng trống tối thiểu giữa vòng tiệc và cổng dịch chuyển / máy bay của lục địa (khó tìm chỗ thì nới dần) */
+const CONG_DC_CACH = 350;
 
 export interface Tiec {
   dao: number; x: number; y: number; on: boolean; t: number;
@@ -63,9 +65,9 @@ export const TIEC_TOC = 12;
 
 /**
  * Dựng tiệc cho MỌI đảo: Cell của mỗi đảo (1 con cũng vậy) đi vòng tròn quanh một cái bánh đặt trên cát (cả vòng nằm trên cát, tìm không được thì thu nhỏ vòng).
- * Bánh đảo nào cũng to bằng căn nhà, vòng to theo độ to / số Cell của đảo. `canh` = cảnh vật đã rải: bánh không đè lên nhà cửa, kỳ quan, cây đậu thần (cây cảnh / vật nhỏ ở chỗ bánh thì Game bỏ đi).
+ * Bánh đảo nào cũng to bằng căn nhà, vòng to theo độ to / số Cell của đảo. `canh` = cảnh vật đã rải: bánh không đè lên nhà cửa, kỳ quan, cây đậu thần (cây cảnh / vật nhỏ ở chỗ bánh thì Game bỏ đi); `cong` = cổng dịch chuyển và máy bay cũng phải tránh.
  */
-export function taoTiec(cell: Cell[], canh: TrangTri[], loaiVat: number): Tiec[] {
+export function taoTiec(cell: Cell[], canh: TrangTri[], loaiVat: number, cong: { x: number; y: number }[]): Tiec[] {
   const kq: Tiec[] = [];
   // Nhà cửa / công trình (rộng trên 400) và cây đậu thần: bánh phải tránh
   const can = canh.filter((t) => t.sa && (t.loai === 0 || HINH_KHOI[t.hinh].than[0]! + HINH_KHOI[t.hinh].than[1]! > 400 / HINH_KHOI[t.hinh].k)).map((t) => { const h = HINH_KHOI[t.hinh], k = h.k; return { x0: t.x - h.than[0]! * k, x1: t.x + h.than[1]! * k, y0: t.y - Math.min(700, h.than[2]! * k), y1: t.y + h.than[3]! * k }; });
@@ -78,7 +80,9 @@ export function taoTiec(cell: Cell[], canh: TrangTri[], loaiVat: number): Tiec[]
     // Cell đi vòng sát ngoài thân bánh
     const bkMin = BANH_RONG + 22 * k;
     const bk0 = Math.max(BANH_RONG + 32 * k, (ds.length * 60 * k) / (Math.PI * 2));
-    const hop = (cx: number, cy: number, bk: number) => {
+    const hop = (cx: number, cy: number, bk: number, cach: number) => {
+      // Không đè lên cổng dịch chuyển / máy bay của lục địa (so sánh số, rẻ, nên xét trước)
+      if (cong.some((c) => hyp(cx - c.x, cy - c.y) < bk + cach)) return false;
       for (let i = 0; i < 12; i++) {
         const g = (i / 12) * Math.PI * 2;
         const x = cx + Math.cos(g) * bk, y = cy + Math.sin(g) * bk;
@@ -91,12 +95,12 @@ export function taoTiec(cell: Cell[], canh: TrangTri[], loaiVat: number): Tiec[]
       return doSau(cx, cy) > 220;
     };
     let tam = { x: d.x, y: d.y }, bk = bk0, xong = false;
-    for (let thu = 0; thu < 6 && !xong; thu++) {
+    for (let thu = 0; thu < 14 && !xong; thu++) {
       bk = Math.max(bkMin, bk0 * (1 - thu * 0.1));
-      for (let n = 0; n < 400; n++) {
-        const g = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * d.r * 0.7;
+      for (let n = 0; n < 1000; n++) {
+        const g = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * d.r * 0.8;
         const x = d.x + Math.cos(g) * r, y = d.y + Math.sin(g) * r;
-        if (hop(x, y, bk)) { tam = { x, y }; xong = true; break; }
+        if (hop(x, y, bk, CONG_DC_CACH - thu * 15)) { tam = { x, y }; xong = true; break; }
       }
     }
     const tc: Tiec = { dao, x: tam.x, y: tam.y, on: true, t: 0, bk, banh: { x: tam.x, y: tam.y, loai: loaiVat, sa: true, hinh: BANH_HINH[0]! } };
