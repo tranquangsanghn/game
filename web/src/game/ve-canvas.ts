@@ -2104,9 +2104,9 @@ export class VeCanvas {
       ctx.fillStyle = g;
       ctx.globalAlpha *= 0.35;
       ctx.fillRect(t.x - MC_O / 2 + 6, t.y - MC_O / 2 + 6, MC_O - 12, MC_O - 12);
-      // Vụ nổ (sprite): bùng to dần rồi tan thành khói trong LUA_T giây
+      // Vụ nổ (sprite): bùng to dần rồi tan thành khói trong LUA_T giây; lửa cháy lâu hơn (Quỷ canh cổng) thì giữ khung đầu
       const ds = NO_KHUNG[f.loai];
-      const k = ds[Math.min(ds.length - 1, Math.floor((1 - f.con / LUA_T) * ds.length))]!;
+      const k = ds[Math.min(ds.length - 1, Math.floor(Math.max(0, 1 - f.con / LUA_T) * ds.length))]!;
       ctx.globalAlpha = dongHe(f.con / (LUA_T * 0.3));
       ctx.translate(t.x, t.y - 20);
       ctx.scale(2, 2);
