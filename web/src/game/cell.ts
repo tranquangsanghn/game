@@ -18,7 +18,7 @@ export const CELL_SO_DAO = [1, 3, 5, 8, 10];
 /**
  * Sức chiến đấu (thiết kế cân bằng). Sức = máu hiệu dụng × sát thương / giây (đánh nhau gần như luật bình phương Lanchester:
  * 2 con cùng đánh 1 người thì mạnh gấp 4 một con). Tham chiếu 1 nhân vật (Mabu / Zinbu) lúc vào ván:
- * máu hiệu dụng `NV_MAU_HD` = 150 máu / (giảm 50% × không né 75%) = 400, sát thương `NV_DPS` = Đấm 50 mỗi 0,4s = 125.
+ * máu hiệu dụng `NV_MAU_HD` = 150 máu (mốc cũ, nay vào ván 1500) / (giảm 50% × không né 75%) = 400, sát thương `NV_DPS` = Đấm 50 mỗi 0,4s = 125.
  * - Cell cấp 3 (đảo 4, 10 con): máu / sát thương bằng 1/2 Zinbu (75 máu, đấm đá 25, chưởng 95) ⇒ yếu từng con, mạnh nhờ đông.
  * - Cell cấp 2 (đảo 3, 8 con): máu / sát thương bằng 2/3 Zinbu (100 máu, đấm đá 33, chưởng 127), né 35%, 2 con tách đàn.
  * - Cell cấp 1 (đảo 2, 5 con): máu / sát thương bằng Zinbu (150 máu, đấm đá 50, chưởng 190), không né, 1 con tách đàn.

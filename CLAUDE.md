@@ -91,7 +91,7 @@
 
 # Nguyên tắc máu & sát thương
 
-- Mabu và Zinbu vào ván với `HP_KHOI_DAU` = 150 máu, `HP_NV` = 300 chỉ là mốc đầy bình máu (bình vẽ theo `max(HP_NV, máu hiện có)`). Ăn máu (táo, socola, hạ gà mẹ) cộng không giới hạn (`hoiMau()`), không có khiên. Không bị thương `HP_HOI_CHO` = 5s thì tự hồi `HP_HOI` = 2 máu/s nhưng chỉ tới `HP_HOI_TOI_DA` = 150. Mỗi con quái (mọi loại gà, kể cả gà tướng) khởi đầu `HP_GA` = 100 máu. Máu tính riêng từng đối tượng, không còn máu chung của đội.
+- Mabu và Zinbu vào ván với `HP_KHOI_DAU` = 1500 máu, `HP_NV` = 1500 chỉ là mốc đầy bình máu (bình vẽ theo `max(HP_NV, máu hiện có)`). Ăn máu (táo, socola, hạ gà mẹ) cộng không giới hạn (`hoiMau()`), không có khiên. Không bị thương `HP_HOI_CHO` = 5s thì tự hồi `HP_HOI` = 2 máu/s nhưng chỉ tới `HP_HOI_TOI_DA` = 150. Mỗi con quái (mọi loại gà, kể cả gà tướng) khởi đầu `HP_GA` = 100 máu. Máu tính riêng từng đối tượng, không còn máu chung của đội.
 - Ngoài máu tối đa, mạnh / yếu thể hiện ở sát thương gây ra và tỉ lệ giảm sát thương khi nhận (`GIAM_NV`, `GIAM_GA`). Sát thương thực nhận = sát thương gốc × (1 − tỉ lệ giảm), làm tròn.
 - Mabu và Zinbu giảm 50% sát thương nhận (gà đen đánh 60 thì nhận 30). Gà thường giảm 0%, gà tướng giảm 40% (`GIAM_GA`). Không có trần sát thương mỗi đòn lên gà mẹ (đã bỏ `TUONG_NHAN_TOI_DA`), combo nhân như quái khác; lúc **sơ hở** (sau Lao / Bay) nhận ×`SO_HO_NHAN` = 2.
 - Khả năng né đòn: gà con (trắng, đỏ, đen) 0%; Mabu và Zinbu né 25% đòn gà đánh (`NE_NV`, ngẫu nhiên từng đòn); gà mẹ không né ngẫu nhiên mà né 100% khi đang trong "thế phòng thủ" (`neGa()`, xem mục "Nguyên tắc thế phòng thủ & gọi gà con"), ngoài thế thì 0%. Né được thì không mất máu, không hiện hiệu ứng trúng; đòn bị né không tính trúng, không tính trượt và không ngắt combo.
@@ -432,7 +432,7 @@
 
 # Nguyên tắc chiến đấu của Cell
 
-- **Cân bằng sức mạnh** (ghi trong đầu `cell.ts`): sức = máu hiệu dụng × sát thương / giây, đánh đông gần như luật bình phương Lanchester (2 con cùng đánh 1 người mạnh gấp 4 một con). Tham chiếu 1 nhân vật lúc vào ván: `NV_MAU_HD` = 400 (150 máu, giảm 50%, né 25%) · `NV_DPS` = 125 (Đấm 50 mỗi 0,4s). `CELL_LUC` là sức so với 1 nhân vật:
+- **Cân bằng sức mạnh** (ghi trong đầu `cell.ts`): sức = máu hiệu dụng × sát thương / giây, đánh đông gần như luật bình phương Lanchester (2 con cùng đánh 1 người mạnh gấp 4 một con). Tham chiếu 1 nhân vật lúc vào ván: `NV_MAU_HD` = 400 (tính theo mốc cũ 150 máu, nay vào ván 1500 máu; giảm 50%, né 25%) · `NV_DPS` = 125 (Đấm 50 mỗi 0,4s). `CELL_LUC` là sức so với 1 nhân vật:
   - **Mỗi Cell nhỏ (đảo 1–4, cấp 0–3) được +2000 máu** (hai lần +1000) so với các mốc ghi dưới đây: `CELL_HP` = 2225 · 2150 · 2100 · 2075 (cấp 0 · 1 · 2 · 3); sát thương giữ nguyên.
   - Cell cấp 3 (đảo 4, đàn đông nhất 10 con): máu và sát thương bằng **1/2 Zinbu** lúc vào ván: `CELL_HP` 75, đấm / đá `CELL_SAT` 25, chưởng `CELL_CHUONG_SAT` 95 (tốc độ đánh / hồi chưởng như cũ). Né `CELL_NE` = 25% đòn của nhân vật (không mất máu, không ngắt combo). Luôn có **2 con tách đàn** (`CELL_TACH_SO`) cùng đuổi đánh một người (vây mỗi con một góc), cả đàn còn lại đuổi đánh người kia; chỉ 1 người trên đảo thì cả đàn đánh người đó; một con tách đàn chết thì con gần người đó nhất tách ra thay.
   - Cell cấp 2 (đảo 3, 8 con): máu và sát thương bằng **2/3 Zinbu**: `CELL_HP` 100, đấm / đá `CELL_SAT` 33, chưởng `CELL_CHUONG_SAT` 127 (tốc độ như cũ); né `CELL_NE` = 35%; cũng luôn **2 con tách đàn** như đảo 4.
