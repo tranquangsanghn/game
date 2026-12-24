@@ -2553,13 +2553,11 @@ export class VeCanvas {
     // Super Bư: số giây hợp thể còn lại (to, đếm ngược) trên thanh máu
     const h = c.hopThe;
     if (h?.chu === p) this.veDemHopThe(ctx, t.x, t.y - 40, h.con);
-    // Combo đang chạy (từ 3 đòn); combo đủ cao thì chưởng hồi nhanh (⚡)
     // Mê cung bom: không có chữ trên đầu (nhỏ quá, không đọc được)
     if (n.het || c.vungMc(n)) return;
     const dong: string[] = [];
     if ((n.huyet ?? 0) > 0) dong.push(`💫 BỊ ĐIỂM HUYỆT ${Math.ceil(n.huyet!)}s`);
     if ((n.socola ?? 0) > 0) dong.push(`🍫 HOÁ SOCOLA ${Math.ceil(n.socola!)}s`);
-    if (n.combo >= 3) dong.push(`COMBO ${n.combo}${n.combo >= c.COMBO_GIAM_HOI ? ' ⚡' : ''}`);
     // Hợp thể: đang chờ hồi / đã sẵn sàng (đứng gần nhau)
     const goiY = (n.huyet ?? 0) > 0 ? null : c.hopTheGoiY(p);
     if (goiY) dong.push(goiY);

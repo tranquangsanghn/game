@@ -15,7 +15,7 @@ import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, giuVuon, l
 import { DuaRong, RONG, type NhapDua } from './dua-rong';
 import { SP_RONG } from './ve-dua-rong';
 import { SinhTon, type NhapSt } from './sinh-ton';
-import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, CELL_TEN, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_AN_DAN_T, CELL_AN_DAN_CHO, CELL_AN_DAN_TL, CELL_AN_DAN_HUT, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
+import { SO_CAP, CELL_DO_NHANH, CELL_NAP_GAP, cellK, CELL_TU, CELL_TU_TAM, leCell, CELL_BK, CELL_KHUNG, CELL_CHAM, CELL_CHET_T, CELL_DANH_T, CELL_DIEM, CELL_HOI, CELL_HP, CELL_NHAY_T, CELL_SAT, cellTo, CELL_TOC, SP_CELL, taoCell, CELL_CHUONG_SAT, CELL_CHUONG_HOI, CELL_CHUONG_TAM, CELL_CHUONG_RONG, CELL_DICH_XA, CELL_DICH_HOI, CELL_DICH_DAN, CELL_GIAP, CELL_PHA_GIAP, CELL_SOCOLA_T, CELL_SOCOLA_MAY, CELL_NE, CELL_TACH_SO, CELL_COMBO_CHUONG, CELL_COMBO_CUA, CELL_DO_COMBO, CELL_MB_TAM, CELL_MB_CHUONG_TAM, CELL_MB_NHIN, MUC_MB, CELL_VONG_LE, CELL_THUA_NHIP, CELL_THUA_LE, CELL_THUA_XA, CELL_NGOI_DAO, CELL_NGOI_NGOC_TO, choNgoiCell, CELL_DAU_SAT, CELL_DAU_SUC, CELL_AN_TAM, CELL_AN_TRON, CELL_AN_GAP, CELL_AN_DICH_HOI, CELL_AN_TOC, CELL_HOI_DUOI, CELL_AN_DAN_T, CELL_AN_DAN_CHO, CELL_AN_DAN_TL, CELL_AN_DAN_HUT, CELL_DO_TANG, CELL_DO_TANG_CHO, CELL_SAT_TANG, CELL_DO_SAT_NHIP, CELL_SAT_NHIP, cellHpMax, CELL_HOI_DICH, type Cell } from './cell';
 import { taoTiec, NGOC_TIEC_SAO, CHUONG_LOAI, TIEC_BIEN, TIEC_AURA, TIEC_PHONG, TIEC_KHUNG, SP_CELL_TIEC, TIEC_TOC, viTriVong, TIEC_BAN_CACH, TIEC_CHUONG_T, SP_CONG, CONG_TO, viTriCong, type ChuongTiec, type Tiec } from './tiec';
 import { taoFrieza, capNhatFrieza, fzDo, fzVang, fzVangChien, fzTrang, fzBietHuyet, FZ_DO_HUT, FZ_HUYET_TI_LE, FZ_HUYET_T, FZ_DO_HUYET_T, FZ_DO_MOC, FZ_DO_T, LOC_FZ_DO, fzVeDuong, fzVeThan, fzGap, fzMauGap, fzSatDam, fzSatChuong, fzToc, fzTocDanh, fzNap, fzTamChuong, FZ_COMBO, FZ_COMBO_VANG, fzHpMax, SP_FRIEZA, SP_FRIEZA_VANG, FZ_VANG_TO, FZ_HP, FZ_COMBO_CUA, FZ_TOC_DANH, FZ_HOI, FZ_CHUONG_HOI, FZ_HOI_MAU, FZ_HOI_CHO, FZ_HOI_DUOI, FZ_HOI_TREN, FZ_HOI_LAN, FZ_TRON_DUOI, FZ_TRON_LAN, FZ_AN_DAU, FZ_AN_TAO, FZ_AN_GAP, FZ_AN_BK, FZ_CAY_TAM, FZ_GIAP, FZ_MISS, FZ_MISS_VANG, FZ_CHAM, FZ_CHUONG_XA, FZ_CHUONG_NAP, FZ_BK, FZ_TAM_CAO, FZ_TAM_CAO_VANG, FZ_DIEM, FZ_NGOC_SAO, FZ_CHET_T, FZ_DANH_T, type Frieza } from './frieza';
 import { CON_GIA_TI_LE, CON_GIA_GAP, CON_GIA_NE, CON_GIA_BAM, CON_GIA_DICH, CON_GIA_DANH, CON_GIA_HOI_CHUONG, CON_GIA_HOI_SOCOLA, CON_GIA_TAM_MAY, CON_GIA_CHET_T, CON_GIA_DIEM, type ConGia } from './con-gia';
@@ -2364,8 +2364,6 @@ export class Game {
           const them = v.sucAn ?? CELL_AN_SUC;
           ce.hp += hoi;
           ce.suc = (ce.suc ?? 1) + them;
-          const t = this.tamCell(ce);
-          this.chu.push({ id: this.id++, x: t.x, y: t.y - 90, text: `🍫 CELL ĂN +${hoi} ❤ SỨC MẠNH +${Math.round(them * 100)}%`, mau: '#c98a4b', t: 0 });
           this.vet.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'bui' });
           continue;
         }
@@ -2379,8 +2377,6 @@ export class Game {
           ce.hp += DAU_MAU;
           ce.satDau = (ce.satDau ?? 0) + CELL_DAU_SAT[ce.cap]!;
           ce.suc = (ce.suc ?? 1) + CELL_DAU_SUC[ce.cap]!;
-          const t = this.tamCell(ce);
-          this.chu.push({ id: this.id++, x: t.x, y: t.y - 90, text: `🫘 CELL ĂN ĐẬU THẦN +${DAU_MAU} ❤ +${CELL_DAU_SAT[ce.cap]} ⚔` + (CELL_DAU_SUC[ce.cap]! > 0 ? ` SỨC MẠNH x${ce.suc.toFixed(2)}` : ''), mau: '#7be04a', t: 0 });
           this.vet.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'bui' });
           continue;
         }
@@ -2390,8 +2386,6 @@ export class Game {
         const ce = this.cell.find((c) => !c.chet && !((c.socola ?? 0) > 0) && this.cellAnTao(c, v) && hyp(c.x - v.x, c.y - v.y) < CELL_BK * cellK(c));
         if (ce) {
           ce.hp += VP_HOI;
-          const t = this.tamCell(ce);
-          this.chu.push({ id: this.id++, x: t.x, y: t.y - 90, text: `🍎 ${ce.cap === SO_CAP - 1 ? 'CELL ĐỎ' : 'CELL'} ĂN TÁO +${VP_HOI} ❤`, mau: '#ff3b3b', t: 0 });
           this.vet.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'bui' });
           continue;
         }
@@ -2421,10 +2415,8 @@ export class Game {
           // Trần chỉ chặn tăng thêm, không làm co gà đã to hơn trần (tướng gà to dần lúc vua gà đẻ đủ)
           const toCu = ga.to ?? 1;
           ga.to = Math.max(toCu, Math.min(ga.loai === 'boss' ? SOCOLA_TO_TOI_DA_ME : SOCOLA_TO_TOI_DA, toCu + SOCOLA_TO_GA));
-          this.chuGa({ id: this.id++, x: ga.x, y: this.tamGa(ga).y - 60, text: `🍫 +${hoiGa} ❤ SỨC MẠNH x${ga.suc}`, mau: '#c98a4b', t: 0 });
         } else {
           ga.hp += VP_HOI;
-          this.chuGa({ id: this.id++, x: ga.x, y: this.tamGa(ga).y - 60, text: `+${VP_HOI} ❤`, mau: '#ff6b6b', t: 0 });
         }
         this.vetGa({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'bui' });
         continue;
@@ -2586,7 +2578,6 @@ export class Game {
         g.nhay = Math.max(0, g.nhay - dt);
         if (g.socola <= 0) {
           g.socola = 0;
-          this.chuGa({ id: this.id++, x: g.x, y: this.tamGa(g).y - 60, text: 'HOÁ GIẢI!', mau: '#9be7ff', t: 0 });
         }
         conLai.push(g);
         continue;
@@ -2945,14 +2936,12 @@ export class Game {
     if (!d.an || g.loai === 'boss' || g.chet) return false;
     const n = this.nguoi[d.p];
     if (!n || n.het || n.vang) return false;
-    const tam = this.tamGa(g);
     const an = Math.max(1, Math.round(Math.max(0, g.hp) * (AN_TI_LE[n.ki] ?? 0.02)));
     // Bản sao đang bị kéo (đứng yên, nhuộm socola); con gốc biến mất ngay (đã chết, không còn hình)
     this.keoGa.push({ ...g, id: this.id++, socola: 1, hong: d.an === 'hong', keo: { p: d.p, an }, vx: 0, vy: 0, mo: 0, nhay: 0, choang: 0, day: undefined });
     g.hp = 0;
     g.chet = true;
     g.tChet = 1;
-    this.chu.push({ id: this.id++, x: tam.x, y: tam.y - 60, text: d.an === 'hong' ? '🍬 SOCOLA HỒNG!' : '🍫 HOÁ SOCOLA!', mau: d.an === 'hong' ? '#ff7eb6' : '#c98a4b', t: 0 });
     this.dungKhung(0.03);
     return true;
   }
@@ -2985,7 +2974,7 @@ export class Game {
       this.am.phat('anTao');
       const hs = this.heSo(k.p);
       const diem = DIEM[g.loai] * (g.suc ?? 1) * hs;
-      this.congDiem(k.p, diem, n.x, n.y - 200, `+${diem}${hs > 1 ? ` x${hs}` : ''}`);
+      this.congDiem(k.p, diem);
       this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: `${g.hong ? '🍬' : '🍫'} +${k.an} ❤ +${k.an} mana 💪 +${Math.round(sucGa * 100)}%`, mau: g.hong ? '#ff7eb6' : '#c98a4b', t: 0 });
       return false;
     });
@@ -3076,7 +3065,6 @@ export class Game {
     if (!trung || g.chet || (g.socola ?? 0) > 0) return;
     g.socola = SOCOLA_THOI_GIAN;
     g.vx = g.vy = 0;
-    this.chu.push({ id: this.id++, x: g.x, y: this.tamGa(g).y - 60, text: '🍫 HOÁ SOCOLA!', mau: '#c98a4b', t: 0 });
   }
 
   /** Đòn (Biến socola / mây) vừa hạ gà mẹ (máu trước đòn `truoc`): gà mẹ chết (rơi ngọc / thưởng như thường) nhưng xác hoá thành thanh socola ăn được, không giữ hình gà */
@@ -3103,8 +3091,6 @@ export class Game {
     g.mau = null;
     g.conMau = 0;
     g.vx = g.vy = 0;
-    const t = this.tamGa(g);
-    this.chu.push({ id: this.id++, x: t.x, y: t.y - 150, text: '🍫 HOÁ SOCOLA!', mau: '#c98a4b', t: 0 });
   }
 
   // Tự bắn chưởng lên trời (tự động): mỗi tia bay lên cao rồi nổ cháy trên trời
@@ -3871,7 +3857,6 @@ export class Game {
     giuTrongMap(g, leCuaGa(g), false, this.vungTrung(e));
     this.ga.push(g);
     this.vetGa({ id: this.id++, x: g.x, y: g.y, t: 0, loai: 'chay', co: 0.6 + 0.2 * k });
-    if (k > 0) this.chuGa({ id: this.id++, x: g.x, y: g.y - 160, text: `GÀ CON x${suc}!`, mau: '#ff6a3c', t: 0 });
   }
 
   // Trứng đỏ nở ra gà mẹ phụ: đi đánh nhân vật thay gà mẹ gốc
@@ -4480,7 +4465,6 @@ export class Game {
       // Cell bạo nộ đang là socola (Zinbu) mà dính mây (Mabu): combo MỘT lần mỗi lần hoá socola, mất luôn 30% máu tối đa, xuyên giáp
       if ((c.socola ?? 0) > 0 && !c.comboSoc) {
         c.comboSoc = true;
-        this.chu.push({ id: this.id++, x: tam.x, y: tam.y - 160, text: '💥 COMBO SOCOLA + MÂY!', mau: '#ff9f1a', t: 0 });
         this.rungMan(0.3, 12);
         this.dungKhung(0.12);
         this.trungCell(c, p, Math.round(cellHpMax(c) * CELL_SOCOLA_MAY), true, Math.random() < MAY_SOCOLA_TI_LE);
@@ -4518,7 +4502,6 @@ export class Game {
           giuTrongMap(v, LE_VP);
           this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong: Math.max(1, Math.round(FZ_HP * CELL_AN_TI_LE)), hpGa: FZ_HP, sucNv: CELL_AN_SUC_NV });
           fz.tChet = FZ_CHET_T;
-          this.chu.push({ id: this.id++, x: tam.x, y: tam.y - 60, text: '🍫 HOÁ SOCOLA!', mau: '#c98a4b', t: 0 });
         }
       }
     }
@@ -4530,7 +4513,6 @@ export class Game {
     const nguong = hpToiDa(g) * SOCOLA_MAY_MAT;
     g.hp = g.hp <= nguong ? 0 : g.hp - nguong;
     this.vet.push({ id: this.id++, x: g.x, y: t.y, t: 0, loai: 'chay', co: 1.1 });
-    this.chu.push({ id: this.id++, x: t.x + ngauNhien(-40, 40), y: t.y - 90, text: g.hp > 0 ? '🍫☁ -30%!' : '🍫☁ NGHIỀN NÁT!', mau: '#c98a4b', t: 0 });
     this.trungTuong(g, p);
   }
 
@@ -4648,16 +4630,12 @@ export class Game {
     sat = sat * (this.nguoi[p]?.suc ?? 1) + (this.nguoi[p]?.satDau ?? 0);
     // Vua gà đang chạy trốn nhanh thì bất tử: mọi đòn đều vô hiệu
     if (g.loai === 'boss' && g.goc && (g.tron ?? 0) > 0) {
-      const t = this.tamGa(g);
-      this.chu.push({ id: this.id++, x: t.x + ngauNhien(-40, 40), y: t.y - 80, text: 'BẤT TỬ!', mau: '#ffd23f', t: 0 });
       return false;
     }
     if (g.loai === 'boss' && g.mau) {
       const n = this.nguoi[p];
-      const t = this.tamGa(g);
       if (g.mau === 'vang') {
         // Màu vàng: mọi đòn đều trượt
-        this.chu.push({ id: this.id++, x: t.x + ngauNhien(-40, 40), y: t.y - 80, text: 'MISS', mau: '#ffd23f', t: 0 });
         n.combo = 0;
         g.cb = undefined;
         n.banTruot++;
@@ -4665,14 +4643,11 @@ export class Game {
       }
       if (g.mau === 'den') {
         // Màu đen: không bị thương, phản lại 100% sát thương cho người đánh (mây không nhận sát thương nên không bị phản)
-        this.chu.push({ id: this.id++, x: t.x + ngauNhien(-40, 40), y: t.y - 80, text: 'PHẢN!', mau: '#c77dff', t: 0 });
         if (!n.het && !n.nv.laMay) this.nhanSatThuong(n, sat + (g.satThem ?? 0), true);
         return false;
       }
     }
     if (Math.random() < neGa(g)) {
-      const t = this.tamGa(g);
-      this.chu.push({ id: this.id++, x: t.x + ngauNhien(-40, 40), y: t.y - 80, text: 'NÉ!', mau: '#9be7ff', t: 0 });
       return false;
     }
     // Combo trên con gà này nhân sát thương (sau màu đen: phản đòn tính theo sát thương gốc)
@@ -4682,13 +4657,11 @@ export class Game {
       // Lúc sơ hở (vừa Lao / Bay xong) thì nhận ×SO_HO_NHAN
       if ((g.soHo ?? 0) > 0) {
         mat *= SO_HO_NHAN;
-        const t = this.tamGa(g);
-        this.chu.push({ id: this.id++, x: t.x + ngauNhien(-40, 40), y: t.y - 120, text: `CƠ HỘI x${SO_HO_NHAN}!`, mau: '#7ee787', t: 0 });
       }
     }
     const hp0 = g.hp;
     g.hp -= mat;
-    { const t = this.tamGa(g); this.noiCombo(g, t.x, t.y); }
+    this.noiCombo(g);
     if (g.loai === 'boss') {
       const t = this.tamGa(g);
       this.chu.push({ id: this.id++, x: t.x + ngauNhien(-60, 60), y: t.y - 50, text: `-${mat}`, mau: '#ffffff', t: 0 });
@@ -4725,7 +4698,6 @@ export class Game {
       if (soc) g.tChet = 1;
       this.vatPham.push({ id: this.id++, x: v.x, y: v.y, t: 0, loai: 'socola', luong, hpGa: hpToiDa(g), sucNv: GA_AN_SUC * (g.suc ?? 1) });
       this.vet.push({ id: this.id++, x: g.x, y: tam.y, t: 0, loai: 'chay', co: 0.7 });
-      this.chu.push({ id: this.id++, x: tam.x, y: tam.y - 60, text: '🍫 HOÁ SOCOLA!', mau: '#c98a4b', t: 0 });
     } else {
       for (let i = 0; i < 9; i++) {
         this.long.push({
@@ -4737,12 +4709,8 @@ export class Game {
     n.combo++;
     n.banTrung++;
     const hs = this.heSo(p);
-    const nhan = hs > 1 ? ` x${hs}` : '';
     const diem = DIEM[g.loai] * (g.suc ?? 1) * hs;
-    this.congDiem(p, diem, tam.x, tam.y - 30, `+${diem}${nhan}`);
-    if (n.combo > 0 && n.combo % 5 === 0 && hs > 1) {
-      this.chu.push({ id: this.id++, x: tam.x, y: tam.y - 70, text: `${n.ten} COMBO x${hs}!`, mau: '#ff9f1a', t: 0 });
-    }
+    this.congDiem(p, diem);
     return true;
   }
 
@@ -4765,7 +4733,7 @@ export class Game {
     };
     if (g.hp > 0) {
       rai(5);
-      this.congDiem(p, DIEM_DANH_TUONG * hs, tam.x + ngauNhien(-40, 40), tam.y - 80, `+${DIEM_DANH_TUONG * hs}`);
+      this.congDiem(p, DIEM_DANH_TUONG * hs);
       return;
     }
     g.hp = 0;
@@ -4788,14 +4756,14 @@ export class Game {
       }
       // Gà mẹ gốc: chỉ hồi sinh sau khi chết, chờ đủ CHO_TUONG giây kể từ lúc chết
       this.henTuong = CHO_TUONG;
-      this.congDiem(p, DIEM.boss * hs, tam.x, tam.y - 110, `+${DIEM.boss * hs} HẠ GÀ TƯỚNG!`);
+      this.congDiem(p, DIEM.boss * hs);
       // Hạ được gà mẹ gốc thì nhân vật còn sống được hồi máu
       this.nguoi.forEach((m) => {
         if (!m.het) this.hoiMau(m, HOI_MAU_TUONG);
       });
     } else {
       // Gà mẹ phụ: chết hẳn, chỉ thưởng điểm
-      this.congDiem(p, DIEM_PHU * hs, tam.x, tam.y - 110, `+${DIEM_PHU * hs} HẠ GÀ MẸ PHỤ!`);
+      this.congDiem(p, DIEM_PHU * hs);
     }
     // Mừng chiến thắng: hai nhân vật tự bắn chưởng lên trời
     this.nguoi.forEach((_, q) => this.chuongLenTroi(q));
@@ -4884,7 +4852,6 @@ export class Game {
     const f = this.frieza;
     if (f.chet) return false;
     const n = this.nguoi[p];
-    const t = this.tamFz();
     f.biDanh = 0;
     // Frieza đỏ: không nhận sát thương, phản lại 100% đòn (sát thương gốc × sức mạnh + đậu thần × combo) vào đúng kẻ đã đánh:
     // đòn của con Bư thì phản vào con Bư đó, không phản vào Super Bư / nhân vật khác (mây không bị phản)
@@ -4907,7 +4874,7 @@ export class Game {
       return false;
     }
     const mat = Math.max(1, Math.round(((sat * (n?.suc ?? 1) + (n?.satDau ?? 0)) * this.heCombo(f) * (1 - FZ_GIAP)) / fzGap(f)));
-    this.noiCombo(f, t.x, t.y);
+    this.noiCombo(f);
     f.hp -= mat;
     // Chưa trốn đi ăn lần nào: đòn mạnh cỡ nào cũng chỉ đưa máu xuống ngay dưới 20% (rồi bất tử, đi ăn), không chết luôn
     if (!this.trieuFz && (f.hoiLan ?? 0) < FZ_HOI_LAN) f.hp = Math.max(f.hp, fzHpMax(f) * FZ_HOI_DUOI - 1);
@@ -4964,7 +4931,7 @@ export class Game {
     this.dungKhung(0.18);
     this.am.phat('meChet');
     if (hon) return;
-    this.congDiem(p, FZ_DIEM, t.x, t.y - 160, `+${FZ_DIEM}`);
+    this.congDiem(p, FZ_DIEM);
     this.nguoi.forEach((_, q) => this.chuongLenTroi(q));
     // Rơi viên ngọc rồng FZ_NGOC_SAO sao tại chỗ Frieza ngã
     if (!this.ngocNhat.includes(FZ_NGOC_SAO) && !this.vatPham.some((v) => v.loai === 'ngoc' && v.sao === FZ_NGOC_SAO)) {
@@ -5011,10 +4978,6 @@ export class Game {
     if (Math.abs(dx) > 5) f.lat = dx < 0;
     if (f.danh > 0) return;
     if (f.choChuong <= 0 && d < Math.max(fzTamChuong(f), QUAI_XE_TAM)) {
-      if (!this.fzXeBao) {
-        this.fzXeBao = true;
-        this.chuGa({ id: this.id++, x: f.x, y: f.y - 330, text: '🎯 FRIEZA NHẮM BẮN XE!', mau: '#d9b3ff', t: 0 });
-      }
       f.nap = { t: 0, x: xe.x, y: xe.y, xe: true };
       return;
     }
@@ -5076,7 +5039,7 @@ export class Game {
         f.danh = FZ_DANH_T;
         this.vetGa({ id: this.id++, x: muc.x, y: muc.y - 80, t: 0, loai: 'no' });
         const hpTruoc = muc.hp;
-        if (this.fzDanhTrung(muc, satDam, 'ĐẤM')) {
+        if (this.fzDanhTrung(muc, satDam)) {
           // Đấm cũng hút máu: thân Frieza đang đánh (this.frieza lúc này là đúng thân đó, thật hay triệu hồi) nhận đúng số máu người bị mất
           if (!f.chet && hpTruoc > muc.hp) f.hp += hpTruoc - muc.hp;
           if (fzBietHuyet(f) && Math.random() < FZ_HUYET_TI_LE) this.diemHuyet(muc, fzDo(f) ? FZ_DO_HUYET_T : FZ_HUYET_T);
@@ -5101,8 +5064,6 @@ export class Game {
   // Tìm đường cho Frieza trên lưới thần điện (ô FZ_O): ô đi được = trên nền đá và cách vật cản còn nguyên; giá đường (Dijkstra) tới ô của mục tiêu,
   // ô bị chặn vẫn tính nhưng đắt FZ_O_CHAN lần (mục tiêu đứng trong góc kín thì Frieza vẫn tới sát chỗ gần nhất). Tính lại khi mục tiêu sang ô khác
   // (tối đa 2 lần / giây) hoặc khi có vật bị phá. Đuổi khắp thần điện nên phải vòng qua điện thờ / hàng cọ.
-  /** Đã báo chữ "Frieza nhắm bắn xe" (một lần mỗi phiên) */
-  private fzXeBao = false;
   /** Bóng ma Goku: giờ được bắn kamehameha vào xe tiếp theo và đã báo chữ chưa */
   private gyXeCho = 0;
   private gyXeBao = false;
@@ -5236,12 +5197,11 @@ export class Game {
    * thì nối chuỗi (dạng thường `FZ_COMBO`: ×1 · ×1,5 · ×2 · ×3 · ×4 · từ đòn 6 ×5; Golden Frieza `FZ_COMBO_VANG`: ×1 · ×1,5 · ×2 · từ đòn 4 ×3);
    * đấm và chưởng chung một chuỗi; đòn bị né không tính, không làm đứt chuỗi.
    */
-  private fzDanhTrung(n: NguoiChoi, sat: number, kieu: string): boolean {
+  private fzDanhTrung(n: NguoiChoi, sat: number): boolean {
     const p = this.nguoi.indexOf(n);
     const thu = this.t - (this.fzChuongLuc[p] ?? -99) <= FZ_COMBO_CUA ? (this.fzComboDem[p] ?? 1) + 1 : 1;
     const bang = fzVangChien(this.frieza) ? FZ_COMBO_VANG : FZ_COMBO;
     const he = bang[Math.min(thu, bang.length) - 1]!;
-    if (he > 1) this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: `💥 COMBO ${kieu} FRIEZA x${String(he).replace('.', ',')}!`, mau: '#c77dff', t: 0 });
     if (!this.nhanSatThuong(n, sat * he)) return false;
     this.fzChuongLuc[p] = this.t;
     this.fzComboDem[p] = thu;
@@ -5265,7 +5225,6 @@ export class Game {
     n.huyet = Math.max(n.huyet ?? 0, giay);
     n.dich = null;
     n.dangDi = false;
-    this.chuGa({ id: this.id++, x: n.x, y: n.y - 340, text: '💫 ĐIỂM HUYỆT!', mau: '#7ee8ff', t: 0 });
   }
 
   /** Nhân vật p đang bị điểm huyệt (lúc hợp thể: người lái và người ra đòn cùng theo thân Super Bư) */
@@ -5295,13 +5254,11 @@ export class Game {
     return k ? COMBO_HE[Math.min(k, COMBO_HE.length) - 1]! : 1;
   }
 
-  /** Đòn đang xử lý trúng thật quái m (tâm x, y): nối chuỗi combo trên con đó (một lần ra đòn chỉ tính một bậc) */
-  private noiCombo(m: { cb?: ChuoiCombo }, x: number, y: number): void {
+  /** Đòn đang xử lý trúng thật quái m: nối chuỗi combo trên con đó (một lần ra đòn chỉ tính một bậc) */
+  private noiCombo(m: { cb?: ChuoiCombo }): void {
     const k = this.comboThu(m);
     if (!k) return;
-    const moi = m.cb?.n !== k;
     m.cb = { n: k, luc: this.t, don: this.donDang! };
-    if (moi && k >= 2 && m !== this.frieza) this.chu.push({ id: this.id++, x, y: y - 140, text: `💥 COMBO ${k} x${String(this.heCombo(m)).replace('.', ',')}!`, mau: '#ffd23f', t: 0 });
   }
 
   /** Chưởng của Frieza tới nơi: ai (không ẩn / gục / mây) nằm trên chùm thì trúng (vẫn né / giảm 50%, combo tăng dần như Cell bạo nộ); máy bay / phi thuyền đang chở người trên chùm thì nổ */
@@ -5314,7 +5271,7 @@ export class Game {
       const u = Math.max(0, Math.min(1, ((px - q.x0) * vx + (py - q.y0) * vy) / L2));
       if (hyp(px - (q.x0 + vx * u), py - (q.y0 + vy * u)) > rong) continue;
       const hpTruoc = n.hp;
-      if (this.fzDanhTrung(n, q.sat!, 'CHƯỞNG')) this.fzHutMau(!!q.fzTrieu, hpTruoc - n.hp);
+      if (this.fzDanhTrung(n, q.sat!)) this.fzHutMau(!!q.fzTrieu, hpTruoc - n.hp);
     }
     this.chumTrungXe(q, rong, 'FRIEZA', false);
     this.conBuTrungChum(q.x0, q.y0, vx, vy, L2, rong, q.sat!);
@@ -6241,7 +6198,6 @@ export class Game {
     n.comboSoc = false;
     n.dich = null;
     n.dangDi = false;
-    this.chu.push({ id: this.id++, x: n.x, y: n.y - 260, text: '🍫 HOÁ SOCOLA!', mau: '#c98a4b', t: 0 });
   }
 
   // ─── Mabu con + Zinbu con của Super Bư giả (con-gia.ts) ───
@@ -6309,13 +6265,12 @@ export class Game {
   private trungConGia(c: ConGia, p: number, sat: number, soc = false): boolean {
     if (c.chet !== undefined || c.nv.laMay) return false;
     if (Math.random() < CON_GIA_NE) {
-      this.chu.push({ id: this.id++, x: c.x, y: c.y - 220, text: 'NÉ!', mau: '#9be7ff', t: 0 });
       return false;
     }
     const n = this.nguoi[p];
     const mat = Math.max(1, Math.round((sat * (n?.suc ?? 1) + (n?.satDau ?? 0)) * this.heCombo(c) * (1 - GIAM_NV)));
     c.hp -= mat;
-    this.noiCombo(c, c.x, c.y - GY_SAO_TAM);
+    this.noiCombo(c);
     this.chu.push({ id: this.id++, x: c.x, y: c.y - 220, text: `-${mat}`, mau: '#ff9f43', t: 0 });
     if (n) n.banTrung++;
     if (c.hp > 0) {
@@ -6323,8 +6278,7 @@ export class Game {
       return true;
     }
     this.conGiaNga(c);
-    this.chu.push({ id: this.id++, x: c.x, y: c.y - 260, text: c.ki ? '💀 HẠ ZINBU CON!' : '💀 HẠ MABU CON!', mau: '#ffd27a', t: 0 });
-    if (n) this.congDiem(p, CON_GIA_DIEM * this.heSo(p), c.x, c.y - 220, `+${CON_GIA_DIEM * this.heSo(p)}`);
+    if (n) this.congDiem(p, CON_GIA_DIEM * this.heSo(p));
     return true;
   }
 
@@ -6434,14 +6388,13 @@ export class Game {
       this.vet.push({ id: this.id++, x: n.x, y: n.y - 80, t: 0, loai: 'no' });
       if ((n.socola ?? 0) > 0 && !n.comboSoc) {
         n.comboSoc = true;
-        this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: '💥 COMBO SOCOLA + MÂY!', mau: '#ff9f1a', t: 0 });
         this.nhanSatThuong(n, Math.round(n.hpMax * SOCOLA_MAY_MAT * CON_GIA_GAP), true);
         return;
       }
       const m = (c.cbNguoi[q] ??= {});
       const truoc = this.donDang;
       this.donDang = DON_MOI;
-      if (this.nhanSatThuong(n, Math.round(c.sat[NHOM_MAY]! * this.heCombo(m)))) this.noiCombo(m, n.x, n.y - 160);
+      if (this.nhanSatThuong(n, Math.round(c.sat[NHOM_MAY]! * this.heCombo(m)))) this.noiCombo(m);
       this.donDang = truoc;
     });
   }
@@ -6477,7 +6430,7 @@ export class Game {
       const he = this.heCombo(m);
       if (this.nhanSatThuong(n, Math.round(d.sat * he), false, '#ff4d4d')) {
         if (d.to) n.combo = 0;
-        this.noiCombo(m, n.x, n.y - 160);
+        this.noiCombo(m);
         if (d.soc) this.nvHoaSocola(n);
       }
       this.donDang = null;
@@ -6515,7 +6468,7 @@ export class Game {
   private nvTrungDongDoi(a: NguoiChoi, n: NguoiChoi, goc: number, soc: boolean): void {
     const songTruoc = !n.het, hpTruoc = n.hp;
     if (this.nhanSatThuong(n, goc * this.heCombo(n), false, '#ff9f43')) {
-      this.noiCombo(n, n.x, n.y - 200);
+      this.noiCombo(n);
       if (soc) this.nvHoaSocola(n);
     }
     if (songTruoc && n.het) this.nvBiHaDongDoi(a, n, hpTruoc);
@@ -6550,7 +6503,6 @@ export class Game {
       this.vet.push({ id: this.id++, x: n.x, y: n.y - 80, t: 0, loai: 'no' });
       if ((n.socola ?? 0) > 0 && !n.comboSoc) {
         n.comboSoc = true;
-        this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: '💥 COMBO SOCOLA + MÂY!', mau: '#ff9f1a', t: 0 });
         this.rungMan(0.3, 12);
         this.dungKhung(0.12);
         const songTruoc = !n.het, hpTruoc = n.hp;
@@ -6588,13 +6540,12 @@ export class Game {
     const n = this.nguoi[p];
     const tam = this.tamGy();
     if (!khongNe && Math.random() < NE_NV + (g.sao.sb ? SB_NE_THEM * GY_SB_NE_HUONG : 0) + GY_HOI_NE * (g.hoiSinh ?? 0)) {
-      this.chu.push({ id: this.id++, x: g.x, y: g.y - 220, text: 'NÉ!', mau: '#9be7ff', t: 0 });
       return false;
     }
     const mat = Math.max(1, Math.round((sat * (n?.suc ?? 1) + (n?.satDau ?? 0)) * this.heCombo(g) * (1 - GIAM_NV)));
     g.hp -= mat;
     g.thuongLuc = this.t;
-    this.noiCombo(g, tam.x, tam.y);
+    this.noiCombo(g);
     // Chữ sát thương giống hệt khi nhân vật thật bị đánh (không lộ là bản sao)
     this.chu.push({ id: this.id++, x: g.x, y: g.y - 220, text: `-${mat}`, mau: '#ff9f43', t: 0 });
     if (n) n.banTrung++;
@@ -6624,7 +6575,7 @@ export class Game {
       n.combo++;
       const hs = this.heSo(p);
       const diem = GY_DIEM * hs;
-      this.congDiem(p, diem, tam.x, tam.y - 120, `+${diem}${hs > 1 ? ` x${hs}` : ''} Bóng ma`);
+      this.congDiem(p, diem);
     }
     this.nguoi.forEach((_, q) => this.chuongLenTroi(q));
     return true;
@@ -6734,12 +6685,10 @@ export class Game {
     const tam = this.tamCell(c);
     // Cell đỏ dưới 20% máu sắp ăn / đang ăn đàn Cell con: bất tử, mọi đòn vô hiệu
     if (this.cellBatTu(c)) {
-      this.chu.push({ id: this.id++, x: tam.x + ngauNhien(-40, 40), y: tam.y - 80, text: 'BẤT TỬ!', mau: '#ffd23f', t: 0 });
       return false;
     }
     // Né đòn (CELL_NE theo cấp): không mất máu, không tính trúng / trượt, không ngắt combo
     if (!xuyenGiap && Math.random() < CELL_NE[c.cap]!) {
-      this.chu.push({ id: this.id++, x: tam.x + ngauNhien(-40, 40), y: tam.y - 40, text: 'NÉ!', mau: '#9be7ff', t: 0 });
       return false;
     }
     // Sức mạnh nhân vật nhân sát thương, đậu thần cộng thẳng mỗi đòn (giáp Cell bạo nộ vẫn giảm cả phần cộng thêm).
@@ -6748,12 +6697,7 @@ export class Game {
     // Combo trên con Cell này nhân sát thương (combo socola + mây xuyên giáp tính theo % máu, không nhân)
     let he = xuyenGiap ? 1 : this.heCombo(c);
     if (c.cap === SO_CAP - 1 && !xuyenGiap && !((c.socola ?? 0) > 0)) {
-      if (this.comboThu(c) >= CELL_PHA_GIAP) {
-        if (Math.random() < 0.3) this.chu.push({ id: this.id++, x: tam.x + ngauNhien(-60, 60), y: tam.y - 110, text: 'PHÁ GIÁP!', mau: '#ff9f1a', t: 0 });
-      } else {
-        he *= 1 - CELL_GIAP;
-        if (Math.random() < 0.3) this.chu.push({ id: this.id++, x: tam.x + ngauNhien(-60, 60), y: tam.y - 110, text: '🛡 GIÁP! CẦN COMBO', mau: '#b8c4d6', t: 0 });
-      }
+      if (this.comboThu(c) < CELL_PHA_GIAP) he *= 1 - CELL_GIAP;
     }
     const mat = Math.max(1, Math.round(sat * he));
     c.hp -= mat;
@@ -6763,7 +6707,7 @@ export class Game {
     c.yen = 0; c.tang = 0;
     c.nhay = CELL_NHAY_T;
     this.chu.push({ id: this.id++, x: tam.x + ngauNhien(-40, 40), y: tam.y - 40, text: `-${mat}`, mau: '#ffffff', t: 0 });
-    if (!xuyenGiap) this.noiCombo(c, tam.x, tam.y);
+    if (!xuyenGiap) this.noiCombo(c);
     n.banTrung++;
     if (c.hp > 0) return true;
     c.hp = 0;
@@ -6794,7 +6738,7 @@ export class Game {
     n.combo++;
     const hs = this.heSo(p);
     const diem = CELL_DIEM[c.cap]! * hs;
-    this.congDiem(p, diem, tam.x, tam.y - 70, `+${diem}${hs > 1 ? ` x${hs}` : ''} ${CELL_TEN[c.cap]}`);
+    this.congDiem(p, diem);
     return true;
   }
 
@@ -6828,20 +6772,11 @@ export class Game {
   private cellBiDanh(c: Cell, p: number): void {
     const dao = this.daoCell(c);
     // Cell đang truy sát khắp nơi (Cell đỏ truy sát, cả đàn đi cứu Cell đỏ) không theo đội của đảo: doiHinhCell() tắt xuất trận ngay
-    // khung sau nên mỗi đòn trúng lại in "⚔ CELL XUẤT TRẬN!"
+    // khung sau
     if (this.cellTruy(c)) return;
     const doi = (this.cellDoi[dao] ??= { chien: false, tach: [], muc: -1, dichDan: 0 });
-    if (!doi.chien) this.cellXuatTran(dao);
     doi.chien = true;
     if (!c.vai && this.cellThay(p, dao)) { doi.tach = [c.id, ...doi.tach].slice(0, CELL_TACH_SO[c.cap] ?? 1); doi.muc = p; }
-  }
-
-  /** Đội Cell của đảo xuất trận (chữ báo một lần) */
-  private cellXuatTran(dao: number): void {
-    const tc = this.tiec.find((t) => t.dao === dao);
-    const c0 = this.cell.find((c) => !c.chet && this.daoCell(c) === dao);
-    const x = tc?.x ?? c0?.x, y = tc?.y ?? c0?.y;
-    if (x !== undefined && y !== undefined) this.chuGa({ id: this.id++, x, y: y - 300, text: '⚔ CELL XUẤT TRẬN!', mau: '#ff6b6b', t: 0 });
   }
 
   /**
@@ -6861,21 +6796,16 @@ export class Game {
       if (doi.chien && (!ds.length || (!ke.length && !mb))) doi.chien = false;
       if (!doi.chien && mb) {
         doi.chien = true;
-        this.cellXuatTran(dao);
-        const xe = this.xeQuai();
-        if (xe) this.chu.push({ id: this.id++, x: xe.gx, y: xe.gy - 420, text: xe.pt ? '🎯 CELL NHẮM BẮN PHI THUYỀN!' : '🎯 CELL NHẮM BẮN MÁY BAY!', mau: '#ff6b6b', t: 0 });
       }
       // Có nhân vật ở bất kỳ đâu trong vòng đảo là xuất trận (chống câu giờ)
       if (!doi.chien && ds.length && ke.length) {
         doi.chien = true;
-        this.cellXuatTran(dao);
       }
       if (!doi.chien) {
         doi.tach = [];
         for (const c of ds) {
           // Từ phút 5 (CELL_TRUY_T): Cell mọi đảo (trừ Cell đỏ) rời tiệc đi bắn cây ăn đậu thần chuẩn bị đánh Mabu / Zinbu
           if (this.cellChuanBi(c)) {
-            if (c.vai !== 'an') this.chuGa({ id: this.id++, x: c.x, y: c.y - 60 * cellK(c), text: '🫘 ĂN ĐẬU THẦN CHUẨN BỊ ĐÁNH!', mau: '#7be04a', t: 0 });
             this.cellRaTran(c, 'an', undefined, true);
             continue;
           }
@@ -6896,7 +6826,6 @@ export class Game {
           if (!ke.length) d = hyp(this.mayBay.x - c.x, this.mayBay.y - c.y);
           if (d > xa) { xa = d; an = c; }
         }
-        if (an) this.chuGa({ id: this.id++, x: an.x, y: an.y - 60 * cellK(an), text: '🫘 ĐI ĂN ĐẬU THẦN!', mau: '#7be04a', t: 0 });
       }
       doi.an = an?.id ?? -1;
       if (an) this.cellRaTran(an, 'an', undefined);
@@ -6922,7 +6851,6 @@ export class Game {
         }
         if (!chon) break;
         tach.push(chon);
-        if (ds.length > 1) this.chuGa({ id: this.id++, x: chon.x, y: chon.y - 60 * cellK(chon), text: '❗ TÁCH ĐÀN', mau: '#ffd166', t: 0 });
         if (chon.cay !== undefined) { chon.cay = undefined; if (!chon.chien) chon.nap = undefined; }
       }
       doi.tach = tach.map((c) => c.id);
@@ -7111,7 +7039,6 @@ export class Game {
           const k = cellK(c);
           c.nap = undefined; c.chien = false; c.chay = false;
           this.vetGa({ id: this.id++, x: c.x, y: c.y - 25 * k, t: 0, loai: 'no' });
-          this.chuGa({ id: this.id++, x: c.x, y: c.y - 55 * k, text: '💨 CELL TRỐN!', mau: '#7be04a', t: 0 });
           c.x = cho.x; c.y = cho.y;
           giuTrongMap(c, leCell(c), false, 'dao');
           this.vetGa({ id: this.id++, x: c.x, y: c.y - 25 * k, t: 0, loai: 'no' });
@@ -7237,7 +7164,6 @@ export class Game {
     con.tChet = CELL_CHET_T;
     const t = this.tamCell(c);
     this.vetGa({ id: this.id++, x: t.x, y: t.y, t: 0, loai: 'chay', co: 0.8 });
-    this.chuGa({ id: this.id++, x: t.x + ngauNhien(-80, 80), y: t.y - 120, text: `😋 ĂN CELL CON +${mau} ❤ +${sat} ⚔`, mau: '#ff9f1a', t: 0 });
   }
 
   /** Cell đỏ (cấp cao nhất) còn sống mà ngọc 2 sao của nó đã bị lấy, hoặc đã chơi tới CELL_TRUY_T: truy sát tới bất kỳ đâu, bỏ qua vòng đảo */
@@ -7892,8 +7818,6 @@ export class Game {
     const di = (o: Cell) => this.cellDichChuyen(o, ke, { r: CELL_DO_VAY_R, g: g0 + (ds.indexOf(o) / n) * Math.PI * 2 });
     di(c);
     if (moi) {
-      const t = this.tamCell(c);
-      this.chuGa({ id: this.id++, x: t.x, y: t.y - 120, text: nhom === 'do' ? '🔥 CELL ĐỎ VÂY CHƯỞNG COMBO!' : '⚡ ĐÀN CELL VÂY CHƯỞNG COMBO!', mau: nhom === 'do' ? '#ff6a3a' : '#7fe0ff', t: 0 });
       for (const o of ds) if (o !== c && san(o) && o.muc === muc && this.cellThayDich(o, ke.x, ke.y)) di(o);
     }
     return true;
@@ -7923,7 +7847,6 @@ export class Game {
     c.lat = ke.x < c.x;
     c.chay = false;
     this.vetGa({ id: this.id++, x: c.x, y: c.y - 25 * k, t: 0, loai: 'no' });
-    this.chuGa({ id: this.id++, x: c.x, y: c.y - 55 * k, text: '⚡ DỊCH CHUYỂN!', mau: '#7fe0ff', t: 0 });
     if ((c.choChuong ?? 0) <= this.t && (vay || Math.random() < 0.5)) this.cellVanChuong(c);
     else c.choDanh = this.t + 0.3;
   }
@@ -7935,8 +7858,6 @@ export class Game {
     c.comboSoc = false;
     c.nap = undefined;
     c.chien = false;
-    const t = this.tamCell(c);
-    this.chu.push({ id: this.id++, x: t.x, y: t.y - 150, text: c.cap === SO_CAP - 1 ? '🍫 CELL HOÁ SOCOLA! MABU DÙNG MÂY!' : '🍫 CELL HOÁ SOCOLA!', mau: '#c68642', t: 0 });
   }
 
   // ─── Tiệc sinh nhật của Cell ───
@@ -8058,8 +7979,6 @@ export class Game {
         : (thu > 1 ? CELL_COMBO_CHUONG[cap] ?? 1 : 1);
       const gapDoi = laCon ? CELL_CON_DOI_GAP : CELL_DO_DOI_GAP;
       const he = laCon ? Math.min(CELL_CON_COMBO_MAX, he1 * (doi ? gapDoi : 1)) : he1 * (doi ? gapDoi : 1);
-      if (doi) this.chu.push({ id: this.id++, x: n.x, y: n.y - 340, text: `💥 COMBO 2 CELL${laCon ? '' : ' ĐỎ'} x${gapDoi}!`, mau: '#ff3b30', t: 0 });
-      if (he1 > 1) this.chu.push({ id: this.id++, x: n.x, y: n.y - 300, text: `💥 COMBO CHƯỞNG CELL x${String(he1).replace('.', ',')}!`, mau: '#ff9f1a', t: 0 });
       const hpTruoc = n.hp;
       if (this.nhanSatThuong(n, q.sat! * he)) {
         this.cellHutMau(q.cid, hpTruoc - n.hp);
@@ -8069,7 +7988,6 @@ export class Game {
       }
       if (q.cap === SO_CAP - 1 && n.combo > 0) {
         n.combo = 0;
-        this.chu.push({ id: this.id++, x: n.x, y: n.y - 270, text: 'MẤT COMBO!', mau: '#ff6b6b', t: 0 });
       }
     }
     this.conBuTrungChum(q.x0, q.y0, vx, vy, L2, rong, q.sat!);
@@ -8081,7 +7999,6 @@ export class Game {
     const c = this.cell.find((x) => x.id === cid);
     if (!c || c.chet) return;
     c.hp += mat;
-    this.chuGa({ id: this.id++, x: c.x, y: c.y - 120 * cellK(c), text: `🩸 HÚT +${Math.round(mat)}`, mau: '#ff4d6d', t: 0 });
   }
 
   /** Bộ lọc màu của Cell: Cell bạo nộ đang hoá socola thì nhuộm nâu */
@@ -8129,7 +8046,6 @@ export class Game {
   private nhanSatThuong(n: NguoiChoi, sat: number, khongNe = false, mauChu = '#ff4d4d', mcKieu: 'chay' | 'bong' = 'bong'): boolean {
     if (this.trongCau(this.nguoi.indexOf(n)) || this.trongMb(this.nguoi.indexOf(n)) || this.biNhap(this.nguoi.indexOf(n)) || this.nhapRong[this.nguoi.indexOf(n)]! >= 0) return false;
     if (!khongNe && Math.random() < NE_NV + (this.hopThe?.chu === this.nguoi.indexOf(n) ? SB_NE_THEM : 0)) {
-      this.chu.push({ id: this.id++, x: n.x, y: n.y - 220, text: 'NÉ!', mau: '#9be7ff', t: 0 });
       return false;
     }
     // Mê cung bom: chỉ 1 mạng, dính đòn là gục (máu trả lại khi ra khỏi mê cung)
@@ -8491,8 +8407,6 @@ export class Game {
     m.pha = 'trung';
     m.t = 0;
     m.chay = false;
-    const c = this.tamMb();
-    this.chu.push({ id: this.id++, x: c.x, y: c.y - 200, text: '💥 TRÚNG CHƯỞNG!', mau: '#ff9f43', t: 0 });
     this.rungMan(0.3, 8);
   }
 
@@ -8957,12 +8871,10 @@ export class Game {
     return this.cuu.some((c) => c.p === p && c.cho <= 0);
   }
 
-  readonly COMBO_GIAM_HOI = COMBO_GIAM_HOI;
   readonly CUU_THOI_GIAN = CUU_THOI_GIAN;
 
-  private congDiem(p: number, diem: number, x: number, y: number, text: string): void {
+  private congDiem(p: number, diem: number): void {
     this.nguoi[p].diem += diem;
-    this.chu.push({ id: this.id++, x, y, text, mau: this.nguoi[p].mau, t: 0 });
   }
 
   // nguoiThang: true = đã nhặt đủ NGOC_THANG viên ngọc rồng; false = cả hai nhân vật cùng gục, quái vật thắng
@@ -9447,15 +9359,12 @@ export class Game {
       this.vetGa({ id: this.id++, x: cb.x, y: cb.y - 80, t: 0, loai: 'chay', co: 1 });
       this.vetGa({ id: this.id++, x: cb.x, y: cb.y, t: 0, loai: 'bui' });
     }
-    const a = song[0]!;
-    this.chuGa({ id: this.id++, x: a.x, y: a.y - 260, text: '💨 CON BƯ BIẾN MẤT THEO SUPER BƯ!', mau: '#ffb3e6', t: 0 });
   }
 
   /** Con Bư dính sát thương gốc `sat` (né NE_NV, giảm GIAM_NV như Super Bư); hết máu thì chết. Trả true nếu mất máu */
   private conBuNhan(cb: ConBu, sat: number): boolean {
     if (cb.hp <= 0) return false;
     if (Math.random() < NE_NV) {
-      this.chuGa({ id: this.id++, x: cb.x, y: cb.y - 200, text: 'NÉ!', mau: '#9be7ff', t: 0 });
       return false;
     }
     const nhan = Math.max(1, Math.round(sat * (1 - GIAM_NV)));
@@ -9469,7 +9378,6 @@ export class Game {
       cb.nv.nga();
       this.vetGa({ id: this.id++, x: cb.x, y: cb.y - 80, t: 0, loai: 'chay', co: 1.2 });
       this.vetGa({ id: this.id++, x: cb.x, y: cb.y, t: 0, loai: 'bui' });
-      this.chuGa({ id: this.id++, x: cb.x, y: cb.y - 260, text: '💀 CON BƯ BỊ HẠ!', mau: '#ff6b6b', t: 0 });
     }
     return true;
   }
@@ -10540,7 +10448,7 @@ export class Game {
     q.nap = 0;
     this.vetGa({ id: this.id++, x: q.x, y: q.y - 80, t: 0, loai: 'chay', co: 1 });
     const d = QUAI_DL[q.loai].diem;
-    if (p >= 0 && !this.nguoi[p]!.vang) this.congDiem(p, d, q.x, q.y - 260, `👾 +${d}`);
+    if (p >= 0 && !this.nguoi[p]!.vang) this.congDiem(p, d);
   }
 
   /** p dính lửa / nước / bom nổ: bom nổ là gục (nằm cháy, chờ xô nước); lửa → bốc cháy, nước → sặc trong bong bóng (chờ đồng đội cứu) */
@@ -10984,10 +10892,10 @@ export class Game {
       // Bản sao chỉ có 1 mạng: bị hạ hẳn, không rơi ngọc; BA_SAO_CHO giây sau bà mới đẻ được bản sao mới
       ba.chet = true;
       this.mc.baSaoCho = BA_SAO_CHO;
-      if (!this.nguoi[f.p]!.vang) this.congDiem(f.p, Math.round(BA_DIEM / 2), v.x, v.y - 800, `🧙 +${Math.round(BA_DIEM / 2)}`);
+      if (!this.nguoi[f.p]!.vang) this.congDiem(f.p, Math.round(BA_DIEM / 2));
       return;
     }
-    if (!this.nguoi[f.p]!.vang) this.congDiem(f.p, BA_DIEM, v.x, v.y - 800, `🧙 +${BA_DIEM}`);
+    if (!this.nguoi[f.p]!.vang) this.congDiem(f.p, BA_DIEM);
     const con = BA_HOI_SINH - ba.hoiSinh;
     if (con > 0) {
       // Còn lượt: nằm chờ tại chỗ (vẫn giữ ngọc), hết giờ thì bay lên lại ở góc dưới trái
