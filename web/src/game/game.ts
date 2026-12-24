@@ -1,3 +1,4 @@
+import { BotDongDoi, type BamBot, type NhinBot } from './bot';
 import { hyp, type ChuoiCombo } from './toan';
 import type { KhungSprite } from './sprite';
 import { VeCanvas } from './ve-canvas';
@@ -386,12 +387,16 @@ export const THU_SINH_TON: '' | 'tram' | 'ngay' = (() => {
 const THU_ST_MOT: boolean = (() => {
   try { return !!THU_SINH_TON && new URLSearchParams(location.search).get('nguoi') === '1'; } catch { return false; }
 })();
-/** Link test (đua ngựa / sinh tồn): bàn phím laptop giả tay cầm */
-export const LINK_THU = !!THU_DUA_NGUA || !!THU_SINH_TON;
-/** Link test thêm `&bot`: ván 2 người chỉ với 1 tay cầm, nửa màn hình kia do máy chơi (bàn phím chỉ thay khi chưa có tay cầm nào) */
+/** Link test `?bot` (cả game từ màn chọn) hoặc thêm `&bot` vào link test khác: ván 2 người chỉ với 1 tay cầm, người thứ 2 do máy chơi
+ *  (`bot.ts`; đua ngựa / sinh tồn dùng máy lái hộ có sẵn). Bàn phím chỉ thay khi chưa có tay cầm nào */
 const THU_BOT: boolean = (() => {
-  try { return LINK_THU && new URLSearchParams(location.search).has('bot'); } catch { return false; }
+  try { return new URLSearchParams(location.search).has('bot'); } catch { return false; }
 })();
+/** Link test: bàn phím laptop giả tay cầm */
+export const LINK_THU = !!THU_DUA_NGUA || !!THU_SINH_TON || THU_BOT;
+/** Bot luôn là người chơi thứ 2 (Zinbu), chỉ số tay cầm giả của bot */
+const BOT_P = 1;
+const BOT_CHI_SO = 98;
 /** Đảo Sinh Tồn (bay máy bay tới DAO_ST là nhảy dù; thua trận là thua cả ván): viên ngọc thưởng cho đội sống sót cuối cùng,
  *  thời gian bay sang / màn kết quả / bay về */
 const ST_NGOC_SAO = 7;
@@ -6713,7 +6718,8 @@ export class Game {
   /** Mabu / Zinbu đánh trúng nhau ở mọi nơi (đánh nhầm vẫn mất máu): đòn của p trúng người còn lại trong bán kính r quanh thân. Trả về true nếu trúng */
   private danTrungDongDoi(d: Dan, x: number, y: number, r: number, sat = d.sat, soc = false): boolean {
     const a = this.nguoi[d.p];
-    if (!a) return false;
+    // Link test có bot: người chơi và bot không đánh trúng nhau
+    if (!a || this.coBot) return false;
     let trung = false;
     this.nguoi.forEach((n, q) => {
       // Người ẩn (gục / mây / cầu / máy bay / bị nhập / đang ở tượng ngựa) và người trong lưới mê cung bom (1 mạng) không dính
@@ -6763,6 +6769,7 @@ export class Game {
 
   /** Mây của a quét qua đồng đội (như mây quét quái): SAT_MAY mỗi MAY_NHIP giây, combo; đang hoá socola thì combo socola + mây một lần: mất 30% máu tối đa */
   private mayQuetDongDoi(a: NguoiChoi, p: number): void {
+    if (this.coBot) return;
     this.nguoi.forEach((n, q) => {
       if (q === p || n.vang || this.khuat(n) || this.nhaCua(n) || this.oMeCung(q) || (n.chamMay ?? 0) > this.t) return;
       if (((n.x - a.x) / (MAY_RX + 40)) ** 2 + ((n.y - 80 - (a.y - MAY_NANG)) / (MAY_RY + 40)) ** 2 >= 1) return;
@@ -8365,7 +8372,8 @@ export class Game {
     const b = this.nguoi[1 - p];
     if (b.vang || b.het || this.cuu.some((c) => c.p === p)) return;
     // Hết lượt hồi sinh: chết hẳn, từ đó coi như vắng (ván chơi tiếp như 1 người)
-    if ((n.hoiSinhLan ?? 0) >= HOI_SINH_TOI_DA) {
+    // Link test có bot: bot được cứu không giới hạn lượt để ván luôn đủ 2 người
+    if ((n.hoiSinhLan ?? 0) >= HOI_SINH_TOI_DA && !(this.coBot && n === this.nguoi[BOT_P])) {
       n.chetHan = true;
       n.vang = true;
       this.chu.push({ id: this.id++, x: n.x, y: n.y - 320, text: `💀 ${n.ten.toUpperCase()} HẾT MẠNG: KHÔNG HỒI SINH ĐƯỢC NỮA!`, mau: '#ff4d4d', t: 0 });
@@ -8414,7 +8422,7 @@ export class Game {
       }
       // Hồi sinh tại chỗ
       n.het = false;
-      n.hoiSinhLan = (n.hoiSinhLan ?? 0) + 1;
+      if (!this.coBot || n !== this.nguoi[BOT_P]) n.hoiSinhLan = (n.hoiSinhLan ?? 0) + 1;
       n.hpMax = Math.max(CUU_MAU, Math.round(n.hpMax * CUU_MAU_TI_LE));
       n.hp = n.hpMax;
       n.thuongLuc = this.tGame;
@@ -8424,7 +8432,7 @@ export class Game {
       n.hoiChieu = 0.5;
       n.nv.hoiSinh();
       this.vet.push({ id: this.id++, x: c.x, y: c.y - 60, t: 0, loai: 'chay', co: 1.2 });
-      this.chu.push({ id: this.id++, x: c.x, y: c.y - 230, text: `${n.ten} HỒI SINH! +${n.hp} ❤ (còn ${HOI_SINH_TOI_DA - n.hoiSinhLan} lượt)`, mau: '#7ee787', t: 0 });
+      this.chu.push({ id: this.id++, x: c.x, y: c.y - 230, text: `${n.ten} HỒI SINH! +${n.hp} ❤ ${this.coBot && n === this.nguoi[BOT_P] ? '' : `(còn ${HOI_SINH_TOI_DA - (n.hoiSinhLan ?? 0)} lượt)`}`, mau: '#7ee787', t: 0 });
     }
     this.cuu = conLai;
   }
@@ -8510,7 +8518,7 @@ export class Game {
     const co = this.nguoi.filter((n) => !n.vang).length;
     if (m.pha === 'dau') {
       this.nguoi.forEach((n, p) => {
-        if (this.biGiam || n.vang || this.hopThe || m.ngoi.includes(p) || this.trongPt(p) || n.het || n.nv.laMay || n.bay || n.nv.khoa || this.trongCau(p) || this.dangCuu(p)) return;
+        if (this.botCho(p, m.ngoi) || this.biGiam || n.vang || this.hopThe || m.ngoi.includes(p) || this.trongPt(p) || n.het || n.nv.laMay || n.bay || n.nv.khoa || this.trongCau(p) || this.dangCuu(p)) return;
         if (hyp(n.x - m.x, (n.y - m.y) / EP_GA) >= MB_BK) return;
         m.ngoi.push(p);
         n.dich = null;
@@ -8812,7 +8820,7 @@ export class Game {
     if (m.pha === 'dau') {
       if (coNguoi) {
         this.nguoi.forEach((n, p) => {
-          if (!lenDuoc(n, p) || m.cho.includes(p) || cach(n) >= PT_BK) return;
+          if (this.botCho(p, m.ngoi) || !lenDuoc(n, p) || m.cho.includes(p) || cach(n) >= PT_BK) return;
           m.ngoi.push(p);
           n.dich = null;
           n.dangDi = false;
@@ -9263,6 +9271,80 @@ export class Game {
     } as unknown as Gamepad;
   }
 
+  /** Link test có bot: đang có bot chơi người thứ 2 */
+  private coBot = false;
+  private bot = new BotDongDoi();
+  /** Bot không tự lên xe một mình (sẽ kẹt trong đó): chờ người chơi lên trước */
+  private botCho(p: number, ngoi: number[]): boolean {
+    return this.coBot && p === BOT_P && !ngoi.includes(1 - BOT_P);
+  }
+  /** Tay cầm giả của bot đồng đội (`bot.ts`), nối vào docTayCam() như một tay cầm thật */
+  private tayCamBot(): Gamepad {
+    const k = this.botBam();
+    return {
+      id: 'Bot', index: BOT_CHI_SO, connected: true, mapping: 'standard', timestamp: performance.now(), axes: [k.x, k.y, 0, 0],
+      buttons: Array.from({ length: 16 }, (_, i) => { const v = k.nut.includes(i); return { pressed: v, touched: v, value: v ? 1 : 0 }; }), hapticActuators: [], vibrationActuator: null,
+    } as unknown as Gamepad;
+  }
+
+  private botBam(): BamBot {
+    const p = BOT_P, n = this.nguoi[p]!, ban = this.nguoi[1 - p]!;
+    if (n.het || n.bay || this.hopThe || this.chonDat || this.trongMb(p) || this.trongCau(p) || this.nhapNgua[p]! >= 0) return { nut: [], x: 0, y: 0 };
+    return this.oMeCung(p) ? this.botMeCung() : this.bot.nghi(this.nhinBot(n, ban));
+  }
+
+  private nhinBot(n: NguoiChoi, ban: NguoiChoi): NhinBot {
+    const banP = 1 - BOT_P, m = this.mayBay, pt = this.phiThuyen;
+    const gan = (o: { x: number; y: number }, r = 2000) => Math.abs(o.x - n.x) < r && Math.abs(o.y - n.y) < r;
+    const quai: NhinBot['quai'] = [];
+    for (const g of this.ga) if (!g.chet && !g.keo && !g.tronNha && g.mau !== 'den' && gan(g)) quai.push({ x: g.x, y: g.y, bk: g.loai === 'boss' ? 70 : 0 });
+    for (const c of this.cell) if (!c.chet && gan(c) && !this.cellBatTu(c)) quai.push({ x: c.x, y: c.y, bk: CELL_BK * cellK(c) * 0.6 });
+    // Frieza đỏ phản hết đòn: ngừng đánh
+    this.fzMoiThan(() => { const f = this.frieza; if (!f.chet && !fzDo(f) && gan(f)) quai.push({ x: f.x, y: f.y, bk: FZ_BK * 0.6 }); });
+    this.gyMoiThan(() => { const g = this.ginyu; if (g.sao && !g.chet && gan(g)) quai.push({ x: g.x, y: g.y, bk: 0 }); });
+    for (const c of this.conGia) if (c.hp > 0 && gan(c)) quai.push({ x: c.x, y: c.y, bk: 0 });
+    // Đồng đội ngồi xe thì lên theo, đồng đội đứng ở cổng thì đứng vào cổng cùng
+    const cong = [CONG_THAN, THAN_CONG].map((c) => ({ x: c.x, y: c.y, r: CONG_BK }));
+    if (this.cuaMo) cong.push({ x: KIM_TU_CUA.x, y: KIM_TU_CUA.y, r: CUA_BK });
+    for (const c of this.congDc) if (gan(c)) cong.push({ x: c.x, y: c.y, r: CONG_DC_BK });
+    const xe = [...(m.pha === 'dau' ? [{ x: m.x, y: m.y, r: MB_BK }] : []), ...(pt.pha === 'dau' ? [{ x: pt.x, y: pt.y, r: PT_BK }] : [])].filter((c) => gan(c));
+    let den: NhinBot['den'] = null;
+    if (!ban.het) {
+      if (m.ngoi.includes(banP) && m.pha === 'dau') den = { x: m.x, y: m.y };
+      else if (pt.ngoi.includes(banP) && pt.pha === 'dau') den = { x: pt.x, y: pt.y };
+      // Vừa qua cổng xong thì chờ đồng đội bước ra, không đứng lì trong cổng
+      else if (!this.congDcRoi) den = cong.find((c) => hyp(ban.x - c.x, ban.y - c.y) < c.r * 1.1 && !this.congCho?.includes(banP)) ?? null;
+    }
+    const tranh = den ? [] : [...cong, ...xe,
+      ...(this.tuongNguaHien && !this.duaDong ? TUONG_NGUA.map((c) => ({ x: c.x, y: c.y, r: TUONG_BK })) : []),
+      ...this.cauTron.map((c) => ({ x: c.x, y: c.y, r: CAU_BAN_KINH }))].filter((c) => gan(c));
+    return {
+      t: this.t, toi: { x: n.x, y: n.y, hp: n.hp, hpMax: n.hpMax, mana: n.mana, nhin: n.nhin, hoiSoc: n.hoiSoc, bayDuoc: this.coTheBay(n) && n.mana > 60 }, ban: { x: ban.x, y: ban.y, het: ban.het },
+      quai, doAn: this.vatPham.filter((v) => v.loai !== 'ngoc' && gan(v)), den, tranh, xe, hopThe: this.hopTheHoi <= 0 && this.t - this.hopNut[banP]![0]! < 0.5 && this.hopTheDuoc(),
+    };
+  }
+
+  private botMeCung(): BamBot {
+    const mc = this.mc, p = BOT_P, n = this.nguoi[p]!, ban = this.nguoi[1 - p]!, s = mc.nv[p]!, sb = mc.nv[1 - p]!;
+    if (s.trang) return { nut: [], x: 0, y: 0 };
+    const cuaBan = this.oMeCung(1 - p) ? sb.guc ?? sb.trang?.loai : null;
+    const oc = (o: { x: number; y: number }) => oCua(o.x, o.y);
+    return this.bot.nghiMc({
+      t: this.t, toi: oc(n), nhin: n.nhin, ban: this.oMeCung(1 - p) ? oc(ban) : null,
+      muc: this.mucNapNv(p), nemDuoc: LOAI_BOM.some((l) => s.bom[l] > 0) && !mc.bom.some((b) => b.p === p) && !s.nap,
+      canCuu: cuaBan === 'chay' ? s.xo > 0 : cuaBan === 'bong' && s.kim > 0,
+      diDuoc: (i, j) => this.mcVao(i, j) && !this.mcChiem(i, j, p),
+      datBom: (i, j) => !oTuongMc(oMc(i, j)) && !this.oBa(i, j) && !mc.bom.some((b) => b.i === i && b.j === j),
+      thung: (i, j) => oCung(oMc(i, j)) && !oTuongMc(oMc(i, j)), chan: (i, j) => oCung(oMc(i, j)),
+      bom: mc.bom.map((b) => ({ i: b.i, j: b.j, tam: b.tam, no: b.loai === 'no' })),
+      xau: [...mc.lua, ...mc.quai.flatMap((q) => (q.chet === undefined && q.nap > 0 ? q.tia : []))],
+      quai: mc.quai.filter((q) => q.chet === undefined).map((q) => ({ i: q.ti, j: q.tj })),
+      ba: mc.ba.chet || mc.ba.hoi > 0 ? null : oc(mc.ba),
+      doAn: [...mc.vp, ...mc.doCuu.filter((d) => d.cho <= 0), ...(mc.ba.chet ? this.vatPham.filter((v) => v.loai === 'ngoc' && trongMeCung(v.x, v.y)).map(oc) : [])],
+      loiRa: O_RA_MC,
+    });
+  }
+
   private phimXuong(e: KeyboardEvent): void {
     // Link test đua ngựa: phím Y đã là nút Y của tay cầm giả (thoát game ở màn kết thúc)
     if (LINK_THU) return;
@@ -9319,9 +9401,9 @@ export class Game {
       this.baoTuong(n, `🐎 CƯỠI ${NGUA[gan]!.ten.toUpperCase()}!${conCho ? ' CHỜ ĐỒNG ĐỘI (B: THOÁT · Y: PHÁ TƯỢNG)' : ''}`);
     }
     const coMat = this.nguoi.map((n, p) => (n.vang ? -1 : p)).filter((p) => p >= 0);
-    // Link test có bot: người chơi chọn ngựa rồi thì bot (không có tay cầm) tự chọn một con khác để đua tiếp ván sau
-    if (THU_BOT && this.nhapNgua.some((i) => i >= 0)) {
-      for (const p of coMat) if (this.nhapNgua[p]! < 0 && (this.dangGan[p] ?? -1) < 0) this.nhapNgua[p] = TUONG_NGUA.findIndex((_, i) => !this.nhapNgua.includes(i));
+    // Link test có bot: người chơi chọn ngựa rồi thì bot tự chọn một con khác
+    if (this.coBot && this.nhapNgua[1 - BOT_P]! >= 0 && this.nhapNgua[BOT_P]! < 0 && !this.nguoi[BOT_P]!.het) {
+      this.nhapNgua[BOT_P] = TUONG_NGUA.findIndex((_, i) => !this.nhapNgua.includes(i));
     }
     if (!this.dua && coMat.length && coMat.every((p) => this.nhapNgua[p]! >= 0)) {
       const chon = this.nguoi.map((n, p) => (n.vang ? -1 : this.nhapNgua[p]!));
@@ -9923,6 +10005,15 @@ export class Game {
       // Bàn phím đang giữ người chơi 1 mà vừa cắm tay cầm thật: chia lại, tay cầm thật là người chơi 1
       if (ds.length > 1 && this.tayCamGan[0] === PHIM_CHI_SO) this.tayCamGan = [-1, -1];
     }
+    this.coBot = THU_BOT && this.soNguoi === 2 && ds.length < 2;
+    // Đua ngựa / Đảo Sinh Tồn: để trống tay cầm thứ 2 thì máy có sẵn chơi hộ
+    if (this.coBot && this.man === 'play' && !this.st && !this.dua) {
+      ds.push(this.tayCamBot());
+      this.tayCamGan = [ds[0]!.index, BOT_CHI_SO];
+      // Người chơi luôn là phi công, bot chỉ là hành khách
+      const ngoi = this.mayBay.ngoi;
+      if (ngoi.length > 1 && ngoi[0] === BOT_P) ngoi.reverse();
+    }
     const cu = (g: Gamepad) => this.nutCu.get(g.index) ?? [];
     // Tay cầm mã Nintendo trên Firefox: đổi 0↔1, 2↔3 để nút theo đúng vị trí kiểu Xbox (A dưới · B phải · X trái · Y trên)
     const doi = (g: Gamepad, i: number) => (i < 4 && laNintendo(g) ? i ^ 1 : i);
@@ -9952,7 +10043,7 @@ export class Game {
         }
       } else if (moi(g, 9) && ![0, 1, 2, 3].some((i) => duoc(g, i))) this.tamDung('bấm nút Menu (nút 9)');
       else if (this.man === 'pause' && (moi(g, 0) || moi(g, 1))) this.tamDung();
-      else if (moi(g, 8) && ds.length === 1 && this.man === 'play') this.doiTayCam();
+      else if (moi(g, 8) && ds.length === 1 && !this.coBot && this.man === 'play') this.doiTayCam();
     }
 
     // Tay cầm nào điều khiển nhân vật nào: giữ cố định theo chỉ số tay cầm, tay cầm 1 rút ra thì tay cầm 2 vẫn là Zinbu
@@ -10064,8 +10155,11 @@ export class Game {
       }
       // Đang hợp thể: người bị nhập chỉ đi lại / bay (điều khiển thân Super Bư), người mang thân chỉ ra đòn
       const h = this.hopThe;
-      const diDuoc = !h || h.solo || p === h.nhap;
-      const danhDuoc = !h || p === h.chu;
+      // Link test có bot: đang hợp thể thì một mình người chơi vừa đi lại vừa ra đòn, bot buông tay
+      if (h && this.coBot && p === BOT_P) continue;
+      const caHai = !!h && this.coBot;
+      const diDuoc = !h || h.solo || p === h.nhap || caHai;
+      const danhDuoc = !h || p === h.chu || caHai;
       if (diDuoc) this.dieuKhienDi(h ? h.chu : p, g);
       // Cần phải chỉ đọc ở tay cầm chuẩn (trục 2, 3), gạt mạnh mới tính (cần trôi nhẹ không tự ra chiêu); tay cầm không chuẩn
       // thường báo cò LT / RT ở trục 2 / 5 (nằm yên = -1) nên bỏ qua, dùng B / R3
@@ -10074,10 +10168,10 @@ export class Game {
       // Mê cung bom: A / X ném bom (giữ càng lâu ném càng xa, loại bom tự chọn), B / Y cứu đồng đội (đồ tự chọn)
       if (this.oMeCung(p)) { this.mcTayCam(p, (i) => moi(g, i), (i) => duoc(g, i)); continue; }
       // Người ra đòn lúc hợp thể (Super Bư): A đấm hoặc đá ngẫu nhiên · X đẻ con Bư · Y chưởng · B bóng ma
-      if (h && p === h.chu) {
+      if (h) {
         if (moi(g, 2)) this.deConBu();
-        const nhomSb = duoc(g, 1) ? NHOM_MAY : duoc(g, 3) ? 2 : duoc(g, 0) ? this.sbDamDa(p) : phai.m > 0 || duoc(g, 11) ? NHOM_MAY : -1;
-        if (nhomSb >= 0) this.dungChieu(p, nhomSb);
+        const nhomSb = duoc(g, 1) ? NHOM_MAY : duoc(g, 3) ? 2 : duoc(g, 0) ? this.sbDamDa(h.chu) : phai.m > 0 || duoc(g, 11) ? NHOM_MAY : -1;
+        if (nhomSb >= 0) this.dungChieu(h.chu, nhomSb);
         continue;
       }
       // Ra đòn: giữ nút thì đánh liên tục theo thời gian hồi chiêu. A đấm · X đá · Y chưởng · B: chiêu riêng.
