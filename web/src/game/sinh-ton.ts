@@ -1,5 +1,6 @@
 // Đảo Sinh Tồn: chế độ bắn súng sinh tồn (kiểu game sinh tồn trên điện thoại, đơn giản hơn): ST_QUAI quái + người chơi nhảy dù xuống một hòn đảo,
 // nhặt súng / búa / lựu đạn / hộp y tế, vòng an toàn (bo) co dần, người (đội) sống cuối cùng thắng. Mabu / Zinbu là một đội (mỗi người ST_MANG mạng), ST_QUAI bot là một phe quái, không đánh nhau.
+// Người chơi nhìn góc thứ nhất: `huong` là hướng nhìn = hướng bắn, đi lại tính theo hướng nhìn.
 // Chỉ logic, không đụng canvas (vẽ ở ve-sinh-ton.ts). Xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md.
 import { hyp } from './toan';
 
@@ -18,6 +19,17 @@ const ST_QUAI = 15;
 export const ST_HP = 200;
 export const ST_BK = 38;
 const TOC = 440;
+/** Góc nhìn thứ nhất: tốc độ xoay người bằng cần phải / chữ thập (rad / giây), ngước / cúi (rad / giây, tối đa NHIN_MAX) */
+const XOAY_TOC = 2.9;
+const NHIN_TOC = 1.7;
+const NHIN_MAX = 0.9;
+/** Giữ A: địch lệch hướng nhìn dưới NGAM_GOC thì tự xoay về phía địch với tốc độ NGAM_TOC (đang gạt cần phải: NGAM_TOC_TAY) */
+const NGAM_GOC = 1.05;
+const NGAM_TOC = 5;
+const NGAM_TOC_TAY = 0.9;
+/** Xe do người chơi lái: tốc độ bẻ lái, tốc độ lùi tối đa */
+const XE_LAI = 1.9;
+const XE_LUI = 320;
 /** Hồi máu bằng hộp y tế: +YTE_MAU trong YTE_T giây (đi chậm lại), mang tối đa YTE_MAX hộp */
 const YTE_MAU = 80;
 export const YTE_T = 2.5;
@@ -185,7 +197,7 @@ export function vungDat(x: number, y: number): VungDat {
 /** canh: 0 bắc · 1 đông · 2 nam · 3 tây; tu = toạ độ đầu cửa (x với cạnh bắc / nam, y với cạnh đông / tây) */
 export interface CuaSt { canh: number; tu: number }
 export interface NhaSt { x: number; y: number; w: number; h: number; mai: string; khu: number; to: boolean; cua: CuaSt[] }
-/** Vật núp đặt cố định: thùng gỗ, công-ten-nơ, đống rơm, bao cát, quầy chợ (z = chiều cao khi vẽ) */
+/** Vật núp đặt cố định: thùng gỗ, công-ten-nơ, đống rơm, bao cát, quầy chợ (z = chiều cao khi vẽ; phải cao hơn tầm mắt vì vật nào cũng chắn hết đạn) */
 export interface VatSt extends HopSt { z: number; loai: 'thung' | 'cont' | 'rom' | 'cat' | 'quay'; mau: string }
 export interface HopSt { x: number; y: number; w: number; h: number }
 export interface TronSt { x: number; y: number; r: number; loai: 'cay' | 'da' | 'thap' }
@@ -317,12 +329,12 @@ function dungBanDo() {
   };
   const SON = ['#b5453a', '#2f6fb0', '#3f8f4c', '#d08a2e'];
   KHU.forEach((k) => {
-    dat(k, 2, 90, 90, 90, 'thung', ['#a87b45']);
-    dat(k, 2, 180, 60, 60, 'cat', ['#c9b483'], 1500);
-    if (k.kieu === 'cang') dat(k, 2, 300, 120, 150, 'cont', SON);
-    if (k.kieu === 'nhaMay' || k.kieu === 'sanBay') dat(k, 1, 300, 120, 150, 'cont', SON, 1700);
-    if (k.kieu === 'trai') dat(k, 2, 120, 90, 90, 'rom', ['#d9b23c'], 1600);
-    if (k.kieu === 'cho') dat(k, 2, 180, 90, 60, 'quay', ['#c0392b', '#2f6fb0', '#e2a52e', '#3f8f4c'], 900);
+    dat(k, 2, 90, 90, 135, 'thung', ['#a87b45']);
+    dat(k, 2, 180, 60, 130, 'cat', ['#c9b483'], 1500);
+    if (k.kieu === 'cang') dat(k, 2, 300, 120, 170, 'cont', SON);
+    if (k.kieu === 'nhaMay' || k.kieu === 'sanBay') dat(k, 1, 300, 120, 170, 'cont', SON, 1700);
+    if (k.kieu === 'trai') dat(k, 2, 120, 90, 135, 'rom', ['#d9b23c'], 1600);
+    if (k.kieu === 'cho') dat(k, 2, 180, 90, 80, 'quay', ['#c0392b', '#2f6fb0', '#e2a52e', '#3f8f4c'], 900);
     for (let n = 0, thu = 0; n < (k.kieu === 'nhaMay' || k.kieu === 'cang' ? 2 : 1) && thu < 120; thu++) {
       const a = r() * Math.PI * 2, d = 250 + r() * 1050;
       const x = k.x + Math.cos(a) * d, y = k.y + Math.sin(a) * d;
@@ -513,7 +525,7 @@ export interface Linh {
   id: number;
   /** người chơi p (0 / 1), bot = -1 */ p: number;
   ten: string; loai: LoaiBot | 'nv';
-  x: number; y: number; huong: number; lat: boolean; di: boolean; ph: number;
+  x: number; y: number; huong: number; /** người chơi: ngước (+) / cúi (−), tốc độ đang xoay */ nhin: number; quay: number; di: boolean; ph: number;
   hp: number; /** búa (mỗi cây dựng một bức tường) / lựu đạn đang mang */ bua: number; luu: number; sung: (SungCam | null)[]; cam: number; yte: number;
   /** giây còn lại của lần hồi máu đang dùng (0 = không dùng) */ dungYte: number;
   hoiBan: number; nap: number; chop: number; nhay: number;
@@ -538,15 +550,16 @@ export interface XeSt { id: number; x: number; y: number; huong: number; v: numb
 /** Xác vừa ngã (vẽ thân ngã xuống rồi mờ dần XAC_T giây) */
 export interface XacSt { x: number; y: number; huong: number; t: number; loai: LoaiBot | 'nv'; ki: number }
 export const XAC_T = 1.6;
-export interface DanSt { x: number; y: number; vx: number; vy: number; con: number; sat: number; chu: number; dai: number; mau: string; /** bay ra từ xe này (không tự trúng xe mình) */ xe: number }
+export interface DanSt { x: number; y: number; vx: number; vy: number; con: number; sat: number; chu: number; dai: number; mau: string; /** quãng đã bay */ di: number; /** bay ra từ xe này (không tự trúng xe mình) */ xe: number }
 export interface HieuUng { x: number; y: number; t: number; loai: 'toe' | 'dat' | 'mau' | 'no' | 'bua' }
 /** Thời gian sống của từng loại hiệu ứng */
 export const HU_T: Record<HieuUng['loai'], number> = { toe: 0.35, dat: 0.5, mau: 0.5, no: 0.9, bua: 0.6 };
-export interface SoBay { x: number; y: number; t: number; text: string; mau: string; xem: number }
+/** Chữ bay: số sát thương ở (x, y, cao z); nhat = tên món vừa nhặt (hiện ở HUD của người đó) */
+export interface SoBay { x: number; y: number; z: number; nhat: boolean; t: number; text: string; mau: string; xem: number }
 export interface ThinhSt { x: number; y: number; t: number; mo: boolean }
 export interface BoSt { x: number; y: number; r: number; x0: number; y0: number; r0: number; x1: number; y1: number; r1: number; pha: number; t: number; co: boolean; xong: boolean }
-/** Điều khiển của một người chơi trong một khung (đọc từ tay cầm) */
-export interface NhapSt { x: number; y: number; ax: number; ay: number; /** A đang giữ / vừa bấm */ ban: boolean; a: boolean; /** X vừa bấm: dùng búa dựng tường */ bua: boolean; /** Y đang giữ */ y2: boolean; /** B vừa bấm: lên / xuống xe, không thì dùng hộp y tế */ b: boolean }
+/** Điều khiển của một người chơi trong một khung (đọc từ tay cầm), tính theo hướng đang nhìn: x = bước ngang (+ phải), y = tiến (−) / lùi (+), quay = xoay người (+ phải), nguoc = ngước (+) / cúi (−) */
+export interface NhapSt { x: number; y: number; quay: number; nguoc: number; /** A đang giữ / vừa bấm */ ban: boolean; a: boolean; /** X vừa bấm: dùng búa dựng tường */ bua: boolean; /** Y đang giữ */ y2: boolean; /** B vừa bấm: lên / xuống xe, không thì dùng hộp y tế */ b: boolean }
 export type KetQuaSt = 'chua' | 'thang' | 'thua';
 /** Âm thanh cần phát trong khung (game.ts phát) */
 export interface AmSt { loai: LoaiSung | 'dam' | 'chet' | 'no' | 'bua' | 'nhat' | 'nap'; to: number }
@@ -591,7 +604,7 @@ export class SinhTon {
     const R = DAO_R + MB_NGOAI;
     const cx = ST_TAM + Math.cos(a + Math.PI / 2) * lech, cy = ST_TAM + Math.sin(a + Math.PI / 2) * lech;
     this.mb = { x1: cx - Math.cos(a) * R, y1: cy - Math.sin(a) * R, x2: cx + Math.cos(a) * R, y2: cy + Math.sin(a) * R, k: 0, xong: false };
-    for (const n of nguoi) { const l = this.taoLinh(n.p, n.ten, 'nv'); l.ki = n.ki; l.bua = 1; l.ai = this.taoAi(); this.linh.push(l); }
+    for (const n of nguoi) { const l = this.taoLinh(n.p, n.ten, 'nv'); l.ki = n.ki; l.bua = 1; l.huong = a; l.ai = this.taoAi(); this.linh.push(l); }
     for (let i = 1; i <= ST_QUAI; i++) {
       const loai = LOAI_BOT[Math.floor(this.rnd() * LOAI_BOT.length)]!;
       const b = this.taoLinh(-1, `${TEN_BOT[loai]} #${i}`, loai);
@@ -612,7 +625,7 @@ export class SinhTon {
   }
   private taoLinh(p: number, ten: string, loai: LoaiBot | 'nv'): Linh {
     return {
-      id: this.id++, p, ten, loai, x: this.mb.x1, y: this.mb.y1, huong: 0, lat: false, di: false, ph: this.rnd() * 10,
+      id: this.id++, p, ten, loai, x: this.mb.x1, y: this.mb.y1, huong: 0, nhin: 0, quay: 0, di: false, ph: this.rnd() * 10,
       hp: ST_HP, bua: 0, luu: 0, sung: [null, null], cam: 0, yte: 0, dungYte: 0, hoiBan: 0, nap: 0, chop: 0, nhay: 0,
       trang: 'may', mang: p >= 0 ? ST_MANG : 1, batTu: 0, duT: 0, gucHp: 0, cuu: 0, gucBoi: -1, gucBo: false, ha: 0, hang: 0, biBanT: 99, biBanTu: 0,
       ki: -1, xe: null, xeDung: 0, yGiu: 0, yenT: 0, hoiBua: 0, satGay: 0, songT: 0, khu: -1,
@@ -749,6 +762,8 @@ export class SinhTon {
       l.xeDung = Math.max(0, l.xeDung - dt);
       l.hoiBua = Math.max(0, l.hoiBua - dt);
       l.batTu = Math.max(0, l.batTu - dt);
+      const nhin = l.p >= 0 ? nhap[l.p] : null;
+      if (nhin) this.xoayNhin(l, dt, nhin);
       if (l.trang === 'may') {
         l.x = mx; l.y = my;
         const n = l.p >= 0 ? nhap[l.p] : null;
@@ -781,11 +796,26 @@ export class SinhTon {
     this.lac = this.lac.map((v) => Math.max(0, v - dt));
     for (const h of this.hu) h.t += dt;
     this.hu = this.hu.filter((h) => h.t < HU_T[h.loai]);
-    for (const s of this.so) { s.t += dt; s.y -= 90 * dt; }
+    for (const s of this.so) { s.t += dt; s.z += 90 * dt; }
     this.so = this.so.filter((s) => s.t < 0.9);
     for (const x of this.tin) x.t += dt;
     this.tin = this.tin.filter((x) => x.t < 6).slice(-5);
     this.kiemTraKet();
+  }
+
+  /** Người chơi xoay người / ngước cúi; thả cần thì tầm nhìn tự về ngang (đang bắn thì về ngay) */
+  private xoayNhin(l: Linh, dt: number, n: NhapSt): void {
+    const q = Math.max(-1, Math.min(1, n.quay));
+    l.quay += (Math.sign(q) * Math.pow(Math.abs(q), 1.5) * XOAY_TOC - l.quay) * Math.min(1, dt * 11);
+    // Lái xe thì cần xoay là bẻ lái (capNhatXe)
+    if (!l.xe || l.xe.nguoi[0] !== l.id) l.huong = gocLech(l.huong + l.quay * dt, 0);
+    if (n.nguoc && !n.ban) l.nhin = Math.max(-NHIN_MAX, Math.min(NHIN_MAX, l.nhin + n.nguoc * NHIN_TOC * dt));
+    else l.nhin *= Math.exp(-dt * (n.ban ? 9 : 1.3));
+  }
+  /** Hướng đi trên bản đồ (độ dài ≤ 1) từ cần gạt tính theo hướng nhìn */
+  private huongDi(l: Linh, n: NhapSt): { x: number; y: number } {
+    const m = Math.max(1, hyp(n.x, n.y)), c = Math.cos(l.huong), s = Math.sin(l.huong);
+    return { x: (-n.y * c - n.x * s) / m, y: (-n.y * s + n.x * c) / m };
   }
 
   private nhayDu(l: Linh): void {
@@ -806,16 +836,16 @@ export class SinhTon {
   }
   private capNhatDu(l: Linh, dt: number, n: NhapSt | null): void {
     let vx = 0, vy = 0;
-    if (n) { vx = n.x; vy = n.y; } else if (l.ai) {
+    if (n) ({ x: vx, y: vy } = this.huongDi(l, n));
+    else if (l.ai) {
       const dx = l.ai.duX - l.x, dy = l.ai.duY - l.y, d = hyp(dx, dy);
       if (d > 40) { vx = dx / d; vy = dy / d; }
     }
-    if (vx || vy) l.huong = Math.atan2(vy, vx);
+    if (!n && (vx || vy)) l.huong = Math.atan2(vy, vx);
     l.x += vx * DU_TOC * dt;
     l.y += vy * DU_TOC * dt;
     l.x = Math.max(200, Math.min(ST_TG - 200, l.x));
     l.y = Math.max(200, Math.min(ST_TG - 200, l.y));
-    if (vx) l.lat = vx < 0;
     l.di = !!(vx || vy);
     l.duT -= dt;
     if (l.duT <= 0) {
@@ -862,26 +892,18 @@ export class SinhTon {
     }
     // Đang lái xe: chỉ lái (capNhatXe), không bắn
     if (l.xe && l.xe.nguoi[0] === l.id) { l.huong = l.xe.huong; l.di = false; return; }
-    const m = hyp(n.x, n.y);
-    const toc = TOC * (l.dungYte > 0 ? 0.45 : 1);
-    if (m > 0.15 && !l.xe) this.diChuyen(l, n.x / Math.max(1, m), n.y / Math.max(1, m), toc, dt);
+    const v = this.huongDi(l, n);
+    if (hyp(v.x, v.y) > 0.15 && !l.xe) this.diChuyen(l, v.x, v.y, TOC * (l.dungYte > 0 ? 0.45 : 1), dt);
     else l.di = false;
-    // Ngắm: cần phải; không gạt thì tự ngắm kẻ địch gần nhất nhìn thấy được (hỗ trợ ngắm kiểu game điện thoại), không có thì hướng đang đi
+    // Giữ A thì tự xoay về phía kẻ địch gần nhất đang ở trước mặt (hỗ trợ ngắm kiểu game điện thoại); đang gạt cần phải thì chỉ hút nhẹ
     const s = this.sungDang(l);
-    const tam = s ? s.tam : DAM_TAM * 6;
-    const muc = this.ganNhatThay(l, Math.min(tam, 1700));
-    const am = hyp(n.ax, n.ay);
-    if (am > 0.4) {
-      let g = Math.atan2(n.ay, n.ax);
-      // Hút nhẹ vào kẻ địch lệch dưới 12°
-      if (muc) {
-        const gm = Math.atan2(muc.y - l.y, muc.x - l.x);
-        if (Math.abs(gocLech(gm, g)) < 0.21) g = gm;
-      }
-      l.huong = g;
-    } else if (muc) l.huong = Math.atan2(muc.y - l.y, muc.x - l.x);
-    else if (m > 0.15) l.huong = Math.atan2(n.y, n.x);
-    l.lat = Math.cos(l.huong) < 0;
+    const tam = Math.min(s ? s.tam : DAM_TAM * 6, 1700);
+    const muc = this.ganNhatThay(l, tam);
+    const ngam = n.ban ? this.ganNhatThay(l, tam, NGAM_GOC) : null;
+    if (ngam) {
+      const k = (Math.abs(n.quay) > 0.3 ? NGAM_TOC_TAY : NGAM_TOC) * dt;
+      l.huong += Math.max(-k, Math.min(k, gocLech(Math.atan2(ngam.y - l.y, ngam.x - l.x), l.huong)));
+    }
     // Yên tĩnh một lúc mà băng đạn vơi thì tự nạp
     l.yenT = muc || n.ban ? 0 : l.yenT + dt;
     const sc = this.sungCam(l);
@@ -1025,16 +1047,26 @@ export class SinhTon {
       if (x.hp <= 0) { this.xe.splice(i, 1); continue; }
       x.nhay = Math.max(0, x.nhay - dt);
       const lai = x.nguoi.length ? this.linh.find((o) => o.id === x.nguoi[0]) : undefined;
-      const n = lai ? (lai.p >= 0 ? nhap[lai.p] : lai.ai?.xe?.lai) : null;
+      const nv = lai && lai.p >= 0 ? nhap[lai.p] : null;
+      const n = lai && !nv ? lai.ai?.xe?.lai : null;
       const m = n ? Math.min(1, hyp(n.x, n.y)) : 0;
-      if (n && m > 0.2) {
+      const huongCu = x.huong;
+      if (nv) {
+        // Người chơi lái từ trong xe: tiến / lùi theo cần, gạt ngang là bẻ lái (lùi thì ngược lại, xe đứng yên vẫn xoay chậm được cho khỏi kẹt)
+        const ga = Math.max(-1, Math.min(1, -nv.y)), lai1 = Math.max(-1, Math.min(1, nv.x + nv.quay));
+        const dich = ga > 0.2 ? XE_TOC * ga : ga < -0.2 ? XE_LUI * ga : 0;
+        x.v += Math.max(-1500 * dt, Math.min((dich > x.v && x.v < 0 ? 1500 : 800) * dt, dich - x.v));
+        x.huong += lai1 * XE_LAI * dt * (x.v < -20 ? -1 : 1) * Math.max(0.35, Math.min(1, Math.abs(x.v) / 300));
+      } else if (n && m > 0.2) {
         const g = gocLech(Math.atan2(n.y, n.x), x.huong);
         x.huong += Math.max(-3.4 * dt, Math.min(3.4 * dt, g));
         // Đang quay gắt thì chạy chậm lại
         const dich = XE_TOC * m * (Math.abs(g) > 1.2 ? 0.35 : 1);
         x.v += Math.max(-1500 * dt, Math.min(800 * dt, dich - x.v));
-      } else x.v = Math.max(0, x.v - (n ? 1100 : 1600) * dt);
-      if (x.v > 1) {
+      } else x.v = Math.max(0, Math.abs(x.v) - (n ? 1100 : 1600) * dt) * Math.sign(x.v);
+      // Người ngồi sau quay theo xe
+      for (const o of this.linh) if (o.xe === x && o.p >= 0 && o !== lai) o.huong += x.huong - huongCu;
+      if (Math.abs(x.v) > 1) {
         const cx = Math.cos(x.huong), cy = Math.sin(x.huong);
         const muX = x.x + cx * x.v * dt, muY = x.y + cy * x.v * dt;
         // Húc thùng phuy là nổ, húc tường gỗ thì tường vỡ dần
@@ -1047,7 +1079,7 @@ export class SinhTon {
         }
         veDaoSt(x, 130);
         const lech = hyp(x.x - muX, x.y - muY);
-        if (lech > x.v * dt * 0.35) x.v *= 0.86;
+        if (lech > Math.abs(x.v) * dt * 0.35) x.v *= 0.86;
         // Đâm người
         if (lai && x.v > 330) for (const o of this.linh) {
           if (o.xe || o.xeDung > 0 || (o.trang !== 'dat' && o.trang !== 'guc') || o === lai || this.cungDoi(o, lai)) continue;
@@ -1125,7 +1157,7 @@ export class SinhTon {
     // Đạn tính trên mặt đất (toạ độ chân), bay từ tâm người bắn; vẽ thì nâng lên ngang ngực
     for (let i = 0; i < dl.chum; i++) {
       const g = l.huong + (this.rnd() - 0.5) * 2 * dl.lech * (l.di ? 1.3 : 1);
-      this.dan.push({ x: l.x, y: l.y, vx: Math.cos(g) * dl.toc, vy: Math.sin(g) * dl.toc, con: dl.tam, sat: dl.sat, chu: l.id, dai: dl.toc * 0.025, mau: dl.hiem >= 4 ? '#ffd27a' : '#fff6c8', xe: l.xe ? l.xe.id : -1 });
+      this.dan.push({ x: l.x, y: l.y, vx: Math.cos(g) * dl.toc, vy: Math.sin(g) * dl.toc, con: dl.tam, sat: dl.sat, chu: l.id, dai: dl.toc * 0.025, mau: dl.hiem >= 4 ? '#ffd27a' : '#fff6c8', di: 0, xe: l.xe ? l.xe.id : -1 });
     }
     this.am.push({ loai: s.loai, to: this.doTo(l) });
     if (l.p >= 0) this.rung.push({ p: l.p, ms: dl.sat > 60 ? 120 : 40, manh: dl.sat > 60 });
@@ -1191,6 +1223,7 @@ export class SinhTon {
       }
       d.x = x2; d.y = y2;
       d.con -= dai * buoc;
+      d.di += dai * buoc;
       if (d.con > 1) ds[j++] = d;
     }
     ds.length = j;
@@ -1205,7 +1238,7 @@ export class SinhTon {
     if (ke) o.biBanTu = Math.atan2(ke.y - o.y, ke.x - o.x);
     if (o.p >= 0) this.rung.push({ p: o.p, ms: 120, manh: false });
     // Số sát thương chỉ hiện cho người chơi bắn trúng (xem = người chơi đó)
-    if (ke && ke.p >= 0) this.so.push({ x: o.x + (this.rnd() - 0.5) * 50, y: o.y - 150, t: 0, text: dau ? `🎯 ${Math.round(s)}` : `${Math.round(s)}`, mau: dau ? '#ff6a3b' : '#ffe14d', xem: ke.p });
+    if (ke && ke.p >= 0) this.so.push({ x: o.x + (this.rnd() - 0.5) * 50, y: o.y, z: 150, nhat: false, t: 0, text: dau ? `🎯 ${Math.round(s)}` : `${Math.round(s)}`, mau: dau ? '#ff6a3b' : '#ffe14d', xem: ke.p });
     if (ke) ke.satGay += Math.min(s, o.trang === 'guc' ? o.gucHp : o.hp);
     this.matMau(o, s, ke ? ke.id : -1, false);
   }
@@ -1306,7 +1339,7 @@ export class SinhTon {
     l.gucHp -= (GUC_HP / GUC_T) * dt;
     if (l.gucHp <= 0) { this.chet(l, l.gucBoi, l.gucBo); return; }
     // Bò chậm
-    if (n && hyp(n.x, n.y) > 0.15) { const m = Math.max(1, hyp(n.x, n.y)); this.diChuyen(l, n.x / m, n.y / m, 110, dt); } else l.di = false;
+    if (n && hyp(n.x, n.y) > 0.15) { const v = this.huongDi(l, n); this.diChuyen(l, v.x, v.y, 110, dt); } else l.di = false;
   }
   /** Đồng đội đứng gần người gục (không bắn) đủ CUU_T giây thì đỡ dậy */
   private capNhatCuu(dt: number): void {
@@ -1354,7 +1387,7 @@ export class SinhTon {
       if (l.p >= 0) {
         this.am.push({ loai: 'nhat', to: 1 });
         const ten = d.loai === 'yte' ? '➕ Hộp y tế' : d.loai === 'bua' ? '🔨 Búa' : d.loai === 'luu' ? '💣 Lựu đạn' : `🔫 ${SUNG[d.sung!].ten}`;
-        this.so.push({ x: l.x, y: l.y - 190, t: 0, text: ten, mau: d.sung ? MAU_HIEM[SUNG[d.sung].hiem]! : '#9fe8ff', xem: l.p });
+        this.so.push({ x: l.x, y: l.y, z: 0, nhat: true, t: 0, text: ten, mau: d.sung ? MAU_HIEM[SUNG[d.sung].hiem]! : '#9fe8ff', xem: l.p });
       }
     }
   }
@@ -1375,14 +1408,14 @@ export class SinhTon {
     }
   }
 
-  /** Kẻ địch gần nhất trong tầm, nhìn thấy được (không bị vật cản, không núp bụi ở xa) */
-  private ganNhatThay(l: Linh, tam: number): Linh | null {
+  /** Kẻ địch gần nhất trong tầm, nhìn thấy được (không bị vật cản, không núp bụi ở xa), lệch hướng nhìn không quá goc */
+  private ganNhatThay(l: Linh, tam: number, goc = Infinity): Linh | null {
     let tot: Linh | null = null;
     let dMin = tam;
     for (const o of this.linh) {
       if (o === l || (o.trang !== 'dat' && o.trang !== 'guc') || this.cungDoi(l, o)) continue;
       const d = hyp(o.x - l.x, o.y - l.y);
-      if (d >= dMin) continue;
+      if (d >= dMin || Math.abs(gocLech(Math.atan2(o.y - l.y, o.x - l.x), l.huong)) > goc) continue;
       // Đã đủ quái đánh người này: quái khác chờ lượt, trừ khi vừa bị bắn
       if (l.p < 0 && l.biBanT > 3 && this.soVay(o, l) >= BOT_VAY[this.soNguoi - 1]!) continue;
       if (d > 380 && trongBui(o.x, o.y)) continue;
@@ -1444,7 +1477,6 @@ export class SinhTon {
       ai.phan -= dt;
       const dx = muc.x - l.x, dy = muc.y - l.y, d = hyp(dx, dy);
       l.huong = Math.atan2(dy, dx) + ai.lech * (d < 300 ? 0.4 : 1);
-      l.lat = Math.cos(l.huong) < 0;
       // Tầm lý tưởng theo súng; né ngang qua lại
       const ly = s ? (s.tam > 2000 ? 1400 : s.tam < 800 ? 260 : 600) : 90;
       if (ai.neT <= 0) { ai.neT = 0.7 + this.rnd() * 1.0; ai.neHuong = this.rnd() < 0.5 ? -1 : 1; }
@@ -1502,7 +1534,7 @@ export class SinhTon {
         }
         const toi = xe ?? ai.dich;
         const dx = toi.x - l.x, dy = toi.y - l.y, d = hyp(dx, dy);
-        if (d > 50) { vx = dx / d; vy = dy / d; l.huong = Math.atan2(dy, dx); l.lat = vx < 0; }
+        if (d > 50) { vx = dx / d; vy = dy / d; l.huong = Math.atan2(dy, dx); }
         else ai.dichT = 0;
       }
       if (!s && l.dungYte <= 0) toc = TOC;

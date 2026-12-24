@@ -10012,14 +10012,14 @@ export class Game {
         this.stNhap[p] = null;
         continue;
       }
-      // Đảo Sinh Tồn: chữ thập / cần trái chạy · cần phải ngắm (không gạt thì tự ngắm) · A bắn (giữ) / nhảy dù · X keo băng · Y đổi súng (giữ rồi thả: ném lựu đạn) · B lên / xuống xe hoặc hộp y tế
+      // Đảo Sinh Tồn (góc nhìn thứ nhất): cần trái tiến / lùi / bước ngang · cần phải xoay người, ngước / cúi · chữ thập tiến / lùi, trái / phải xoay người · A bắn (giữ, tự ngắm) / nhảy dù · X búa · Y đổi súng (giữ rồi thả: ném lựu đạn) · B lên / xuống xe hoặc hộp y tế
       if (this.st) {
         const can = this.canGat(g, 0, 1);
-        const ngam = g.mapping === 'standard' ? this.canGat(g, 2, 3, 0.35) : { x: 0, y: 0, m: 0 };
+        const ngam = g.mapping === 'standard' ? this.canGat(g, 2, 3, 0.2) : { x: 0, y: 0, m: 0 };
         const dx = (duoc(g, 15) ? 1 : 0) - (duoc(g, 14) ? 1 : 0), dy = (duoc(g, 13) ? 1 : 0) - (duoc(g, 12) ? 1 : 0);
         const cu = this.stNhap[p];
         this.stNhap[p] = {
-          x: can.x || dx, y: can.y || dy, ax: ngam.x, ay: ngam.y, ban: duoc(g, 0),
+          x: can.x, y: can.y || dy, quay: ngam.x || dx, nguoc: Math.abs(ngam.y) > 0.35 ? -ngam.y : 0, ban: duoc(g, 0),
           a: moi(g, 0) || !!cu?.a, bua: moi(g, 2) || !!cu?.bua, y2: duoc(g, 3), b: moi(g, 1) || !!cu?.b,
         };
         n.dich = null;

@@ -1,7 +1,8 @@
-// Bộ vẽ khối vuông (kiểu voxel) cho Đảo Sinh Tồn: gạch lát 16 điểm ảnh / khối tự sinh bằng code (không có file ảnh), nhà / cây / đá / thùng
-// dựng sẵn thành ảnh nhỏ, nhân vật / súng / xe là các hộp 3D xoay được theo mọi hướng (phép chiếu song song nên mỗi mặt hộp là một
-// phép biến đổi affine của Canvas 2D). Không biết gì về trận đấu; ve-sinh-ton.ts gọi. Xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md.
-import type { LoaiBot, LoaiSung, NhaSt, VatSt } from './sinh-ton';
+// Mô hình khối vuông (kiểu voxel) cho Đảo Sinh Tồn: gạch lát 16 điểm ảnh / khối tự sinh bằng code (không có file ảnh), nhân vật / súng / xe /
+// máy bay / dù là danh sách hộp 3D xoay được (hop*()). Bộ vẽ 3D góc nhìn thứ nhất (ve-the-gioi-st.ts) dùng danh sách hộp + gạch này;
+// các hàm ve*() ở đây vẽ cùng mô hình bằng Canvas 2D (phép chiếu song song) cho HUD: chân dung, biểu tượng đồ, máy bay trên bản đồ nhỏ.
+// Không biết gì về trận đấu. Xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md.
+import type { LoaiBot, LoaiSung } from './sinh-ton';
 
 type Ctx = CanvasRenderingContext2D;
 /** Số điểm ảnh mỗi khối (khối = 60 đơn vị thế giới) và số đơn vị thế giới mỗi điểm ảnh */
@@ -99,303 +100,28 @@ export function lat(ten: Gach, bien = 0): HTMLCanvasElement {
   return c;
 }
 
-/** Tô hình chữ nhật (điểm ảnh) bằng gạch lặp, k = độ sáng (< 1 tối đi) */
-function toGach(g: Ctx, ten: Gach, x: number, y: number, w: number, h: number, k = 1): void {
-  if (w <= 0 || h <= 0) return;
-  g.save();
-  g.translate(x, y);
-  g.fillStyle = g.createPattern(lat(ten), 'repeat')!;
-  g.fillRect(0, 0, w, h);
-  if (k < 1) { g.fillStyle = `rgba(10,12,40,${1 - k})`; g.fillRect(0, 0, w, h); }
-  g.restore();
-}
-/** Hộp đứng thẳng (điểm ảnh): đáy (x, y, w, d), cách đất z, cao h: mặt trên + mặt trước (phía nam) */
-function hop(g: Ctx, x: number, y: number, w: number, d: number, z: number, h: number, tren: Gach, truoc: Gach = tren, kt = 0.72): void {
-  toGach(g, tren, x, y - z - h, w, d);
-  toGach(g, truoc, x, y + d - z - h, w, h, kt);
-  // Viền sáng mép trên cho nổi khối
-  g.fillStyle = 'rgba(255,255,255,0.22)';
-  g.fillRect(x, y + d - z - h, w, 1);
-}
-function hopSon(g: Ctx, x: number, y: number, w: number, d: number, z: number, h: number, mau: string): void {
-  g.fillStyle = mau;
-  g.fillRect(x, y - z - h, w, d);
-  g.fillStyle = sangMau(mau, 0.72);
-  g.fillRect(x, y + d - z - h, w, h);
-  g.fillStyle = 'rgba(255,255,255,0.25)';
-  g.fillRect(x, y + d - z - h, w, 1);
-}
-
-// ─── Vật dựng sẵn ───
-
-/** Ảnh dựng sẵn: (nx, ny) = điểm neo (điểm ảnh) đặt đúng toạ độ thế giới của vật */
-interface AnhSan { c: HTMLCanvasElement; nx: number; ny: number }
-const anhNho = new Map<string, AnhSan>();
-/** Viền tối 1 điểm ảnh quanh hình (để vật cùng màu với nền, ví dụ đá phủ tuyết trên tuyết, vẫn nổi lên) */
-function vienToi(c: HTMLCanvasElement, g: Ctx): void {
-  const [b, bg] = canvas(c.width, c.height);
-  for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) bg.drawImage(c, x, y);
-  bg.globalCompositeOperation = 'source-in';
-  bg.fillStyle = 'rgba(22,26,44,0.72)';
-  bg.fillRect(0, 0, b.width, b.height);
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.globalCompositeOperation = 'destination-over';
-  g.drawImage(b, 0, 0);
-  g.globalCompositeOperation = 'source-over';
-}
-function dung(khoa: string, w: number, h: number, nx: number, ny: number, ve: (g: Ctx) => void, vien = true): AnhSan {
-  let a = anhNho.get(khoa);
-  if (!a) {
-    const [c, g] = canvas(w, h);
-    g.translate(nx, ny);
-    ve(g);
-    if (vien) vienToi(c, g);
-    a = { c, nx, ny };
-    anhNho.set(khoa, a);
-  }
-  return a;
-}
-/** Dán ảnh dựng sẵn vào thế giới */
-export function dan(ctx: Ctx, a: AnhSan, x: number, y: number, k = 1): void {
-  ctx.drawImage(a.c, x - a.nx * DV * k, y - a.ny * DV * k, a.c.width * DV * k, a.c.height * DV * k);
-}
-
-export type KieuCay = 'soi' | 'bach' | 'thong' | 'thongTuyet' | 'dua' | 'rung';
-/** Cây: neo ở gốc */
-export function anhCay(kieu: KieuCay, bien: number): AnhSan {
-  return dung(`cay${kieu}${bien}`, 96, 120, 48, 104, (g) => {
-    const th = bien % 2 ? 6 : 0;
-    if (kieu === 'dua') {
-      for (let i = 0; i < 8; i++) hop(g, -4 + Math.round(i * i * 0.18), -4, 8, 8, i * 6, 6, 'go');
-      const x = 9, z = 48;
-      for (const [dx, dy, w, d] of [[-34, -4, 30, 8], [6, -4, 30, 8], [-4, -26, 8, 22], [-4, 4, 8, 20], [-24, -20, 14, 10], [12, -20, 14, 10], [-24, 8, 14, 8], [12, 8, 14, 8]] as const) hop(g, x + dx, dy, w, d, z - (Math.abs(dx) > 20 ? 4 : 0), 4, 'laDua');
-      hop(g, x - 7, -7, 14, 14, z + 2, 5, 'laDua');
-      hopSon(g, x - 8, 4, 5, 5, z - 8, 5, '#6b4a22');
-      hopSon(g, x + 3, 5, 5, 5, z - 8, 5, '#7a5528');
-      return;
-    }
-    if (kieu === 'thong' || kieu === 'thongTuyet') {
-      hop(g, -5, -4, 10, 8, 0, 16, 'go');
-      const T = [[56, 40, 14, 10], [44, 32, 24, 10], [34, 24, 34, 10], [22, 16, 44, 10], [10, 8, 54, 12 + th]] as const;
-      for (const [w, d, z, h] of T) {
-        hop(g, -w / 2, -d / 2, w, d, z, h, kieu === 'thongTuyet' ? 'phuTuyet' : 'laThong', 'laThong');
-        if (kieu === 'thongTuyet') toGach(g, 'phuTuyet', -w / 2, d / 2 - z - h, w, 3, 0.94);
-      }
-      return;
-    }
-    const la: Gach = kieu === 'bach' ? 'laSang' : kieu === 'rung' ? 'laRung' : 'la';
-    const cao = kieu === 'rung' ? 34 : kieu === 'bach' ? 30 : 24;
-    hop(g, -5, -4, 10, 8, 0, cao + 6, kieu === 'bach' ? 'goTrang' : 'go');
-    const R = kieu === 'rung' ? 76 : kieu === 'bach' ? 50 : 64;
-    hop(g, -R / 2, -R * 0.36, R, R * 0.72, cao, 12, la);
-    hop(g, -R / 2 + 6 + th, -R * 0.42, R - 14, R * 0.72, cao + 10, 12, la);
-    hop(g, -R * 0.3 - th / 2, -R * 0.26, R * 0.58, R * 0.46, cao + 22, 10, la);
-    // Lỗ lá sẫm + đốm sáng
-    for (let i = 0; i < 46; i++) {
-      const x = Math.round((bam(i, bien, 1) - 0.5) * R * 0.9), y = Math.round(-cao - 6 + (bam(i, bien, 2) - 0.7) * R * 0.75);
-      g.fillStyle = i % 3 ? 'rgba(0,30,0,0.28)' : 'rgba(255,255,190,0.25)';
-      g.fillRect(x, y, 2, 2);
-    }
-    if (kieu === 'soi' && bien % 3 === 0) for (let i = 0; i < 6; i++) { g.fillStyle = '#e0392e'; g.fillRect(Math.round((bam(i, 9) - 0.5) * R * 0.8), Math.round(-cao - bam(i, 8) * 24), 3, 3); }
-  });
-}
-/** Tảng đá bán kính r (đơn vị thế giới), tuyet = phủ tuyết */
-export function anhDa(r: number, tuyet: boolean): AnhSan {
-  const q = Math.round(r / 7) * 7, R = Math.round(q / DV);
-  return dung(`da${q}${tuyet}`, R * 2 + 8, R * 3 + 8, R + 4, R * 2 + 4, (g) => {
-    const t: Gach = tuyet ? 'phuTuyet' : 'da';
-    hop(g, -R, -Math.round(R * 0.6), R * 2, Math.round(R * 1.3), 0, Math.round(R * 0.55), t, 'cuoi');
-    hop(g, -Math.round(R * 0.7), -Math.round(R * 0.75), Math.round(R * 1.2), Math.round(R * 1.05), Math.round(R * 0.5), Math.round(R * 0.4), t, 'da');
-    hop(g, -Math.round(R * 0.1), -Math.round(R * 0.5), Math.round(R * 0.6), Math.round(R * 0.55), Math.round(R * 0.85), Math.round(R * 0.25), t, 'da');
-  });
-}
-/** Bụi rậm bán kính r */
-export function anhBui(r: number, la: Gach): AnhSan {
-  const q = Math.round(r / 9) * 9, R = Math.round(q / DV);
-  return dung(`bui${q}${la}`, R * 2 + 4, R * 2 + 30, R + 2, R + 26, (g) => {
-    hop(g, -R, -Math.round(R * 0.5), R * 2, Math.round(R * 1.1), 0, 10, la);
-    hop(g, -Math.round(R * 0.75), -Math.round(R * 0.75), Math.round(R * 1.4), Math.round(R * 1.1), 6, 12, la);
-    hop(g, -Math.round(R * 0.2), -Math.round(R * 0.4), Math.round(R * 0.8), Math.round(R * 0.6), 16, 7, la);
-    for (let i = 0; i < 14; i++) { g.fillStyle = i % 4 ? 'rgba(0,30,0,0.3)' : '#e85a6b'; g.fillRect(Math.round((bam(i, q, 1) - 0.5) * R * 1.6), Math.round(-6 + (bam(i, q, 2) - 0.6) * R * 1.2), 2, 2); }
-  });
-}
-/** Vật núp (thùng, công-ten-nơ, rơm, bao cát, quầy chợ): neo ở góc trên trái của đáy */
-export function anhVat(v: VatSt): AnhSan {
-  const w = Math.round(v.w / DV), d = Math.round(v.h / DV), z = Math.round(v.z / DV);
-  const len = v.loai === 'quay' ? 22 : 0;
-  return dung(`vat${v.loai}${w}x${d}${v.mau}`, w + 12, d + z + len + 6, 6, z + len + 4, (g) => {
-    if (v.loai === 'thung') { hop(g, 0, 0, w, d, 0, z, 'thung'); return; }
-    if (v.loai === 'rom') { hop(g, 0, 0, w, d, 0, z, 'rom'); return; }
-    if (v.loai === 'cat') {
-      hop(g, 0, 0, w, d, 0, Math.round(z / 2), 'cat2');
-      hop(g, 3, 2, w - 6, d - 4, Math.round(z / 2), Math.round(z / 2), 'cat2');
-      return;
-    }
-    if (v.loai === 'cont') {
-      hopSon(g, 0, 0, w, d, 0, z, v.mau);
-      for (let i = 3; i < w - 2; i += 5) { g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(i, d - z + 3, 2, z - 6); g.fillStyle = 'rgba(0,0,0,0.1)'; g.fillRect(i, -z + 2, 2, d - 4); }
-      g.fillStyle = 'rgba(0,0,0,0.35)';
-      for (const x of [0, w - 2]) g.fillRect(x, d - z, 2, z);
-      g.fillRect(0, d - 2, w, 2);
-      g.fillStyle = 'rgba(255,255,255,0.8)';
-      g.fillRect(Math.round(w * 0.35), d - Math.round(z * 0.62), Math.round(w * 0.3), 7);
-      return;
-    }
-    // Quầy chợ: bàn gỗ bày trái cây, mái vải sọc
-    hop(g, 0, 0, w, d, 0, z, 'van', 'thung');
-    ['#e0392e', '#f0a22e', '#6fc23f', '#f2d13b'].forEach((m, i) => { for (let k = 0; k < 6; k++) { g.fillStyle = m; g.fillRect(4 + i * 11 + (k % 3) * 3, 4 - z + Math.floor(k / 3) * 4, 3, 3); } });
-    hopSon(g, 0, d - 3, 2, 2, z, 20, '#7d5b32');
-    hopSon(g, w - 2, d - 3, 2, 2, z, 20, '#7d5b32');
-    for (let i = 0; i < w + 8; i += 6) hopSon(g, i - 4, -2, 6, d - 6, z + 16, 4, Math.floor(i / 6) % 2 ? '#f4f1e8' : v.mau);
-  });
-}
-/** Thùng phuy đỏ (neo giữa đáy), tháp radar (neo giữa đáy, chưa có chảo), tường gỗ dựng bằng búa w × d */
-export function anhPhuy(): AnhSan {
-  return dung('phuy', 20, 40, 10, 28, (g) => {
-    hopSon(g, -7, -7, 14, 14, 0, 20, '#d23b2e');
-    g.fillStyle = '#8f1f17'; g.fillRect(-5, -25, 10, 10);
-    g.fillStyle = '#5c120d'; g.fillRect(1, -23, 3, 3);
-    g.fillStyle = '#f2d13b'; g.fillRect(-7, -6, 14, 5);
-    g.fillStyle = '#2b2b2b'; g.fillRect(-1, -6, 2, 3); g.fillRect(-1, -2, 2, 1);
-  });
-}
-export function anhThap(): AnhSan {
-  return dung('thap', 70, 170, 35, 148, (g) => {
-    hop(g, -24, -20, 48, 40, 0, 14, 'gachda');
-    for (let i = 0; i < 9; i++) { hopSon(g, -12, -10, 4, 4, 14 + i * 12, 12, i % 2 ? '#e8e8e8' : '#cf3a30'); hopSon(g, 8, -10, 4, 4, 14 + i * 12, 12, i % 2 ? '#e8e8e8' : '#cf3a30'); }
-    for (let i = 0; i < 9; i++) { hopSon(g, -12, 6, 4, 4, 14 + i * 12, 12, i % 2 ? '#e8e8e8' : '#cf3a30'); hopSon(g, 8, 6, 4, 4, 14 + i * 12, 12, i % 2 ? '#e8e8e8' : '#cf3a30'); if (i % 2) hopSon(g, -8, 7, 16, 2, 16 + i * 12, 2, '#b8bcc2'); }
-    hop(g, -16, -14, 32, 28, 122, 5, 'betong');
-  });
-}
-export function anhTuongBua(w: number, h: number): AnhSan {
-  const W = Math.round(w / DV), D = Math.round(h / DV), Z = 34;
-  return dung(`tuongbua${W}x${D}`, W + 2, D + Z + 8, 1, Z + 6, (g) => {
-    hop(g, 0, 0, W, D, 0, Z, 'van', 'van', 0.9);
-    // Hai nẹp ngang đóng đinh ở mặt trước
-    for (const y of [D - Z + 6, D - 11]) {
-      g.fillStyle = '#6f4a1f';
-      g.fillRect(0, y, W, 5);
-      g.fillStyle = '#d5d9df';
-      for (let i = 3; i < W; i += 9) g.fillRect(i, y + 2, 1, 1);
-    }
-    g.strokeStyle = 'rgba(60,35,12,0.8)';
-    g.strokeRect(0.5, D - Z + 0.5, W - 1, Z - 1);
-    g.strokeRect(0.5, -Z + 0.5, W - 1, D - 1);
-  });
-}
-
-// ─── Nhà ───
-
-/** Chiều cao tường (điểm ảnh) */
-const CAO_TUONG = 40;
-const TUONG_PX = 8;
-const CUA_PX = 48;
-const KHUNG_NHA: { tuong: Gach; bang: boolean }[] = [
-  // theo thứ tự KHU: sân bay, radar, nhà máy, chợ, trường, cảng, làng, trang trại (bằng = mái bằng)
+/** Kiểu nhà theo thứ tự KHU: sân bay, radar, nhà máy, chợ, trường, cảng, làng, trang trại (bang = mái bằng) */
+export const KHUNG_NHA: { tuong: Gach; bang: boolean }[] = [
   { tuong: 'betong', bang: true }, { tuong: 'gachda', bang: false }, { tuong: 'gach', bang: true }, { tuong: 'thach', bang: false },
   { tuong: 'gach', bang: false }, { tuong: 'betong', bang: true }, { tuong: 'van', bang: false }, { tuong: 'van', bang: false },
 ];
-const bacMai = (n: NhaSt) => (KHUNG_NHA[n.khu]!.bang ? 0 : Math.min(6, Math.floor(n.h / DV / 2 / 8) - 1));
-/** Chiều cao cả nhà tính bằng đơn vị thế giới (phần che phía bắc) */
-export const caoNha = (n: NhaSt) => (CAO_TUONG + 6 + bacMai(n) * 6) * DV;
-
-/** Nhà nhìn từ ngoài (có mái), neo ở góc trên trái của nền nhà */
-export function anhNha(n: NhaSt, i: number): AnhSan {
-  const W = Math.round(n.w / DV), D = Math.round(n.h / DV), k = KHUNG_NHA[n.khu]!, bac = bacMai(n);
-  const cao = CAO_TUONG + bac * 6 + 24;
-  return dung(`nha${i}`, W + 12, D + cao + 4, 6, cao, (g) => {
-    const y0 = D - CAO_TUONG;
-    toGach(g, k.tuong, 0, y0, W, CAO_TUONG, 0.86);
-    // Chân tường + cột góc
-    toGach(g, 'cuoi', 0, D - 6, W, 6, 0.8);
-    for (const x of [0, W - 5]) toGach(g, k.tuong === 'van' ? 'go' : 'gachda', x, y0, 5, CAO_TUONG, 0.9);
-    const cua = n.cua.find((c) => c.canh === 2);
-    const cx = cua ? Math.round((cua.tu - n.x) / DV) : -999;
-    // Cửa sổ kính mỗi 40 điểm ảnh, tránh cửa ra vào
-    for (let x = 14; x + 20 < W - 8; x += 38) {
-      if (x + 22 > cx - 2 && x < cx + CUA_PX + 2) continue;
-      g.fillStyle = '#5a4024'; g.fillRect(x, y0 + 9, 20, 16);
-      g.fillStyle = '#8fd0ee'; g.fillRect(x + 2, y0 + 11, 16, 12);
-      g.fillStyle = '#d6f2ff'; g.fillRect(x + 3, y0 + 12, 4, 2); g.fillRect(x + 4, y0 + 14, 2, 3);
-      g.fillStyle = '#5a4024'; g.fillRect(x + 9, y0 + 11, 2, 12);
-      g.fillStyle = '#6fae3f'; g.fillRect(x + 1, y0 + 24, 18, 3);
-      g.fillStyle = '#f05a7a'; g.fillRect(x + 4, y0 + 23, 2, 2); g.fillRect(x + 13, y0 + 23, 2, 2);
-    }
-    if (cua) {
-      g.fillStyle = '#1c130b'; g.fillRect(cx, y0 + 9, CUA_PX, CAO_TUONG - 9);
-      toGach(g, 'van', cx + 3, D - 7, CUA_PX - 6, 7, 0.55);
-      g.fillStyle = '#5a4024'; g.fillRect(cx - 2, y0 + 7, CUA_PX + 4, 3); g.fillRect(cx - 2, y0 + 7, 3, CAO_TUONG - 7); g.fillRect(cx + CUA_PX - 1, y0 + 7, 3, CAO_TUONG - 7);
-      g.fillStyle = '#ffcf5a'; g.fillRect(cx - 6, y0 + 15, 3, 5);
-    }
-    // Bóng mái đổ xuống tường
-    g.fillStyle = 'rgba(0,0,20,0.28)'; g.fillRect(0, y0, W, 5);
-    if (k.bang) {
-      // Mái bằng: gờ quanh mép, cục nóng, cửa sổ trời
-      hopSon(g, -4, -4, W + 8, D + 8, CAO_TUONG, 6, n.mai);
-      toGach(g, 'betong', 2, 2 - CAO_TUONG - 6, W - 4, D - 6, 0.88);
-      g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(2, 2 - CAO_TUONG - 6, W - 4, 3); g.fillRect(2, 2 - CAO_TUONG - 6, 3, D - 6);
-      hopSon(g, 14, 14, 20, 16, CAO_TUONG + 3, 9, '#c9ccd1');
-      g.fillStyle = '#6a6e75'; g.fillRect(18, 5 - CAO_TUONG, 12, 8);
-      for (let x = 50; x + 26 < W; x += 44) { g.fillStyle = '#4d5a66'; g.fillRect(x, 16 - CAO_TUONG, 24, 18); g.fillStyle = '#a9dcf2'; g.fillRect(x + 2, 18 - CAO_TUONG, 20, 14); g.fillStyle = '#e2f6ff'; g.fillRect(x + 4, 20 - CAO_TUONG, 5, 3); }
-      return;
-    }
-    // Mái dốc bậc thang: từng lớp thu vào từ hai phía bắc / nam
-    for (let b = 0; b <= bac; b++) {
-      const yy = -4 + b * 8, dd = D + 8 - b * 16;
-      hopSon(g, -4, yy, W + 8, dd, CAO_TUONG + b * 6, 6, n.mai);
-      const yt = yy - CAO_TUONG - b * 6 - 6;
-      for (let x = -4; x < W + 4; x += 8) {
-        g.fillStyle = (x / 4 + b) % 4 ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.1)';
-        g.fillRect(x, yt + dd, 7, 6);
-        if (b === bac) g.fillRect(x, yt, 7, dd); else { g.fillRect(x, yt, 7, 8); g.fillRect(x, yt + dd - 8, 7, 8); }
-      }
-      g.fillStyle = 'rgba(0,0,20,0.25)'; g.fillRect(-4, yt + dd + 5, W + 8, 1);
-    }
-    // Ống khói
-    if (n.khu === 6 || n.khu === 7 || n.khu === 1) hop(g, W - 26, Math.round(D * 0.3), 12, 10, CAO_TUONG + 10, 26, 'gach');
-  });
-}
-/** Trong nhà (giở mái): lop 0 = tường bắc / đông / tây + đồ đạc (vẽ trước người), lop 1 = tường nam thấp (vẽ sau người) */
-export function anhTrongNha(n: NhaSt, i: number, lop: 0 | 1): AnhSan {
-  const W = Math.round(n.w / DV), D = Math.round(n.h / DV), k = KHUNG_NHA[n.khu]!;
-  const tg: Gach = k.tuong === 'van' ? 'thach' : k.tuong;
-  const khe = (canh: number) => { const c = n.cua.find((o) => o.canh === canh); return c ? Math.round((c.tu - (canh % 2 ? n.y : n.x)) / DV) : -1; };
-  return dung(`trong${i}${lop}`, W + 2, D + CAO_TUONG + 4, 1, CAO_TUONG + 2, (g) => {
-    const doan = (canh: number, dai: number): [number, number][] => { const c = khe(canh); return c < 0 ? [[0, dai]] : [[0, c], [c + CUA_PX, dai]]; };
-    if (lop === 1) { for (const [a, b] of doan(2, W)) hop(g, a, D - TUONG_PX, b - a, TUONG_PX, 0, 10, tg); return; }
-    for (const [a, b] of doan(0, W)) hop(g, a, 0, b - a, TUONG_PX, 0, CAO_TUONG, tg);
-    // Đồ đạc sát tường bắc: kệ sách, giường, rương, lò
-    const c0 = khe(0);
-    for (let x = 12, q = 0; x + 30 < W - 8; x += 34, q++) {
-      if (c0 >= 0 && x + 30 > c0 && x < c0 + CUA_PX) continue;
-      const m = Math.floor(bam(i, q, 5) * 5);
-      if (m === 0) {
-        hop(g, x, TUONG_PX, 28, 7, 0, 26, 'van');
-        for (let h = 0; h < 2; h++) { g.fillStyle = '#4a3018'; g.fillRect(x + 2, TUONG_PX + 7 - 24 + h * 12, 24, 9); for (let b = 0; b < 8; b++) { g.fillStyle = ['#c0392b', '#2f6fb0', '#3f8f4c', '#e2a52e', '#8a4fb0'][Math.floor(bam(b, h, i + q) * 5)]!; g.fillRect(x + 2 + b * 3, TUONG_PX + 9 - 24 + h * 12, 2, 7); } }
-      } else if (m === 1) { hopSon(g, x + 4, TUONG_PX, 18, 30, 0, 7, '#c23b3b'); hopSon(g, x + 4, TUONG_PX, 18, 9, 0, 8, '#f4f1e8'); }
-      else if (m === 2) { hop(g, x + 4, TUONG_PX + 1, 20, 12, 0, 12, 'van', 'thung'); g.fillStyle = '#f2d13b'; g.fillRect(x + 12, TUONG_PX + 4, 4, 4); }
-      else if (m === 3) { hop(g, x + 5, TUONG_PX, 16, 12, 0, 18, 'gachda', 'cuoi'); g.fillStyle = '#ff8a2b'; g.fillRect(x + 9, TUONG_PX + 4, 8, 5); g.fillStyle = '#ffd45a'; g.fillRect(x + 11, TUONG_PX + 6, 4, 3); }
-    }
-    for (const [canh, x] of [[3, 0], [1, W - TUONG_PX]] as const) for (const [a, b] of doan(canh, D)) hop(g, x, a, TUONG_PX, b - a, 0, CAO_TUONG, tg);
-  });
-}
 
 // ─── Hộp 3D xoay ───
 
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 /** Hệ trục của mô hình: f = phía trước, r = bên phải, u = lên; dk = độ bẹp của mặt đất (1 = nhìn thẳng từ trên) */
-interface Truc { f: V3; r: V3; u: V3; dk: number }
+export interface Truc { f: V3; r: V3; u: V3; dk: number }
 /** Trục xoay theo góc nhìn; nga = ngả về sau (rad, π/2 = nằm ngửa) */
-function truc(goc: number, dk = 0.72, nga = 0): Truc {
+export function truc(goc: number, dk = 0.72, nga = 0): Truc {
   const c = Math.cos(goc), s = Math.sin(goc), cn = Math.cos(nga), sn = Math.sin(nga);
   return { f: [c * cn, s * cn, sn], r: [-s, c, 0], u: [-c * sn, -s * sn, cn], dk };
 }
 /** Mặt của một bộ phận trong atlas da: [x, y, w, h]; thứ tự trước, sau, phải, trái, trên, dưới */
-interface Phan { w: number; d: number; h: number; mat: [number, number, number, number][] }
-interface Da { c: HTMLCanvasElement; cao: number; phan: Record<string, Phan> }
+export interface Phan { w: number; d: number; h: number; mat: [number, number, number, number][] }
+export interface Da { c: HTMLCanvasElement; cao: number; phan: Record<string, Phan> }
 
 /** Một hộp chờ vẽ: gốc quay (theo trục f, r, u), kích thước quanh gốc, góc vung tay chân, bộ phận da hoặc màu đặc */
-interface HopVe { a: number; b: number; z: number; a0: number; a1: number; b0: number; b1: number; z0: number; z1: number; vung: number; phan?: Phan; mau?: string; sau: number }
+export interface HopVe { a: number; b: number; z: number; a0: number; a1: number; b0: number; b1: number; z0: number; z1: number; vung: number; phan?: Phan; mau?: string; sau: number; /** độ trong (kính xe), chỉ bộ vẽ 3D dùng */ mo?: number }
 const MAT_SANG = [1, 0.86, 0.7];
 
 /** Vẽ các hộp (đã xếp xa → gần). hang: 3 = nháy trắng */
@@ -450,11 +176,11 @@ function veHop(ctx: Ctx, t: Truc, ds: HopVe[], tl: number, da: Da | null, nhay: 
   }
 }
 /** Hộp màu đặc trong toạ độ mô hình */
-const mauHop = (a0: number, a1: number, b0: number, b1: number, z0: number, z1: number, mau: string, sau = 0): HopVe => ({ a: 0, b: 0, z: 0, a0, a1, b0, b1, z0, z1, vung: 0, mau, sau });
+export const mauHop = (a0: number, a1: number, b0: number, b1: number, z0: number, z1: number, mau: string, sau = 0): HopVe => ({ a: 0, b: 0, z: 0, a0, a1, b0, b1, z0, z1, vung: 0, mau, sau });
 
 // ─── Da nhân vật (vẽ bằng code, mỗi mặt là lưới điểm ảnh như skin Minecraft) ───
 
-type TenDa = 'mabu' | 'zinbu' | 'vegeta' | LoaiBot;
+export type TenDa = 'mabu' | 'zinbu' | 'vegeta' | LoaiBot;
 interface DaMo { than: [number, number]; chan: number; tay: number; to: (cham: (x: number, y: number, w: number, h: number, m: string) => void, phan: string, mat: number, w: number, h: number) => void; them: { ten: string; w: number; d: number; h: number }[] }
 
 /** Mặt 8 × 8 từ 8 dòng ký tự */
@@ -562,7 +288,7 @@ function moDa(ten: TenDa): DaMo {
 const sangHex = (m: string) => { const n = parseInt(m.slice(1), 16); const f = (v: number) => Math.round(v * 0.82).toString(16).padStart(2, '0'); return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`; };
 
 const daNho = new Map<TenDa, { da: Da; mo: DaMo }>();
-function layDa(ten: TenDa): { da: Da; mo: DaMo } {
+export function layDa(ten: TenDa): { da: Da; mo: DaMo } {
   const co = daNho.get(ten);
   if (co) return co;
   const mo = moDa(ten);
@@ -608,12 +334,11 @@ function layDa(ten: TenDa): { da: Da; mo: DaMo } {
 export interface DangNguoi {
   goc: number; /** pha hoạt ảnh (giây) */ t: number; chay: boolean; nhay: boolean;
   tu: 'dung' | 'du' | 'nam' | 'ngoi'; /** ngả người (0 đứng .. π/2 nằm) */ nga: number;
-  sung: LoaiSung | null; /** đang đấm (0..1) */ dam: number; /** giơ tay ném lựu đạn */ nem: boolean; dk?: number;
+  sung: LoaiSung | null; /** đang đấm (0..1) */ dam: number; /** giơ tay ném lựu đạn */ nem: boolean;
 }
-/** Vẽ người bằng khối, chân ở gốc toạ độ, cao 32 điểm ảnh da × DV = 120 đơn vị */
-export function veNguoi(ctx: Ctx, ten: string, d: DangNguoi): void {
+/** Các hộp của người (chân ở gốc, đơn vị = điểm ảnh da; cao 32 điểm ảnh × DV = 120 đơn vị thế giới) */
+export function hopNguoi(ten: string, d: DangNguoi): HopVe[] {
   const { da, mo } = layDa(ten as TenDa);
-  const t = truc(d.goc, d.dk ?? 0.72, d.nga);
   const p = da.phan;
   const ds: HopVe[] = [];
   const nhip = d.chay ? Math.sin(d.t * 11) : 0;
@@ -646,14 +371,18 @@ export function veNguoi(ctx: Ctx, ten: string, d: DangNguoi): void {
   if (p['canh']) for (const s of [-1, 1]) them(p['canh'], -mo.than[1] / 2 - 0.6, s * 3, 24 + nay, -0.2 - (d.chay ? 0.25 : 0), 0, true, -0.5);
   if (p['duoi']) them(p['duoi'], -8, 0, 12 + nay, 0.25 + Math.sin(d.t * 3) * 0.12);
   if (d.sung && d.tu !== 'du') for (const h of hopSung(d.sung, 9.5, 2.2, 21.2 + nay, 1 / DV)) ds.push(h);
-  veHop(ctx, t, ds, DV, da, d.nhay);
+  return ds;
+}
+/** Vẽ người bằng khối (Canvas 2D), chân ở gốc toạ độ */
+export function veNguoi(ctx: Ctx, ten: string, d: DangNguoi): void {
+  veHop(ctx, truc(d.goc, 0.72, d.nga), hopNguoi(ten, d), DV, layDa(ten as TenDa).da, d.nhay);
 }
 
 // ─── Súng, đồ nhặt, xe, máy bay ───
 
 const THEP = '#3a3e45', THEP2 = '#23262b', GO = '#8a5a2c';
 /** Các hộp của súng (đơn vị thế giới × k), tay cầm ở (a, b, z), nòng hướng trước */
-function hopSung(loai: LoaiSung, a: number, b: number, z: number, k: number): HopVe[] {
+export function hopSung(loai: LoaiSung, a: number, b: number, z: number, k: number): HopVe[] {
   const DL: Record<LoaiSung, [number, number, number, number, number, string][]> = {
     // [dọc từ, dọc tới, nửa bề ngang, thấp, cao, màu]
     luc: [[-8, 30, 4, 0, 10, THEP], [-6, 4, 4, -14, 0, GO], [22, 30, 5, 2, 8, THEP2]],
@@ -666,7 +395,7 @@ function hopSung(loai: LoaiSung, a: number, b: number, z: number, k: number): Ho
   return DL[loai].map(([a0, a1, bn, z0, z1, mau]) => mauHop(a + a0 * k, a + a1 * k, b - bn * k, b + bn * k, z + z0 * k, z + z1 * k, mau, 3));
 }
 export type HinhDo = LoaiSung | 'yte' | 'bua' | 'luu';
-function hopDo(h: HinhDo): HopVe[] {
+export function hopDo(h: HinhDo): HopVe[] {
   if (h === 'yte') return [mauHop(-20, 20, -26, 26, -16, 16, '#f7f7f4'), mauHop(20, 21, -5, 5, -11, 11, '#e2322e', 9), mauHop(20, 21, -13, 13, -4, 4, '#e2322e', 9), mauHop(-21, -20, -5, 5, -11, 11, '#e2322e'), mauHop(-21, -20, -13, 13, -4, 4, '#e2322e'),
     mauHop(-5, 5, -17, 17, 16, 17, '#e2322e', 20), mauHop(-14, 14, -5, 5, 16, 17, '#e2322e', 20)];
   // Búa: cán gỗ dựng đứng, đầu thép nằm ngang
@@ -697,8 +426,8 @@ export function veDo3(ctx: Ctx, h: HinhDo, x: number, y: number, goc: number, k 
 }
 
 export const MAU_XE = ['#d2452f', '#2f78c4', '#e0a52c', '#4b9a4a', '#8550b8', '#e0e0dc', '#3b8f96'];
-/** Xe jeep (tâm đáy ở gốc) */
-export function veXe(ctx: Ctx, goc: number, mau: number, t: number, nhay: boolean, dangChay: boolean): void {
+/** Các hộp của xe jeep (tâm đáy ở gốc) */
+export function hopXe(mau: number, t: number, dangChay: boolean): HopVe[] {
   const m = MAU_XE[mau % MAU_XE.length]!;
   const r = dangChay ? Math.sin(t * 40) * 1.2 : 0;
   const ds: HopVe[] = [];
@@ -710,12 +439,12 @@ export function veXe(ctx: Ctx, goc: number, mau: number, t: number, nhay: boolea
   ds.push(mauHop(-98, -96, 26, 40, 32 + r, 42 + r, '#ff4b3b', 4), mauHop(-98, -96, -40, -26, 32 + r, 42 + r, '#ff4b3b', 4));
   ds.push(mauHop(-80, 28, -38, 38, 46 + r, 49 + r, '#2b2d32', 10));
   ds.push(mauHop(-28, -18, -34, 34, 49 + r, 74 + r, '#5a3d24', 12), mauHop(-88, -78, -34, 34, 49 + r, 74 + r, '#5a3d24', 6));
-  ds.push(mauHop(26, 31, -40, 40, 58 + r, 84 + r, '#9fd8f0', 24));
+  ds.push({ ...mauHop(26, 31, -40, 40, 58 + r, 84 + r, '#9fd8f0', 24), mo: 0.35 });
   ds.push(mauHop(-104, -96, -16, 16, 26 + r, 58 + r, '#1f2024', -4));
-  veHop(ctx, truc(goc, 1), ds, 1, null, nhay);
+  return ds;
 }
-/** Máy bay chở quân (tâm ở gốc) */
-export function veMayBay(ctx: Ctx, goc: number, t: number): void {
+/** Các hộp của máy bay chở quân (tâm ở gốc) */
+export function hopMayBay(t: number): HopVe[] {
   const than = '#6f7f58', nhat = '#8b9c70', den = '#2c3036';
   const ds: HopVe[] = [
     mauHop(-190, 170, -34, 34, -30, 34, than), mauHop(170, 206, -26, 26, -24, 20, nhat, 4), mauHop(140, 176, -27, 27, 14, 36, '#9fd8f0', 40),
@@ -728,32 +457,21 @@ export function veMayBay(ctx: Ctx, goc: number, t: number): void {
     ds.push(mauHop(84, 88, b - Math.abs(q), b + Math.abs(q), 14, 20, '#c9ccd1', 60));
   }
   ds.push(mauHop(-60, 100, 34, 35, -6, 8, '#ffd23f', 30));
-  veHop(ctx, truc(goc, 0.9), ds, 1, null, false);
+  return ds;
 }
-/** Dù vải: 5 khối cong, màu m xen trắng, đáy ở độ cao 0 */
-export function veDu(ctx: Ctx, m: string, t: number): void {
-  const lac = Math.sin(t * 1.8) * 0.06;
-  ctx.save();
-  ctx.rotate(lac);
-  ctx.strokeStyle = '#eee';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  for (const x of [-118, -50, 50, 118]) { ctx.moveTo(x, -210); ctx.lineTo(x * 0.1, -95); }
-  ctx.stroke();
-  const ds: HopVe[] = [];
-  [-2, -1, 0, 1, 2].forEach((i) => ds.push(mauHop(-45, 45, i * 52 - 26, i * 52 + 26, 225 - i * i * 11, 255 - i * i * 11, i % 2 ? '#f4f1e8' : m)));
-  veHop(ctx, truc(-Math.PI / 2, 0.6), ds, 1, null, false);
-  ctx.restore();
+/** Máy bay trên bản đồ nhỏ (Canvas 2D) */
+export function veMayBay(ctx: Ctx, goc: number, t: number): void {
+  veHop(ctx, truc(goc, 0.9), hopMayBay(t), 1, null, false);
+}
+/** Dù vải: 5 khối cong nằm ngang (theo trục b), màu m xen trắng */
+export function hopDu(m: string): HopVe[] {
+  return [-2, -1, 0, 1, 2].map((i) => mauHop(-60, 60, i * 52 - 26, i * 52 + 26, 225 - i * i * 11, 255 - i * i * 11, i % 2 ? '#f4f1e8' : m));
 }
 /** Hòm tiếp tế */
-export function veHom(ctx: Ctx, t: number): void {
-  veHop(ctx, truc(t * 0.5 + 0.5, 0.72), [mauHop(-45, 45, -45, 45, 0, 80, '#c8352b'), mauHop(-46, 46, -46, 46, 34, 46, '#f2d13b', 1), mauHop(-46, 46, -8, 8, -0.5, 81, '#f2d13b', 2)], 1, null, false);
+export function hopHom(): HopVe[] {
+  return [mauHop(-45, 45, -45, 45, 0, 80, '#c8352b'), mauHop(-46, 46, -46, 46, 34, 46, '#f2d13b', 1), mauHop(-46, 46, -8, 8, -0.5, 81, '#f2d13b', 2)];
 }
-/** Chảo radar trên đỉnh tháp (tâm ở gốc) */
-export function veChao(ctx: Ctx, goc: number): void {
-  veHop(ctx, truc(goc, 0.72), [mauHop(-8, 8, -8, 8, 0, 30, '#8b9097'), mauHop(6, 16, -80, 80, 20, 90, '#eef1f4', 4), mauHop(16, 40, -5, 5, 50, 60, '#cf3a30', 8)], 1, null, false);
-}
-/** Quả lựu đạn (tâm ở gốc) */
-export function veLuuDan(ctx: Ctx, goc: number): void {
-  veHop(ctx, truc(goc, 0.72), hopDo('luu'), 0.8, null, false);
+/** Chảo radar trên đỉnh tháp */
+export function hopChao(): HopVe[] {
+  return [mauHop(-8, 8, -8, 8, 0, 30, '#8b9097'), mauHop(6, 16, -80, 80, 20, 90, '#eef1f4', 4), mauHop(16, 40, -5, 5, 50, 60, '#cf3a30', 8)];
 }

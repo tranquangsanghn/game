@@ -48,6 +48,12 @@ canvas.canvas-nen {
   background: #000;
 }
 
+/* Canvas WebGL của Đảo Sinh Tồn: giữa canvas nền và canvas chính, vị trí / cỡ đặt trong ve-sinh-ton.ts */
+canvas.canvas-3d {
+  position: absolute;
+  pointer-events: none;
+}
+
 .dang-choi canvas {
   cursor: none;
 }

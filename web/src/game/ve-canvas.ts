@@ -323,7 +323,9 @@ export class VeCanvas {
     ctx.lineCap = 'butt';
     HN.moc('ve.xoa');
     this.quangNen.clear();
-    if (ctxNen) this.veNenRieng(ctxNen, c, dprNen);
+    // Cảnh 3D Đảo Sinh Tồn (canvas WebGL riêng) che hết map nên khỏi vẽ nền đảo
+    if (!c.stMan) this.veSt.an();
+    if (ctxNen && !c.stMan) this.veNenRieng(ctxNen, c, dprNen);
     HN.moc('ve.nenDao');
     // Canvas chính trong suốt trong map (nền cát / biển ở canvas riêng bên dưới); chỉ tô đen thanh trên và hai thanh bên
     ctx.fillStyle = '#000';
@@ -358,7 +360,7 @@ export class VeCanvas {
       ctx.beginPath();
       ctx.rect(0, 0, W, H);
       ctx.clip();
-      this.veSt.ve(ctx, c.st!.s, W, H, c.t);
+      this.veSt.ve(ctx, c.st!.s, W, H, c.t, { s, ox, oy }, dpr);
       ctx.restore();
       HN.moc('ve.sinhTon');
     } else {
