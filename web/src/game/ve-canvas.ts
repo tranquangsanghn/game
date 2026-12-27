@@ -31,6 +31,30 @@ const SP_SB_MA: KhungSprite = { atlas: 'assets/game/super_buu_ma.png', atlasW: 1
 // Thêm loại vật / màn / nhân vật mới: thêm hàm vẽ ở đây và gọi trong ve(); sprite cứ truyền KhungSprite vào sprite(), ảnh tự nạp và nhớ lại.
 
 const TAU = Math.PI * 2;
+
+// Ngựa nhìn ngang (quay phải) cho ảnh địa danh Mông Cổ, mỗi ký tự một ô vuông: n lông · s lông sẫm · b bờm / đuôi · m mắt · y yên · v viền yên · g móng
+const NGUA_THAN = [
+  '...............b.n....',
+  '..............bbnnn...',
+  '.............bbnnmnn..',
+  '.............bbnnnnnn.',
+  '............bbnnnnnnns',
+  '............bbnnn.nnss',
+  '.bb........bbnnnn.....',
+  'bbbb..vyyyvbnnnnn.....',
+  'bb.nnnvyyyvnnnnnn.....',
+  'bb.nnnvyyyvnnnnnn.....',
+  'b..nnnnvvvnnnnnns.....',
+  'b..nnnnnnnnnnnnss.....',
+  '...nnnsssssssnnn......',
+];
+/** 2 nhịp chân: chụm / duỗi */
+const NGUA_CHAN = [
+  ['...nns......snn.......', '...nn.s.....s.nn......', '...nn.s....s..nn......', '...nn..s...s..nn......', '...gg..g...g..gg......'],
+  ['..nnns......snnn......', '.nn..ss....ss..nnn....', 'nn....ss..ss.....nn...', 'g......g..g.......gg..'],
+];
+const MAU_NGUA: Record<string, string> = { n: '#c4682f', s: '#8e4519', b: '#2e1a10', m: '#111', y: '#d8342c', v: '#ffd23f', g: '#1c1410' };
+const MAU_NGUA_DA: Record<string, string> = { n: '#a3a3a3', s: '#7c7c7c', b: '#5e5e5e', m: '#333', y: '#8c8c8c', v: '#bdbdbd', g: '#444' };
 const FONT = 'Khoi, system-ui, sans-serif';
 
 // Path2D tạo lười để không lỗi khi chạy ở máy chủ (không có Path2D)
@@ -667,10 +691,10 @@ export class VeCanvas {
   private veBangBay(ctx: CanvasRenderingContext2D, c: Game, noi: number | null): void {
     const n = NOI_CAU.find((q) => q.dao === noi), chon = c.chonDat;
     if (!n && !chon) return;
-    const d = chon ? c.datDuoi() : null, w = 620, h = 104;
+    const d = chon ? c.datDuoi() : null, w = 620, h = 104, moTa = n?.quai === 'ngua' ? c.chuDuaNgua : n?.moTa;
     ctx.save();
     ctx.translate(c.W / 2, c.H - 24);
-    this.sanHop(ctx, `bangBay|${noi}|${chon}`, -w / 2, -h, w, h, (k) => {
+    this.sanHop(ctx, `bangBay|${noi}|${chon}|${moTa}`, -w / 2, -h, w, h, (k) => {
       k.fillStyle = n ? '#ffd23f' : '#8a8a95';
       k.fillRect(-w / 2, -h, w, h);
       k.fillStyle = '#101014';
@@ -679,10 +703,10 @@ export class VeCanvas {
       k.fillRect(-w / 2 + 8, -h + 8, w - 16, h - 16);
       k.textAlign = 'center';
       k.textBaseline = 'middle';
-      k.font = `800 34px ${FONT}`;
+      k.font = `800 ${(moTa?.length ?? 0) > 20 ? 25 : 34}px ${FONT}`;
       k.fillStyle = n ? '#ffd23f' : '#fff';
       const x = n ? 45 : 0;
-      k.fillText(n ? `${n.ten.toUpperCase()}${n.moTa ? ` · ${n.moTa}` : ''}` : '🌍 CHỌN LỤC ĐỊA ĐỂ CHƠI', x, chon ? -h + 34 : -h / 2);
+      k.fillText(n ? `${n.ten.toUpperCase()}${moTa ? ` · ${moTa}` : ''}` : '🌍 CHỌN LỤC ĐỊA ĐỂ CHƠI', x, chon ? -h + 34 : -h / 2);
       if (!chon) return;
       k.font = `700 24px ${FONT}`;
       k.fillStyle = '#fff';
@@ -722,13 +746,31 @@ export class VeCanvas {
       ctx.translate(0, 92);
       ctx.scale(0.32, 0.32);
       this.sprite(ctx, SP_BA, 0, false, true);
-    } else this.veNgoc(ctx, c.SP_NGOC, 0, 36, c.t, 0.2, 7);
+    } else if (n.quai === 'ngua') this.veAnhNgua(ctx, c);
+    else this.veNgoc(ctx, c.SP_NGOC, 0, 36, c.t, 0.2, 7);
+  }
+
+  /** Ảnh đại diện Mông Cổ: ngựa khối vuông nhìn ngang đang phi (đường đua đã đóng thì ngựa đá đứng im), trong ô 70 × 70 (gốc = giữa mép trên ô).
+   *  Không dùng ngua_atlas vì ngựa ở đó nhìn từ sau lưng, thu nhỏ không nhận ra */
+  private veAnhNgua(ctx: CanvasRenderingContext2D, c: Game): void {
+    const da = c.duaDong, k = da ? 0 : Math.floor(c.t * 6) % 2;
+    this.sanHop(ctx, `anhNgua|${da}|${k}`, -35, 0, 70, 70, (g) => {
+      const mau = da ? MAU_NGUA_DA : MAU_NGUA;
+      [...NGUA_THAN, ...NGUA_CHAN[k]!].forEach((h, y) => {
+        for (let x = 0; x < h.length; x++) {
+          const m = mau[h[x]!];
+          if (!m) continue;
+          g.fillStyle = m;
+          g.fillRect(-33 + x * 3, 8 + y * 3 - k * 2, 3.2, 3.2);
+        }
+      });
+    });
   }
 
   /** Nhãn một nơi trên quả địa cầu: ô vuông ảnh quái (kèm số con) và tên ở dưới; sang = nơi ngay dưới xe */
   private veNhanCau(ctx: CanvasRenderingContext2D, c: Game, n: NoiCau, x: number, y: number, k: number, a: number, sang: boolean): void {
     ctx.save();
-    ctx.globalAlpha = a * (n.quai === 'ngoc' && c.stDong ? 0.5 : 1);
+    ctx.globalAlpha = a * ((n.quai === 'ngoc' && c.stDong) || (n.quai === 'ngua' && c.duaDong) ? 0.5 : 1);
     ctx.translate(x, y);
     ctx.scale(sang ? k * 1.15 : k, sang ? k * 1.15 : k);
     this.sanHop(ctx, `nhanCau|${sang}`, -42, -84, 84, 84, (g) => {
@@ -3212,6 +3254,7 @@ export class VeCanvas {
     if (c.dua && c.dua.pha !== 'vao') { ten = '🐎 Đua ngựa Mông Cổ'; const g = Math.ceil(c.dua.d.conGio); so = `Ván ${c.dua.d.van}/${DUA_SO_VAN} · ⏱ ${Math.floor(g / 60)}:${String(g % 60).padStart(2, '0')} · Phải về nhất`; mo = false; }
     else if (c.trenMeCung) { ten = c.baSong ? BA_TEN : MC_TEN; so = c.baSong ? `🔁 ${BA_HOI_SINH - c.mc.ba.hoiSinh}${c.baCuoi() ? (c.mc.baSao && !c.mc.baSao.chet ? ' · 🧬 Có bản sao' : ` · 🧬 Bản sao sau ${Math.ceil(Math.max(0, c.mc.baSaoCho))}s`) : ''}` : null; mo = false; }
     else if (c.bangAiCap) { ten = 'Ai Cập'; so = c.cuaMo ? 'Lối vào mê cung boom' : 'Mê cung boom đã đóng'; mo = false; }
+    else if (c.bangMongCo) { ten = 'Mông Cổ'; so = `🐎 ${c.chuDuaNgua}`; mo = false; }
     else if (c.trumBang === 'fz') {
       ten = fzDo(c.frieza) ? FZ_TEN_DO : fzVang(c.frieza) ? FZ_TEN_VANG : FZ_TEN; mo = c.frieza.chet;
       // Thông số Frieza chỉ hiện ở đây (không có thanh máu / chữ trên đầu Frieza): máu, dạng đang có và thời gian còn lại
@@ -3299,6 +3342,9 @@ export class VeCanvas {
         ctx.scale(0.42, 0.42);
         this.sprite(ctx, SP_QUAI, Math.floor(c.t * 2) % 2 ? 14 : 16, false, false);
       }
+    } else if (c.bangMongCo) {
+      ctx.globalAlpha = 1;
+      this.veAnhNgua(ctx, c);
     } else if (c.trumBang === 'fz') {
       // Trùm gần nhất là Frieza: avatar Frieza đứng thở (dạng vàng: Golden Frieza, khung đang biến hình)
       ctx.globalAlpha = c.frieza.chet ? 0.25 : 1;

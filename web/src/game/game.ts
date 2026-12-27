@@ -12,7 +12,7 @@ import { MC, MC_COT, MC_HANG, MC_O, MC_VAO, datLaiMeCung, oCua, oTrongVao, oCung
 import { AC, CAU, CAU_DIA, KIM_TU_CUA, KY_QUAN, LANG, lenCau, LUC_DIA, sauVung, THAM_THUC, TREN_BIEN, UC, xuongDat } from './trai-dat';
 import { HINH_KHOI, type TenHinh } from './khoi-hinh';
 import { taoMeCung, O_RA_MC, MC_TO_NV, MC_HA_Y, MC_TO_ZINBU, MC_CAM_LE, MC_CAM_TREN, MC_BUOC_LAP, MC_XONG_CHO, LOAI_BOM, HANG_MC, O_NGOC_MC, MC_NGOC_SAO, BOM_MUC, BOM_NAP_BUOC, bayBom, ngoiNgauNhien, tamNgauNhien, ngoiBom, BOM_NO_BK, BOM_NO_SAT, LUA_T, TRANG_CHAY, TRANG_BONG, CUU_MC_BK, GUC_MC_T, VP_MC_BK, DO_MC_HOI, O_BI_AN_HOI, MC_DO_THEM, MC_BOM_THEM, MC_HET_BOM_HOI, MANG_TOI_DA, BAY_BAY, BAY_TAM, QUAI_CACH, QUAI_TOI_DA, QUAI_HANG_TONG, QUAI_TONG_TOI_DA, QUAI_CHAM, QUAI_SAT, QUAI_HOI, QUAI_RA, QUAI_DL, LOAI_QUAI, QUAI_TIA_SAT, QUAI_TIA_T, QUAI_CHET_T, SP_QUAI, type LoaiQuai, type TiaMc, TI_LE_O_BI_AN, SP_BOM, SP_BA, BA_PHA, BA_NEM_CACH, BA_TAM, BA_BOM_BAY, BA_DIEM, BA_CHET_T, BA_HP, BA_HOI_SINH, BA_HOI_T, BA_HOI_TANG, BA_CUOI_BK, BA_CUOI_TOC, BA_CUOI_NEM, BA_TOC, BA_GAN, BA_BAY_CAO, BA_TAY, BA_TO, BA_SANG, BA_SAO_CHO, BA_SAO_TOC, BA_SAO_NEM, taoBa, type BaMc, type BomMc, type LoaiBom, type LuaMc, type QuaiMc, type VpMc, type DoMc, type TrangThaiMc } from './me-cung';
-import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, doSauCau, giuVuon, loaiDat, sauVuon, mepNen, raKhoiChanThan, raKhoiMeCung, trongAiCap, trongNui, trongThan, trongVuon, trongVongDao, veDat, AI_CAP, CONG_THAN, DAO, NUI, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, type ThanVat, TUONG_NGUA, DAO_ST, trongVungSt } from './ban-do';
+import { buocToi, chuanBiSaMac, daoCua, diemTrenDao, diemVuon, doSau, doSauCau, giuVuon, loaiDat, sauVuon, mepNen, raKhoiChanThan, raKhoiMeCung, trongAiCap, trongNui, trongThan, trongVuon, trongVongDao, veDat, AI_CAP, CONG_THAN, DAO, NUI, SO_DAO, TG, THAN, THAN_CONG, THAN_VAT_TG, thanVo, type ThanVat, MONG_CO, TUONG_NGUA, DAO_ST, trongVungSt } from './ban-do';
 import { CONG_DC_BK, CONG_DC_DOI, CONG_DC_RA, CONG_DC_T, denNgauNhien, M_GA, M_THAN, MAP_CONG, taoCongDc, type CongDc } from './cong-dich-chuyen';
 import { DUA_SO_VAN, DuaNgua, NGUA, type NhapDua } from './dua-ngua';
 import { SP_NGUA } from './ve-dua-ngua';
@@ -279,6 +279,8 @@ const CONG_BK = 200;
 const CUA_BK = 170;
 /** Ở Ai Cập mà quái gần nhất còn xa hơn chừng này thì thanh đen ghi Ai Cập (bangAiCap) */
 const AC_QUAI_XA = 1300;
+/** Bán kính vùng Mông Cổ (địa danh đua ngựa) quanh giữa hàng 6 tượng ngựa: tên trên thanh đen và trên quả địa cầu */
+const MONG_CO_BK = 1900;
 const CONG_RA = 450;
 const CONG_RA_Y = 320;
 const PT_MO_BK = 520;
@@ -1433,6 +1435,10 @@ export class Game {
   get duaDong(): boolean {
     return this.ngocNhat.includes(DUA_NGOC_SAO);
   }
+  /** Dòng ghi tình trạng đường đua ngựa (thanh đen, bảng lúc bay) */
+  get chuDuaNgua(): string {
+    return this.duaDong ? 'đua ngựa đã đóng' : this.tuongNguaHien ? 'đua ngựa' : 'đua ngựa (cần ngọc 2 sao)';
+  }
   /** 6 tượng ngựa ở Mông Cổ: hiện ra sau khi lấy ngọc 2 sao (link chính và link test) */
   get tuongNguaHien(): boolean {
     return this.ngocNhat.includes(NGOC_TIEC_SAO);
@@ -1472,6 +1478,7 @@ export class Game {
     if (!b) return null;
     if (hyp(b.x - CONG_THAN.x, b.y - CONG_THAN.y) < 800) return -2;
     if (hyp(b.x - DAO_ST.x, b.y - DAO_ST.y) < DAO_ST.canh / 2) return -3;
+    if (hyp(b.x - MONG_CO.x, b.y - MONG_CO.y) < MONG_CO_BK) return -4;
     return this.datDuoi(b);
   }
 
@@ -2130,7 +2137,9 @@ export class Game {
     }
     this.khungTiep = Math.max(this.khungTiep + cach, now);
     HN.batDauKhung(now);
-    const dt = Math.min(0.05, (now - this.lanCuoi) / 1000);
+    // Khung đầu tiên: `now` (lúc khung bắt đầu) có thể sớm hơn lanCuoi (performance.now() lúc bấm vào ván) ⇒ kẹp ≥ 0, không thì `t` âm,
+    // chỉ số khung hình `floor(t) % n` âm, drawImage lỗi và vòng lặp chết (game đứng hình)
+    const dt = Math.max(0, Math.min(0.05, (now - this.lanCuoi) / 1000));
     // Đếm FPS thật (số khung hình vẽ ra mỗi giây), cập nhật mỗi 0.5 giây
     this.fpsDem++;
     if (now - this.fpsMoc >= 500) {
@@ -3398,6 +3407,8 @@ export class Game {
   trumChet = false;
   /** Đang ở Ai Cập mà không có quái nào truy sát tới gần: thanh đen ghi tên nơi này thay cho quái ở lục địa khác */
   bangAiCap = false;
+  /** Như trên với Mông Cổ (chỗ 6 tượng ngựa) */
+  bangMongCo = false;
 
   /** Cell đỏ (cấp cao nhất) còn sống, không có thì null */
   get cellDo(): Cell | null {
@@ -3440,6 +3451,7 @@ export class Game {
       if (this.trumCell) tot = 'cellCon';
     }
     this.bangAiCap = dTot > AC_QUAI_XA * AC_QUAI_XA && this.trenAiCap;
+    this.bangMongCo = dTot > AC_QUAI_XA * AC_QUAI_XA && this.moiNguoiSong((n) => hyp(n.x - MONG_CO.x, n.y - MONG_CO.y) < MONG_CO_BK);
     return tot;
   }
 

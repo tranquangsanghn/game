@@ -3,7 +3,7 @@
 // (đo: gần như toàn bộ thời gian vẽ màn bay), nên chỉ chép lúc đang chuyển cảnh cất / hạ cánh. Tên lục địa, ảnh quái, xe bay do VeCanvas vẽ ở canvas chính.
 // Mọi toạ độ ở đây là toạ độ quả cầu (CAU_DIA, `lenCau()` trong trai-dat.ts), khác mặt đất: hình, vị trí, diện tích các lục địa đúng như Trái Đất thật.
 
-import { AI_CAP, CONG_THAN, DAO, DAO_ST, doSauCau, loaiDatCau, VUON, NUI, sauVuon, trongVuon } from './ban-do';
+import { AI_CAP, CONG_THAN, DAO, DAO_ST, doSauCau, loaiDatCau, MONG_CO, VUON, NUI, sauVuon, trongVuon } from './ban-do';
 import { CELL_NGOI_DAO, CELL_SO_DAO } from './cell';
 import type { Dat } from './khoi-hinh';
 import { ST_TG, trenDaoSt } from './sinh-ton';
@@ -25,12 +25,13 @@ const GL_MAX = 1024;
 const kinh = (x: number) => (x - CAU.x0) / TD_R;
 
 /** Nơi có tên trên quả cầu (nhãn châu Á, châu Phi dời xuống phía nam cho máy bay khỏi che và xa nhãn Ai Cập); `quai` = ảnh đại diện (cap = cấp Cell), so = số con */
-export interface NoiCau { ten: string; x: number; y: number; quai: 'cell' | 'gy' | 'fz' | 'vua' | 'ba' | 'ngoc'; cap: number; so: number; dao: number; /** quái ở đó, ghi trên bảng dưới đáy */ moTa: string }
+export interface NoiCau { ten: string; x: number; y: number; quai: 'cell' | 'gy' | 'fz' | 'vua' | 'ba' | 'ngua' | 'ngoc'; cap: number; so: number; dao: number; /** quái ở đó, ghi trên bảng dưới đáy */ moTa: string }
 const cau = (o: { x: number; y: number }) => { const { x, y } = lenCau(o.x, o.y); return { x, y }; };
 export const NOI_CAU: NoiCau[] = [
   ...DAO.map((d, i): NoiCau => ({ ten: LUC_DIA[i]!.ten, x: cau(d).x, y: cau(d).y + (i === CELL_NGOI_DAO ? 1800 : i === 1 ? 2200 : 0), quai: 'cell', cap: i === CELL_NGOI_DAO ? 4 : i - 1, so: CELL_SO_DAO[i] ?? 1, dao: i, moTa: i === CELL_NGOI_DAO ? 'Cell bạo nộ' : `${CELL_SO_DAO[i]} Cell` })),
   { ten: LUC_DIA[UC]!.ten, ...cau(NUI), quai: 'gy', cap: 0, so: 1, dao: UC, moTa: 'bóng ma Goku' },
   { ten: LUC_DIA[AC]!.ten, ...cau(AI_CAP), quai: 'ba', cap: 0, so: 1, dao: AC, moTa: 'mê cung boom' },
+  { ten: 'Mông Cổ', ...cau(MONG_CO), quai: 'ngua', cap: 0, so: 1, dao: -4, moTa: 'đua ngựa' },
   { ten: 'Lục địa Gà', x: VUON / 2, y: VUON / 2, quai: 'vua', cap: 0, so: 1, dao: -1, moTa: 'vua gà' },
   { ten: 'Thần điện', ...cau(CONG_THAN), quai: 'fz', cap: 0, so: 1, dao: -2, moTa: 'Frieza' },
   { ten: 'Đảo Sinh Tồn', ...ST_CAU, quai: 'ngoc', cap: 0, so: 1, dao: -3, moTa: '' },
