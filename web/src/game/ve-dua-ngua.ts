@@ -24,13 +24,11 @@ export interface HinhDua { ngoc: (ctx: Ctx, x: number, y: number, k: number) => 
 
 /** Khe đen giữa hai nửa màn hình · cạnh bản đồ mê cung chung (giữa, sát thanh đen trên, như Đảo Sinh Tồn) */
 const GIUA_W = 6;
-const BD_CO = 250;
-/** Bản đồ phủ chừng này đơn vị (cả mê cung và một đoạn cửa vào / cửa ra) */
-const BD_TG = (MC_N + 0.9) * MC_D;
+const BD_CO = 160;
+/** Bản đồ phủ chừng này đơn vị (cả mê cung và nửa bề dày tường ngoài) */
+const BD_TG = (MC_N + 0.3) * MC_D;
 /** Màu người chơi theo thứ tự p */
 export const MAU_NGUOI = ['#4da3ff', '#ff5a5a'];
-/** Màu lối đi từng vùng đất trên bản đồ (theo CHANG) */
-const MAU_CHANG = ['#f0c878', '#b9c4cc', '#e0763f', '#8fcf4f', '#5cb8f0', '#d8d3cb', '#3f9a4a', '#bff0ff', '#ffd23f'];
 
 export class VeDuaNgua {
   private the: CanhDua | null = null;
@@ -98,7 +96,7 @@ export class VeDuaNgua {
 
   private veHud(ctx: Ctx, d: DuaNgua, r: TayDua, cam: Cam, w: number, H: number, t: number, hai: boolean, phai: boolean): void {
     // Chơi 1 người thì bản đồ nằm giữa phía trên: chữ giữa màn hình dời xuống dưới bản đồ
-    const rong = w, giua = w / 2, ha = hai ? 0 : 90;
+    const rong = w, giua = w / 2, ha = hai ? 0 : 40;
     // Đồng đội: tam giác màu + tên trên đầu
     for (const o of d.dua) if (o !== r && o.nguoi >= 0) {
       const v = this.chieu(cam, w, H, o.x, o.y, o.z + 250);
@@ -141,9 +139,9 @@ export class VeDuaNgua {
       x -= 44;
     }
     if (r.xong < 0) this.veBaoCua(ctx, d, r, giua, hai ? H * 0.19 : BD_CO + 50, t);
-    // Ngay chỗ đua đầu tiên: nhắc nhảy khi tới đúng tầm
-    if (r.xong < 0 && r.nhay <= 0 && d.duong.c[r.i] === 0) {
-      const o = d.vatGan(r.s, 0, r.v * 0.5 + 60).find((v) => (v.loai === 'rao' || v.loai === 'go') && v.s > r.s && Math.abs(v.u - r.u) < v.dai / 2 + 30);
+    // Lúc mới chạy: nhắc nhảy khi tới đúng tầm
+    if (r.xong < 0 && r.nhay <= 0 && d.t < 40) {
+      const o = d.vatGan(r.s, 0, r.v * 0.5 + 60).find((v) => (v.loai === 'rao' || v.loai === 'go') && v.s > r.s && Math.cos(d.duong.g[r.i]! - r.huong) > 0 && Math.abs(v.u - r.u) < v.dai / 2 + 30);
       if (o) this.chu(ctx, 'X', giua, H * 0.42, 70, '#4da3ff');
     }
     for (const c of d.tin) if (c.p === r.nguoi) {
@@ -193,55 +191,53 @@ export class VeDuaNgua {
 
   // ─── Bản đồ nhỏ ───
 
-  /** Cả mê cung thu nhỏ (bắc ở trên): nền sẫm là tường, vệt màu là lối đi theo vùng đất. Dựng một lần */
+  /** Tường mê cung (bắc ở trên), chỗ trống là lối đi, không tô màu. Dựng một lần */
   private layBanDo(d: DuaNgua, S: number): HTMLCanvasElement {
     if (this.banDo) return this.banDo;
-    const p = d.duong, tl = 3, cv = document.createElement('canvas'), f = S / BD_TG;
+    const ke = d.duong.keO, tl = 3, cv = document.createElement('canvas'), o = (S / BD_TG) * MC_D, le = (S - o * MC_N) / 2;
     cv.width = cv.height = S * tl;
     const g = cv.getContext('2d')!;
     g.scale(tl, tl);
-    g.fillStyle = '#1b1f2b';
+    g.fillStyle = '#14161c';
     g.fillRect(0, 0, S, S);
-    g.lineCap = 'round';
-    for (const lop of [0, 1]) for (const l of p.doan) for (let i = l.a; i < l.b - 1; i += 2) {
-      const j = Math.min(l.b - 1, i + 2);
-      g.beginPath();
-      g.moveTo((p.x[i]! + BD_TG / 2) * f, (p.y[i]! + BD_TG / 2) * f);
-      g.lineTo((p.x[j]! + BD_TG / 2) * f, (p.y[j]! + BD_TG / 2) * f);
-      g.lineWidth = lop ? 7.5 : 11;
-      g.strokeStyle = lop ? MAU_CHANG[p.c[i]!]! : '#07090e';
-      g.stroke();
+    g.strokeStyle = '#d8dce6';
+    g.lineWidth = 2;
+    g.lineCap = 'square';
+    g.strokeRect(le, le, o * MC_N, o * MC_N);
+    g.beginPath();
+    for (let i = 0; i < MC_N * MC_N; i++) {
+      const c = i % MC_N, h = Math.floor(i / MC_N), x = le + c * o, y = le + h * o;
+      if (c < MC_N - 1 && !ke[i]!.includes(i + 1)) { g.moveTo(x + o, y); g.lineTo(x + o, y + o); }
+      if (h < MC_N - 1 && !ke[i]!.includes(i + MC_N)) { g.moveTo(x, y + o); g.lineTo(x + o, y + o); }
     }
+    g.stroke();
     return (this.banDo = cv);
   }
 
-  /** Bản đồ chung của cả đội: mê cung, vệt trắng = chỗ đã đi qua, viên ngọc = đích, ô vuông nhỏ = ngựa máy, mũi tên màu = người chơi */
+  /** Bản đồ chung của cả đội: tường mê cung, viên ngọc = đích, chấm xám = ngựa máy, mũi tên màu = người chơi */
   private veBanDo(ctx: Ctx, d: DuaNgua, x0: number, y0: number, S: number, t: number, h: HinhDua): void {
-    const p = d.duong, f = S / BD_TG, vt = (x: number, y: number): [number, number] => [x0 + Math.max(7, Math.min(S - 7, (x + BD_TG / 2) * f)), y0 + Math.max(7, Math.min(S - 7, (y + BD_TG / 2) * f))];
+    const f = S / BD_TG, vt = (x: number, y: number): [number, number] => [x0 + Math.max(7, Math.min(S - 7, (x + BD_TG / 2) * f)), y0 + Math.max(7, Math.min(S - 7, (y + BD_TG / 2) * f))];
     ctx.fillStyle = '#000';
     ctx.fillRect(x0 - 7, y0 - 7, S + 14, S + 14);
     ctx.fillStyle = '#d8dce6';
     ctx.fillRect(x0 - 4, y0 - 4, S + 8, S + 8);
     ctx.drawImage(this.layBanDo(d, S), x0, y0, S, S);
-    ctx.fillStyle = '#ffffff';
-    for (let i = 0; i < p.n; i += 3) if (d.biet[i]) { const [x, y] = vt(p.x[i]!, p.y[i]!); ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4); }
-    const dich = p.diem(p.dich, 0), [dx, dy] = vt(dich.x, dich.y);
-    h.ngoc(ctx, dx, dy + 6, 0.1);
+    const [dx, dy] = vt(d.dich.x, d.dich.y);
+    h.ngoc(ctx, dx, dy + 5, 0.085);
     for (const r of [...d.dua].sort((q, o) => q.nguoi - o.nguoi)) {
       const [x, y] = vt(r.x, r.y);
       if (r.nguoi < 0) {
-        ctx.fillStyle = '#000'; ctx.fillRect(x - 4.5, y - 4.5, 9, 9);
-        ctx.fillStyle = r.dl.mau; ctx.fillRect(x - 3, y - 3, 6, 6);
+        ctx.fillStyle = '#8b909c'; ctx.fillRect(x - 2, y - 2, 4, 4);
         continue;
       }
-      const s = 9 + 1.2 * Math.sin(t * 6);
+      const s = 6.5 + 0.8 * Math.sin(t * 6);
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(r.troi + Math.PI / 2);
       ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * 0.8, s * 0.8); ctx.lineTo(0, s * 0.35); ctx.lineTo(-s * 0.8, s * 0.8); ctx.closePath();
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#000'; ctx.lineWidth = 6; ctx.stroke();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = MAU_NGUOI[r.nguoi]!; ctx.fill();
       ctx.restore();
     }
@@ -285,7 +281,7 @@ export class VeDuaNgua {
       dong('A', '#3f9a4a', 'Giữ: nước rút (tốn sức bền)');
       dong('X', '#2f78c4', 'Nhảy qua rào, thân cây, khe băng');
       dong('B', '#c23a3a', 'Giữ: ôm cua gấp');
-      this.chuVua(ctx, '🧭 Mê cung: nhìn bản đồ tìm lối tới viên ngọc, coi chừng ngõ cụt', cx, y - 4, 21, '#7fd6ff', rong);
+      this.chuVua(ctx, '🧭 Nhìn bản đồ tìm lối tới viên ngọc rồng, coi chừng ngõ cụt', cx, y - 4, 21, '#7fd6ff', rong);
       y += 24;
       DS_VP.forEach((l, q) => this.chuVua(ctx, `${VP[l].icon} ${VP[l].ten}: ${VP[l].mo}`, tx, y + q * 25, 20, VP[l].mau, rong, 'left'));
       const yA = by + bh - 30;

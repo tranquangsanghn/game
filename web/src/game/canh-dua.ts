@@ -260,14 +260,14 @@ export class CanhDua {
   private hop(l: Luoi, x: number, y: number, w: number, dd: number, z0: number, z1: number, lop: Lop, mau: string | null = null, tren: Lop = lop): void {
     l.hop(x - w / 2, x + w / 2, y - dd / 2, y + dd / 2, z0, z1, this.mot(lop, tren), mau ? rgb(mau) : TRANG);
   }
-  /** Mô hình màu đặc quay theo hướng goc */
-  private hinh(l: Luoi, ds: HopVe[], goc: number, x: number, y: number, z: number, tl = 1, lop: Lop = 'trang'): void {
-    l.moHinh(ds, truc(goc, 1), x, y, z, tl, this.lop.get(lop)!);
-  }
   /** Mảng phẳng bám mặt đất (u, s quanh điểm giữa), màu đặc */
   private mang(l: Luoi, s0: number, s1: number, u0: number, u1: number, len: number, lop: Lop, mau: string): void {
     const d = this.d, p = [d.diem(s1, u0), d.diem(s1, u1), d.diem(s0, u1), d.diem(s0, u0)], [r, g, b] = rgb(mau), z = p.map((q) => d.caoDat(q.x, q.y) + len);
     l.goc4([p[0]!.x, p[0]!.y, z[0]!, p[1]!.x, p[1]!.y, z[1]!, p[2]!.x, p[2]!.y, z[2]!, p[3]!.x, p[3]!.y, z[3]!], 0, 0, (u1 - u0) / 60, (s1 - s0) / 60, this.lop.get(lop)!, r, g, b);
+  }
+  /** Mô hình màu đặc quay theo hướng goc */
+  private hinh(l: Luoi, ds: HopVe[], goc: number, x: number, y: number, z: number, tl = 1, lop: Lop = 'trang'): void {
+    l.moHinh(ds, truc(goc, 1), x, y, z, tl, this.lop.get(lop)!);
   }
 
   private themVat(l: Luoi, v: VatDua): void {
@@ -363,20 +363,14 @@ export class CanhDua {
     }
   }
 
-  /** Cổng xuất phát / đích, rào cuối ngõ cụt, cầu gỗ, biển chỉ khúc cua, cờ hai bên lối đi */
+  /** Rào cuối ngõ cụt, cầu gỗ, biển chỉ khúc cua, cờ hai bên lối đi */
   private themDuong(o: (x: number, y: number) => Luoi): void {
     const d = this.d;
-    for (const [s, rong, mau] of [[d.xuatPhat + 40, 545, '#2f6fd8'], [d.dich, 545, '#d8332a']] as const) {
-      const p = d.diem(s, 0), l = o(p.x, p.y), z = d.caoDat(p.x, p.y), ds: HopVe[] = [];
-      for (const b of [-1, 1]) ds.push(mauHop(-24, 24, b * rong - 24, b * rong + 24, -80, 460, mau), mauHop(-30, 30, b * rong - 30, b * rong + 30, 440, 470, '#ffd23f'));
-      ds.push(mauHop(-16, 16, -rong, rong, 380, 440, mau));
-      for (let i = 0; i < 16; i++) ds.push(mauHop(-17, 17, -rong + (i * rong) / 8, -rong + ((i + 1) * rong) / 8, 352, 380, i % 2 ? '#ffffff' : '#1c1c22'));
-      this.hinh(l, ds, p.goc, p.x, p.y, z);
-      for (let j = 0; j < 3; j++) for (let i = 0; i < 16; i++) this.mang(l, s + j * 60 - 90, s + j * 60 - 30, -rong + (i * rong) / 8, -rong + ((i + 1) * rong) / 8, 4, 'trang', (i + j) % 2 ? '#1c1c22' : '#ffffff');
-    }
     // Cuối đường cụt: hàng rào đỏ trắng chắn ngang trước vách
-    for (const g of d.doan) if (g.tu >= 0 && g.den < 0) {
-      const i = g.b - 1, a = d.g[i]!, xa = d.nua[i]! + d.le[i]! - 10, x = d.x[i]! + Math.cos(a) * xa, y = d.y[i]! + Math.sin(a) * xa, ds: HopVe[] = [];
+    const cuoi = d.doan.flatMap((g): [number, number][] => (g.tu >= 0 ? (g.den < 0 ? [[g.b - 1, 0]] : []) : [[g.a, Math.PI], [g.b - 1, 0]]));
+    for (const [i, nguoc] of cuoi) {
+      if (d.keO[d.oGan(d.x[i]!, d.y[i]!)]!.length !== 1) continue;
+      const a = d.g[i]! + nguoc, xa = d.nua[i]! + d.le[i]! - 10, x = d.x[i]! + Math.cos(a) * xa, y = d.y[i]! + Math.sin(a) * xa, ds: HopVe[] = [];
       for (let q = 0; q < 6; q++) ds.push(mauHop(-8, 8, -240 + q * 80, -160 + q * 80, 60, 110, q % 2 ? '#f6f2ea' : '#e0392e'), mauHop(-8, 8, -240 + q * 80, -160 + q * 80, 140, 190, q % 2 ? '#e0392e' : '#f6f2ea'));
       for (const b of [-230, 0, 230]) ds.push(mauHop(-10, 10, b - 10, b + 10, -60, 205, '#6b6f76'));
       this.hinh(o(x, y), ds, a, x, y, d.caoDat(x, y));
@@ -395,9 +389,9 @@ export class CanhDua {
       if (Math.abs(k) > 1 / 1250 && i % 4 === 0) {
         const ben = k > 0 ? -1 : 1, p = d.diem(s, ben * (d.nua[i]! + d.le[i]! + 40));
         if (d.ngoaiLe(p.x, p.y) < 15) continue;
-        const l = o(p.x, p.y), ds = [mauHop(-4, 4, -5, 5, -40, 60, '#6b6f76'), mauHop(-6, 0, -62, 62, 50, 132, '#f6f2ea')];
-        // Mũi tên chỉ về phía trong khúc cua (nhìn từ phía ngựa chạy tới)
-        for (let q = 0; q < 2; q++) for (let e = -2; e <= 2; e++) ds.push(mauHop(-9, -6, -ben * (q * 44 - 34 + 22 - Math.abs(e) * 11) - 11, -ben * (q * 44 - 34 + 22 - Math.abs(e) * 11) + 11, 84 + e * 14, 98 + e * 14, '#e0392e'));
+        const l = o(p.x, p.y), ds = [mauHop(-4, 4, -5, 5, -40, 60, '#6b6f76'), mauHop(-3, 3, -62, 62, 50, 132, '#f6f2ea')];
+        // Mũi tên chỉ về phía trong khúc cua, vẽ cả hai mặt (ngựa chạy chiều nào cũng gặp)
+        for (const x of [-6, 3]) for (let q = 0; q < 2; q++) for (let e = -2; e <= 2; e++) ds.push(mauHop(x, x + 3, -ben * (q * 44 - 34 + 22 - Math.abs(e) * 11) - 11, -ben * (q * 44 - 34 + 22 - Math.abs(e) * 11) + 11, 84 + e * 14, 98 + e * 14, '#e0392e'));
         this.hinh(l, ds, p.goc, p.x, p.y, d.caoDat(p.x, p.y));
       } else if (i % 7 === 0 && !d.loi.some((q) => Math.abs(q - s) < 700)) for (const ben of [-1, 1]) {
         const p = d.diem(s, ben * (d.nua[i]! + 30));
@@ -454,6 +448,7 @@ export class CanhDua {
       const k = h.t / 0.8, a = i * 0.7 + bam(i, 4), q = 40 + k * (h.loai === 'va' ? 190 : 130), s = 24 * (1 - k);
       this.o(h.x + Math.cos(a) * q, h.y + Math.sin(a) * q, h.z + Math.sin(k * 3) * 70 * bam(i, 6), s, i % 3 ? h.mau : '#ffffff');
     }
+    this.veHaiDau(g, t, thay);
     this.veNuoc(t, thay);
     // Màu trời hoà dần sang vùng đất đang chạy
     const c = d.c[r.i]!, dich = [...TROI[c]![0], ...TROI[c]![1]];
@@ -541,6 +536,34 @@ export class CanhDua {
       this.duc.moHinh(ds, truc(goc, 1), p.x, p.y, z + Math.abs(b) * 3, 1.15, this.lop.get('trang')!);
       this.bong(p.x, p.y, goc, 32, 18, 0.25);
     }
+  }
+
+  /** Cổng xuất phát, cổng đích có viên ngọc rồng 6 sao treo giữa (mỗi ván một chỗ nên vẽ mỗi khung) */
+  private veHaiDau(g: DuaNgua, t: number, thay: (x: number, y: number, bk: number, xa: number) => boolean): void {
+    const d = this.d, X = g.xuatPhat, D = g.dich;
+    for (const [q, tien, mau] of [[X, 95, '#2f6fd8'], [D, 0, '#d8332a']] as const) {
+      const c = Math.cos(q.goc), s = Math.sin(q.goc), x = q.x + c * tien, y = q.y + s * tien;
+      if (!thay(x, y, 700, 9000)) continue;
+      const i = d.mauO[q.o]!, rong = d.nua[i]! + d.le[i]! - 30, z = d.caoDat(x, y), ds: HopVe[] = [];
+      for (const b of [-1, 1]) ds.push(mauHop(-24, 24, b * rong - 24, b * rong + 24, -80, 460, mau), mauHop(-30, 30, b * rong - 30, b * rong + 30, 440, 470, '#ffd23f'));
+      ds.push(mauHop(-16, 16, -rong, rong, 380, 440, mau));
+      for (let k = 0; k < 16; k++) ds.push(mauHop(-17, 17, -rong + (k * rong) / 8, -rong + ((k + 1) * rong) / 8, 352, 380, k % 2 ? '#ffffff' : '#1c1c22'));
+      this.hinh(this.duc, ds, q.goc, x, y, z);
+      // Vạch ô vuông bám mặt đất
+      const L = this.lop.get('trang')!, w = rong / 8;
+      for (let j = 0; j < 3; j++) for (let k = 0; k < 16; k++) {
+        const a = j * 60 - 90, b = -rong + k * w, m = (k + j) % 2 ? 30 : 255, p: number[] = [];
+        for (const [e, f] of [[a + 60, b], [a + 60, b + w], [a, b + w], [a, b]] as const) { const px = x + c * e - s * f, py = y + s * e + c * f; p.push(px, py, d.caoDat(px, py) + 4); }
+        this.duc.goc4(p as unknown as Parameters<Luoi['goc4']>[0], 0, 0, 1, 1, L, m, m, m);
+      }
+    }
+    if (!thay(D.x, D.y, 200, 9000)) return;
+    const z = d.caoDat(D.x, D.y) + 215 + 10 * Math.sin(t * 2.4), ds: HopVe[] = [];
+    // Quả cầu khối vuông, 6 ngôi sao đỏ ở cả bốn mặt
+    for (const [a, b] of [[74, 30], [66, 46], [54, 58], [34, 70]] as const) ds.push(mauHop(-a, a, -b, b, -b, b, '#ff9d1e'), mauHop(-b, b, -a, a, -b, b, '#ff9d1e'), mauHop(-b, b, -b, b, -a, a, '#ffb43a'));
+    for (const [b, h] of [[-26, 14], [0, 26], [26, 14], [-26, -14], [0, -26], [26, -14]] as const) for (const q of [-79, 73]) ds.push(mauHop(q, q + 6, b - 7, b + 7, h - 7, h + 7, '#d8231c'), mauHop(b - 7, b + 7, q, q + 6, h - 7, h + 7, '#d8231c'));
+    this.duc.moHinh(ds, truc(t * 1.2, 1), D.x, D.y, z, 1, this.lop.get('trang')!);
+    this.trong.hop(D.x - 95, D.x + 95, D.y - 95, D.y + 95, z - 215, z + 700, this.mot('trang'), [255, 200, 70, 50], false, false);
   }
 
   /** Bọt sóng trôi theo các khúc suối */

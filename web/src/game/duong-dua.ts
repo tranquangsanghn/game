@@ -1,6 +1,7 @@
-// Mê cung đua ngựa Mông Cổ: lưới MC_N × MC_N ô, tường cao ngăn giữa các lối đi, vào từ cửa nam (sa mạc Gobi), ra cửa bắc (lễ hội Naadam); 9 vùng đất chia theo 3 × 3 khu.
+// Mê cung đua ngựa Mông Cổ: lưới MC_N × MC_N ô, tường cao bao kín và ngăn giữa các lối đi; 9 vùng đất chia theo 3 × 3 khu.
 // File này chỉ có hình học (không vẽ, không có trạng thái cuộc đua): lối đi, độ cao mặt đất, mặt nước, vật cản đứng yên.
-// Mọi lối đi nằm chung một dãy điểm mẫu: đoạn 0 = đường chính từ xuất phát tới đích, đoạn 1.. = lối tắt, lối vòng, ngõ cụt (xem `doan`); s = chỉ số điểm mẫu × BUOC nên mỗi đoạn có dải s riêng.
+// Mê cung cố định, chỗ xuất phát và chỗ để ngọc thì mỗi ván một khác (`cap`, dua-ngua.ts chọn).
+// Mọi lối đi nằm chung một dãy điểm mẫu: đoạn 0 = lối dài nhất, đoạn 1.. = lối tắt, lối vòng, ngõ cụt (xem `doan`); s = chỉ số điểm mẫu × BUOC nên mỗi đoạn có dải s riêng.
 // Toạ độ như Đảo Sinh Tồn: x đông, y nam, z lên (người cao 120). s = quãng dọc đường tâm, u = lệch ngang (âm = trái, dương = phải theo chiều chạy).
 import { hyp } from './toan';
 
@@ -20,10 +21,13 @@ const O_TRA = 1200;
 export const MC_N = 13;
 export const MC_D = 2700;
 const MC_CUA = 850;
-const MC_HAT = 954;
+const MC_HAT = 299;
 /** Số lối tắt / lối vòng đục thêm qua tường */
 const MC_TAT = 5;
 const MC_VONG = 5;
+/** Xuất phát ở hai vòng ô ngoài cùng, ngọc cách tâm mê cung ít nhất chừng này ô về phía đối diện, đường ngắn nhất dài từ .. tới .. ô */
+const CAP_XA = 3;
+const CAP_DAI = [68, 94] as const;
 
 export type MatDat = 'cat' | 'da' | 'do' | 'co' | 'dat' | 'tuyet' | 'bang' | 'nuoc' | 'cau' | 'bun';
 
@@ -79,7 +83,7 @@ const nhieu = (x: number, y: number, c: number): number => {
 const ngauNhien = (hat: number) => { let i = 0; return () => bamSo(hat, i++, 41); };
 
 /** Các lối đi của mê cung, mỗi lối là dãy ô (cột + hàng × MC_N, hàng 0 ở phía bắc): lối đầu = đường chính, các lối sau bắt đầu ở một ô đã có lối trước đi qua */
-export function sinhMeCung(hat: number): { loai: 'chinh' | LoaiNhanh; o: number[] }[] {
+export function sinhMeCung(hat: number): { loai: 'chinh' | LoaiNhanh; o: number[]; /** hai ô có tường bị đục thông */ duc?: [number, number] }[] {
   const N = MC_N, rnd = ngauNhien(hat), vao = (N - 1) * N + (N >> 1), ra = N >> 1, cha = new Int32Array(N * N).fill(-2), HUONG = [-N, 1, N, -1];
   const ke = (o: number, h: number): number => { const c = o % N, r = Math.floor(o / N); return (h === 0 && r === 0) || (h === 1 && c === N - 1) || (h === 2 && r === N - 1) || (h === 3 && c === 0) ? -1 : o + HUONG[h]!; };
   // Đào hầm theo chiều sâu, hơi thích đi thẳng cho có quãng phi
@@ -94,17 +98,17 @@ export function sinhMeCung(hat: number): { loai: 'chinh' | LoaiNhanh; o: number[
   }
   const chinh: number[] = [];
   for (let o = ra; o >= 0; o = cha[o]!) chinh.unshift(o);
-  const lo: { loai: 'chinh' | LoaiNhanh; o: number[] }[] = [{ loai: 'chinh', o: chinh }], dung = new Uint8Array(N * N), thu = new Map(chinh.map((o, i) => [o, i]));
+  const lo: ReturnType<typeof sinhMeCung> = [{ loai: 'chinh', o: chinh }], dung = new Uint8Array(N * N), thu = new Map(chinh.map((o, i) => [o, i]));
   for (const o of chinh) dung[o] = 1;
   /** Từ ô o ngược lên tới đường chính */
   const len = (o: number): number[] => { const kq = [o]; while (!thu.has(o)) kq.push((o = cha[o]!)); return kq; };
   // Đục thêm tường nối hai chỗ của đường chính: bớt được nhiều ô thì là lối tắt, không thì là lối vòng
-  const ung: { o: number[]; a: number; b: number; bot: number; xao: number }[] = [];
+  const ung: { o: number[]; duc: [number, number]; a: number; b: number; bot: number; xao: number }[] = [];
   for (let o = 0; o < N * N; o++) for (const h of [1, 2]) {
     const k = ke(o, h);
     if (k < 0 || cha[k] === o || cha[o] === k || cha[k] === -2 || cha[o] === -2) continue;
     const p = len(o), q = len(k), xuoi = thu.get(p[p.length - 1]!)! < thu.get(q[q.length - 1]!)!, [d, c] = xuoi ? [p, q] : [q, p], a = thu.get(d[d.length - 1]!)!, b = thu.get(c[c.length - 1]!)!;
-    if (a !== b) ung.push({ o: [...d.reverse(), ...c], a, b, bot: b - a - (d.length + c.length - 1), xao: rnd() });
+    if (a !== b) ung.push({ o: [...d.reverse(), ...c], duc: [o, k], a, b, bot: b - a - (d.length + c.length - 1), xao: rnd() });
   }
   ung.sort((x, y) => x.xao - y.xao);
   const khoang: [number, number][] = [];
@@ -115,7 +119,7 @@ export function sinhMeCung(hat: number): { loai: 'chinh' | LoaiNhanh; o: number[
       if (loai === 'tat' && khoang.some(([a, b]) => u.a < b && a < u.b)) continue;
       if (loai === 'tat') khoang.push([u.a, u.b]);
       for (const o of u.o) dung[o] = 1;
-      lo.push({ loai, o: u.o });
+      lo.push({ loai, o: u.o, duc: u.duc });
       n++;
     }
   }
@@ -136,7 +140,7 @@ export function sinhMeCung(hat: number): { loai: 'chinh' | LoaiNhanh; o: number[
   return lo;
 }
 /** Tâm ô */
-const tamO = (o: number): [number, number] => [((o % MC_N) - (MC_N - 1) / 2) * MC_D, (Math.floor(o / MC_N) - (MC_N - 1) / 2) * MC_D];
+export const tamO = (o: number): [number, number] => [((o % MC_N) - (MC_N - 1) / 2) * MC_D, (Math.floor(o / MC_N) - (MC_N - 1) / 2) * MC_D];
 
 /** Trung bình trượt cửa sổ 2·r + 1 */
 const lamMuot = (a: number[], r: number): number[] => {
@@ -148,6 +152,35 @@ const lamMuot = (a: number[], r: number): number[] => {
   return kq;
 };
 
+/** Đường chạy qua các điểm P (toàn góc vuông, bo tròn), điểm mẫu cách nhau BUOC: toạ độ, hướng, độ cong */
+export function keDuong(P: [number, number][]): { x: number[]; y: number[]; g: number[]; k: number[] } {
+  const min: [number, number][] = [P[0]!];
+  for (let i = 1; i < P.length - 1; i++) {
+    const [p, q, r] = [P[i - 1]!, P[i]!, P[i + 1]!], a = [Math.sign(q[0] - p[0]), Math.sign(q[1] - p[1])] as const, b = [Math.sign(r[0] - q[0]), Math.sign(r[1] - q[1])] as const;
+    if (a[0] === b[0] && a[1] === b[1]) continue;
+    const cx = q[0] + (b[0] - a[0]) * MC_CUA, cy = q[1] + (b[1] - a[1]) * MC_CUA;
+    for (let j = 0; j <= 24; j++) { const t = (j / 24) * (Math.PI / 2), c = Math.cos(t), s = Math.sin(t); min.push([cx + (-b[0] * c + a[0] * s) * MC_CUA, cy + (-b[1] * c + a[1] * s) * MC_CUA]); }
+  }
+  min.push(P[P.length - 1]!);
+  const L = [0];
+  for (let i = 1; i < min.length; i++) L.push(L[i - 1]! + hyp(min[i]![0] - min[i - 1]![0], min[i]![1] - min[i - 1]![1]));
+  const dai = L[L.length - 1]!, so = Math.max(8, Math.round(dai / BUOC)) + 1, X: number[] = [], Y: number[] = [], G: number[] = [];
+  for (let i = 0, j = 0; i < so; i++) {
+    const s = (dai * i) / (so - 1);
+    while (j < L.length - 2 && L[j + 1]! < s) j++;
+    const k = (s - L[j]!) / Math.max(1e-6, L[j + 1]! - L[j]!);
+    X.push(min[j]![0] + (min[j + 1]![0] - min[j]![0]) * k); Y.push(min[j]![1] + (min[j + 1]![1] - min[j]![1]) * k);
+  }
+  // Hướng liên tục (không nhảy 2π) để nội suy được
+  for (let i = 0; i < so; i++) {
+    const p = Math.max(0, i - 1), q = Math.min(so - 1, i + 1);
+    let g = Math.atan2(Y[q]! - Y[p]!, X[q]! - X[p]!);
+    if (i) g = G[i - 1]! + Math.atan2(Math.sin(g - G[i - 1]!), Math.cos(g - G[i - 1]!));
+    G.push(g);
+  }
+  return { x: X, y: Y, g: G, k: G.map((_, i) => (i && i < so - 1 ? (G[i + 1]! - G[i - 1]!) / (2 * BUOC) : 0)) };
+}
+
 export interface ViTri { i: number; s: number; u: number }
 
 /** Một con đường trong mạng: điểm mẫu [a, b); tu / den = điểm mẫu của đường khác mà đầu / cuối nó nối vào (-1 = không nối: hai đầu đường chính, cuối đường cụt) */
@@ -157,17 +190,21 @@ export class DuongDua {
   /** Điểm mẫu cách nhau BUOC: vị trí, độ cao, hướng, độ cong (rad / đơn vị, dương = rẽ phải), chặng, nửa bề rộng, lề */
   x: number[] = []; y: number[] = []; z: number[] = []; g: number[] = []; k: number[] = []; c: number[] = [];
   nua: number[] = []; le: number[] = [];
-  /** Tổng số điểm mẫu mọi con đường / riêng đường chính (đoạn 0) */
-  n = 0; nc = 0;
+  /** Tổng số điểm mẫu mọi con đường */
+  n = 0;
   doan: Doan[] = [];
-  /** Đoạn của từng điểm mẫu; quãng ngắn nhất còn lại tới đích (qua mọi ngã rẽ, dùng để xếp hạng) */
-  dg: number[] = []; con: number[] = [];
+  /** Đoạn của từng điểm mẫu */
+  dg: number[] = [];
+  private keMau = new Map<number, number[]>();
+  /** Ô mê cung: các ô kề đi sang được, điểm mẫu ở tâm ô, các chỗ tường bị đục (a × 1000 + b, a < b) */
+  keO: number[][] = Array.from({ length: MC_N * MC_N }, () => []);
+  mauO: number[] = [];
+  duc = new Set<number>();
+  /** Các cặp (ô xuất phát, ô để ngọc) theo 8 phía của chỗ xuất phát */
+  cap: [number, number][][] = [];
   /** Tâm các ngã ba / ngã tư và các ngõ cụt (không đặt vật cản, vật phẩm sát đó) */
   private nga: [number, number][] = [];
   private hash = new Map<number, number[]>();
-  /** Vạch xuất phát và vạch đích (theo s) */
-  readonly xuatPhat = 900;
-  dich = 0;
   // Lưới góc ô mặt đất
   gx = 0; gy = 0; nx = 0; ny = 0;
   cao!: Float32Array;
@@ -195,6 +232,7 @@ export class DuongDua {
     this.dungDat();
     this.dungVat();
     this.dungCanh();
+    this.dungCap();
   }
 
   /** Vùng đất ở (x, y), ranh giới hơi lượn */
@@ -213,9 +251,9 @@ export class DuongDua {
     const lo = sinhMeCung(MC_HAT), mau = new Map<number, number>(), bac = new Map<number, number>();
     for (const l of lo) {
       const P = l.o.map(tamO), chinh = l.loai === 'chinh', cuoi = l.o[l.o.length - 1]!;
-      l.o.forEach((o, i) => bac.set(o, (bac.get(o) ?? 0) + (i > 0 || chinh ? 1 : 0) + (i < l.o.length - 1 || chinh ? 1 : 0)));
-      // Đường chính nối thêm cửa vào phía nam và cửa ra phía bắc
-      if (chinh) { P.unshift([P[0]![0], P[0]![1] + 3300]); P.push([P[P.length - 1]![0], P[P.length - 1]![1] - 4600]); }
+      l.o.forEach((o, i) => bac.set(o, (bac.get(o) ?? 0) + (i > 0 ? 1 : 0) + (i < l.o.length - 1 ? 1 : 0)));
+      for (let i = 1; i < l.o.length; i++) { this.keO[l.o[i - 1]!]!.push(l.o[i]!); this.keO[l.o[i]!]!.push(l.o[i - 1]!); }
+      if (l.duc) this.duc.add(Math.min(...l.duc) * 1000 + Math.max(...l.duc));
       const tu = chinh ? -1 : mau.get(l.o[0]!)!, den = chinh || l.loai === 'cut' ? -1 : mau.get(cuoi)!;
       this.themLoi(P, tu, den, l.loai);
       const g = this.doan[this.doan.length - 1]!;
@@ -227,65 +265,87 @@ export class DuongDua {
       }
     }
     for (const [o, n] of bac) if (n !== 2) this.nga.push(tamO(o));
-    this.nc = this.doan[0]!.b;
-    this.dich = (this.nc - 1) * BUOC - 1800;
+    for (const [o, i] of mau) this.mauO[o] = i;
   }
 
-  /** Thêm một lối đi qua các điểm P (toàn góc vuông, bo tròn) */
+  /** Thêm một lối đi qua các điểm P */
   private themLoi(P: [number, number][], tu: number, den: number, loai: Doan['loai']): void {
-    const min: [number, number][] = [P[0]!];
-    for (let i = 1; i < P.length - 1; i++) {
-      const [p, q, r] = [P[i - 1]!, P[i]!, P[i + 1]!], a = [Math.sign(q[0] - p[0]), Math.sign(q[1] - p[1])] as const, b = [Math.sign(r[0] - q[0]), Math.sign(r[1] - q[1])] as const;
-      if (a[0] === b[0] && a[1] === b[1]) continue;
-      const cx = q[0] + (b[0] - a[0]) * MC_CUA, cy = q[1] + (b[1] - a[1]) * MC_CUA;
-      for (let j = 0; j <= 24; j++) { const t = (j / 24) * (Math.PI / 2), c = Math.cos(t), s = Math.sin(t); min.push([cx + (-b[0] * c + a[0] * s) * MC_CUA, cy + (-b[1] * c + a[1] * s) * MC_CUA]); }
-    }
-    min.push(P[P.length - 1]!);
-    const L = [0];
-    for (let i = 1; i < min.length; i++) L.push(L[i - 1]! + hyp(min[i]![0] - min[i - 1]![0], min[i]![1] - min[i - 1]![1]));
-    const dai = L[L.length - 1]!, so = Math.max(8, Math.round(dai / BUOC)) + 1, a = this.n, X: number[] = [], Y: number[] = [], G: number[] = [];
-    for (let i = 0, j = 0; i < so; i++) {
-      const s = (dai * i) / (so - 1);
-      while (j < L.length - 2 && L[j + 1]! < s) j++;
-      const k = (s - L[j]!) / Math.max(1e-6, L[j + 1]! - L[j]!);
-      X.push(min[j]![0] + (min[j + 1]![0] - min[j]![0]) * k); Y.push(min[j]![1] + (min[j + 1]![1] - min[j]![1]) * k);
-    }
-    // Hướng liên tục (không nhảy 2π) để nội suy được
-    for (let i = 0; i < so; i++) {
-      const p = Math.max(0, i - 1), q = Math.min(so - 1, i + 1);
-      let g = Math.atan2(Y[q]! - Y[p]!, X[q]! - X[p]!);
-      if (i) g = G[i - 1]! + Math.atan2(Math.sin(g - G[i - 1]!), Math.cos(g - G[i - 1]!));
-      G.push(g);
-    }
+    const { x: X, y: Y, g: G, k } = keDuong(P), so = X.length, a = this.n;
     const c = X.map((x, i) => this.vung(x, Y[i]!)), nua = lamMuot(c.map((v) => CHANG[v]!.nua), 6), le = lamMuot(c.map((v) => CHANG[v]!.le), 6);
     for (let i = 0; i < so; i++) {
       this.x.push(X[i]!); this.y.push(Y[i]!); this.g.push(G[i]!); this.z.push(this.nen(X[i]!, Y[i]!)); this.c.push(c[i]!);
-      this.k.push(i && i < so - 1 ? (G[i + 1]! - G[i - 1]!) / (2 * BUOC) : 0);
+      this.k.push(k[i]!);
       // Cuối ngõ cụt phình ra thành bãi quay đầu
-      this.nua.push(nua[i]! + (loai === 'cut' ? 110 * muot((i - so + 9) / 7) : 0)); this.le.push(le[i]!);
+      this.nua.push(nua[i]! + (loai === 'cut' ? 110 * muot((i - so + 9) / 7) : loai === 'chinh' ? 110 * Math.max(muot((i - so + 9) / 7), muot((8 - i) / 7)) : 0)); this.le.push(le[i]!);
       this.dg.push(this.doan.length);
     }
     this.n = this.x.length;
     this.doan.push({ a, b: this.n, tu, den, loai });
   }
 
-  /** Bảng tra điểm mẫu theo ô và quãng còn lại tới đích của mọi điểm mẫu */
+  /** Bảng tra điểm mẫu theo ô và chỗ các con đường nối nhau */
   private dungMang(): void {
     for (let i = 0; i < this.n; i++) {
       const k = Math.floor(this.x[i]! / O_TRA) * 4096 + Math.floor(this.y[i]! / O_TRA), ds = this.hash.get(k);
       if (ds) ds.push(i); else this.hash.set(k, [i]);
     }
-    this.con = new Array<number>(this.n).fill(1e9);
-    const ke = new Map<number, number[]>(), noi = (a: number, b: number) => { for (const [p, q] of [[a, b], [b, a]] as const) ke.set(p, [...(ke.get(p) ?? []), q]); };
+    const noi = (a: number, b: number) => { for (const [p, q] of [[a, b], [b, a]] as const) this.keMau.set(p, [...(this.keMau.get(p) ?? []), q]); };
     for (const g of this.doan) { if (g.tu >= 0) noi(g.tu, g.a); if (g.den >= 0) noi(g.den, g.b - 1); }
-    const cho: number[] = [];
-    for (let i = Math.floor(this.dich / BUOC); i < this.nc; i++) { this.con[i] = this.dich - i * BUOC; cho.push(i); }
-    while (cho.length) {
-      const i = cho.pop()!, g = this.doan[this.dg[i]!]!, moi = (j: number, w: number) => { if (this.con[j]! > this.con[i]! + w + 1e-6) { this.con[j] = this.con[i]! + w; cho.push(j); } };
-      for (const j of ke.get(i) ?? []) moi(j, 0);
-      if (i > g.a) moi(i - 1, BUOC);
-      if (i < g.b - 1 && i < this.dich / BUOC - 1) moi(i + 1, BUOC);
+  }
+  /** Quãng ngắn nhất từ mọi điểm mẫu tới điểm mẫu dich */
+  quangToi(dich: number): Float32Array {
+    const con = new Float32Array(this.n).fill(1e9);
+    con[dich] = 0;
+    let lop = [dich];
+    while (lop.length) {
+      const sau: number[] = [];
+      for (const i of lop) {
+        const g = this.doan[this.dg[i]!]!, moi = (j: number, w: number) => { if (con[j]! > con[i]! + w) { con[j] = con[i]! + w; sau.push(j); } };
+        for (const j of this.keMau.get(i) ?? []) moi(j, 0);
+        if (i > g.a) moi(i - 1, BUOC);
+        if (i < g.b - 1) moi(i + 1, BUOC);
+      }
+      lop = sau;
     }
+    return con;
+  }
+  /** Đường ngắn nhất (dãy ô) từ ô tu tới ô den, chỉ qua những chỗ tường đục mà biet() trả true */
+  duongO(tu: number, den: number, biet: (duc: number) => boolean): number[] {
+    const truoc = new Map([[den, -1]]), cho = [den];
+    for (let i = 0; i < cho.length && !truoc.has(tu); i++) for (const v of this.keO[cho[i]!]!) {
+      const k = Math.min(v, cho[i]!) * 1000 + Math.max(v, cho[i]!);
+      if (truoc.has(v) || (this.duc.has(k) && !biet(k))) continue;
+      truoc.set(v, cho[i]!); cho.push(v);
+    }
+    const kq: number[] = [];
+    for (let o = tu; o >= 0; o = truoc.get(o) ?? -1) kq.push(o);
+    return kq;
+  }
+  /** Ô có tâm gần (x, y) nhất */
+  oGan(x: number, y: number): number {
+    const v = (q: number) => Math.max(0, Math.min(MC_N - 1, Math.round(q / MC_D + (MC_N - 1) / 2)));
+    return v(y) * MC_N + v(x);
+  }
+  /** Chọn sẵn các cặp chỗ xuất phát - chỗ để ngọc: xuất phát sát rìa, ngọc ở phía đối diện qua tâm; cả hai ở ngõ cụt hoặc giữa quãng thẳng, trống vật cản */
+  private dungCap(): void {
+    const C = (MC_N - 1) / 2, tot = (o: number, trong: number) => {
+      const k = this.keO[o]!, [x, y] = tamO(o);
+      return (k.length === 1 || (k.length === 2 && k[0]! - o === o - k[1]!)) && !this.vat.some((v) => hyp(v.x - x, v.y - y) < trong + v.r)
+        && !this.loi.some((s) => { const p = this.diem(s, 0); return hyp(p.x - x, p.y - y) < 1300; });
+    };
+    this.cap = Array.from({ length: 8 }, () => []);
+    for (let o = 0; o < MC_N * MC_N; o++) {
+      const x = (o % MC_N) - C, y = Math.floor(o / MC_N) - C;
+      if (Math.max(Math.abs(x), Math.abs(y)) < C - 1 || !tot(o, 800)) continue;
+      const xa = new Map([[o, 0]]);
+      for (const v of xa.keys()) for (const w of this.keO[v]!) if (!xa.has(w)) xa.set(w, xa.get(v)! + 1);
+      for (const [p, dai] of xa) {
+        const px = (p % MC_N) - C, py = Math.floor(p / MC_N) - C, r = hyp(px, py);
+        if (dai < CAP_DAI[0] || dai > CAP_DAI[1] || r < CAP_XA || -(x * px + y * py) / r / hyp(x, y) < 0.8 || !tot(p, 350)) continue;
+        this.cap[Math.round((Math.atan2(y, x) / Math.PI) * 4 + 8) % 8]!.push([o, p]);
+      }
+    }
+    this.cap = this.cap.filter((d) => d.length);
   }
 
   /** Chỗ giữa một quãng thẳng dài, xa ngã ba và ngõ cụt */
@@ -307,7 +367,7 @@ export class DuongDua {
         for (let j = i - 8; j <= i + 8; j++) { this.uot[j] = muot((8.5 - Math.abs(j - i)) / 3); dong.push({ x: this.x[j]!, y: this.y[j]! }); }
         this.song.push(dong);
         if (this.loi.length % 2) this.cau.push({ s0: s - 800, s1: s + 800, u0: 150, u1: 390, z: this.mucSong + 36 });
-      } else if ((c === 3 || c === 8) && s < this.dich - 3000 && this.choCuu.every((q) => Math.abs(q - s) > 4200)) this.choCuu.push(s);
+      } else if ((c === 3 || c === 8) && this.choCuu.every((q) => Math.abs(q - s) > 4200)) this.choCuu.push(s);
     }
   }
 
@@ -395,10 +455,10 @@ export class DuongDua {
     const dx = x - this.x[i]!, dy = y - this.y[i]!, cg = Math.cos(this.g[i]!), sg = Math.sin(this.g[i]!), g = this.doan[this.dg[i]!]!;
     return { i, s: Math.max(g.a * BUOC, Math.min((g.b - 1) * BUOC, i * BUOC + Math.max(-BUOC, Math.min(BUOC, dx * cg + dy * sg)))), u: -dx * sg + dy * cg };
   }
-  /** Quãng ngắn nhất còn lại tới đích khi đang ở (i, s) */
-  conLai(i: number, s: number): number {
+  /** Quãng ngắn nhất còn lại tới đích khi đang ở (i, s); con = quangToi(đích) */
+  conLai(con: Float32Array, i: number, s: number): number {
     const g = this.doan[this.dg[i]!]!, k = s / BUOC - i, j = Math.max(g.a, Math.min(g.b - 1, i + (k >= 0 ? 1 : -1)));
-    return this.con[i]! + (this.con[j]! - this.con[i]!) * Math.abs(k);
+    return con[i]! + (con[j]! - con[i]!) * Math.abs(k);
   }
   /** Khoảng cách từ (x, y) tới mép (kể cả lề) của con đường gần nhất: âm = đang ở trong một con đường nào đó */
   ngoaiLe(x: number, y: number): number {
@@ -440,7 +500,7 @@ export class DuongDua {
     const them = (loai: VatDua['loai'], s: number, u: number, dai = 0, r = 0) => { const p = this.diem(s, u); this.vat.push({ loai, s, u, x: p.x, y: p.y, goc: p.goc, dai, r, hat: hat++ }); };
     // Mọi lối đi cùng một luật (nhìn vật cản không đoán được lối nào đúng): giữa các quãng thẳng, xa ngã ba, thỉnh thoảng một chỗ phải xử lý
     let truocDay = 0;
-    for (const g of this.doan) for (let s = g.a * BUOC + (g.a ? 900 : this.xuatPhat + 2600), het = Math.min((g.b - 1) * BUOC - 900, g.a ? 1e9 : this.dich - 2200); s < het; s += 200) {
+    for (const g of this.doan) for (let s = g.a * BUOC + 900, het = (g.b - 1) * BUOC - 900; s < het; s += 200) {
       const i = Math.round(s / BUOC), c = this.c[i]!, nua = this.nua[i]!, h = rnd(), u = (rnd() < 0.5 ? -1 : 1) * nua * (0.25 + 0.4 * rnd());
       if (Math.abs(this.k[i]!) > 1 / 1300 || this.ganRe(s) || this.loi.some((q) => Math.abs(q - s) < 1100) || this.choCuu.some((q) => Math.abs(q - s) < 600)) continue;
       if (rnd() < 0.45) { s += 900; continue; }
@@ -455,8 +515,6 @@ export class DuongDua {
       else them('da', s, u, 0, 66);
       s += 1200 + rnd() * 600;
     }
-    // Rào kín cả đường trước khán đài: cú nhảy cuối cùng
-    them('rao', this.dich - 1500, 0, 1140);
     this.vat.sort((a, b) => a.s - b.s);
   }
 
@@ -483,10 +541,11 @@ export class DuongDua {
       o.add(khoa);
       this.canh.push({ loai, x: p.x, y: p.y, goc: h * 40, hat: i * 8 + q, to: 0.8 + 0.6 * bamSo(i, q, 14) });
     }
-    // Khán đài, lều hội hai bên đoạn về đích; đống đá ovoo buộc khăn xanh trên tường ở đèo, thảo nguyên, hồ băng
-    for (let s = this.dich - 1300; s < this.dich + 1300; s += 620) for (const ben of [-1, 1]) {
-      const p = this.diem(s, ben * (590 + 170));
-      this.canh.push({ loai: 'khanDai', x: p.x, y: p.y, goc: p.goc + (ben > 0 ? -Math.PI / 2 : Math.PI / 2), hat: Math.round(s), to: 1 });
+    // Khán đài hai bên một quãng thẳng ở lễ hội; đống đá ovoo buộc khăn xanh trên tường ở đèo, thảo nguyên, hồ băng
+    const hoi = this.c.map((v, i) => (v === 8 && this.giuaThang(i) ? i : -1)).filter((i) => i >= 0), giua = hoi[hoi.length >> 1];
+    if (giua !== undefined) for (const q of [-620, 0, 620]) for (const ben of [-1, 1]) {
+      const p = this.diem(giua * BUOC + q, ben * (590 + 170));
+      this.canh.push({ loai: 'khanDai', x: p.x, y: p.y, goc: p.goc + (ben > 0 ? -Math.PI / 2 : Math.PI / 2), hat: giua * 100 + q, to: 1 });
     }
     for (const c of [3, 5, 7]) {
       const ds = this.c.map((v, i) => (v === c && Math.abs(this.k[i]!) < 1e-5 ? i : -1)).filter((i) => i >= 0), i = ds[ds.length >> 1];
