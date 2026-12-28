@@ -9,13 +9,11 @@ import {
 } from './sinh-ton';
 import { PX, bam, lat, veDo3, veNguoi, type Gach, type HinhDo } from './ve-khoi';
 import { MAU_NGUOI, TheGioiSt, doCao, sungTay, tenDa } from './ve-the-gioi-st';
-import { trucCam, type Cam, type TrucCam } from './ve-3d';
+import { DPR_3D, trucCam, type Cam, type TrucCam } from './ve-3d';
 
 type Ctx = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
 const FONT = 'Khoi, system-ui, sans-serif';
-/** Trần hệ số điểm ảnh của canvas 3D (cho nhẹ máy) */
-const DPR_3D = 1.5;
 /** Khe đen giữa hai nửa màn hình */
 const GIUA_W = 10;
 /** Bản đồ nhỏ duy nhất, chung cả đội, sát thanh đen trên ở giữa màn hình (chỗ avatar); lúc còn người chơi trên máy bay thì phóng to để chọn chỗ nhảy */

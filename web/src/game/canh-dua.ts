@@ -5,7 +5,7 @@ import { hyp } from './toan';
 import { BUOC, CHANG, KHOI_THO, O_DAT, bamSo, duongDua, type CanhVat, type DuongDua, type MatDat, type VatDua } from './duong-dua';
 import { NGA_T, VP, vMax, type DuaNgua, type LoaiVp, type TayDua } from './dua-ngua';
 import { DV, bam, hopNguoi, lat, layDa, mauHop, truc, type Gach, type HopVe, type TenDa, type Truc, type V3 } from './ve-khoi';
-import { Luoi, May3D, rgb, type Cam, type CanhVe, type Mau } from './ve-3d';
+import { Luoi, May3D, rgb, xepGan, type Cam, type CanhVe, type Mau } from './ve-3d';
 
 const TAU = Math.PI * 2;
 const TRANG: Mau = [255, 255, 255, 255];
@@ -442,7 +442,8 @@ export class CanhDua {
     duc.xoa(); nguoi.xoa(); trong.xoa();
     const fx = Math.cos(cam.goc), fy = Math.sin(cam.goc), R = MANH * 0.71 + 200, sec = Math.sqrt(1 + cam.tx * cam.tx), manh: [number, number][] = [];
     const thay = (px: number, py: number, bk: number, xa: number) => { const dx = px - cam.x, dy = py - cam.y, z = dx * fx + dy * fy; return z > -bk && z < xa && Math.abs(dy * fx - dx * fy) < Math.max(0, z) * cam.tx + bk * sec; };
-    for (const m of this.manh) if (thay(m.x, m.y, R, SUONG[1])) manh.push([m.dau, m.so]);
+    // Mảnh gần vẽ trước: chỗ bị tường / đất gần che thì GPU bỏ qua luôn, khỏi tô chồng
+    for (const m of xepGan(this.manh.filter((q) => thay(q.x, q.y, R, SUONG[1])), cam)) manh.push([m.dau, m.so]);
     for (const o of g.dua) if (thay(o.x, o.y, 200, 9000)) this.veNgua(g, o, t, da);
     for (const v of g.vp) if (v.cho <= 0 && thay(v.x, v.y, 80, 5200)) this.veVp(v.loai, v.x, v.y, v.z, t);
     for (const c of g.cuu) {

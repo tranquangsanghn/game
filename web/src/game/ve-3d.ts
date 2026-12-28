@@ -123,6 +123,9 @@ export function trucCam(c: Cam): TrucCam {
   };
 }
 
+/** Trần hệ số điểm ảnh của canvas 3D (Đảo Sinh Tồn, đua ngựa) cho nhẹ máy */
+export const DPR_3D = 1.5;
+
 const GAN = 5;
 const XA = 60000;
 
@@ -140,9 +143,10 @@ uniform vec2 uSuong; uniform vec3 uMauSuong;
 vec3 suong(vec3 c, float d) { float k = clamp((d - uSuong.x) / (uSuong.y - uSuong.x), 0., 1.); return mix(c, uMauSuong, k * k); }
 uniform sampler2DArray uAnh;
 // Vân khối nét như Minecraft: nhìn gần thì toạ độ ảnh nhảy theo từng điểm ảnh gạch (viền mềm đúng 1 điểm ảnh màn hình), nhìn xa thì mip như thường
-vec4 gach(vec3 u, vec2 gx, vec2 gy) {
-  vec2 co = vec2(textureSize(uAnh, 0).xy), p = u.xy * co, r = clamp((abs(gx) + abs(gy)) * co, 1e-4, 1.), q = floor(p + .5);
-  return textureGrad(uAnh, vec3((q + clamp((p - q) / r, -.5, .5)) / co, u.z), gx, gy);
+// (texture() thường là đủ: gần thì toạ độ gần như đứng yên = mức ảnh nét nhất, xa thì r = 1 nên toạ độ không đổi; textureGrad chậm hơn hẳn trên card đồ hoạ tích hợp)
+vec4 gach(vec3 u) {
+  vec2 co = vec2(textureSize(uAnh, 0).xy), p = u.xy * co, r = clamp(fwidth(p), 1e-4, 1.), q = floor(p + .5);
+  return texture(uAnh, vec3((q + clamp((p - q) / r, -.5, .5)) / co, u.z));
 }`;
 
 const VS_KHOI = `${VS_CHUNG}
@@ -151,7 +155,7 @@ out vec3 vU; out vec4 vC; out float vD;
 void main() { gl_Position = chieu(aP); vU = aU; vC = aC; vD = distance(aP, uCam); }`;
 const FS_KHOI = `${FS_CHUNG}
 in vec3 vU; in vec4 vC; in float vD; uniform bool uDuc;
-void main() { vec4 t = gach(vU, dFdx(vU.xy), dFdy(vU.xy)); if (uDuc && t.a < .5) discard; ra = vec4(suong(t.rgb * vC.rgb, vD), uDuc ? 1. : t.a * vC.a); }`;
+void main() { vec4 t = gach(vU); if (uDuc && t.a < .5) discard; ra = vec4(suong(t.rgb * vC.rgb, vD), uDuc ? 1. : t.a * vC.a); }`;
 // Mặt đất: tra loại gạch của ô trong uO, nhân bóng đổ, tô vòng bo kế tiếp (trắng đứt), ngoài bo (tím), vòng nổ lựu đạn (đỏ)
 const VS_DAT = `${VS_CHUNG}
 layout(location=0) in vec2 aP; out vec2 vP;
@@ -162,9 +166,9 @@ void main() {
   vec2 o = floor(vP / 60.); float lop = 0.;
   bool trong = o.x >= 0. && o.y >= 0. && o.x < uSoO && o.y < uSoO;
   if (trong) lop = floor(texelFetch(uO, ivec2(o), 0).r * 255. + .5);
-  vec2 uv = vP / 60.; vec2 gx = dFdx(uv), gy = dFdy(uv);
+  vec2 uv = vP / 60.;
   if (lop < 8.) uv += vec2(uGio * .12, sin(uGio * .7) * .2);
-  vec3 c = gach(vec3(uv, lop), gx, gy).rgb;
+  vec3 c = gach(vec3(uv, lop)).rgb;
   if (trong) c *= 1. - texture(uBong, vP / (uSoO * 60.)).a;
   float d = distance(vec3(vP, 0.), uCam), net = 6. + d * .003;
   float b = distance(vP, uBo.xy); if (b > uBo.z) c = mix(c, vec3(.45, .16, .85), .38);
@@ -193,6 +197,12 @@ export interface NguonAnh { gach: HTMLCanvasElement[]; da: HTMLCanvasElement[]; 
 export interface CanhVe { suong: [number, number]; mauSuong: [number, number, number]; bo: [number, number, number]; bo1: [number, number, number]; nem: [number, number, number]; gio: number;
   /** Màu trời trên cao (thiếu = trắng xám nhạt); khongDat = không vẽ mặt đất phẳng (đua ngựa có mặt đất riêng trong lưới tĩnh) */
   troi?: [number, number, number]; khongDat?: boolean }
+
+/** Sắp các mảnh cảnh từ gần tới xa camera (sửa ngay trong mảng, khung sau gần như đã đúng thứ tự nên rất rẻ) */
+export function xepGan<T extends { x: number; y: number }>(ds: T[], cam: { x: number; y: number }): T[] {
+  const xa = (m: T) => (m.x - cam.x) ** 2 + (m.y - cam.y) ** 2;
+  return ds.sort((a, b) => xa(a) - xa(b));
+}
 
 export class May3D {
   private gl: WebGL2RenderingContext;
@@ -293,7 +303,7 @@ export class May3D {
     if (lap) {
       gl.generateMipmap(T);
       const e = gl.getExtension('EXT_texture_filter_anisotropic');
-      if (e) gl.texParameterf(T, e.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+      if (e) gl.texParameterf(T, e.TEXTURE_MAX_ANISOTROPY_EXT, 2);
     }
     return t;
   }

@@ -1,5 +1,6 @@
 import { BotDongDoi, type BamBot, type NhinBot } from './bot';
 import { hyp, type ChuoiCombo } from './toan';
+import { DPR_3D } from './ve-3d';
 import type { KhungSprite } from './sprite';
 import { VeCanvas } from './ve-canvas';
 import { AmThanh } from './am-thanh';
@@ -175,8 +176,13 @@ export interface CauTron { x: number; y: number; pha: 'san' | 'trong' | 'vo' | '
 /** Tự chỉnh độ phân giải: dưới FPS_THAP (so với 60, lúc đang mát máy tính theo FPS_MAT) thì giảm DPR_BUOC mỗi lần, không thấp hơn DPR_SAN;
  *  FPS ổn định ≥ FPS_TANG × FPS mục tiêu liền DPR_TANG_DEM lần đo (0,5s / lần) và đã chờ đủ dprChoTang từ lần hạ trước thì tăng lại một bậc */
 const FPS_THAP = 50;
+/** Tối đa bấy nhiêu lông gà / vụ nổ cùng lúc (đánh đông thì bỏ cái cũ nhất, chồng lên nhau không thấy khác) */
+const LONG_MAX = 160;
+const VET_MAX = 60;
 const DPR_BUOC = 0.25;
 const DPR_SAN = 0.6;
+/** FPS dưới mức này thì mỗi lần hạ 2 bậc độ phân giải */
+const FPS_THAP_HAN = 40;
 const DPR_TOI_DA = 2;
 const FPS_TANG = 0.95;
 const DPR_TANG_DEM = 10;
@@ -195,7 +201,9 @@ const MAT_BAT_DEM = 2;
 /** Vừa vào ván / tiếp tục sau tạm dừng: bỏ qua đo FPS chừng này ms (nạp ảnh, dựng ô nền, nhuộm sprite làm vài khung đầu rất chậm,
  *  trước đây vừa vào ván đã tự bật mát máy 40s và hạ độ phân giải dù sau đó máy chạy đủ 60) */
 const FPS_KHOI_MS = 4000;
-const MAT_THOI_GIAN = 40;
+const MAT_THOI_GIAN = 15;
+/** Khung đứng lâu hơn bấy nhiêu ms là do nạp / dựng cảnh một lần, không phải máy chậm: bỏ qua, đo FPS lại từ đầu */
+const KHUNG_NAP_MS = 400;
 /** Độ phân giải canvas nền so với điểm ảnh CSS (thấp để nhẹ, nền vốn mịn) */
 const NEN_TL = 0.5;
 const taoCauTron = (): CauTron[] => CAU_VI_TRI.map(([dx, dy], cua) => ({ x: MAP / 2 + dx, y: MAP / 2 + dy, pha: 'san', p: -1, t: 0, cua }));
@@ -885,8 +893,8 @@ const TL_GA: Record<LoaiGa, number> = { hen: 1, rooster: 1.1, flyer: 1, boss: 2.
 const BAN_KINH_GA = 44;
 // Từ chân tới tâm thân gà (đơn vị sprite, trước khi nhân TL_GA)
 const CHAN_GA = 40;
-const MAU_LONG: Record<LoaiGa, string> = { hen: '#fff6d5', rooster: '#ce3024', flyer: '#40404e', boss: '#ce3024' };
-const MAU_LONG_TUONG = ['#fff6d5', '#ce3024', '#40404e'];
+export const MAU_LONG: Record<LoaiGa, string> = { hen: '#fff6d5', rooster: '#ce3024', flyer: '#40404e', boss: '#ce3024' };
+export const MAU_LONG_TUONG = ['#fff6d5', '#ce3024', '#40404e'];
 const MAU_GA = { hen: GA_TRANG, rooster: GA_DO, flyer: GA_DEN, boss: GA_TUONG } satisfies Record<LoaiGa, KhungSprite>;
 const MAU_SANG = 'brightness(1.7) saturate(0.6)';
 // Bộ lọc màu của gà tướng: nháy sáng báo hiệu Lao / Bay, rồi 3 màu đen / vàng / đỏ (vẽ bằng atlas nhuộm sẵn, xem ve-canvas.ts)
@@ -1828,6 +1836,8 @@ export class Game {
       this.canvasEl.before(this.canvasNen);
       this.ctxNen = this.canvasNen.getContext('2d');
       this.ve.napTruoc(...NHAN_VAT.map((v) => v.atlas), SP_VG_CHUONG.atlas, SP_CAU.atlas, SP_NGOC.atlas, SP_MB.atlas, SP_PT.atlas, SP_CELL.atlas, SP_CELL_TIEC.atlas, SP_GINYU.atlas, SP_FRIEZA.atlas, SP_FRIEZA_VANG.atlas, SP_BOM.atlas, SP_BA.atlas, SP_QUAI.atlas, SP_NGUA.atlas, ...CHUONG_LOAI.map((l) => l.atlas));
+      for (const sp of [GA_TRANG, GA_DO, GA_DEN, GA_TUONG]) this.ve.atlasMuot.add(sp.atlas);
+      this.ve.mipTruoc(GA_TRANG.atlas, GA_DO.atlas, GA_DEN.atlas, GA_TUONG.atlas, SP_MB.atlas, SP_NGOC.atlas, SP_FRIEZA_VANG.atlas);
       for (const sp of [GA_TRANG, GA_DO, GA_DEN]) this.ve.nhuomTruoc(sp.atlas, [MAU_SANG, LOC_SOCOLA, LOC_SOCOLA_HONG]);
       this.ve.nhuomTruoc(GA_TUONG.atlas, [MAU_SANG, LOC_BAO, LOC_DEN, LOC_VANG, LOC_DO, LOC_SOCOLA, LOC_THE, LOC_LAO, LOC_BAY, LOC_TRON, LOC_SO_HO]);
       this.ve.nhuomTruoc(SP_CELL.atlas, [LOC_SOCOLA]);
@@ -2079,7 +2089,9 @@ export class Game {
         // Vừa tăng lên mà phải hạ ngay: máy không gánh nổi mức đó, lần sau chờ lâu hơn mới thử tăng lại
         this.dprChoTang = now - this.dprLucTang < DPR_DAO_DONG ? Math.min(DPR_CHO_TOI_DA, this.dprChoTang * 2) : DPR_CHO;
         this.dprLucHa = now;
-        this.dprTran = Math.max(DPR_SAN, this.dpr - DPR_BUOC);
+        // Map 3D tô tối đa DPR_3D: hạ từ mức đó (trên nữa không đổi gì); chậm hẳn thì hạ 2 bậc một lần cho mau tới mức chạy được
+        const tu = this.st || this.dua ? Math.min(this.dpr, DPR_3D) : this.dpr;
+        this.dprTran = Math.max(DPR_SAN, tu - (this.fps < (FPS_THAP_HAN * mucTieu) / 60 ? 2 : 1) * DPR_BUOC);
         this.datKhung();
       }
       return;
@@ -2098,6 +2110,7 @@ export class Game {
   /** Tự bật / tắt mát máy (gọi mỗi 0,5s): chỉ đo khi đang chơi; đang bật thì không xét FPS (FPS bị giới hạn 30), hết giờ thì tắt */
   /** Mốc (ms) bắt đầu đo FPS lại sau khi vào ván / tiếp tục (FPS_KHOI_MS) */
   private fpsCho = 0;
+  private man3DTruoc = false;
   private tuMatMay(): void {
     if (this.man !== 'play' || document.hidden) { this.matDem = 0; return; }
     if (!this.matMay && performance.now() < this.fpsCho) { this.matDem = 0; return; }
@@ -2109,6 +2122,15 @@ export class Game {
     } else {
       if (this.fps >= MAT_BAT_FPS) { this.matDem = 0; return; }
       if (++this.matDem < MAT_BAT_DEM) return;
+      // Còn hạ độ phân giải được thì hạ ngay thay vì khoá 30 FPS: chỉ khoá khi đã ở mức thấp nhất mà vẫn chậm
+      if (this.dpr > DPR_SAN) {
+        this.matDem = this.fpsThap = 0;
+        this.dprChoTang = performance.now() - this.dprLucTang < DPR_DAO_DONG ? Math.min(DPR_CHO_TOI_DA, this.dprChoTang * 2) : DPR_CHO;
+        this.dprLucHa = performance.now();
+        this.dprTran = Math.max(DPR_SAN, Math.min(this.dpr - 2 * DPR_BUOC, DPR_MAT));
+        this.datKhung();
+        return;
+      }
       this.matMay = true;
       this.matMayCon = MAT_THOI_GIAN;
       this.dprTran = Math.max(DPR_SAN, Math.min(this.dpr, this.dprTranThat()));
@@ -2137,7 +2159,11 @@ export class Game {
     const dt = Math.max(0, Math.min(0.05, (now - this.lanCuoi) / 1000));
     // Đếm FPS thật (số khung hình vẽ ra mỗi giây), cập nhật mỗi 0.5 giây
     this.fpsDem++;
-    if (now - this.fpsMoc >= 500) {
+    // Vừa vào / ra map 3D (dựng cảnh) hoặc một khung đứng rất lâu: chưa xét hạ độ phân giải / mát máy, chờ cảnh chạy ổn đã
+    const man3D = !!this.st || !!this.dua;
+    if (man3D !== this.man3DTruoc) { this.man3DTruoc = man3D; this.fpsCho = Math.max(this.fpsCho, now + FPS_KHOI_MS); }
+    if (now - this.lanCuoi > KHUNG_NAP_MS) { this.fpsDem = 0; this.fpsMoc = now; this.fpsCho = Math.max(this.fpsCho, now + 1000); }
+    else if (now - this.fpsMoc >= 500) {
       this.fps = Math.round((this.fpsDem * 1000) / (now - this.fpsMoc));
       this.fpsDem = 0;
       this.fpsMoc = now;
@@ -3383,9 +3409,11 @@ export class Game {
       l.xoay += l.vxoay * dt;
     }
     this.long = this.long.filter((l) => l.t < 1.3);
+    if (this.long.length > LONG_MAX) this.long.splice(0, this.long.length - LONG_MAX);
 
     for (const v of this.vet) v.t += dt;
     this.vet = this.vet.filter((v) => v.t < (v.loai === 'chay' ? 0.7 : 0.45));
+    if (this.vet.length > VET_MAX) this.vet.splice(0, this.vet.length - VET_MAX);
   }
 
   // Góc rung của quả trứng sắp nở

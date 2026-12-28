@@ -5,7 +5,7 @@ import { BUOC, MC_D, MC_N } from './duong-dua';
 import { DS_VP, DUA_SO_VAN, VP, type DuaNgua, type TayDua } from './dua-ngua';
 import { CanhDua, NGUA_LONG, hopNgua } from './canh-dua';
 import { truc, veHop } from './ve-khoi';
-import { trucCam, type Cam } from './ve-3d';
+import { DPR_3D, trucCam, type Cam } from './ve-3d';
 import type { KhungSprite } from './sprite';
 
 type Ctx = CanvasRenderingContext2D;
@@ -22,8 +22,6 @@ export const NGUA_KHUNG = { dung: 0, phi: [1, 2, 3, 4, 5, 6], trai: [7, 8, 9, 10
 /** Hình mượn của bộ vẽ chính: viên ngọc rồng 6 sao */
 export interface HinhDua { ngoc: (ctx: Ctx, x: number, y: number, k: number) => void }
 
-/** Trần hệ số điểm ảnh của canvas 3D (cho nhẹ máy) */
-const DPR_3D = 1.5;
 /** Khe đen giữa hai nửa màn hình · cạnh bản đồ mê cung chung (giữa, sát thanh đen trên, như Đảo Sinh Tồn) */
 const GIUA_W = 6;
 const BD_CO = 250;

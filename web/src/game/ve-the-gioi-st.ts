@@ -10,7 +10,7 @@ import {
   DV, KHUNG_NHA, bam, hopChao, hopDo, hopDu, hopHom, hopMayBay, hopNguoi, hopSung, hopXe, lat, layDa, mauHop, truc,
   type DangNguoi, type Gach, type HinhDo, type HopVe, type TenDa,
 } from './ve-khoi';
-import { Luoi, May3D, rgb, trucCam, type Cam, type CanhVe, type Mau } from './ve-3d';
+import { Luoi, May3D, rgb, trucCam, xepGan, type Cam, type CanhVe, type Mau } from './ve-3d';
 
 const TAU = Math.PI * 2;
 export const MAU_NGUOI = ['#4da3ff', '#ffe23b'];
@@ -348,7 +348,8 @@ export class TheGioiSt {
     if (l.trang === 'dat') this.veTay(st, l, t);
     // Mảnh cảnh tĩnh nằm trong góc nhìn
     const f = trucCam(cam).f, fx = Math.cos(cam.goc), fy = Math.sin(cam.goc), R = MANH * 0.71 + 330, sec = Math.sqrt(1 + cam.tx * cam.tx), manh: [number, number][] = [];
-    for (const m of this.manh) {
+    // Mảnh gần vẽ trước (xepGan) để GPU bỏ qua chỗ bị che
+    for (const m of xepGan(this.manh, cam)) {
       const dx = m.x - cam.x, dy = m.y - cam.y, d = hyp(dx, dy);
       if (d > suong[1] + R) continue;
       const z = dx * fx + dy * fy;

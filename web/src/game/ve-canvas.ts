@@ -1,8 +1,9 @@
+import { duongDua } from './duong-dua';
 import { hyp } from './toan';
 import type { ChuongTiec } from './tiec';
 import { HN } from './do-hieu-nang';
 import type { ConBu } from './con-bu';
-import { CAY_TO_HE_SO, VO_T, type Game, type Ga, type TrangTri, type Cuu, type CauTron, type MbHinh } from './game';
+import { CAY_TO_HE_SO, MAU_LONG, MAU_LONG_TUONG, VO_T, type Game, type Ga, type TrangTri, type Cuu, type CauTron, type MbHinh } from './game';
 import type { KhungSprite } from './sprite';
 import { cellHpMax, MUC_MB, CELL_TEN, cellK, CELL_CHET_T, CELL_KHUNG, SO_CAP, SP_CELL, type Cell } from './cell';
 import { BANH_FPS, BANH_HINH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, TIEC_CHUONG_T } from './tiec';
@@ -128,6 +129,9 @@ const O_AP = 16;
 const O_KHOI = 16;
 const O_NEN_MAX = 120;
 const O_NEN_TAO = 5;
+/** Quỹ giờ (ms) dựng ô nền mỗi khung: ô trong màn hình / ô vòng ngoài. Máy chậm dựng một ô mất ~8ms, dựng 5 ô một khung là khựng */
+const O_NEN_MS_TRONG = 6;
+const O_NEN_MS = 2;
 /** Màu biển (trùng màu nền CSS của canvas.canvas-nen) và bóng sẫm dưới chân vách */
 /** Khối (i, j) là đất (bỏ thần điện vì có nền riêng, và mê cung bom vì nằm trong lòng kim tự tháp) */
 const khoiDat = (i: number, j: number): boolean => {
@@ -165,6 +169,155 @@ const XE_QUANH = 0.35;
 /** Màu chưởng quái bắn xe trên màn bay, theo loại: xanh, vàng, tím */
 const MAU_CHUONG_BAY = ['#5fd4ff', '#ffd84a', '#d06bff'];
 
+/** Hình vật phẩm trên đất: r, y = bán kính và độ cao vầng sáng; bong = nửa bề rộng bóng; yThan = độ cao tâm thân; ve = vẽ thân (gốc ở tâm thân) */
+const veTao = (mau: string) => (x: CanvasRenderingContext2D): void => {
+  duongTron(x, 20);
+  x.fillStyle = mau;
+  x.fill();
+  x.strokeStyle = '#fff';
+  x.lineWidth = 3;
+  x.stroke();
+  // Cuống và lá
+  x.strokeStyle = '#6b3f1d';
+  x.lineCap = 'round';
+  x.beginPath();
+  x.moveTo(0, -18);
+  x.lineTo(3, -28);
+  x.stroke();
+  duongElip(x, 9, 5, 11, -26);
+  x.fillStyle = '#35d96a';
+  x.fill();
+  // Điểm sáng
+  duongTron(x, 4.5, -8, -7);
+  x.fillStyle = 'rgba(255,255,255,0.75)';
+  x.fill();
+};
+const VAT_PHAM: Record<'do' | 'xanh' | 'socola' | 'dau', { r: number; y: number; bong: number; sang: string; yThan: number; ve: (x: CanvasRenderingContext2D) => void }> = {
+  do: { r: 40, y: -30, bong: 24, sang: 'rgba(255,59,59,0.16)', yThan: -26, ve: veTao('#ff3b3b') },
+  xanh: { r: 40, y: -30, bong: 24, sang: 'rgba(47,168,255,0.16)', yThan: -26, ve: veTao('#2fa8ff') },
+  // Thanh socola: nền nâu, ô vuông, bóng sáng
+  socola: { r: 42, y: -28, bong: 28, sang: 'rgba(201,138,75,0.16)', yThan: -30, ve: (x) => {
+    x.rotate(rad(-8));
+    tronCD(x, -24, -16, 48, 32, 5);
+    x.fillStyle = '#6b3a1e';
+    x.fill();
+    x.strokeStyle = '#fff';
+    x.lineWidth = 3;
+    x.stroke();
+    x.strokeStyle = '#4a2610';
+    x.lineWidth = 2;
+    x.beginPath();
+    for (const i of [-8, 8]) { x.moveTo(i, -16); x.lineTo(i, 16); }
+    x.moveTo(-24, 0);
+    x.lineTo(24, 0);
+    x.stroke();
+    x.fillStyle = 'rgba(255,230,200,0.5)';
+    tronCD(x, -20, -13, 10, 5, 2);
+    x.fill();
+  } },
+  // Hạt đậu thần: to bằng nửa viên ngọc rồng (dài ~70), đường lõm giữa hạt + điểm sáng
+  dau: { r: 55, y: -34, bong: 34, sang: 'rgba(123,224,74,0.18)', yThan: -34, ve: (x) => {
+    x.rotate(-0.5);
+    duongElip(x, 36, 21);
+    x.fillStyle = '#6fcf3a';
+    x.fill();
+    x.strokeStyle = '#2f7d1e';
+    x.lineWidth = 3;
+    x.stroke();
+    x.strokeStyle = 'rgba(40,110,30,0.7)';
+    x.beginPath();
+    x.moveTo(-24, 2);
+    x.quadraticCurveTo(0, 12, 24, 2);
+    x.stroke();
+    duongElip(x, 12, 5, -10, -9);
+    x.fillStyle = 'rgba(255,255,255,0.7)';
+    x.fill();
+  } },
+};
+
+/** Số khung vụ nổ / vòng sáng dựng sẵn trong atlas hiệu ứng */
+const HU_CHAY = 10;
+const HU_VONG = 8;
+const VIEC_NHIP = 4;
+/** Bán kính vòng sáng ở tiến độ k (vòng sống 0,45s) */
+const rVong = (loai: 'no' | 'bui', k: number) => (loai === 'no' ? 30 + k * 90 : 8 + k * 22.5);
+
+/** Vẽ một khung vụ nổ cỡ 1 ở tiến độ k: quầng lửa (trắng vàng → cam → đỏ sẫm), khói, 10 tia lửa hướng cố định theo `kieu` */
+function khungChay(x: CanvasRenderingContext2D, k: number, kieu: number): void {
+  const a = dongHe(1 - k), R = 40 + k * 190;
+  const lua = x.createRadialGradient(0, 0, 0, 0, 0, R);
+  lua.addColorStop(0, `rgba(255,252,210,${a})`);
+  lua.addColorStop(0.3, `rgba(255,190,50,${a * 0.9})`);
+  lua.addColorStop(0.65, `rgba(235,80,25,${a * 0.6})`);
+  lua.addColorStop(1, 'rgba(90,25,10,0)');
+  duongTron(x, R);
+  x.fillStyle = lua;
+  x.fill();
+  duongTron(x, R * 0.7, 0, -R * 0.4 * k);
+  x.fillStyle = `rgba(40,30,28,${a * 0.25})`;
+  x.fill();
+  x.lineCap = 'round';
+  x.lineWidth = 6 * a + 1;
+  for (let i = 0; i < 10; i++) {
+    const g = rad(kieu * 17 + i * 36), r0 = R * (0.55 + 0.25 * ((i * 7) % 3) / 2), r1 = r0 + 30 * (1 - k * 0.5);
+    x.strokeStyle = i % 2 ? `rgba(255,220,90,${a})` : `rgba(255,120,40,${a})`;
+    x.beginPath();
+    x.moveTo(Math.cos(g) * r0, Math.sin(g) * r0 * 0.8);
+    x.lineTo(Math.cos(g) * r1, Math.sin(g) * r1 * 0.8);
+    x.stroke();
+  }
+}
+
+/**
+ * Atlas hiệu ứng: trước đây mỗi vụ nổ tạo gradient mới + 10 nét, mỗi lông gà tô + viền một Path2D mỗi khung; đánh đông trong vườn gà
+ * (~100 vụ nổ, ~500 lông) trình duyệt mất gấp ~3 lần thời gian vẽ cả cảnh. Nay mỗi vật chỉ một drawImage từ cùng một ảnh (~5MB).
+ */
+function dungHieuUng(): { cv: HTMLCanvasElement; o: Map<string, { x: number; y: number; c: number; nua: number }> } {
+  const ds: { ten: string; nua: number; tl: number; ve: (x: CanvasRenderingContext2D) => void }[] = [];
+  for (let i = 0; i < HU_CHAY; i++) for (const kieu of [0, 1]) {
+    const k = i / HU_CHAY, R = 40 + k * 190;
+    ds.push({ ten: `chay${kieu}|${i}`, nua: Math.max(R * 1.1, R * 0.8 + 31) + 5, tl: 0.7, ve: (x) => khungChay(x, k, kieu) });
+  }
+  for (let i = 0; i < HU_VONG; i++) for (const loai of ['no', 'bui'] as const) {
+    const k = i / HU_VONG, r = rVong(loai, k), a = 1 - k;
+    ds.push({ ten: `${loai}|${i}`, nua: r + 6, tl: 1, ve: (x) => {
+      duongTron(x, r);
+      if (loai === 'no') { x.fillStyle = `rgba(255,159,208,${0.35 * a * a})`; x.fill(); }
+      x.strokeStyle = loai === 'no' ? `rgba(255,214,236,${a})` : `rgba(255,248,220,${a})`;
+      x.lineWidth = loai === 'no' ? 8 : 4;
+      x.stroke();
+    } });
+  }
+  for (const mau of [...Object.values(MAU_LONG), ...MAU_LONG_TUONG]) ds.push({ ten: `long|${mau}`, nua: 11, tl: 2, ve: (x) => {
+    x.fillStyle = mau;
+    x.fill(duong().long);
+    x.strokeStyle = 'rgba(0,0,0,0.19)';
+    x.lineWidth = 1;
+    x.stroke(duong().long);
+  } });
+  // Xếp hàng ngang từ hình to tới nhỏ, cách nhau 2 điểm ảnh
+  ds.sort((a, b) => b.nua * b.tl - a.nua * a.tl);
+  const W = 1024, o = new Map<string, { x: number; y: number; c: number; nua: number }>();
+  let x = 0, y = 0, cao = 0;
+  for (const d of ds) {
+    const c = Math.ceil(2 * d.nua * d.tl);
+    if (x + c > W) { x = 0; y += cao + 2; cao = 0; }
+    o.set(d.ten, { x, y, c, nua: d.nua });
+    x += c + 2;
+    cao = Math.max(cao, c);
+  }
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = y + cao;
+  const g = cv.getContext('2d')!;
+  for (const d of ds) {
+    const q = o.get(d.ten)!, k = q.c / (2 * d.nua);
+    g.setTransform(k, 0, 0, k, q.x + q.c / 2, q.y + q.c / 2);
+    d.ve(g);
+  }
+  return { cv, o };
+}
+
 export class VeCanvas {
   /** Quả địa cầu to của màn bay */
   private diaCau = new DiaCau();
@@ -194,6 +347,8 @@ export class VeCanvas {
   private hopCv: HTMLCanvasElement | null = null;
   /** Quầng sáng đỏ cam của Cell đỏ vẽ sẵn thành ảnh (quangCellDo) */
   private quangDo: HTMLCanvasElement | null = null;
+  /** Atlas hiệu ứng (vụ nổ, vòng sáng, lông gà) dựng sẵn một lần, dùng chung một ảnh nên GPU gom được các lần vẽ */
+  private hu: ReturnType<typeof dungHieuUng> | null = null;
   /** Cell đỏ đã vẽ quầng sáng ở canvas nền khung này (veNenRieng), canvas chính bỏ qua */
   private quangNen = new Set<Cell>();
   /** Elip (nền + viền) vẽ sẵn đúng cỡ điểm ảnh trên màn hình: khoá `rx|ry|dày|nền|viền` (điểm ảnh thật, làm tròn 4px) */
@@ -221,10 +376,35 @@ export class VeCanvas {
   nhuomTruoc(atlas: string, boLoc: string[]): void {
     this.lay(atlas);
     const img = this.anh.get(atlas)!;
-    const lam = () => boLoc.forEach((f) => this.nguon(atlas, f));
+    const lam = () => boLoc.forEach((f) => { this.nguon(atlas, f); this.mipSau(atlas, f); });
     if (img.complete) lam();
     else img.addEventListener('load', lam, { once: true });
   }
+
+  /** Hẹn dựng sẵn bản thu nhỏ của atlas (chỉ sprite vẽ mịn cần): không thì lần đầu gà mẹ đổi màu chiêu giữa trận phải dựng ngay, khựng một nhịp */
+  mipTruoc(...atlas: string[]): void {
+    for (const a of atlas) this.mipSau(a, null);
+  }
+
+  private mipSau(atlas: string, boLoc: string | null): void {
+    if (boLoc && !this.atlasMuot.has(atlas)) return;
+    for (const L of [2, 4]) this.viec.push(() => {
+      const goc = this.nguon(atlas, boLoc);
+      if (goc) this.layMip(atlas, boLoc, goc, L);
+      return !!goc;
+    });
+  }
+
+  /** Atlas của sprite vẽ mịn (gà): bản nhuộm cũng cần bản thu nhỏ */
+  atlasMuot = new Set<string>();
+  /** Việc dựng ảnh sẵn làm dần, mỗi VIEC_NHIP khung một việc (màn chọn, lúc bay chọn lục địa); trả false = ảnh chưa nạp, để sau */
+  private viec: (() => boolean)[] = [() => !!(this.hu ??= dungHieuUng()), () => !!duongDua()];
+  private lamViec(): void {
+    if (!this.viec.length || ++this.viecKhung % VIEC_NHIP) return;
+    const v = this.viec.shift()!;
+    if (!v()) this.viec.push(v);
+  }
+  private viecKhung = 0;
 
   /** Ảnh nguồn để vẽ: atlas gốc, hoặc bản đã nhuộm theo boLoc (chuỗi CSS filter) */
   private nguon(url: string, boLoc: string | null): CanvasImageSource | null {
@@ -303,6 +483,7 @@ export class VeCanvas {
 
   /** Vẽ 1 khung hình. Kích thước (px) lấy từ chính canvas; dpr là hệ số điểm ảnh. Phép chiếu khung nhìn → màn hình lấy từ c.phepChieu(). */
   ve(ctx: CanvasRenderingContext2D, c: Game, dpr: number, ctxNen: CanvasRenderingContext2D | null = null, dprNen = 1): void {
+    this.lamViec();
     const { W, H, BAR, SIDE } = c;
     const { s, ox, oy } = c.phepChieu();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -519,8 +700,11 @@ export class VeCanvas {
     }
     can.sort((a, b) => a.d - b.d);
     let tao = 0;
-    for (const { i, j } of can) {
-      if (tao >= (khung < 5 ? 40 : O_NEN_TAO)) break;
+    const luc = performance.now();
+    for (const { i, j, d } of can) {
+      // Ô đang nằm trong màn hình được dựng lâu hơn một chút để không hở nền; ô vòng ngoài thì chỉ dựng khi còn giờ
+      const trong = d < hyp(x1 - x0, y1 - y0) / 2 + T * 0.5;
+      if (khung >= 5 && tao > 0 && (tao >= O_NEN_TAO || performance.now() - luc > (trong ? O_NEN_MS_TRONG : O_NEN_MS))) break;
       const cv = this.taoONen(img, i, j);
       if (cv) tao++;
       this.oNen.set(i * 100003 + j, { cv, dung: khung });
@@ -840,23 +1024,9 @@ export class VeCanvas {
         const s = 1.9 * (v.co ?? 1);
         ctx.scale(s, s);
         this.sprite(ctx, c.SP_VG_CHUONG, 3 + Math.min(4, Math.floor(k * 6)), false, false);
-      } else if (v.loai === 'chay') {
-        this.veChay(ctx, v, k);
-      } else if (v.loai === 'no') {
-        duongTron(ctx, 30 + v.t * 200);
-        ctx.fillStyle = '#ff9fd0';
-        ctx.globalAlpha = dongHe(1 - k) * 0.35 * dongHe(1 - k);
-        ctx.fill();
-        ctx.globalAlpha = dongHe(1 - k);
-        ctx.strokeStyle = '#ffd6ec';
-        ctx.lineWidth = 8;
-        ctx.stroke();
-      } else {
-        duongTron(ctx, 8 + v.t * 50);
-        ctx.strokeStyle = '#fff8dc';
-        ctx.lineWidth = 4;
-        ctx.stroke();
-      }
+      } else if (v.loai === 'chay') this.veChay(ctx, v, k);
+      else if (v.loai === 'no') this.veVong(ctx, 'no', k, 30 + v.t * 200);
+      else this.veVong(ctx, 'bui', k, 8 + v.t * 50);
       ctx.restore();
     }
 
@@ -908,8 +1078,7 @@ export class VeCanvas {
     this.veVatMc(ctx, c);
     for (const v of c.vatPhamView) {
       if (v.loai === 'ngoc') continue; // vẽ sau cảnh vật
-      if (v.loai === 'socola') this.veSocola(ctx, v);
-      else this.veVatPham(ctx, v);
+      this.veVatPham(ctx, v);
     }
 
     HN.moc('ve.vetTrungVp');
@@ -1082,14 +1251,17 @@ export class VeCanvas {
         ctx.moveTo(vt.xs, vt.ys);
         ctx.lineTo(vt.x, vt.y);
         ctx.stroke();
-        const gr = ctx.createRadialGradient(vt.x, vt.y, 0, vt.x, vt.y, 52);
-        gr.addColorStop(0, '#ffffff');
-        gr.addColorStop(0.35, '#fff3a8');
-        gr.addColorStop(0.75, 'rgba(255,190,40,0.9)');
-        gr.addColorStop(1, 'rgba(255,150,0,0)');
-        ctx.fillStyle = gr;
-        duongTron(ctx, 52, vt.x, vt.y);
-        ctx.fill();
+        ctx.translate(vt.x, vt.y);
+        this.sanHop(ctx, 'danSb', -52, -52, 104, 104, (x) => {
+          const gr = x.createRadialGradient(0, 0, 0, 0, 0, 52);
+          gr.addColorStop(0, '#ffffff');
+          gr.addColorStop(0.35, '#fff3a8');
+          gr.addColorStop(0.75, 'rgba(255,190,40,0.9)');
+          gr.addColorStop(1, 'rgba(255,150,0,0)');
+          x.fillStyle = gr;
+          duongTron(x, 52);
+          x.fill();
+        });
         ctx.restore();
         continue;
       }
@@ -1103,28 +1275,27 @@ export class VeCanvas {
       ctx.moveTo(vt.xs, vt.ys);
       ctx.lineTo(vt.x, vt.y);
       ctx.stroke();
-      this.sang(ctx, mauDan);
-      duongTron(ctx, 30, vt.x, vt.y);
-      ctx.fillStyle = mauDan;
-      ctx.fill();
-      ctx.strokeStyle = c.nguoi[d.p].mau;
-      ctx.lineWidth = 3;
-      ctx.stroke();
+      ctx.translate(vt.x, vt.y);
+      const vien = c.nguoi[d.p].mau;
+      this.sanHop(ctx, `dan|${mauDan}|${vien}`, -52, -52, 104, 104, (x) => {
+        this.sang(x, mauDan);
+        duongTron(x, 30);
+        x.fillStyle = mauDan;
+        x.fill();
+        x.strokeStyle = vien;
+        x.lineWidth = 3;
+        x.stroke();
+      });
       ctx.restore();
     }
 
     // Lông bay
-    const P = duong();
     for (const l of c.longView) {
       ctx.save();
       ctx.translate(l.x, l.y);
       ctx.rotate(rad(l.xoay));
       ctx.globalAlpha = dongHe(1 - l.t / 1.3);
-      ctx.fillStyle = l.mau;
-      ctx.fill(P.long);
-      ctx.strokeStyle = 'rgba(0,0,0,0.19)';
-      ctx.lineWidth = 1;
-      ctx.stroke(P.long);
+      this.veHu(ctx, `long|${l.mau}`);
       ctx.restore();
     }
 
@@ -1136,144 +1307,50 @@ export class VeCanvas {
     ctx.globalAlpha = 1;
   }
 
-  // Cháy nổ: quầng lửa (trắng vàng → cam → đỏ sẫm) nở ra, tia lửa bắn toả ra và khói đen mờ dần. Gốc toạ độ đã ở tâm vụ nổ; k = 0..1 tiến độ
-  private veChay(ctx: CanvasRenderingContext2D, v: { id: number; t: number; co?: number }, k: number): void {
-    const co = v.co ?? 1;
-    const a = dongHe(1 - k);
-    const R = (40 + k * 190) * co;
-    const lua = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
-    lua.addColorStop(0, `rgba(255,252,210,${a})`);
-    lua.addColorStop(0.3, `rgba(255,190,50,${a * 0.9})`);
-    lua.addColorStop(0.65, `rgba(235,80,25,${a * 0.6})`);
-    lua.addColorStop(1, 'rgba(90,25,10,0)');
-    ctx.globalAlpha = 1;
-    duongTron(ctx, R);
-    ctx.fillStyle = lua;
-    ctx.fill();
-    // Khói
-    duongTron(ctx, R * 0.7, 0, -R * 0.4 * k);
-    ctx.fillStyle = `rgba(40,30,28,${a * 0.25})`;
-    ctx.fill();
-    // Tia lửa (hướng cố định theo id vụ nổ)
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 6 * co * a + 1;
-    for (let i = 0; i < 10; i++) {
-      const g = ((v.id * 37 + i * 36) % 360) * (Math.PI / 180);
-      const r0 = R * (0.55 + 0.25 * ((i * 7) % 3) / 2);
-      const r1 = r0 + 30 * co * (1 - k * 0.5);
-      ctx.strokeStyle = i % 2 ? `rgba(255,220,90,${a})` : `rgba(255,120,40,${a})`;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(g) * r0, Math.sin(g) * r0 * 0.8);
-      ctx.lineTo(Math.cos(g) * r1, Math.sin(g) * r1 * 0.8);
-      ctx.stroke();
-    }
-    ctx.lineCap = 'butt';
+  /** Vụ nổ: khung dựng sẵn trong atlas hiệu ứng (gốc toạ độ ở tâm vụ nổ, k = 0..1 tiến độ), phóng theo `co`, nở / mờ mượt giữa hai khung */
+  private veChay(ctx: CanvasRenderingContext2D, v: { id: number; co?: number }, k: number): void {
+    const i = Math.min(HU_CHAY - 1, Math.floor(k * HU_CHAY)), kf = i / HU_CHAY;
+    const s = ((v.co ?? 1) * (40 + k * 190)) / (40 + kf * 190);
+    ctx.globalAlpha = dongHe((1 - k) / (1 - kf));
+    ctx.scale(v.id & 2 ? -s : s, s);
+    this.veHu(ctx, `chay${v.id & 1}|${i}`);
   }
 
-  // Thanh socola: nền nâu, ô vuông, bóng sáng; nảy nhẹ trên đất
-  private veSocola(ctx: CanvasRenderingContext2D, v: { x: number; y: number; t: number }): void {
-    ctx.save();
-    ctx.translate(v.x, v.y);
-    ctx.globalAlpha = v.t > 37 && (v.t * 6) % 1 < 0.5 ? 0.35 : 1;
-    duongElip(ctx, 28, 8);
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.fill();
-    duongTron(ctx, 42, 0, -28);
-    ctx.fillStyle = `rgba(201,138,75,${0.12 + 0.08 * ((v.t * 4) % 1)})`;
-    ctx.fill();
-    const tri = (v.t * 4) % 2 < 1 ? (v.t * 4) % 1 : 1 - ((v.t * 4) % 1);
-    ctx.translate(0, -30 - 5 * tri);
-    ctx.rotate(rad(-8));
-    tronCD(ctx, -24, -16, 48, 32, 5);
-    ctx.fillStyle = '#6b3a1e';
-    ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    // Ô vuông
-    ctx.strokeStyle = '#4a2610';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (const x of [-8, 8]) { ctx.moveTo(x, -16); ctx.lineTo(x, 16); }
-    ctx.moveTo(-24, 0);
-    ctx.lineTo(24, 0);
-    ctx.stroke();
-    // Bóng sáng
-    ctx.fillStyle = 'rgba(255,230,200,0.5)';
-    tronCD(ctx, -20, -13, 10, 5, 2);
-    ctx.fill();
-    ctx.restore();
+  /** Vòng sáng nở ra ('no' hồng có nền, 'bui' trắng vàng) bán kính r, khung dựng sẵn */
+  private veVong(ctx: CanvasRenderingContext2D, loai: 'no' | 'bui', k: number, r: number): void {
+    const i = Math.min(HU_VONG - 1, Math.floor(k * HU_VONG)), kf = i / HU_VONG;
+    const s = r / rVong(loai, kf);
+    ctx.globalAlpha = dongHe((1 - k) / (1 - kf));
+    ctx.scale(s, s);
+    this.veHu(ctx, `${loai}|${i}`);
   }
 
-  // Hạt đậu thần: hạt đậu xanh to bằng nửa viên ngọc rồng (ngọc vẽ ~140px, đậu dài ~70px), nảy nhẹ, có vầng sáng xanh lá
-  private veDau(ctx: CanvasRenderingContext2D, v: { x: number; y: number; t: number }): void {
-    ctx.save();
-    ctx.translate(v.x, v.y);
-    ctx.globalAlpha = v.t > 37 && (v.t * 6) % 1 < 0.5 ? 0.35 : 1;
-    duongElip(ctx, 34, 9);
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.fill();
-    duongTron(ctx, 55, 0, -34);
-    ctx.fillStyle = `rgba(123,224,74,${0.14 + 0.08 * ((v.t * 4) % 1)})`;
-    ctx.fill();
-    const tri = (v.t * 3) % 2 < 1 ? (v.t * 3) % 1 : 1 - ((v.t * 3) % 1);
-    ctx.translate(0, -34 - 6 * tri);
-    ctx.rotate(-0.5);
-    duongElip(ctx, 36, 21);
-    ctx.fillStyle = '#6fcf3a';
-    ctx.fill();
-    ctx.strokeStyle = '#2f7d1e';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    // đường lõm giữa hạt + điểm sáng
-    ctx.strokeStyle = 'rgba(40,110,30,0.7)';
-    ctx.beginPath();
-    ctx.moveTo(-24, 2);
-    ctx.quadraticCurveTo(0, 12, 24, 2);
-    ctx.stroke();
-    duongElip(ctx, 12, 5, -10, -9);
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.fill();
-    ctx.restore();
+  /** Dán một hình của atlas hiệu ứng, tâm ở gốc toạ độ hiện tại */
+  private veHu(ctx: CanvasRenderingContext2D, ten: string): void {
+    const a = (this.hu ??= dungHieuUng()), o = a.o.get(ten);
+    if (o) ctx.drawImage(a.cv, o.x, o.y, o.c, o.c, -o.nua, -o.nua, 2 * o.nua, 2 * o.nua);
   }
 
-  // Quả táo: đỏ hồi máu, xanh hồi mana; nảy nhẹ trên đất, có vầng sáng cùng màu
+  /**
+   * Vật phẩm trên đất (thanh socola, hạt đậu thần, táo đỏ / xanh): bóng + vầng sáng và thân đều vẽ sẵn thành ảnh (sanHop), mỗi khung 2 drawImage;
+   * thân nảy nhẹ, sắp hết hạn thì nhấp nháy
+   */
   private veVatPham(ctx: CanvasRenderingContext2D, v: { x: number; y: number; t: number; loai?: 'do' | 'xanh' | 'socola' | 'ngoc' | 'dau' }): void {
-    if (v.loai === 'dau') { this.veDau(ctx, v); return; }
-    const xanh = v.loai === 'xanh';
-    const mau = xanh ? '#2fa8ff' : '#ff3b3b';
+    const loai = v.loai === 'dau' || v.loai === 'socola' || v.loai === 'xanh' ? v.loai : 'do', q = VAT_PHAM[loai];
+    const n = v.t * (loai === 'dau' ? 3 : 4), tri = n % 2 < 1 ? n % 1 : 1 - (n % 1);
     ctx.save();
     ctx.translate(v.x, v.y);
     ctx.globalAlpha = v.t > 37 && (v.t * 6) % 1 < 0.5 ? 0.35 : 1;
-    duongElip(ctx, 24, 7);
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.fill();
-    duongTron(ctx, 40, 0, -30);
-    ctx.fillStyle = `${xanh ? 'rgba(47,168,255,' : 'rgba(255,59,59,'}${0.12 + 0.08 * ((v.t * 4) % 1)})`;
-    ctx.fill();
-    const tri = (v.t * 4) % 2 < 1 ? (v.t * 4) % 1 : 1 - ((v.t * 4) % 1);
-    ctx.translate(0, -26 - 5 * tri);
-    // Thân táo
-    duongTron(ctx, 20);
-    ctx.fillStyle = mau;
-    ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    // Cuống và lá
-    ctx.strokeStyle = '#6b3f1d';
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(0, -18);
-    ctx.lineTo(3, -28);
-    ctx.stroke();
-    duongElip(ctx, 9, 5, 11, -26);
-    ctx.fillStyle = '#35d96a';
-    ctx.fill();
-    // Điểm sáng
-    duongTron(ctx, 4.5, -8, -7);
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.fill();
+    this.sanHop(ctx, `vpNen|${loai}`, -q.r, q.y - q.r, 2 * q.r, q.r - q.y + 10, (x) => {
+      duongElip(x, q.bong, q.bong * 0.28);
+      x.fillStyle = 'rgba(0,0,0,0.22)';
+      x.fill();
+      duongTron(x, q.r, 0, q.y);
+      x.fillStyle = q.sang;
+      x.fill();
+    });
+    ctx.translate(0, q.yThan - (loai === 'dau' ? 6 : 5) * tri);
+    this.sanHop(ctx, `vp|${loai}`, -42, -42, 84, 84, q.ve);
     ctx.restore();
   }
 
@@ -1323,7 +1400,7 @@ export class VeCanvas {
       // Cục socola to
       ctx.save();
       ctx.scale(2.8 * pop, 2.8 * pop);
-      this.veSocola(ctx, { x: 0, y: 0, t: c.t % 10 });
+      this.veVatPham(ctx, { x: 0, y: 0, t: c.t % 10, loai: 'socola' });
       ctx.restore();
     }
     // Số giây đếm ngược (15 → 0) trên đầu; mê cung bom thì không có chữ
