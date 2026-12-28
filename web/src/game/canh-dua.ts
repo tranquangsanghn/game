@@ -20,15 +20,17 @@ const BAC = 60;
 const GACH: Gach[] = ['cat', 'co', 'coKho', 'da', 'dat', 'duong', 'tuyet', 'phuTuyet', 'nuoc', 'go', 'laThong', 'la', 'laSang', 'thach', 'rom', 'van', 'cuoi', 'goTrang'];
 type Lop = Gach | 'trang';
 
-/** Gạch và màu nhuộm: mặt đường · ngoài lề · vách bậc thang */
+/** Ô dốc hơn mức này (chênh cao 4 góc) là sườn vách, tô màu vách */
+const DOC_VACH = 60;
+/** Gạch và màu nhuộm: mặt đường (sáng) · ngoài lề · vách bậc thang và sườn tường (tối, khác màu đường cho dễ nhìn lối) */
 const KIEU: Record<MatDat, { duong: [Lop, string]; ngoai: [Lop, string]; vach: [Lop, string] }> = {
-  cat: { duong: ['thach', '#efcf90'], ngoai: ['cat', '#f0cf94'], vach: ['cat', '#d9b377'] },
-  da: { duong: ['thach', '#c9bda6'], ngoai: ['da', '#eee9df'], vach: ['da', '#f2e6d6'] },
-  do: { duong: ['thach', '#e2a070'], ngoai: ['thach', '#c8683c'], vach: ['thach', '#b4532c'] },
-  co: { duong: ['thach', '#c4cc7c'], ngoai: ['co', '#ffffff'], vach: ['dat', '#ffffff'] },
-  dat: { duong: ['duong', '#fff2d8'], ngoai: ['co', '#ffffff'], vach: ['dat', '#ffffff'] },
-  tuyet: { duong: ['tuyet', '#ffffff'], ngoai: ['tuyet', '#ffffff'], vach: ['da', '#dfeaf6'] },
-  bang: { duong: ['thach', '#b4e6fb'], ngoai: ['tuyet', '#ffffff'], vach: ['da', '#dfeaf6'] },
+  cat: { duong: ['thach', '#fbe6b8'], ngoai: ['cat', '#f0cf94'], vach: ['thach', '#a9713f'] },
+  da: { duong: ['thach', '#f0e4c8'], ngoai: ['da', '#c9c8d0'], vach: ['da', '#9c9cac'] },
+  do: { duong: ['thach', '#fbd3a8'], ngoai: ['thach', '#c8683c'], vach: ['thach', '#94402a'] },
+  co: { duong: ['thach', '#d6de92'], ngoai: ['co', '#ffffff'], vach: ['dat', '#c4b4a8'] },
+  dat: { duong: ['thach', '#f3d49c'], ngoai: ['co', '#ffffff'], vach: ['dat', '#c4b4a8'] },
+  tuyet: { duong: ['tuyet', '#ffffff'], ngoai: ['tuyet', '#ffffff'], vach: ['da', '#93a3bb'] },
+  bang: { duong: ['thach', '#b4e6fb'], ngoai: ['tuyet', '#ffffff'], vach: ['da', '#93a3bb'] },
   nuoc: { duong: ['nuoc', '#ffffff'], ngoai: ['nuoc', '#ffffff'], vach: ['dat', '#ffffff'] },
   cau: { duong: ['van', '#ffffff'], ngoai: ['van', '#ffffff'], vach: ['van', '#ffffff'] },
   bun: { duong: ['dat', '#8a7058'], ngoai: ['dat', '#8a7058'], vach: ['dat', '#ffffff'] },
@@ -198,10 +200,15 @@ export class CanhDua {
       // Núi cao: đá xám, đỉnh phủ tuyết (sa mạc và vách đỏ thì giữ màu đất)
       if (ch.ngoai !== 'cat' && ch.ngoai !== 'do') {
         if (cao > 820 + 200 * bamSo(i >> 2, j >> 2, 6) || h > 2350) return { tren: ['phuTuyet', '#ffffff'], vach: KIEU.da.vach };
-        if (cao > 460 + 160 * bamSo(i >> 1, j >> 1, 6) || docMax > 150) return { tren: KIEU.da.ngoai, vach: KIEU.da.vach };
+        if (cao > 460 + 160 * bamSo(i >> 1, j >> 1, 6)) return { tren: KIEU.da.ngoai, vach: KIEU.da.vach };
       }
+      // Sườn tường mê cung: cùng màu vách (tối) để tách hẳn khỏi mặt đường (sáng)
+      if (docMax > DOC_VACH && ch.ngoai !== 'do') return { tren: k.vach, vach: k.vach };
       if (ch.ngoai === 'co' && bamSo(i >> 3, j >> 3, 8) < 0.3) return { tren: ['coKho', '#f4f0c8'], vach: k.vach };
-      if (ch.ngoai === 'do') return { tren: [k.ngoai[0], Math.floor(h / 120) % 2 ? '#d07a4a' : '#c0602f'], vach: [k.vach[0], Math.floor(h / 120) % 2 ? '#c4683c' : '#a84a26'] };
+      if (ch.ngoai === 'do') {
+        const v: [Lop, string] = [k.vach[0], Math.floor(h / 120) % 2 ? '#9c452c' : '#843722'];
+        return { tren: docMax > DOC_VACH ? v : [k.ngoai[0], Math.floor(h / 120) % 2 ? '#c06a42' : '#b0582e'], vach: v };
+      }
       return { tren: k.ngoai, vach: k.vach };
     };
     // Vách giữa hai ô kề nhau: cạnh từ P tới Q, độ cao bên cao (hp, hq) và bên thấp (lp, lq); nhìn từ bên thấp thì P ở bên trái
