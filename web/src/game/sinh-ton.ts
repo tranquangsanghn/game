@@ -39,7 +39,7 @@ const DAM_SAT = 22;
 const DAM_TAM = 150;
 const DAM_HOI = 0.45;
 /** Quái (bot) là một phe: không bắn / không làm đau nhau, chỉ đánh người chơi; bắn người chơi chỉ gây chừng này phần sát thương [chơi 1 người, 2 người] */
-const BOT_SAT_NV = [0.22, 0.32];
+const BOT_SAT_NV = [0.27, 0.38];
 /** Mỗi người chơi chỉ bị tối đa chừng này quái đánh cùng lúc [chơi 1 người, 2 người] (quái vừa bị bắn thì luôn được đánh trả) */
 const BOT_VAY = [2, 3];
 /** Mỗi người chơi có ST_MANG mạng trong trận: hết máu mà còn mạng thì nhảy dù xuống lại (rơi HOI_DU_T giây, giữ súng / đồ), bất tử tới BAT_TU_T giây sau khi chạm đất */
@@ -938,7 +938,7 @@ export class SinhTon {
     c.nhay = 0.1;
     if (c.hp <= 0 && c.loai === 'phuy') this.noTung(c.x, c.y, PHUY_BK, PHUY_SAT, chu, true);
   }
-  /** Nổ: người đứng trong bán kính mất máu giảm dần theo khoảng cách (có tường chắn thì đỡ được); hai = hại cả người gây nổ và đồng đội */
+  /** Nổ: người đứng trong bán kính mất máu giảm dần theo khoảng cách (có tường chắn thì đỡ được); hai = hại cả người gây nổ */
   private noTung(x: number, y: number, bk: number, sat: number, chu: Linh | null, hai: boolean): void {
     this.hu.push({ x, y, t: 0, loai: 'no' });
     let gan = 0;
@@ -947,7 +947,7 @@ export class SinhTon {
       const d = hyp(o.x - x, o.y - y);
       if (o.p >= 0 && d < 1500) { this.lac[o.p] = Math.max(this.lac[o.p]!, 0.45 * (1 - d / 1500)); gan = Math.max(gan, 1 - d / 2600); }
       if (d > bk + ST_BK || o.xe) continue;
-      if (!hai && chu && (o === chu || this.cungDoi(chu, o))) continue;
+      if (!hai && chu && (o === chu || this.mienDon(chu, o))) continue;
       if (!thayNhau(x, y, o.x, o.y) && !(chamChan && chamChan.hp <= 0)) continue;
       this.trung(o, sat * (1 - 0.6 * (d / (bk + ST_BK))), chu === o ? null : chu);
     }
@@ -1010,6 +1010,8 @@ export class SinhTon {
     const x = l.xe;
     if (!x) return;
     l.xe = null;
+    // Vừa bước xuống thì không bị chính xe đó (đồng đội còn lái) húc
+    l.xeDung = 0.7;
     if (l.ai) l.ai.xe = null;
     x.nguoi = x.nguoi.filter((i) => i !== l.id);
     // Bước ra bên hông xe, bên nào bị chắn thì bên kia
@@ -1022,8 +1024,8 @@ export class SinhTon {
     veDaoSt(l, 60);
   }
   private trungXe(x: XeSt, sat: number, chu: Linh | null): void {
-    // Không làm hỏng xe đang chở phe mình
-    if (x.hp <= 0 || (chu && this.linh.some((o) => o.xe === x && this.cungDoi(o, chu)))) return;
+    // Không làm hỏng xe chính mình đang ngồi; quái không làm hỏng xe chở quái (Mabu / Zinbu bắn nhầm xe đồng đội thì vẫn hỏng)
+    if (x.hp <= 0 || (chu && this.linh.some((o) => o.xe === x && (o === chu || this.mienDon(chu, o))))) return;
     x.hp -= sat;
     x.nhay = 0.1;
     if (x.hp > 0) return;
@@ -1073,7 +1075,7 @@ export class SinhTon {
         if (lech > Math.abs(x.v) * dt * 0.35) x.v *= 0.86;
         // Đâm người
         if (lai && x.v > 330) for (const o of this.linh) {
-          if (o.xe || o.xeDung > 0 || (o.trang !== 'dat' && o.trang !== 'guc') || o === lai || this.cungDoi(o, lai)) continue;
+          if (o.xe || o.xeDung > 0 || (o.trang !== 'dat' && o.trang !== 'guc') || o === lai || this.mienDon(lai, o)) continue;
           if (hyp(o.x - x.x, o.y - x.y) > XE_BK + ST_BK) continue;
           o.xeDung = 0.7;
           if (lai.ai?.xe) lai.ai.xe.huc = 0;
@@ -1123,7 +1125,7 @@ export class SinhTon {
       l.chop = 0.15;
       this.am.push({ loai: 'dam', to: this.doTo(l) });
       for (const o of this.linh) {
-        if (o === l || o.xe || (o.trang !== 'dat' && o.trang !== 'guc') || this.cungDoi(l, o)) continue;
+        if (o === l || o.xe || (o.trang !== 'dat' && o.trang !== 'guc') || this.mienDon(l, o)) continue;
         const d = hyp(o.x - l.x, o.y - l.y);
         if (d > DAM_TAM + ST_BK) continue;
         if (Math.abs(gocLech(Math.atan2(o.y - l.y, o.x - l.x), l.huong)) > 0.9) continue;
@@ -1156,6 +1158,22 @@ export class SinhTon {
   private cungDoi(a: Linh, b: Linh): boolean {
     return a.p >= 0 === b.p >= 0;
   }
+  /** Đòn của ke không làm đau o: chỉ quái với quái; Mabu / Zinbu bắn nhầm nhau vẫn mất máu, vẫn chết */
+  private mienDon(ke: Linh, o: Linh): boolean {
+    return ke.p < 0 && o.p < 0;
+  }
+  /** Máy đánh hộ người chơi: đồng đội đang đứng giữa đường đạn tới địch cách d (hoặc ngay cạnh địch, khi ném lựu đạn) thì đừng ra đòn */
+  private vuongBan(l: Linh, d: number, no = false): boolean {
+    if (l.p < 0) return false;
+    const cx = Math.cos(l.huong), cy = Math.sin(l.huong);
+    return this.linh.some((o) => {
+      if (o === l || o.p < 0 || (o.trang !== 'dat' && o.trang !== 'guc')) return false;
+      const dx = o.x - l.x, dy = o.y - l.y;
+      if (no) return hyp(dx - cx * d, dy - cy * d) < LUU_BK + 150;
+      const doc = dx * cx + dy * cy;
+      return doc > 0 && doc < d + 200 && Math.abs(dy * cx - dx * cy) < (o.xe ? XE_BK : ST_BK) + 30 + doc * 0.08;
+    });
+  }
 
   private capNhatDan(dt: number): void {
     const ds = this.dan;
@@ -1178,7 +1196,9 @@ export class SinhTon {
         const qx = d.x + vx * t - cx, qy = d.y + vy * t - cy;
         if (qx * qx + qy * qy < (ST_BK + 14) * (ST_BK + 14) && t < tMin) {
           const chu = this.linh.find((x) => x.id === d.chu);
-          if (chu && this.cungDoi(chu, o)) continue;
+          if (chu && this.mienDon(chu, o)) continue;
+          // Đồng đội đứng sát sau lưng / ngang vai nòng súng thì không dính, chỉ dính khi ở phía trước đường đạn
+          if (chu && t <= 0 && this.cungDoi(chu, o)) continue;
           tMin = t; trung = o;
         }
       }
@@ -1222,7 +1242,7 @@ export class SinhTon {
     if (o.p >= 0) this.rung.push({ p: o.p, ms: 120, manh: false });
     // Số sát thương chỉ hiện cho người chơi bắn trúng (xem = người chơi đó)
     if (ke && ke.p >= 0) this.so.push({ x: o.x + (this.rnd() - 0.5) * 50, y: o.y, z: 150, t: 0, text: dau ? `🎯 ${Math.round(s)}` : `${Math.round(s)}`, mau: dau ? '#ff6a3b' : '#ffe14d', xem: ke.p });
-    if (ke) ke.satGay += Math.min(s, o.trang === 'guc' ? o.gucHp : o.hp);
+    if (ke && !this.cungDoi(ke, o)) ke.satGay += Math.min(s, o.trang === 'guc' ? o.gucHp : o.hp);
     this.matMau(o, s, ke ? ke.id : -1);
   }
 
@@ -1293,7 +1313,7 @@ export class SinhTon {
     this.xac.push({ x: o.x, y: o.y, huong: o.huong, t: 0, loai: o.loai, ki: o.ki });
     this.am.push({ loai: 'chet', to: this.doTo(o) });
     const ke = this.linh.find((x) => x.id === keId);
-    if (ke && ke !== o) ke.ha++;
+    if (ke && !this.cungDoi(ke, o)) ke.ha++;
     // Rơi đồ, tối đa 2 món cho đỡ rối: súng xịn nhất, 1 hộp y tế
     const roi = (loai: DoSt['loai'], sung?: LoaiSung) => this.themDo(o.x + (this.rnd() - 0.5) * 160, o.y + (this.rnd() - 0.5) * 160, loai, sung);
     const xin = o.sung.reduce((a, s) => (s && (!a || SUNG[s.loai].hiem > SUNG[a.loai].hiem) ? s : a), null);
@@ -1457,8 +1477,8 @@ export class SinhTon {
       if (veBo) { const bx = bo.x1 - l.x, by = bo.y1 - l.y, bd = hyp(bx, by) || 1; vx = vx * 0.4 + (bx / bd); vy = vy * 0.4 + (by / bd); }
       // Bị bắn rát thì dùng búa dựng tường chắn; địch ở tầm vừa thì thỉnh thoảng ném lựu đạn
       if (l.bua > 0 && l.biBanT < 0.15 && l.hp < 120 && this.rnd() < 0.12) this.dungTuong(l, l.biBanTu);
-      if (l.luu > 0 && ai.phan <= 0 && d > 320 && d < LUU_XA && this.rnd() < dt * 0.25) this.nemLuu(l, { x: muc.x, y: muc.y });
-      if (ai.phan <= 0 && (s ? d < s.tam * 0.95 : d < DAM_TAM + ST_BK)) this.ban(l);
+      if (l.luu > 0 && ai.phan <= 0 && d > 320 && d < LUU_XA && this.rnd() < dt * 0.25 && !this.vuongBan(l, d, true)) this.nemLuu(l, { x: muc.x, y: muc.y });
+      if (ai.phan <= 0 && (s ? d < s.tam * 0.95 : d < DAM_TAM + ST_BK) && !this.vuongBan(l, d)) this.ban(l);
     } else {
       l.di = false;
       // Hồi máu khi an toàn
