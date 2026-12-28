@@ -149,7 +149,7 @@ export const thanVo: boolean[] = THAN_VAT_TG.map(() => false);
 export const THAN_CONG = { x: THAN.x0 + THAN_CONG_O[0], y: THAN.y0 + THAN_CONG_O[1] };
 /** Chân cổng ngọn đồi Acropolis ở Hy Lạp (châu Âu): lối vào thần điện */
 export const CONG_THAN = { x: DOI_ACRO.x, y: DOI_ACRO.y };
-/** 6 tượng ngựa ở Mông Cổ (châu Á, đảo 0; một hàng ngang quanh 104°Đ, 46,5°B), chỉ hiện sau khi lấy ngọc 2 sao;
+/** 6 tượng ngựa ở Mông Cổ (châu Á, đảo 0; một hàng ngang quanh 104°Đ, 46,5°B), có sẵn từ đầu ván;
  *  cách nhau 540 để hai người đứng ở hai tượng xa nhất vẫn trong tầm dây buộc. Đứng vào tượng nào là chọn con ngựa đó (thứ tự theo NGUA trong dua-ngua.ts) */
 export const MONG_CO = datLl('Châu Á', 104, 46.5);
 export const TUONG_NGUA = [0, 1, 2, 3, 4, 5].map((i) => ({ x: MONG_CO.x + (i - 2.5) * 540, y: MONG_CO.y }));

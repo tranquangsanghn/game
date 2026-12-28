@@ -384,7 +384,7 @@ const TUONG_BK = 150;
 const TUONG_NUA_RONG = 120;
 const TUONG_CAO = 300;
 /**
- * Link test đua ngựa (`?duaNgua`, `?duaNgua=ngay`): tượng ngựa / map đua ngựa có ở cả link chính; link test chỉ để thử nhanh: vào thẳng ván 2 người, đã có ngọc 2 sao (Cell đỏ đảo 0 bỏ đi cho khỏi quấy), đứng trước 6 tượng; `=ngay` thì
+ * Link test đua ngựa (`?duaNgua`, `?duaNgua=ngay`): tượng ngựa / map đua ngựa có ở cả link chính; link test chỉ để thử nhanh: vào thẳng ván 2 người (Cell đỏ đảo 0 bỏ đi cho khỏi quấy), đứng trước 6 tượng; `=ngay` thì
  * nhập tượng luôn, bay thẳng sang map đua.
  */
 export const THU_DUA_NGUA: '' | 'tuong' | 'ngay' = (() => {
@@ -1437,11 +1437,7 @@ export class Game {
   }
   /** Dòng ghi tình trạng đường đua ngựa (thanh đen, bảng lúc bay) */
   get chuDuaNgua(): string {
-    return this.duaDong ? 'đua ngựa đã đóng' : this.tuongNguaHien ? 'đua ngựa' : 'đua ngựa (cần ngọc 2 sao)';
-  }
-  /** 6 tượng ngựa ở Mông Cổ: hiện ra sau khi lấy ngọc 2 sao (link chính và link test) */
-  get tuongNguaHien(): boolean {
-    return this.ngocNhat.includes(NGOC_TIEC_SAO);
+    return this.duaDong ? 'đua ngựa đã đóng' : 'đua ngựa';
   }
 
   /** Đầu ván: cả đội đang ngồi máy bay lượn quanh Trái Đất chọn lục địa (tới khi hạ cánh xong). Đồng hồ ván chưa chạy, quái không nhắm / không bắn được máy bay. Lưu ván `truyVuon.chon` */
@@ -1546,13 +1542,12 @@ export class Game {
     this.rungMan(0.3, 6);
   }
 
-  /** Link test đua ngựa: ván 2 người, đã có ngọc 2 sao, Cell đỏ bỏ đi, hai người đứng trước tượng (ngay = nhập tượng luôn) */
+  /** Link test đua ngựa: ván 2 người, Cell đỏ bỏ đi, hai người đứng trước tượng (ngay = nhập tượng luôn) */
   batDauThuDua(): void {
     this.batDau(THU_DUA_MOT ? 'mabu' : 'ca2');
     this.chonDat = this.tuLai = false;
     this.boMb(this.mayBay);
     this.cell = this.cell.filter((c) => this.daoCell(c) !== CELL_NGOI_DAO);
-    this.ngocNhat.push(NGOC_TIEC_SAO);
     [1, 4].forEach((i, p) => {
       const n = this.nguoi[p];
       if (!n) return;
@@ -3649,7 +3644,7 @@ export class Game {
     if (this.ptView) xep.push({ loai: 'pt', y: this.phiThuyen.y + this.phiThuyen.z * 20000 });
     const ptDem = this.phiThuyen.pha === 'no' ? { x: this.phiThuyen.x, y: this.phiThuyen.y, con: Math.max(1, Math.ceil(MB_HOI - this.phiThuyen.t)) } : null;
     this.ptDemView = ptDem && trong(ptDem.x, ptDem.y, 400) ? ptDem : null;
-    TUONG_NGUA.forEach((tg, i) => { if (this.tuongNguaHien && trong(tg.x, tg.y - 160, 260)) xep.push({ loai: 'nguaDa', y: tg.y, i }); });
+    TUONG_NGUA.forEach((tg, i) => { if (trong(tg.x, tg.y - 160, 260)) xep.push({ loai: 'nguaDa', y: tg.y, i }); });
     this.nguoi.forEach((n, i) => { if (!n.vang && !this.dangCuu(i) && !this.trongCau(i) && !this.trongMb(i) && !this.biNhap(i) && this.nhapNgua[i]! < 0 && !this.nhaCua(n) && trong(n.x, n.y, n.nv.laMay ? 600 : 200)) xep.push({ loai: 'nv', y: n.y, p: i }); });
     const xe = this.xeDuoiDat();
     const kn = this.khungNhin;
@@ -7074,7 +7069,15 @@ export class Game {
     // Máy bay (pha 'trung' sắp nổ vẫn tính để đội không giải tán: nổ xong người rơi xuống là đuổi luôn) hoặc phi thuyền đang chở Mabu / Zinbu
     const xe = this.xeQuai();
     if (!xe) return false;
-    return !trongVuon(xe.gx, xe.gy) && trongVongDao(xe.gx, xe.gy, dao, CELL_MB_TAM);
+    return !trongVuon(xe.gx, xe.gy) && trongVongDao(xe.gx, xe.gy, dao, CELL_MB_TAM) && this.cellDuocBanXe(dao, xe.pt ? this.phiThuyen : this.mayBay);
+  }
+
+  /** Trước phút 5 (CELL_TRUY_T) Cell của lục địa `dao` chỉ được bắn xe đang ở ngay trên lục địa đó (đang bay thì xét trên quả cầu, đúng như người chơi
+   *  nhìn thấy), không tính Mông Cổ (chỗ đua ngựa); từ phút 5 thì không giới hạn */
+  private cellDuocBanXe(dao: number, m: { x: number; y: number; z: number; cx: number; cy: number }): boolean {
+    if (this.tGame >= CELL_TRUY_T) return true;
+    if (hyp(m.x - MONG_CO.x, m.y - MONG_CO.y) < MONG_CO_BK) return false;
+    return m.z < 1 ? !trongVuon(m.x, m.y) && trongVongDao(m.x, m.y, dao) : this.datDuoi(m) === dao;
   }
 
   /** Cell bị đánh: cả đội của đảo xuất trận; nếu đang chỉ có 1 người để đánh mà con bị đánh không phải con tách đàn thì nó thành con tách đàn (con cũ về tiệc) */
@@ -7938,7 +7941,7 @@ export class Game {
       if (d < gan) { gan = d; chon = p; }
     });
     const xe = this.xeQuai();
-    const mb = !!xe && !this.ngoaiTamTrum({ x: xe.gx, y: xe.gy });
+    const mb = !!xe && !this.ngoaiTamTrum({ x: xe.gx, y: xe.gy }) && this.cellDuocBanXe(this.daoCell(c), xe.pt ? this.phiThuyen : this.mayBay);
     this.cellRaTran(c, chon >= 0 || mb ? 'tach' : undefined, chon >= 0 ? chon : mb ? MUC_MB : undefined);
   }
 
@@ -8269,7 +8272,8 @@ export class Game {
     const vx = q.x1 - q.x0, vy = q.y1 - q.y0, L2 = vx * vx + vy * vy || 1;
     // Chùm chạm máy bay (có người ngồi hay không) thì máy bay trúng rồi nổ: người trên máy bay rơi xuống (trên cát đứng dậy, xuống biển thì chết);
     // chạm phi thuyền đang chở người thì nổ ngay
-    this.chumTrungXe(q, rong, 'CELL', true);
+    const ban = this.cell.find((c) => c.id === q.cid);
+    this.chumTrungXe(q, rong, 'CELL', true, (m) => !ban || this.cellDuocBanXe(this.daoCell(ban), m));
     for (const n of this.nguoi) {
       if (n.vang || this.khuat(n)) continue;
       const px = n.x, py = n.y - 70;
@@ -8514,14 +8518,15 @@ export class Game {
   /**
    * Chùm chưởng của quái (q.x0, q.y0 → q.x1, q.y1, nửa rộng `rong`) quét qua thân xe: máy bay trúng rồi nổ (mbTrong: cả máy bay trống, như Cell xưa nay),
    * phi thuyền có người bên trong nổ ngay (đang bay thì người rơi xuống: đất liền đứng dậy, vực thì chết). `ai` = tên quái cho chữ báo.
+   * `duoc`: xe đang chở người có được phép trúng không (Cell trước phút 5, `cellDuocBanXe()`).
    */
-  private chumTrungXe(q: ChuongTiec, rong: number, ai: string, mbTrong: boolean): void {
+  private chumTrungXe(q: ChuongTiec, rong: number, ai: string, mbTrong: boolean, duoc: (m: MayBay | PhiThuyen) => boolean = () => true): void {
     const vx = q.x1 - q.x0, vy = q.y1 - q.y0, L2 = vx * vx + vy * vy || 1;
     const gan = (x: number, y: number, r: number) => {
       const u = Math.max(0, Math.min(1, ((x - q.x0) * vx + (y - q.y0) * vy) / L2));
       return hyp(x - (q.x0 + vx * u), y - (q.y0 + vy * u)) < r;
     };
-    for (const m of this.mbDs) if (m.pha !== 'trung' && m.pha !== 'no' && !this.chonDat && !trongVungSt(m.x, m.y) && (mbTrong || m.ngoi.length)) {
+    for (const m of this.mbDs) if (m.pha !== 'trung' && m.pha !== 'no' && !this.chonDat && !trongVungSt(m.x, m.y) && (m.ngoi.length ? duoc(m) : mbTrong)) {
       const t = this.tamMb(m);
       if (gan(t.x, t.y, rong + MB_TRUNG_BK * 0.7)) {
         if (m.ngoi.length) this.chu.push({ id: this.id++, x: t.x, y: t.y - 260, text: `🎯 ${ai} BẮN RƠI MÁY BAY!`, mau: '#ff6b6b', t: 0 });
@@ -8529,7 +8534,7 @@ export class Game {
       }
     }
     const p = this.phiThuyen;
-    if (p.ngoi.length && (p.pha === 'dau' || p.pha === 'cat' || p.pha === 'bay' || p.pha === 'ha')) {
+    if (p.ngoi.length && (p.pha === 'dau' || p.pha === 'cat' || p.pha === 'bay' || p.pha === 'ha') && duoc(p)) {
       const cy = p.y - PT_TAM - PT_NANG * p.z;
       if (gan(p.x, cy, rong + PT_TRUNG_Y)) {
         this.chu.push({ id: this.id++, x: p.x, y: cy - 320, text: `🎯 ${ai} BẮN NỔ PHI THUYỀN!`, mau: '#ff6b6b', t: 0 });
@@ -9354,7 +9359,7 @@ export class Game {
       else if (!this.congDcRoi) den = cong.find((c) => hyp(ban.x - c.x, ban.y - c.y) < c.r * 1.1 && !this.congCho?.includes(banP)) ?? null;
     }
     const tranh = den ? [] : [...cong, ...xe,
-      ...(this.tuongNguaHien && !this.duaDong ? TUONG_NGUA.map((c) => ({ x: c.x, y: c.y, r: TUONG_BK })) : []),
+      ...(!this.duaDong ? TUONG_NGUA.map((c) => ({ x: c.x, y: c.y, r: TUONG_BK })) : []),
       ...this.cauTron.map((c) => ({ x: c.x, y: c.y, r: CAU_BAN_KINH }))].filter((c) => gan(c));
     return {
       t: this.t, toi: { x: n.x, y: n.y, hp: n.hp, hpMax: n.hpMax, mana: n.mana, nhin: n.nhin, hoiSoc: n.hoiSoc, bayDuoc: this.coTheBay(n) && n.mana > 60 }, ban: { x: ban.x, y: ban.y, het: ban.het },
@@ -9404,13 +9409,13 @@ export class Game {
   }
 
   /**
-   * 6 tượng ngựa ở Mông Cổ (châu Á, sau khi lấy ngọc 2 sao): nhân vật (chưa gục, không bay / mây / máy bay / quả cầu, không hợp thể) bước vào TUONG_BK quanh chân tượng
+   * 6 tượng ngựa ở Mông Cổ (châu Á, vào được từ đầu ván): nhân vật (chưa gục, không bay / mây / máy bay / quả cầu, không hợp thể) bước vào TUONG_BK quanh chân tượng
    * thì nhập vào con ngựa đó (ẩn, không bị đánh, đứng yên ở tượng; B thoát, Y phá vỡ tượng). Mọi người có mặt đã nhập (mỗi người một tượng) thì bay sang
    * map đua ngựa. Đã lấy ngọc 6 sao thì đường đua đóng, tượng không nhận nữa.
    */
   private capNhatTuongNgua(): void {
     // Đang bị giam trên thần điện / trong mê cung bom lần cuối: không còn ai ở trong tượng
-    if (this.biGiam || this.giamMc || !this.tuongNguaHien) { this.nhapNgua = [-1, -1]; return; }
+    if (this.biGiam || this.giamMc) { this.nhapNgua = [-1, -1]; return; }
     for (let p = 0; p < this.nguoi.length; p++) {
       const n = this.nguoi[p]!;
       if (n.vang) continue;
@@ -9489,7 +9494,7 @@ export class Game {
 
   /** Chưởng của nhân vật quét qua tượng ngựa nào thì tượng đó vỡ (chưởng bay tiếp) */
   private danTrungTuong(d: Dan, t0: number): void {
-    if (!this.tuongNguaHien || this.dua) return;
+    if (this.dua) return;
     const k0 = Math.min(1, t0 / d.T), k1 = Math.min(1, d.t / d.T), dx = d.x1 - d.x0, dy = d.y1 - d.y0;
     const buoc = Math.max(1, Math.ceil((hyp(dx, dy) * (k1 - k0)) / 40));
     TUONG_NGUA.forEach((tg, i) => {
