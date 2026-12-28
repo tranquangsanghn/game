@@ -18,8 +18,11 @@ export const DUA_SO_VAN = 2;
 export const NHAY_T = 0.72;
 export const NHAY_CAO = 135;
 const NHAY_HOI = 0.95;
-/** Ngã ngựa: nằm đất / đứng dậy lên lại; sau đó miễn va chạm một lúc */
-export const NGA_T = 1.7;
+/** Đâm mạnh (đá, cây, rào, vách) là ngã: nằm tại chỗ chừng này giây mới sống dậy đua tiếp (ngựa máy cũng vậy); sau đó miễn va chạm một lúc */
+export const NGA_T = 10;
+/** Chạy từ tốc độ này trở lên mà đâm thẳng thì ngã; đâm vách thì phải gần vuông góc (sin góc đâm) */
+const NGA_V = 480;
+const NGA_VACH = 0.8;
 const MIEN_T = 1.6;
 /** Nước rút (giữ A): nhanh hơn, tốn sức bền mỗi giây; hết sức thì mệt tới khi hồi lại MET_HET */
 const RUT_HE = 1.2;
@@ -49,7 +52,7 @@ export const NGUA: NguaDl[] = [
   { ten: 'Thanh Phong', loai: 'Ngựa thảo nguyên', mau: '#22c3a0', mau2: '#c8fff0', toc: 5, tang: 2, ben: 3, kheo: 2, gioi: 'gio', mo: 'Phi nhanh nhất trên đường thẳng, cua hơi rộng' },
   { ten: 'Bạch Tuyết', loai: 'Ngựa hồ băng', mau: '#a8e4ff', mau2: '#ffffff', toc: 3, tang: 3, ben: 3, kheo: 4, gioi: 'bang', mo: 'Chạy trên băng tuyết không trượt' },
   { ten: 'Tử Lôi', loai: 'Ngựa nước rút', mau: '#9b5cff', mau2: '#fff27a', toc: 4, tang: 5, ben: 2, kheo: 3, gioi: 'dat', mo: 'Tăng tốc rất nhanh, hơi mau mệt' },
-  { ten: 'Thạch Mã', loai: 'Ngựa núi', mau: '#a0703f', mau2: '#e0c090', toc: 2, tang: 3, ben: 5, kheo: 3, gioi: 'doc', mo: 'Leo dốc khoẻ, vấp không ngã' },
+  { ten: 'Thạch Mã', loai: 'Ngựa núi', mau: '#a0703f', mau2: '#e0c090', toc: 2, tang: 3, ben: 5, kheo: 3, gioi: 'doc', mo: 'Leo dốc khoẻ, dai sức nhất' },
   { ten: 'Lam Giang', loai: 'Ngựa sông', mau: '#2b7bff', mau2: '#9fe8ff', toc: 3, tang: 3, ben: 3, kheo: 5, gioi: 'nuoc', mo: 'Lội nước, lội bùn không chậm' },
 ];
 /** Tốc độ phi tối đa (đơn vị / giây), chưa tính nước rút */
@@ -294,7 +297,7 @@ export class DuaNgua {
     if (r.nga > 0) {
       r.nga -= dt;
       r.v = Math.max(0, r.v - 2600 * dt);
-      if (r.nga <= 0) { r.nga = 0; r.mien = MIEN_T; r.huong = r.troi = this.huongDuong(r); r.v = 260; }
+      if (r.nga <= 0) { r.nga = 0; r.mien = MIEN_T; r.huong = r.troi = this.huongDuong(r); r.v = 260; r.ai.luc = this.t; }
       this.dat(r, dt);
       return;
     }
@@ -389,7 +392,9 @@ export class DuaNgua {
       const g = d.doan[d.dg[v.i]!]!;
       if (v.i === g.a || v.i === g.b - 1) {
         r.x = d.x[v.i]! + (dx0 / xa) * lim; r.y = d.y[v.i]! + (dy0 / xa) * lim;
-        r.v -= r.v * Math.min(0.9, 5 * Math.max(0, (Math.cos(r.troi) * dx0 + Math.sin(r.troi) * dy0) / xa) * dt);
+        const dam = (Math.cos(r.troi) * dx0 + Math.sin(r.troi) * dy0) / xa;
+        this.damVach(r, dam);
+        r.v -= r.v * Math.min(0.9, 5 * Math.max(0, dam) * dt);
         v = d.chieu(r.x, r.y, v.i);
       }
     }
@@ -397,7 +402,7 @@ export class DuaNgua {
       // Sượt vách / hết lề: trượt dọc theo (chiều đang chạy), mất tốc độ
       const p = d.diem(v.s, Math.sign(v.u) * lim), nguoc = Math.abs(goc(r.troi - p.goc)) > Math.PI / 2, g = nguoc ? p.goc + Math.PI : p.goc, lech = goc(r.troi - g);
       r.x = p.x; r.y = p.y;
-      if (lech * v.u * (nguoc ? -1 : 1) > 0) { r.troi -= lech * Math.min(1, 9 * dt); r.huong -= goc(r.huong - g) * Math.min(1, 5 * dt); r.v -= r.v * Math.min(0.9, (0.9 + 2 * Math.abs(lech)) * dt); }
+      if (lech * v.u * (nguoc ? -1 : 1) > 0) { this.damVach(r, Math.abs(Math.sin(lech))); r.troi -= lech * Math.min(1, 9 * dt); r.huong -= goc(r.huong - g) * Math.min(1, 5 * dt); r.v -= r.v * Math.min(0.9, (0.9 + 2 * Math.abs(lech)) * dt); }
       v = d.chieu(r.x, r.y, v.i);
     }
     const doanCu = d.dg[r.i];
@@ -458,13 +463,18 @@ export class DuaNgua {
     for (const c of this.cuu) if (Math.abs(c.s - r.s) < 170 && Math.abs(c.u - r.u) < 190 && r.cao < 60) r.v = Math.max(330, r.v - 1900 * 0.02);
   }
 
+  /** Chạm vách: đâm gần vuông góc khi đang phi nhanh thì ngã, chạy sượt dọc vách thì không */
+  private damVach(r: TayDua, dam: number): void {
+    if (dam > NGA_VACH && r.v > NGA_V && r.nga <= 0 && r.mien <= 0 && r.xong < 0) this.va(r, true);
+  }
+
   /** Va vấp: có giáp thì vỡ giáp, nặng thì ngã ngựa, nhẹ thì khựng lại */
   private va(r: TayDua, nang: boolean): void {
     this.hieu.push({ loai: 'va', x: r.x, y: r.y, z: r.z + 60, t: 0, mau: r.vp.giap > 0 ? '#ff9a4a' : '#d9c7a0' });
     this.keu(r, 'va');
     r.nhay = 0; r.cao = 0;
     if (r.vp.giap > 0) { r.vp.giap = 0; r.mien = 1; this.bao(r, '🛡️ GIÁP ĐỠ!', '#ffbf8a'); return; }
-    if (nang && r.dl.gioi !== 'doc' && r.v > 480) {
+    if (nang && r.v > NGA_V) {
       r.nga = NGA_T; r.v *= 0.35;
       if (r.nguoi >= 0) { this.bao(r, '💥 NGÃ NGỰA!', '#ff8a7a'); this.rung.push({ p: r.nguoi, ms: 450, manh: 1 }); }
       return;

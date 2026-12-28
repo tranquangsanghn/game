@@ -138,9 +138,9 @@ export class VeDuaNgua {
       this.chu(ctx, VP[l].icon, x, by + 6, 23, '#ffffff');
       x -= 44;
     }
-    if (r.xong < 0) this.veBaoCua(ctx, d, r, giua, hai ? H * 0.19 : BD_CO + 50, t);
+    if (r.xong < 0 && r.nga <= 0) this.veBaoCua(ctx, d, r, giua, hai ? H * 0.19 : BD_CO + 50, t);
     // Lúc mới chạy: nhắc nhảy khi tới đúng tầm
-    if (r.xong < 0 && r.nhay <= 0 && d.t < 40) {
+    if (r.xong < 0 && r.nga <= 0 && r.nhay <= 0 && d.t < 40) {
       const o = d.vatGan(r.s, 0, r.v * 0.5 + 60).find((v) => (v.loai === 'rao' || v.loai === 'go') && v.s > r.s && Math.cos(d.duong.g[r.i]! - r.huong) > 0 && Math.abs(v.u - r.u) < v.dai / 2 + 30);
       if (o) this.chu(ctx, 'X', giua, H * 0.42, 70, '#4da3ff');
     }
@@ -148,6 +148,11 @@ export class VeDuaNgua {
       ctx.globalAlpha = Math.min(1, (1.5 - c.t) * 3);
       this.chuVua(ctx, c.text, giua, H * 0.3 + ha - c.t * 22, 38, c.mau, rong - 30);
       ctx.globalAlpha = 1;
+    }
+    // Ngã: đếm ngược tới lúc sống dậy
+    if (r.nga > 0 && d.ket < 0) {
+      this.chu(ctx, String(Math.ceil(r.nga)), giua, H * 0.45, 110, '#ff8a7a');
+      this.chuVua(ctx, 'giây nữa sống dậy', giua, H * 0.45 + 76, 32, '#ffffff', rong - 30);
     }
     // Sắp hết giờ
     if (d.ket < 0 && d.conGio <= 30) this.chu(ctx, `⏰ ${Math.ceil(d.conGio)}`, hai ? giua : w - 80, 40, 44, Math.floor(t * 4) % 2 ? '#ff5a3a' : '#ffffff');
