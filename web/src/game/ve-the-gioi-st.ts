@@ -10,6 +10,7 @@ import {
   DV, KHUNG_NHA, bam, hopChao, hopDo, hopDu, hopHom, hopMayBay, hopNguoi, hopSung, hopXe, lat, layDa, mauHop, truc,
   type DangNguoi, type Gach, type HinhDo, type HopVe, type TenDa,
 } from './ve-khoi';
+import { datNv3, laNv3, taySung3, type VeNv } from './nhan-vat-3d';
 import { Luoi, May3D, rgb, trucCam, xepGan, type Cam, type CanhVe, type Mau } from './ve-3d';
 
 const TAU = Math.PI * 2;
@@ -86,6 +87,7 @@ export class TheGioiSt {
   private trong = new Luoi(1024);
   private tay = new Luoi(64);
   private tayDa = new Luoi(16);
+  private nv: VeNv[] = [];
   /** Góc nhìn đang hiện của từng người chơi (đuổi theo hướng thật cho mượt khi máy đánh hộ), tầm mắt */
   private nhin: ({ goc: number; mat: number; t: number } | null)[] = [null, null];
 
@@ -122,7 +124,7 @@ export class TheGioiSt {
     cv.addEventListener('webglcontextlost', (e) => e.preventDefault());
     const tinh = this.tinh ?? this.dungCanhTinh();
     this.tinh = tinh;
-    const ten = ['mabu', 'zinbu', 'vegeta', 'cell0', 'cell1', 'cell2', 'cell3', 'so19', 'frieza'];
+    const ten = ['mabu', 'zinbu', 'vegeta'];
     const da = ten.map((t, i) => {
       this.daLop.set(t, i);
       const d = layDa(t as TenDa).da, c = document.createElement('canvas');
@@ -342,6 +344,7 @@ export class TheGioiSt {
   ve(st: SinhTon, l: Linh, cam: Cam, x: number, w: number, t: number): void {
     const { duc, nguoi, trong, tay, tayDa } = this;
     for (const q of [duc, nguoi, trong, tay, tayDa]) q.xoa();
+    this.nv.length = 0;
     const cao = cam.z > 400;
     const suong: [number, number] = cao ? [5000 + cam.z * 2, 15000 + cam.z * 3] : [2600, 8200];
     this.canhDong(st, l, cam, t, cao ? 20000 : 6500);
@@ -362,7 +365,7 @@ export class TheGioiSt {
     const v: CanhVe = {
       suong, mauSuong: [0.92, 0.94, 0.96], bo: [b.x, b.y, b.r], bo1: [b.x1, b.y1, b.xong ? 0 : b.r1], nem: nem ? [nem.x, nem.y, NEM_BK] : [0, 0, 0], gio: t,
     };
-    this.may!.ve(x, w, cam, v, manh, duc, nguoi, trong, tay, tayDa);
+    this.may!.ve(x, w, cam, v, manh, duc, nguoi, trong, tay, tayDa, this.nv);
   }
 
   /** Hộp vuông cạnh s tâm (x, y, z) màu đặc */
@@ -393,9 +396,15 @@ export class TheGioiSt {
     const kinh = ds.filter((h) => h.mo);
     if (kinh.length) this.trong.moHinh(kinh, truc(goc, 1, nga), x, y, z, tl, LOP.get('trang')!);
   }
-  /** Nhân vật khối: thân dán da, súng tô màu; vừa trúng đòn thì trắng toát */
+  /** Quái là nhân vật 3D trơn (nhan-vat-3d.ts); người chơi là nhân vật khối: thân dán da, súng tô màu; vừa trúng đòn thì trắng toát */
   private veNguoi(ten: string, d: DangNguoi, x: number, y: number, z: number, tl = 1): void {
-    const ds = hopNguoi(ten, d), tr = truc(d.goc, 1, d.nga);
+    const tr = truc(d.goc, 1, d.nga);
+    if (laNv3(ten)) {
+      datNv3(this.nv, ten, d, tr, x, y, z, tl);
+      if (d.sung && d.tu !== 'du') this.duc.moHinh(hopSung(d.sung, ...taySung3(ten, d), 1), tr, x, y, z, tl, LOP.get('trang')!);
+      return;
+    }
+    const ds = hopNguoi(ten, d);
     if (d.nhay) { this.duc.moHinh(ds.map((h) => ({ ...h, mau: '#ffffff' })), tr, x, y, z, DV * tl, LOP.get('trang')!); return; }
     this.nguoi.moHinh(ds.filter((h) => h.phan), tr, x, y, z, DV * tl, this.daLop.get(ten) ?? 0, layDa(ten as TenDa).da, 128);
     const sung = ds.filter((h) => h.mau);

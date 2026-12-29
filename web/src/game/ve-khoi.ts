@@ -2,7 +2,7 @@
 // máy bay / dù là danh sách hộp 3D xoay được (hop*()). Bộ vẽ 3D góc nhìn thứ nhất (ve-the-gioi-st.ts) dùng danh sách hộp + gạch này;
 // các hàm ve*() ở đây vẽ cùng mô hình bằng Canvas 2D (phép chiếu song song) cho HUD: chân dung, biểu tượng đồ, máy bay trên bản đồ nhỏ.
 // Không biết gì về trận đấu. Xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md.
-import type { LoaiBot, LoaiSung } from './sinh-ton';
+import type { LoaiSung } from './sinh-ton';
 
 type Ctx = CanvasRenderingContext2D;
 /** Số điểm ảnh mỗi khối (khối = 60 đơn vị thế giới) và số đơn vị thế giới mỗi điểm ảnh */
@@ -180,7 +180,7 @@ export const mauHop = (a0: number, a1: number, b0: number, b1: number, z0: numbe
 
 // ─── Da nhân vật (vẽ bằng code, mỗi mặt là lưới điểm ảnh như skin Minecraft) ───
 
-export type TenDa = 'mabu' | 'zinbu' | 'vegeta' | LoaiBot;
+export type TenDa = 'mabu' | 'zinbu' | 'vegeta';
 interface DaMo { than: [number, number]; chan: number; tay: number; to: (cham: (x: number, y: number, w: number, h: number, m: string) => void, phan: string, mat: number, w: number, h: number) => void; them: { ten: string; w: number; d: number; h: number }[] }
 
 /** Mặt 8 × 8 từ 8 dòng ký tự */
@@ -221,7 +221,7 @@ function moDa(ten: TenDa): DaMo {
       if (p === 'chan') { c(0, 0, w, h, '#f1efea'); c(1, 1, 1, h - 4, '#d6d2ca'); c(0, h - 4, w, 1, vang); c(0, h - 3, w, 3, den); if (m === 0) c(0, h - 1, w, 1, vang); }
     },
   };
-  if (ten === 'vegeta') return {
+  return {
     than: [8, 4], chan: 4, tay: 4, them: [{ ten: 'rau', w: 6, d: 6, h: 5 }],
     to: (c, p, m, w, h) => {
       const xanh = '#26479c', da = '#f0c39a';
@@ -233,59 +233,7 @@ function moDa(ten: TenDa): DaMo {
       if (p === 'chan') { c(0, h - 5, w, 5, '#f3f1ea'); c(0, h - 1, w, 1, '#e0a92e'); }
     },
   };
-  if (ten === 'so19') return {
-    than: [10, 7], chan: 5, tay: 4, them: [{ ten: 'mu', w: 7, d: 7, h: 6 }, { ten: 'vanh', w: 10, d: 10, h: 2 }],
-    to: (c, p, m, w, h) => {
-      const cam = '#ee7a1f', vang = '#f0c33a', den = '#20181a', trang = '#f7f2ec';
-      c(0, 0, w, h, p === 'dau' ? trang : p === 'mu' || p === 'vanh' ? cam : p === 'than' ? vang : p === 'tay' ? trang : cam);
-      if (p === 'dau' && m === 0) matChu(c, ['........', '.kk..kk.', '.bk..kb.', '........', 'rr....rr', 'rr.kk.rr', '..kkkk..', '........'], { k: den, b: '#4db4ff', r: '#ff6b6b' });
-      if (p === 'dau' && m === 1) c(2, 1, 4, 7, den);
-      if (p === 'dau' && (m === 2 || m === 3)) { c(3, 2, 2, 6, den); c(3, 5, 2, 1, cam); }
-      if (p === 'mu' && m < 4) { c(0, h - 2, w, 1, den); if (m === 0) { c(3, 1, 1, 3, '#d8332a'); c(2, 2, 3, 1, '#d8332a'); } }
-      if (p === 'than' && m < 4) { c(0, 0, w, 3, den); c(0, 8, w, 2, den); if (m === 0) c(4, 3, 2, 5, '#f7e08a'); }
-      if (p === 'tay') { c(0, 0, w, 4, vang); c(0, 4, w, 1, den); }
-      if (p === 'chan') { for (let x = 0; x < w; x += 2) c(x, 0, 1, h - 3, '#c95c10'); c(0, h - 3, w, 3, den); }
-    },
-  };
-  if (ten === 'frieza') return {
-    than: [8, 4], chan: 3, tay: 3, them: [{ ten: 'duoi', w: 2, d: 14, h: 2 }],
-    to: (c, p, m, w, h) => {
-      const trang = '#f3eff6', bong = '#d5cbe0', tim = '#7a2fae';
-      c(0, 0, w, h, trang);
-      if (p === 'dau') {
-        if (m === 4) c(1, 1, 6, 6, tim);
-        if (m === 0) matChu(c, ['.pppppp.', '..pppp..', '........', '.kk..kk.', '.rw..wr.', '...bb...', '..kkkk..', '........'], { p: tim, k: '#2a1836', r: '#d5203a', w: '#ffffff', b: bong });
-        if (m > 0 && m < 4) { c(1, 0, 6, 2, tim); c(3, 4, 2, 2, bong); }
-      }
-      if (p === 'than') { if (m === 0) { c(2, 1, 4, 4, tim); c(3, 2, 2, 1, '#a85bdc'); c(1, 7, 6, 1, bong); } if (m === 1) c(2, 1, 4, 3, bong); }
-      if (p === 'tay' && m < 4) { c(0, 0, w, 3, tim); c(0, 7, w, 1, bong); }
-      if (p === 'chan' && m < 4) c(0, 5, w, 4, tim);
-      if (p === 'duoi') for (let x = 0; x < w; x += 3) c(x, 0, 1, h, bong);
-    },
-  };
-  // 4 đời Cell: xanh dương (nhí) · xanh lá mỏ cam · xanh cam · hoàn hảo mặt trắng
-  const doi = Number(ten.slice(4));
-  const [chinh, dom, phu, mat] = [['#2f8fe0', '#174f8c', '#f4f4f4', '#dff0ff'], ['#45b03c', '#1d6a22', '#e89a2e', '#45b03c'], ['#7cae34', '#3b5e14', '#e07f22', '#93c44a'], ['#5cc23f', '#23701f', '#25222b', '#f6ece2']][doi]!;
-  return {
-    than: [8, 4], chan: 4, tay: 4,
-    them: [{ ten: 'sung1', w: 2, d: 3, h: 6 }, ...(doi >= 1 ? [{ ten: 'canh', w: 4, d: 1, h: 13 }] : []), ...(doi === 1 || doi === 2 ? [{ ten: 'duoi', w: 2, d: 12, h: 2 }] : [])],
-    to: (c, p, m, w, h) => {
-      const den = '#25222b';
-      c(0, 0, w, h, chinh!);
-      for (let i = 0; i < (w * h) / 9; i++) c(Math.floor(bam(i, m, p.length) * w), Math.floor(bam(i, m, p.length + 50) * h), 1, 1, dom!);
-      if (p === 'dau' && m === 0) {
-        c(1, 2, 6, 6, mat!);
-        matChu(c, ['........', '........', '.kk..kk.', '.wv..vw.', '...nn...', doi === 1 ? '..oooo..' : 't......t', doi === 1 ? '...oo...' : '..kkkk..', '........'], { k: den, w: '#ffffff', v: doi === 3 ? '#a02fd0' : '#e02f4f', n: sangHex(mat!), o: phu!, t: doi === 3 ? '#8a3fc0' : phu! });
-      }
-      if (p === 'than' && m < 4) { c(0, 0, w, 4, den); c(0, h - 2, w, 2, den); if (m === 0) { c(1, 4, 6, 6, phu!); c(1, 6, 6, 1, den); c(1, 8, 6, 1, den); } }
-      if (p === 'tay' && m < 4) { c(0, 0, w, 2, den); c(0, h - 3, w, 3, doi === 3 ? '#f6ece2' : phu!); }
-      if (p === 'chan') c(0, h - 3, w, 3, doi === 3 ? '#e8b93a' : phu!);
-      if (p === 'sung1' || p === 'canh') { c(0, 0, w, h, den); c(0, 0, 1, h, '#3f3b49'); }
-      if (p === 'duoi') { c(0, 0, w, h, phu!); for (let x = 0; x < w; x += 3) c(x, 0, 1, h, den); }
-    },
-  };
 }
-const sangHex = (m: string) => { const n = parseInt(m.slice(1), 16); const f = (v: number) => Math.round(v * 0.82).toString(16).padStart(2, '0'); return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`; };
 
 const daNho = new Map<TenDa, { da: Da; mo: DaMo }>();
 export function layDa(ten: TenDa): { da: Da; mo: DaMo } {
@@ -366,10 +314,6 @@ export function hopNguoi(ten: string, d: DangNguoi): HopVe[] {
   if (ten === 'mabu') { them(p['rau']!, -1.5, 0, 32 + nay, -0.35); them(p['ao']!, -mo.than[1] / 2 - 0.7, 0, 24 + nay, -0.12 - (d.chay ? 0.3 + nhip * 0.08 : 0), 0, true, -0.5); }
   if (ten === 'zinbu') { them(p['rau']!, -1, 0, 32 + nay, -0.4); them(p['rau2']!, -4.5, 0, 34.5 + nay, 0.3 * nhip); }
   if (ten === 'vegeta') them(p['rau']!, -0.6, 0, 32 + nay, -0.1);
-  if (ten === 'so19') { them(p['vanh']!, 0.4, 0, 31 + nay, 0, 0, false, 1); them(p['mu']!, 0.4, 0, 33 + nay, 0, 0, false, 2); }
-  if (p['sung1']) for (const s of [-1, 1]) them(p['sung1'], -1, s * 3, 31 + nay, -0.35);
-  if (p['canh']) for (const s of [-1, 1]) them(p['canh'], -mo.than[1] / 2 - 0.6, s * 3, 24 + nay, -0.2 - (d.chay ? 0.25 : 0), 0, true, -0.5);
-  if (p['duoi']) them(p['duoi'], -8, 0, 12 + nay, 0.25 + Math.sin(d.t * 3) * 0.12);
   if (d.sung && d.tu !== 'du') for (const h of hopSung(d.sung, 9.5, 2.2, 21.2 + nay, 1 / DV)) ds.push(h);
   return ds;
 }

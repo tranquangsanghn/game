@@ -2,6 +2,7 @@
 // nhặt súng / búa / lựu đạn / hộp y tế, vòng an toàn (bo) co dần, người (đội) sống cuối cùng thắng. Mabu / Zinbu là một đội (mỗi người ST_MANG mạng), ST_QUAI bot là một phe quái, không đánh nhau.
 // Người chơi nhìn góc thứ nhất: `huong` là hướng nhìn = hướng bắn, đi lại tính theo hướng nhìn.
 // Chỉ logic, không đụng canvas (vẽ ở ve-sinh-ton.ts). Xem mục "Nguyên tắc Đảo Sinh Tồn" trong CLAUDE.md.
+import type { TenNv3 } from './nhan-vat-3d';
 import { hyp } from './toan';
 
 // ─── Hằng số ───
@@ -128,9 +129,9 @@ const BO_R0 = 7800 * HE;
 const BO_THINH = [1, 3];
 
 /** Bot: loại hình (atlas có sẵn trong game), tầm nhìn, sai số ngắm */
-export type LoaiBot = 'cell0' | 'cell1' | 'cell2' | 'cell3' | 'so19' | 'frieza';
-const LOAI_BOT: LoaiBot[] = ['cell0', 'cell1', 'cell2', 'cell3', 'so19', 'frieza'];
-const TEN_BOT: Record<LoaiBot, string> = { cell0: 'Cell nhí', cell1: 'Cell xanh', cell2: 'Cell gai', cell3: 'Cell vàng', so19: 'Số 19', frieza: 'Frieza giả' };
+export type LoaiBot = TenNv3;
+const LOAI_BOT: LoaiBot[] = ['cuaDo', 'cuThan', 'cuaXanh', 'maGuong', 'cuaTim', 'vuaGa'];
+const TEN_BOT: Record<LoaiBot, string> = { cuaDo: 'Cua Giáp đỏ', cuaXanh: 'Cua Giáp xanh', cuaTim: 'Cua Giáp tím', cuThan: 'Cú Thần', maGuong: 'Ma Gương', vuaGa: 'Vua Gà' };
 const BOT_NHIN = 1450;
 const BOT_LECH = 0.13;
 const BOT_PHAN_UNG = 0.45;
@@ -603,8 +604,10 @@ export class SinhTon {
     const cx = ST_TAM + Math.cos(a + Math.PI / 2) * lech, cy = ST_TAM + Math.sin(a + Math.PI / 2) * lech;
     this.mb = { x1: cx - Math.cos(a) * R, y1: cy - Math.sin(a) * R, x2: cx + Math.cos(a) * R, y2: cy + Math.sin(a) * R, k: 0, xong: false };
     for (const n of nguoi) { const l = this.taoLinh(n.p, n.ten, 'nv'); l.ki = n.ki; l.bua = 1; l.huong = a; l.ai = this.taoAi(); this.linh.push(l); }
+    // Chia đều các loài, mỗi trận bắt đầu từ một loài khác
+    const dau = Math.floor(this.rnd() * LOAI_BOT.length);
     for (let i = 1; i <= ST_QUAI; i++) {
-      const loai = LOAI_BOT[Math.floor(this.rnd() * LOAI_BOT.length)]!;
+      const loai = LOAI_BOT[(i + dau) % LOAI_BOT.length]!;
       const b = this.taoLinh(-1, `${TEN_BOT[loai]} #${i}`, loai);
       b.ai = this.taoAi();
       b.bua = this.rnd() < 0.5 ? 1 : 0;

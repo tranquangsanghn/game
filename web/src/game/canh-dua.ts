@@ -5,6 +5,7 @@ import { hyp } from './toan';
 import { BUOC, CHANG, KHOI_THO, O_DAT, bamSo, duongDua, type CanhVat, type DuongDua, type MatDat, type VatDua } from './duong-dua';
 import { NGA_T, VP, vMax, type DuaNgua, type LoaiVp, type TayDua } from './dua-ngua';
 import { DV, bam, hopNguoi, lat, layDa, mauHop, truc, type Gach, type HopVe, type TenDa, type Truc, type V3 } from './ve-khoi';
+import { datNv3, type TenNv3, type VeNv } from './nhan-vat-3d';
 import { Luoi, May3D, rgb, xepGan, type Cam, type CanhVe, type Mau } from './ve-3d';
 
 const TAU = Math.PI * 2;
@@ -74,14 +75,8 @@ export function hopNgua(mau: string, bom: string, yen: string, pha: number, manh
   }
   return ds;
 }
-/** Kỵ sĩ Mông Cổ của ngựa máy (áo deel, mũ nhọn), ngồi trên yên; gốc = mặt yên */
-function hopKySi(ao: string, dai: string, nhip: number, cui: number): HopVe[] {
-  const da = '#d99e6e', den = '#2a2320', v = -cui, x = Math.sin(cui) * 34, zd = Math.cos(cui) * 34;
-  const ds = [quay(0, 0, 0, [-10, 11, -14, 14, -2, 40], v, ao), quay(0, 0, 0, [-10.6, 11.6, -14.6, 14.6, 6, 13], v, dai), quay(x + 2, 0, zd + 8, [-11, 12, -11, 11, 0, 21], v * 0.4, da), quay(x + 2, 0, zd + 8, [-12, 13, -12, 12, 16, 23], v * 0.4, den),
-    quay(x + 2, 0, zd + 8, [-8, 8, -8, 8, 23, 31], v * 0.4, ao), quay(x + 2, 0, zd + 8, [-3, 3, -3, 3, 31, 39], v * 0.4, '#e0392e'), quay(x + 2, 0, zd + 8, [12, 12.6, -7, -3, 9, 13], v * 0.4, den), quay(x + 2, 0, zd + 8, [12, 12.6, 3, 7, 9, 13], v * 0.4, den)];
-  for (const b of [-17.5, 17.5]) ds.push(quay(x * 0.9, b, zd, [-4.5, 4.5, -4, 4, -30, 2], 1.05 + nhip * 0.12, ao), quay(4, b * 1.12, 4, [-7, 8, -5, 5, -38, 4], 0.35, toi(ao, 0.8)), quay(16, b * 1.12, -30, [-6, 13, -5.5, 5.5, -9, 1], 0, den));
-  return ds;
-}
+/** Người cưỡi của ngựa máy, cùng thứ tự với NGUA */
+const KY_SI: TenNv3[] = ['cuaDo', 'cuThan', 'maGuong', 'cuaTim', 'vuaGa', 'cuaXanh'];
 
 interface Manh { x: number; y: number; dau: number; so: number }
 
@@ -98,6 +93,7 @@ export class CanhDua {
   private nguoi = new Luoi(256);
   private trong = new Luoi(512);
   private trongLuoi = new Luoi(1);
+  private nv: VeNv[] = [];
   /** Màu trời đang hoà dần của từng con ngựa được xem */
   private mau: { t: number; m: number[] }[] = [];
   private cam: (Cam & { t: number; rong: number; id: number })[] = [];
@@ -440,7 +436,7 @@ export class CanhDua {
   /** Vẽ một nửa màn hình (điểm ảnh canvas: từ x, rộng w); da[p] = tên bộ da khối vuông của người chơi p */
   ve(g: DuaNgua, r: TayDua, cam: Cam, x: number, w: number, t: number, da: string[]): void {
     const { duc, nguoi, trong } = this, d = this.d;
-    duc.xoa(); nguoi.xoa(); trong.xoa();
+    duc.xoa(); nguoi.xoa(); trong.xoa(); this.nv.length = 0;
     const fx = Math.cos(cam.goc), fy = Math.sin(cam.goc), R = MANH * 0.71 + 200, sec = Math.sqrt(1 + cam.tx * cam.tx), manh: [number, number][] = [];
     const thay = (px: number, py: number, bk: number, xa: number) => { const dx = px - cam.x, dy = py - cam.y, z = dx * fx + dy * fy; return z > -bk && z < xa && Math.abs(dy * fx - dx * fy) < Math.max(0, z) * cam.tx + bk * sec; };
     // Mảnh gần vẽ trước: chỗ bị tường / đất gần che thì GPU bỏ qua luôn, khỏi tô chồng
@@ -464,7 +460,7 @@ export class CanhDua {
     const kt = Math.min(1, (t - q.t) * 1.2), m = q.m.map((v, i) => v + (dich[i]! - v) * kt);
     q.t = t; q.m = m;
     const v: CanhVe = { suong: SUONG, mauSuong: [m[0]!, m[1]!, m[2]!], troi: [m[3]!, m[4]!, m[5]!], khongDat: true, bo: [0, 0, 1e9], bo1: [0, 0, 0], nem: [0, 0, 0], gio: t };
-    this.may!.ve(x, w, cam, v, manh, duc, nguoi, trong, this.trongLuoi, this.trongLuoi);
+    this.may!.ve(x, w, cam, v, manh, duc, nguoi, trong, this.trongLuoi, this.trongLuoi, this.nv);
   }
 
   private o(x: number, y: number, z: number, s: number, mau: string): void {
@@ -499,7 +495,7 @@ export class CanhDua {
       const quan = ten === 'vegeta' ? '#26479c' : '#f4f2ee', giay = ten === 'zinbu' ? '#1f1a22' : '#e8b93a', chan: HopVe[] = [];
       for (const b of [-24, 24]) chan.push(quay(6, b, 2, [-8, 9, -6, 6, -38, 4], 0.4, quan), quay(20, b, -32, [-7, 14, -6.5, 6.5, -11, 2], 0, giay));
       this.duc.moHinh(chan, tr, px, py, pz, 1, this.lop.get('trang')!);
-    } else this.duc.moHinh(hopKySi(m, r.dl.mau2 === '#ffffff' ? '#2f6fd8' : r.dl.mau2, Math.sin(r.pha), cui), tr, px, py, pz, 1, this.lop.get('trang')!);
+    } else datNv3(this.nv, KY_SI[r.ki]!, { goc: 0, t: r.pha / 11, chay: false, nhay: false, tu: 'dung', nga: 0, sung: null, dam: 0, nem: false }, trucNg(r.huong, doc - cui * 0.7, nghieng), px, py, pz, 0.86, true);
     // Giáp: tấm che ngực và mông màu cam; mana / nước: đốm sáng quanh chân
     if (r.vp.giap > 0) this.duc.moHinh([mauHop(44, 60, -21, 21, 54, 100, '#ff9a4a'), mauHop(-70, -30, -24, 24, 74, 110, '#ff9a4a'), mauHop(58, 62, -8, 8, 66, 90, '#ffe0b0')], tr, r.x, r.y, z, 1, this.lop.get('trang')!);
     for (const [q, mau] of [['mana', VP.mana.mau], ['nuoc', VP.nuoc.mau]] as const) if (r.vp[q] > 0) for (let i = 0; i < 6; i++) {

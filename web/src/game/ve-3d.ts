@@ -2,6 +2,7 @@
 // tô mặt đất (tra lưới ô), một chương trình vẽ trời. Không biết gì về trận đấu; ve-the-gioi-st.ts và canh-dua.ts gọi.
 // Toạ độ thế giới: x đông, y nam, z lên (đơn vị như bản đồ). Hướng nhìn = (cos, sin) như `huong` trong sinh-ton.ts.
 import type { Da, HopVe, Truc, V3 } from './ve-khoi';
+import { tepNv3, type VeNv } from './nhan-vat-3d';
 
 export type Mau = readonly [number, number, number, number];
 const nhoMau = new Map<string, Mau>();
@@ -128,6 +129,8 @@ export const DPR_3D = 1.5;
 
 const GAN = 5;
 const XA = 60000;
+/** Nhân vật 3D xa hơn mức này thì vẽ lưới ít chi tiết */
+const NV_XA = 1100;
 
 const VS_CHUNG = `#version 300 es
 precision highp float;
@@ -156,6 +159,26 @@ void main() { gl_Position = chieu(aP); vU = aU; vC = aC; vD = distance(aP, uCam)
 const FS_KHOI = `${FS_CHUNG}
 in vec3 vU; in vec4 vC; in float vD; uniform bool uDuc;
 void main() { vec4 t = gach(vU); if (uDuc && t.a < .5) discard; ra = vec4(suong(t.rgb * vC.rgb, vD), uDuc ? 1. : t.a * vC.a); }`;
+// Nhân vật 3D trơn (nhan-vat-3d.ts): màu theo đỉnh, nắng như các khối (tây, trên cao), thêm viền sáng và ánh bóng theo độ bóng của từng chỗ
+const VS_NV = `${VS_CHUNG}
+layout(location=0) in vec3 aP; layout(location=1) in vec4 aN; layout(location=2) in vec4 aC;
+uniform mat3 uM; uniform vec3 uO, uVo; uniform bool uDoi;
+out vec3 vN, vC, vW; out float vB;
+void main() {
+  vec3 p = uM * (aP * 3.2767) + uO, c = aC.rgb;
+  if (uDoi) c = mix(c, uVo * min(1.15, c.r * 1.08), smoothstep(0., .12, c.r - 1.75 * c.g));
+  gl_Position = chieu(p); vW = p - uCam; vN = uM * aN.xyz; vC = c; vB = aN.w;
+}`;
+const FS_NV = `${FS_CHUNG}
+in vec3 vN, vC, vW; in float vB; uniform float uNhay;
+void main() {
+  vec3 n = normalize(vN), v = -normalize(vW), l = normalize(vec3(-.55, .25, .8));
+  float bong = min(vB * 1.275, 1.), nl = dot(n, l), rim = pow(1. - max(dot(n, v), 0.), 3.);
+  vec3 c = vC * (.6 + .5 * max(nl * .75 + .25, 0.) + .06 * n.z);
+  c += bong * .5 * pow(max(dot(n, normalize(l + v)), 0.), mix(10., 60., bong)) * step(0., nl) + rim * .13 * (.5 + .5 * n.z);
+  if (vB > .81) c = vC * 1.1;
+  ra = vec4(suong(mix(min(c, 1.), vec3(1.), uNhay), length(vW)), 1.);
+}`;
 // Mặt đất: tra loại gạch của ô trong uO, nhân bóng đổ, tô vòng bo kế tiếp (trắng đứt), ngoài bo (tím), vòng nổ lựu đạn (đỏ)
 const VS_DAT = `${VS_CHUNG}
 layout(location=0) in vec2 aP; out vec2 vP;
@@ -212,6 +235,9 @@ export class May3D {
   private tinh: Bo; private dong: Bo; private phang: Bo;
   private anhGach: WebGLTexture; private anhDa: WebGLTexture; private anhO: WebGLTexture; private anhBong: WebGLTexture;
   private soO: number;
+  private nv: Ct;
+  /** Lưới nhân vật 3D đã nạp lên GPU (tệp tải xong mới có) */
+  private nvLuoi: Map<string, { vao: WebGLVertexArrayObject; i: [number, number][] }> | null = null;
   /** Bị mất ngữ cảnh (máy ngủ, đổi card đồ hoạ…): phải tạo May3D mới */
   get mat(): boolean { return this.gl.isContextLost(); }
 
@@ -222,6 +248,8 @@ export class May3D {
     this.khoi = this.taoCt(VS_KHOI, FS_KHOI);
     this.dat = this.taoCt(VS_DAT, FS_DAT);
     this.troi = this.taoCt(VS_TROI, FS_TROI);
+    this.nv = this.taoCt(VS_NV, FS_NV);
+    tepNv3();
     this.ibo = gl.createBuffer()!;
     this.tinh = this.taoBo();
     this.dong = this.taoBo();
@@ -334,6 +362,48 @@ export class May3D {
     gl.drawElements(gl.TRIANGLES, l.n * 6, gl.UNSIGNED_INT, 0);
   }
 
+  /** Nạp lưới nhân vật 3D lên GPU (một lần) */
+  private napNv(): typeof this.nvLuoi {
+    const t = tepNv3();
+    if (this.nvLuoi || !t) return this.nvLuoi;
+    const gl = this.gl, vb = gl.createBuffer()!, ib = gl.createBuffer()!, byte = new Uint8Array(t.byte, t.goc);
+    this.nvLuoi = new Map();
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+    gl.bufferData(gl.ARRAY_BUFFER, byte, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, byte, gl.STATIC_DRAW);
+    for (const [ten, p] of t.phan) {
+      const vao = gl.createVertexArray()!;
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+      // Vị trí int16 (× 10000), pháp tuyến int8 kèm độ bóng, màu
+      for (const [i, so, loai, o] of [[0, 3, gl.SHORT, 0], [1, 4, gl.BYTE, 8], [2, 4, gl.UNSIGNED_BYTE, 12]] as const) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, so, loai, true, 16, p.v + o); }
+      this.nvLuoi.set(ten, { vao, i: p.i });
+    }
+    gl.bindVertexArray(null);
+    return this.nvLuoi;
+  }
+  private veNv(ds: VeNv[], cam: Cam, t: TrucCam, v: CanhVe): void {
+    const l = ds.length ? this.napNv() : null;
+    if (!l) return;
+    const gl = this.gl, u = this.nv.u;
+    this.dung(this.nv, cam, t, cam.tx, cam.ty, v);
+    for (const q of ds) {
+      const k = l.get(q.luoi);
+      if (!k) continue;
+      const dx = q.o[0] - cam.x, dy = q.o[1] - cam.y, dz = q.o[2] - cam.z, [a, n] = k.i[dx * dx + dy * dy + dz * dz > NV_XA * NV_XA ? 1 : 0]!;
+      gl.uniformMatrix3fv(u['uM']!, false, q.m);
+      gl.uniform3fv(u['uO']!, q.o);
+      gl.uniform1i(u['uDoi']!, q.vo ? 1 : 0);
+      if (q.vo) gl.uniform3fv(u['uVo']!, q.vo);
+      gl.uniform1f(u['uNhay']!, q.nhay ? 0.85 : 0);
+      gl.bindVertexArray(k.vao);
+      gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, a);
+    }
+  }
+
   /** Mặt đất phẳng z = 0 tra theo lưới ô */
   private veDat(cam: Cam, t: TrucCam, v: CanhVe): void {
     const gl = this.gl;
@@ -357,7 +427,7 @@ export class May3D {
   }
 
   /** Vẽ một nửa màn hình ở (x, w) điểm ảnh. manh = các đoạn [mặt đầu, số mặt] của lưới tĩnh cần vẽ; tay = đồ cầm trên tay (toạ độ camera: trước, phải, lên) */
-  ve(x: number, w: number, cam: Cam, v: CanhVe, manh: [number, number][], duc: Luoi, nguoi: Luoi, trong: Luoi, tay: Luoi, tayDa: Luoi): void {
+  ve(x: number, w: number, cam: Cam, v: CanhVe, manh: [number, number][], duc: Luoi, nguoi: Luoi, trong: Luoi, tay: Luoi, tayDa: Luoi, nv: VeNv[] = []): void {
     const gl = this.gl, t = trucCam(cam), H = this.cv.height;
     gl.viewport(x, 0, w, H);
     gl.scissor(x, 0, w, H);
@@ -379,6 +449,7 @@ export class May3D {
     this.mang(this.anhDa);
     this.veDong(nguoi);
     gl.disable(gl.CULL_FACE);
+    this.veNv(nv, cam, t, v);
     if (!v.khongDat) this.veDat(cam, t, v);
     // Trời (chỉ chỗ còn trống)
     this.dung(this.troi, cam, t, cam.tx, cam.ty, v);
