@@ -211,24 +211,25 @@ const taoCauTron = (): CauTron[] => CAU_VI_TRI.map(([dx, dy], cua) => ({ x: MAP 
 /**
  * Máy bay (mỗi lục địa một chiếc gốc đậu cạnh cổng dịch chuyển): dau = đậu · cat = đang cất cánh · bay = đang bay · ha = hạ cánh xuống `goc` (chỉ lúc chọn lục địa đầu ván) · trung = vừa trúng chưởng, lung lay · no = đã nổ, chờ MB_HOI giây hồi phục.
  * ngoi = thứ tự lên máy bay (ngoi[0] là phi công, người lên trước). z = độ cao 0..1. goc = chỗ đậu, nổ thì xuất hiện lại ở đó.
- * nha = lục địa của nó (mã MAP_CONG; máy bay chọn lục địa đầu ván không có). khach = đã rời chỗ gốc (hoặc là máy bay đầu ván): nổ là mất hẳn.
+ * nha = lục địa của nó (mã MAP_CONG; máy bay chọn lục địa đầu ván không có). khach = đã rời chỗ gốc (hoặc là máy bay đầu ván, hạ cánh xong là nổ): nổ là mất hẳn.
  * x / y = chỗ trên mặt đất, cx / cy = chỗ đó trên quả cầu (diện tích thật): lúc bay thì cx / cy là gốc, x / y tính theo (`xeXuongDat()`).
  */
 export interface MayBay { x: number; y: number; pha: 'dau' | 'cat' | 'bay' | 'ha' | 'trung' | 'no'; t: number; z: number; ngoi: number[]; lat: boolean; chay: boolean; goc: { x: number; y: number }; cx: number; cy: number; nha?: number; khach?: boolean; }
 /** Hình máy bay để vẽ (đã lọc theo khung nhìn): khung atlas, độ mờ, độ to, nâng lên (px), nhãn trên đầu */
 export interface MbHinh { x: number; y: number; nang: number; khung: number; a: number; to: number; lat: boolean; rung: number; bong: number; nhan: string | null; /** nhãn cao hơn chân bấy nhiêu px (mặc định 190) */ nhanCao?: number; }
 const SP_MB: KhungSprite = { atlas: 'assets/game/may_bay.png', atlasW: 1024, atlasH: 1536, w: 512, h: 512, cot: 2, neoX: 256, neoY: 256 };
-const MB_TO = 1.25;
+/** Độ to khi vẽ (đã nhỏ còn một nửa bản cũ 1,25) */
+export const MB_TO = 0.625;
 /** Tâm thân máy bay cao hơn điểm đậu (chân) bấy nhiêu px; thêm MB_NANG × z khi đã lên không */
-const MB_CENTRO = 105;
+export const MB_CENTRO = 52;
 const MB_NANG = 480;
 /** Khi máy bay đã lên không: camera thu nhỏ bấy nhiêu lần (nhân với z) và dịch lên theo độ cao để máy bay ở giữa màn */
 const MB_ZOOM = 0.62;
 /** Bán kính lên máy bay (đi vào là lên) và bán kính trúng chưởng */
-const MB_BK = 170;
-const MB_TRUNG_BK = 150;
+const MB_BK = 120;
+const MB_TRUNG_BK = 75;
 const MB_CAT = 1.8;
-const MB_TOC = 850;
+const MB_TOC = 1700;
 const MB_LUNG = 0.4;
 const MB_HOI = 15;
 const MB_NO_HINH = 1.3;
@@ -292,7 +293,7 @@ const MONG_CO_BK = 1900;
 const CONG_RA = 450;
 const CONG_RA_Y = 320;
 const PT_MO_BK = 520;
-const PT_TOC = MB_TOC * 5;
+const PT_TOC = 4250;
 const PT_CAT = 2;
 const PT_HA = 1.6;
 const PT_RA = 0.7;
@@ -467,8 +468,8 @@ const SANG_MC_T = 1500;
 const HET_TRUM_MC_T = 30;
 /** Bóng ma đang truy sát: mục tiêu xa hơn chừng này thì bay thẳng tới (tốc độ GY_LAO_TOC, qua vực / bờ Lục địa Gà), gần thì khiêu khích → lao như trên núi */
 const GY_TRUY_GAN = 700;
-/** Tốc độ Frieza bay đi truy sát (px/s): 1/2 máy bay; gần mục tiêu trong FZ_BAY_GAN thì chạy đánh như thường */
-const FZ_BAY_TOC = MB_TOC / 2;
+/** Tốc độ Frieza bay đi truy sát (px/s); gần mục tiêu trong FZ_BAY_GAN thì chạy đánh như thường */
+const FZ_BAY_TOC = 425;
 const FZ_BAY_GAN = 600;
 /** Lúc truy sát (fzTruy) Frieza đi tìm Mabu / Zinbu (bay và chạy ngoài thần điện) nhanh gấp chừng này lần */
 const FZ_TRUY_GAP = 3;
@@ -1530,11 +1531,11 @@ export class Game {
     this.mbVx = this.mbVy = 0;
   }
 
-  /** Hạ cánh xong: cả đội bước ra hai bên máy bay, ván bắt đầu tính giờ, từ đây quái bắn máy bay như thường */
+  /** Hạ cánh xong: cả đội bước ra hai bên, máy bay lung lay rồi nổ mất hẳn (lục địa chỉ còn máy bay gốc cạnh cổng); ván bắt đầu tính giờ */
   private xuongMb(): void {
     const m = this.mayBay;
     const roi = m.ngoi;
-    Object.assign(m, { x: m.goc.x, y: m.goc.y, pha: 'dau', t: 0, z: 0, ngoi: [] });
+    Object.assign(m, { x: m.goc.x, y: m.goc.y, pha: 'trung', t: 0, z: 0, ngoi: [] });
     roi.forEach((p, i) => {
       const n = this.nguoi[p]!;
       n.x = m.x + (i === 0 ? -CHON_RA : CHON_RA);
@@ -8595,7 +8596,7 @@ export class Game {
         n.dangDi = false;
         n.combo = 0;
         this.am.phat('anTao');
-        this.chu.push({ id: this.id++, x: m.x, y: m.y - 330, text: m.ngoi.length === 1 ? `✈ ${n.ten} LÀ PHI CÔNG!` : `✈ ${n.ten} LÊN MÁY BAY!`, mau: n.mau, t: 0 });
+        this.chu.push({ id: this.id++, x: m.x, y: m.y - 230, text: m.ngoi.length === 1 ? `✈ ${n.ten} LÀ PHI CÔNG!` : `✈ ${n.ten} LÊN MÁY BAY!`, mau: n.mau, t: 0 });
       });
       if (m.ngoi.length >= co && m.ngoi.length > 0) {
         m.pha = 'cat';
@@ -8603,7 +8604,7 @@ export class Game {
         xeLenCau(m);
         this.am.phat('chuong');
         this.rungMan(0.4, 5);
-        this.chu.push({ id: this.id++, x: m.x, y: m.y - 330, text: '✈ CẤT CÁNH!', mau: '#ffd23f', t: 0 });
+        this.chu.push({ id: this.id++, x: m.x, y: m.y - 230, text: '✈ CẤT CÁNH!', mau: '#ffd23f', t: 0 });
       }
     }
     if (m.pha === 'cat') {
@@ -8697,7 +8698,7 @@ export class Game {
   private hoiMb(m: MayBay): void {
     Object.assign(m, { x: m.goc.x, y: m.goc.y, pha: 'dau', t: 0, z: 0, ngoi: [], chay: false });
     this.vet.push({ id: this.id++, x: m.x, y: m.y - MB_CENTRO, t: 0, loai: 'no' });
-    this.chu.push({ id: this.id++, x: m.x, y: m.y - 330, text: '✈ MÁY BAY ĐÃ HỒI PHỤC!', mau: '#ffd23f', t: 0 });
+    this.chu.push({ id: this.id++, x: m.x, y: m.y - 230, text: '✈ MÁY BAY ĐÃ HỒI PHỤC!', mau: '#ffd23f', t: 0 });
   }
 
   /** Bỏ hẳn một máy bay khách */
@@ -8831,7 +8832,7 @@ export class Game {
   private mbHinh(m: MayBay): MbHinh | null {
     const co = this.nguoi.filter((n) => !n.vang).length;
     const nang = MB_CENTRO + MB_NANG * m.z;
-    const h: MbHinh = { x: m.x, y: m.y, nang, khung: 0, a: 1, to: MB_TO, lat: m.lat, rung: 0, bong: m.z > 0 ? 1 : 0.6, nhan: null };
+    const h: MbHinh = { x: m.x, y: m.y, nang, khung: 0, a: 1, to: MB_TO, lat: m.lat, rung: 0, bong: m.z > 0 ? 1 : 0.6, nhan: null, nhanCao: 125 };
     if (m.pha === 'dau') {
       h.nang += Math.sin(this.t * 2.2) * 3;
       if (m === this.mayBay || !this.mayBay.ngoi.length) h.nhan = `✈ ${m.ngoi.length}/${co}`;

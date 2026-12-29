@@ -3,7 +3,7 @@ import { hyp } from './toan';
 import type { ChuongTiec } from './tiec';
 import { HN } from './do-hieu-nang';
 import type { ConBu } from './con-bu';
-import { CAY_TO_HE_SO, MAU_LONG, MAU_LONG_TUONG, VO_T, type Game, type Ga, type TrangTri, type Cuu, type CauTron, type MbHinh } from './game';
+import { CAY_TO_HE_SO, MAU_LONG, MAU_LONG_TUONG, MB_CENTRO, MB_TO, VO_T, type Game, type Ga, type TrangTri, type Cuu, type CauTron, type MbHinh } from './game';
 import type { KhungSprite } from './sprite';
 import { cellHpMax, MUC_MB, CELL_TEN, cellK, CELL_CHET_T, CELL_KHUNG, SO_CAP, SP_CELL, type Cell } from './cell';
 import { BANH_FPS, BANH_HINH, SP_CELL_TIEC, CHUONG_LOAI, TIEC_KHUNG, TIEC_CHUONG_T } from './tiec';
@@ -163,7 +163,7 @@ const BIEN_THAN = { x: 0, y: -345 };
 const CELL_THANH_CAO = 56;
 /** Màn bay: xe bay cao hơn chỗ dưới đất bấy nhiêu đơn vị khung nhìn, to bấy nhiêu lần sprite; quãng lệch quanh xe (chữ bay, đầu chưởng) thu lại XE_QUANH */
 const XE_CAO = 300;
-const XE_TO_MB = 0.58;
+const XE_TO_MB = 0.29;
 const XE_TO_PT = 1;
 const XE_QUANH = 0.35;
 /** Màu chưởng quái bắn xe trên màn bay, theo loại: xanh, vàng, tím */
@@ -830,7 +830,7 @@ export class VeCanvas {
     const h = b.pt ? c.ptView : c.mbView;
     const xeY0 = h ? cam.y + (h.y - h.nang) * cam.k : py, xeY = xeY0 + (d.y - XE_CAO + 5 * Math.sin(c.t * 2) - xeY0) * ro;
     if (h) {
-      const to = h.to * cam.k + ((b.pt ? XE_TO_PT : XE_TO_MB) * (h.to / (b.pt ? 2.6 : 1.25)) - h.to * cam.k) * ro;
+      const to = h.to * cam.k + ((b.pt ? XE_TO_PT : XE_TO_MB) * (h.to / (b.pt ? 2.6 : MB_TO)) - h.to * cam.k) * ro;
       ctx.globalAlpha = ro * h.a;
       ctx.save();
       ctx.translate(px + h.rung * to, xeY + (b.pt ? 90 * ro : 0));
@@ -1466,7 +1466,7 @@ export class VeCanvas {
     ctx.save();
     ctx.globalAlpha = h.a;
     if (h.bong > 0) {
-      const k = 1 - dongHe((h.nang - 105) / 400);
+      const k = 1 - dongHe((h.nang - MB_CENTRO) / 400);
       duongElip(ctx, 150 * h.to * (0.55 + 0.45 * k), 36 * h.to * (0.55 + 0.45 * k), h.x, h.y);
       ctx.fillStyle = `rgba(0,0,0,${0.28 * h.bong * (0.5 + 0.5 * k)})`;
       ctx.fill();
@@ -1491,7 +1491,7 @@ export class VeCanvas {
 
   // Máy bay đã nổ: bóng mờ ở chỗ nó sẽ xuất hiện lại kèm số giây đếm ngược
   private veMbDem(ctx: CanvasRenderingContext2D, c: Game): void {
-    for (const d of c.mbDemView) this.veXeDem(ctx, c, d, c.SP_MB, 105, 1.25, true, '✈', 250);
+    for (const d of c.mbDemView) this.veXeDem(ctx, c, d, c.SP_MB, MB_CENTRO, MB_TO, true, '✈', 180);
     this.veXeDem(ctx, c, c.ptDemView, c.SP_PT, 0, 2.6, false, '🛸', 560);
   }
 
