@@ -4,14 +4,14 @@
 import { hyp } from './toan';
 import {
   SUNG, MAU_HIEM, ST_TG, O_ST, KHU, YTE_T, DU_T, THINH_T, XAC_T, TUONG_BUA_T, TUONG_DAY, CUA_RONG, XE_HP, HU_T, banDoSt, gocLech, trenDaoSt, trongBui, vungDat,
-  type SinhTon, type Linh, type NhaSt, type TronSt, type LoaiSung, type HieuUng,
+  type SinhTon, type Linh, type NhaSt, type HopSt, type TronSt, type LoaiSung, type HieuUng,
 } from './sinh-ton';
 import {
   DV, KHUNG_NHA, bam, hopChao, hopDo, hopDu, hopHom, hopMayBay, hopNguoi, hopSung, hopXe, lat, layDa, mauHop, truc,
   type DangNguoi, type Gach, type HinhDo, type HopVe, type TenDa,
 } from './ve-khoi';
 import { datNv3, laNv3, taySung3, type VeNv } from './nhan-vat-3d';
-import { Luoi, May3D, rgb, trucCam, xepGan, type Cam, type CanhVe, type Mau } from './ve-3d';
+import { Luoi, May3D, rgb, trongNhin, trucCam, xepGan, type Cam, type TrucCam, type CanhVe, type Mau } from './ve-3d';
 
 const TAU = Math.PI * 2;
 export const MAU_NGUOI = ['#4da3ff', '#ffe23b'];
@@ -58,6 +58,17 @@ const TRANG: Mau = [255, 255, 255, 255];
 const dang = (d: Partial<DangNguoi>): DangNguoi => ({ goc: 0, t: 0, chay: false, nhay: false, tu: 'dung', nga: 0, sung: null, dam: 0, nem: false, ...d });
 export const tenDa = (l: { loai: string; ki: number }): string => (l.loai === 'nv' ? TEN_DA[l.ki] ?? 'mabu' : l.loai);
 /** Độ cao của người so với mặt đất (đang ngồi máy bay / đang rơi dù) */
+/** Đoạn thẳng (x1, y1) → (x2, y2) cắt hộp h */
+function catHop(x1: number, y1: number, x2: number, y2: number, h: HopSt): boolean {
+  let a = 0, b = 1;
+  for (const [p, d, lo, hi] of [[x1, x2 - x1, h.x, h.x + h.w], [y1, y2 - y1, h.y, h.y + h.h]] as const) {
+    if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) return false; continue; }
+    const u = (lo - p) / d, v = (hi - p) / d;
+    a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v));
+    if (a > b) return false;
+  }
+  return true;
+}
 export const doCao = (l: Linh): number => (l.trang === 'may' ? CAO_MB : l.trang === 'du' ? (l.duT / DU_T) * CAO_MB : 0);
 /** Cỡ cánh tay của chính mình trong góc nhìn thứ nhất */
 const CO_TAY = 1.5;
@@ -88,6 +99,10 @@ export class TheGioiSt {
   private tay = new Luoi(64);
   private tayDa = new Luoi(16);
   private nv: VeNv[] = [];
+  /** Các đoạn tường nhà (không tính thùng, rơm… thấp hơn đầu nhân vật) */
+  private tuongNha: HopSt[] | null = null;
+  /** Camera của nửa màn hình đang vẽ (để lọc nhân vật) */
+  private camVe: { c: Cam; t: TrucCam } | null = null;
   /** Góc nhìn đang hiện của từng người chơi (đuổi theo hướng thật cho mượt khi máy đánh hộ), tầm mắt */
   private nhin: ({ goc: number; mat: number; t: number } | null)[] = [null, null];
 
@@ -345,6 +360,7 @@ export class TheGioiSt {
     const { duc, nguoi, trong, tay, tayDa } = this;
     for (const q of [duc, nguoi, trong, tay, tayDa]) q.xoa();
     this.nv.length = 0;
+    this.camVe = { c: cam, t: trucCam(cam) };
     const cao = cam.z > 400;
     const suong: [number, number] = cao ? [5000 + cam.z * 2, 15000 + cam.z * 3] : [2600, 8200];
     this.canhDong(st, l, cam, t, cao ? 20000 : 6500);
@@ -396,8 +412,20 @@ export class TheGioiSt {
     const kinh = ds.filter((h) => h.mo);
     if (kinh.length) this.trong.moHinh(kinh, truc(goc, 1, nga), x, y, z, tl, LOP.get('trang')!);
   }
+  /** Nhân vật (chân ở x, y, z) có hiện trên camera đang vẽ không: trong khung nhìn và không bị tường nhà che kín */
+  thayNv(x: number, y: number, z: number): boolean {
+    const { c, t } = this.camVe!;
+    if (!trongNhin(c, t, x, y, z + 65, 125)) return false;
+    // Tường cao hơn cả tầm mắt lẫn đầu nhân vật: đứng dưới đất thì chỉ cần xét trên mặt phẳng. 5 tia trải hết bề ngang thân, bị chặn cả 5 mới coi là khuất
+    if (c.z > CAO_TUONG - 15 || z > 60) return true;
+    const dx = x - c.x, dy = y - c.y, d = hyp(dx, dy);
+    if (d < 200) return true;
+    const tuong = (this.tuongNha ??= banDoSt().tuong.filter((h) => !('loai' in h))), nx = -dy / d, ny = dx / d;
+    return [0, -40, 40, -80, 80].some((q) => !tuong.some((h) => catHop(c.x, c.y, x + nx * q, y + ny * q, h)));
+  }
   /** Quái là nhân vật 3D trơn (nhan-vat-3d.ts); người chơi là nhân vật khối: thân dán da, súng tô màu; vừa trúng đòn thì trắng toát */
   private veNguoi(ten: string, d: DangNguoi, x: number, y: number, z: number, tl = 1): void {
+    if (!this.thayNv(x, y, z)) return;
     const tr = truc(d.goc, 1, d.nga);
     if (laNv3(ten)) {
       datNv3(this.nv, ten, d, tr, x, y, z, tl);

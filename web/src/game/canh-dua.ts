@@ -6,7 +6,7 @@ import { BUOC, CHANG, KHOI_THO, O_DAT, bamSo, duongDua, type CanhVat, type Duong
 import { NGA_T, VP, vMax, type DuaNgua, type LoaiVp, type TayDua } from './dua-ngua';
 import { DV, bam, hopNguoi, lat, layDa, mauHop, truc, type Gach, type HopVe, type TenDa, type Truc, type V3 } from './ve-khoi';
 import { datNv3, type TenNv3, type VeNv } from './nhan-vat-3d';
-import { Luoi, May3D, rgb, xepGan, type Cam, type CanhVe, type Mau } from './ve-3d';
+import { Luoi, May3D, rgb, trongNhin, trucCam, xepGan, type Cam, type CanhVe, type Mau } from './ve-3d';
 
 const TAU = Math.PI * 2;
 const TRANG: Mau = [255, 255, 255, 255];
@@ -441,7 +441,8 @@ export class CanhDua {
     const thay = (px: number, py: number, bk: number, xa: number) => { const dx = px - cam.x, dy = py - cam.y, z = dx * fx + dy * fy; return z > -bk && z < xa && Math.abs(dy * fx - dx * fy) < Math.max(0, z) * cam.tx + bk * sec; };
     // Mảnh gần vẽ trước: chỗ bị tường / đất gần che thì GPU bỏ qua luôn, khỏi tô chồng
     for (const m of xepGan(this.manh.filter((q) => thay(q.x, q.y, R, SUONG[1])), cam)) manh.push([m.dau, m.so]);
-    for (const o of g.dua) if (thay(o.x, o.y, 200, 9000)) this.veNgua(g, o, t, da);
+    const tc = trucCam(cam);
+    for (const o of g.dua) if (thay(o.x, o.y, 200, 9000) && trongNhin(cam, tc, o.x, o.y, o.z + o.cao + 110, 260) && this.thayNgua(cam, o)) this.veNgua(g, o, t, da);
     for (const v of g.vp) if (v.cho <= 0 && thay(v.x, v.y, 80, 5200)) this.veVp(v.loai, v.x, v.y, v.z, t);
     for (const c of g.cuu) {
       const p = d.diem(c.s, c.u);
@@ -461,6 +462,20 @@ export class CanhDua {
     q.t = t; q.m = m;
     const v: CanhVe = { suong: SUONG, mauSuong: [m[0]!, m[1]!, m[2]!], troi: [m[3]!, m[4]!, m[5]!], khongDat: true, bo: [0, 0, 1e9], bo1: [0, 0, 0], nem: [0, 0, 0], gio: t };
     this.may!.ve(x, w, cam, v, manh, duc, nguoi, trong, this.trongLuoi, this.trongLuoi, this.nv);
+  }
+
+  /** Ngựa + người cưỡi không bị vách đất che kín: 3 tia tới ngang đầu người cưỡi (đất đặc nên đầu khuất là cả con khuất), đất phải cao hơn tia hẳn 70 mới tính là che */
+  thayNgua(cam: Cam, r: TayDua): boolean {
+    const dx = r.x - cam.x, dy = r.y - cam.y, d = hyp(dx, dy), dinh = r.z + r.cao + 260;
+    if (d < 700) return true;
+    const n = Math.ceil(d / 60);
+    for (const q of [0, -110, 110]) {
+      const x1 = r.x - (dy / d) * q, y1 = r.y + (dx / d) * q;
+      let che = false;
+      for (let i = 1; i < n - 1 && !che; i++) { const k = i / n; che = this.d.caoDat(cam.x + (x1 - cam.x) * k, cam.y + (y1 - cam.y) * k) > cam.z + (dinh - cam.z) * k + 70; }
+      if (!che) return true;
+    }
+    return false;
   }
 
   private o(x: number, y: number, z: number, s: number, mau: string): void {

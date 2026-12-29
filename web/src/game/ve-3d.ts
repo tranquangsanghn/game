@@ -127,6 +127,14 @@ export function trucCam(c: Cam): TrucCam {
 /** Trần hệ số điểm ảnh của canvas 3D (Đảo Sinh Tồn, đua ngựa) cho nhẹ máy */
 export const DPR_3D = 1.5;
 
+/** Quả cầu tâm (x, y, z) bán kính r có chạm vào khung nhìn của camera không (cả ngang lẫn dọc); t = trucCam(c) */
+export function trongNhin(c: Cam, t: TrucCam, x: number, y: number, z: number, r: number): boolean {
+  const dx = x - c.x, dy = y - c.y, dz = z - c.z, q = Math.max(0, dx * t.f[0] + dy * t.f[1] + dz * t.f[2]);
+  if (dx * t.f[0] + dy * t.f[1] + dz * t.f[2] < -r) return false;
+  return Math.abs(dx * t.r[0] + dy * t.r[1] + dz * t.r[2]) < q * c.tx + r * Math.sqrt(1 + c.tx * c.tx)
+    && Math.abs(dx * t.u[0] + dy * t.u[1] + dz * t.u[2]) < q * c.ty + r * Math.sqrt(1 + c.ty * c.ty);
+}
+
 const GAN = 5;
 const XA = 60000;
 /** Nhân vật 3D xa hơn mức này thì vẽ lưới ít chi tiết */
