@@ -272,7 +272,7 @@ const taoMayBay = (x: number, y: number, nha?: number): MayBay => ({ nha, khach:
  * noi = bến đang đậu / vừa rời (chỉ số PT_BEN), bến kế tiếp là noi + 1 (hết vòng thì về Lục địa Gà); mo = độ mở cửa 0..1; cho = người vừa bước ra, phải đi khỏi mới lên lại được
  */
 export interface PhiThuyen { x: number; y: number; pha: 'dau' | 'cat' | 'bay' | 'ha' | 'ra' | 'no'; t: number; z: number; mo: number; ngoi: number[]; cho: number[]; lat: boolean; noi: number; vuon: { x: number; y: number }; /** chỗ ngay dưới xe trên quả cầu, như MayBay.cx / cy */ cx: number; cy: number; }
-const SP_PT: KhungSprite = { atlas: 'assets/game/phi_thuyen.png', atlasW: 1800, atlasH: 480, w: 300, h: 240, cot: 6, neoX: 150, neoY: 230 };
+const SP_PT: KhungSprite = { atlas: 'assets/game/phi_thuyen.webp', atlasW: 1800, atlasH: 528, w: 300, h: 264, cot: 6, neoX: 150, neoY: 230 };
 const PT_TO = 2.6;
 const PT_NANG = 480;
 /** Bán kính lên phi thuyền và bán kính lại gần thì cửa mở */
@@ -1838,7 +1838,7 @@ export class Game {
       this.ctxNen = this.canvasNen.getContext('2d');
       this.ve.napTruoc(...NHAN_VAT.map((v) => v.atlas), SP_VG_CHUONG.atlas, SP_CAU.atlas, SP_NGOC.atlas, SP_MB.atlas, SP_PT.atlas, SP_CELL.atlas, SP_CELL_TIEC.atlas, SP_GINYU.atlas, SP_FRIEZA.atlas, SP_FRIEZA_VANG.atlas, SP_BOM.atlas, SP_BA.atlas, SP_QUAI.atlas, SP_NGUA.atlas, ...CHUONG_LOAI.map((l) => l.atlas));
       for (const sp of [GA_TRANG, GA_DO, GA_DEN, GA_TUONG]) this.ve.atlasMuot.add(sp.atlas);
-      this.ve.mipTruoc(GA_TRANG.atlas, GA_DO.atlas, GA_DEN.atlas, GA_TUONG.atlas, SP_MB.atlas, SP_NGOC.atlas, SP_FRIEZA_VANG.atlas);
+      this.ve.mipTruoc(GA_TRANG.atlas, GA_DO.atlas, GA_DEN.atlas, GA_TUONG.atlas, SP_MB.atlas, SP_PT.atlas, SP_NGOC.atlas, SP_FRIEZA_VANG.atlas);
       for (const sp of [GA_TRANG, GA_DO, GA_DEN]) this.ve.nhuomTruoc(sp.atlas, [MAU_SANG, LOC_SOCOLA, LOC_SOCOLA_HONG]);
       this.ve.nhuomTruoc(GA_TUONG.atlas, [MAU_SANG, LOC_BAO, LOC_DEN, LOC_VANG, LOC_DO, LOC_SOCOLA, LOC_THE, LOC_LAO, LOC_BAY, LOC_TRON, LOC_SO_HO]);
       this.ve.nhuomTruoc(SP_CELL.atlas, [LOC_SOCOLA]);

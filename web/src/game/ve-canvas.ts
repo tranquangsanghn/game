@@ -835,7 +835,7 @@ export class VeCanvas {
       ctx.save();
       ctx.translate(px + h.rung * to, xeY + (b.pt ? 90 * ro : 0));
       ctx.scale(to, to);
-      this.sprite(ctx, b.pt ? c.SP_PT : c.SP_MB, h.khung, h.lat, !b.pt);
+      this.sprite(ctx, b.pt ? c.SP_PT : c.SP_MB, h.khung, h.lat, true);
       ctx.restore();
     }
     // Chưởng quái bắn lên xe: vệt sáng từ chỗ quái đứng tới xe
@@ -1126,8 +1126,8 @@ export class VeCanvas {
       else if (o.loai === 'conbu') this.veConBu(ctx, c, o.cb);
       else if (o.loai === 'conGia') this.veConGia(ctx, c, o.cg);
       else if (o.loai === 'nguaDa') this.veTuongNgua(ctx, c, o.i);
-      else if (o.loai === 'mb') this.veMayBay(ctx, o.h, c.SP_MB, true);
-      else if (o.loai === 'pt') this.veMayBay(ctx, c.ptView, c.SP_PT, false);
+      else if (o.loai === 'mb') this.veMayBay(ctx, o.h, c.SP_MB);
+      else if (o.loai === 'pt') this.veMayBay(ctx, c.ptView, c.SP_PT);
       else this.veNhanVat(ctx, c, o.p);
     }
     // Ngọc rồng luôn thấy, kể cả rơi sau nhà / cây to (không thì không tìm ra)
@@ -1461,7 +1461,7 @@ export class VeCanvas {
   }
 
   // Máy bay / phi thuyền: bóng dưới đất (khi đang bay), thân (theo khung atlas), nhãn số người đã lên trên đầu
-  private veMayBay(ctx: CanvasRenderingContext2D, h: MbHinh | null, sp: KhungSprite, muot: boolean): void {
+  private veMayBay(ctx: CanvasRenderingContext2D, h: MbHinh | null, sp: KhungSprite): void {
     if (!h || h.a <= 0) return;
     ctx.save();
     ctx.globalAlpha = h.a;
@@ -1473,7 +1473,7 @@ export class VeCanvas {
     }
     ctx.translate(h.x + h.rung, h.y - h.nang);
     ctx.scale(h.to, h.to);
-    this.sprite(ctx, sp, h.khung, h.lat, muot);
+    this.sprite(ctx, sp, h.khung, h.lat, true);
     ctx.restore();
     if (!h.nhan) return;
     ctx.save();
@@ -1491,18 +1491,18 @@ export class VeCanvas {
 
   // Máy bay đã nổ: bóng mờ ở chỗ nó sẽ xuất hiện lại kèm số giây đếm ngược
   private veMbDem(ctx: CanvasRenderingContext2D, c: Game): void {
-    for (const d of c.mbDemView) this.veXeDem(ctx, c, d, c.SP_MB, MB_CENTRO, MB_TO, true, '✈', 180);
-    this.veXeDem(ctx, c, c.ptDemView, c.SP_PT, 0, 2.6, false, '🛸', 560);
+    for (const d of c.mbDemView) this.veXeDem(ctx, c, d, c.SP_MB, MB_CENTRO, MB_TO, '✈', 180);
+    this.veXeDem(ctx, c, c.ptDemView, c.SP_PT, 0, 2.6, '🛸', 560);
   }
 
   // Xe (máy bay / phi thuyền) đã nổ: bóng mờ ở chỗ xuất hiện lại kèm số giây đếm ngược
-  private veXeDem(ctx: CanvasRenderingContext2D, c: Game, d: { x: number; y: number; con: number } | null, sp: KhungSprite, nang: number, to: number, muot: boolean, kyHieu: string, chuCao: number): void {
+  private veXeDem(ctx: CanvasRenderingContext2D, c: Game, d: { x: number; y: number; con: number } | null, sp: KhungSprite, nang: number, to: number, kyHieu: string, chuCao: number): void {
     if (!d) return;
     ctx.save();
     ctx.globalAlpha = 0.3 + 0.1 * Math.sin(c.t * 4);
     ctx.translate(d.x, d.y - nang);
     ctx.scale(to, to);
-    this.sprite(ctx, sp, 0, false, muot);
+    this.sprite(ctx, sp, 0, false, true);
     ctx.restore();
     ctx.save();
     ctx.font = `800 56px ${FONT}`;

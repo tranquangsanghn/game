@@ -64,23 +64,23 @@ function mauMayBay(GACH) {
   };
   const cuc = (K, x, y, z, t, s = 0.5) => K.P(x, y, z, t, [0.5 - s, 0.5 - s, 0.5 - s, 0.5 + s, 0.5 + s, 0.5 + s]);
   const HINH = {
-    mb0: (K) => than(K),
-    mb1: (K) => { than(K); lua(K, 3, true); },
-    mb2: (K) => {
+    khung0: (K) => than(K),
+    khung1: (K) => { than(K); lua(K, 3, true); },
+    khung2: (K) => {
       than(K); lua(K, 6, false);
       // Vệt gió khối dẹt phía sau
       for (const [x, y, z] of [[-3, -1, 5], [-4, 1, 3], [-3, 7, 3], [-2, -7, 4]]) for (let i = 0; i < 2; i++) K.P(x + i, y, z, 'trang', [0, 0.42, 0.42, 1, 0.58, 0.58]);
     },
-    mb3: (K, r) => {
+    khung3: (K, r) => {
       than(K); lua(K, 4, false);
       for (let i = 0; i < 26; i++) { const g = (i / 26) * Math.PI * 2, R = 7 + r() * 1.6; const x = Math.round(TX + Math.cos(g) * R), y = Math.round(TY + Math.sin(g) * R); if (!K.lay(x, y, 0)) cuc(K, x, y, 0, 'mbBui', 0.25 + r() * 0.25); }
     },
-    mb4: (K, r) => {
+    khung4: (K, r) => {
       than(K, true); lua(K, 2, false);
       for (const [x, y, z] of [[4, 1, 4], [5, 2, 4], [7, 1, 6]]) cuc(K, x, y, z, 'lua', 0.42);
       for (const [cx, cy, z0] of [[3, 0, 5], [7, 0, 7]]) for (let i = 0; i < 6; i++) for (let j = 0; j < 2 + (i >> 1); j++) cuc(K, Math.round(cx - i * 0.8 + (r() - 0.5) * 2), Math.round(cy + (r() - 0.5) * 2), z0 + i, i < 2 ? 'mbKhoiToi' : 'mbKhoi', 0.3 + r() * 0.2);
     },
-    mb5: (K, r) => {
+    khung5: (K, r) => {
       // Quả cầu lửa lởm chởm, khói quanh rìa, mảnh máy bay văng ra
       const TZ = 4;
       K.S(5, 0, TZ, 5.3, 5.3, 5.3, (x, y, z, d) => (d > 0.55 && r() < 0.3 ? null : d > 0.8 ? (r() < 0.45 ? 'mbKhoi' : 'mbLuaDo') : r() < 0.35 ? 'mbLuaTrang' : r() < 0.6 ? 'lua' : 'mbLuaDo'));
@@ -92,26 +92,34 @@ function mauMayBay(GACH) {
   return { GACH, DAT: {}, PP, HINH: Object.fromEntries(Object.entries(HINH).map(([t, f]) => [t, { f, pp: PP, bien: 1, nen: [TX, TY, TX, TY] }])) };
 }
 
-/** Điểm mặt đất dưới tâm thân nằm dưới tâm khung chừng này điểm ảnh (= MB_CENTRO / MB_TO trong game.ts) */
-const CHAN = 84;
-
-(async () => {
+/**
+ * Dựng các mô hình khung (`mau(GACH)` trả { GACH, DAT, HINH: { khung0, khung1… } }, mỗi mô hình có `nen` = điểm mặt đất dưới tâm thân) rồi xếp thành atlas.
+ * o = { mau, cot, hang, w, h, x, y, bong, ra }: khung w × h điểm ảnh, điểm mặt đất dưới tâm thân ở (x, y) trong khung; bong[i] = độ đậm bóng tròn vẽ sẵn dưới khung i
+ */
+async function xuatAtlas(o) {
   const b = await chromium.launch(), p = await b.newPage();
   p.on('pageerror', (e) => console.log('LỖI', e.message));
   const goc = fs.readFileSync(path.join(__dirname, 'tao-canh-khoi-mau.js'), 'utf8');
   const kq = await p.evaluate(`(async () => { ${goc}
-    const kq = (${may.toString()})((${mauMayBay.toString()})(GACH));
+    const o = ${JSON.stringify({ ...o, mau: undefined })};
+    const kq = (${may.toString()})((${o.mau.toString()})(GACH));
     const anh = new Image(); anh.src = kq.png; await anh.decode();
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 1536; const g = c.getContext('2d'), tran = [];
-    for (let i = 0; i < 6; i++) {
-      const m = kq.meta['mb' + i], n = kq.nen['mb' + i][0], X = (i % 2) * 512, Y = (i >> 1) * 512;
-      const x = Math.round(256 - m.ax - n[0]), y = Math.round(256 + ${CHAN} - m.ay - n[1]);
-      if (x < 0 || y < 0 || x + m.w > 512 || y + m.h > 512) tran.push([i, x, y, m.w, m.h]);
-      g.save(); g.beginPath(); g.rect(X, Y, 512, 512); g.clip(); g.drawImage(anh, m.sx, m.sy, m.w, m.h, X + x, Y + y, m.w, m.h); g.restore();
+    const c = document.createElement('canvas'); c.width = o.w * o.cot; c.height = o.h * o.hang; const g = c.getContext('2d'), tran = [];
+    for (let i = 0; i < o.cot * o.hang; i++) {
+      const m = kq.meta['khung' + i], n = kq.nen['khung' + i][0], X = (i % o.cot) * o.w, Y = Math.floor(i / o.cot) * o.h;
+      const x = Math.round(o.x - m.ax - n[0]), y = Math.round(o.y - m.ay - n[1]);
+      if (x < 0 || y < 0 || x + m.w > o.w || y + m.h > o.h) tran.push([i, x, y, m.w, m.h]);
+      g.save(); g.beginPath(); g.rect(X, Y, o.w, o.h); g.clip();
+      if (o.bong?.[i]) { g.fillStyle = 'rgba(16,20,34,' + o.bong[i] + ')'; for (let v = -6; v < 6; v++) { const r = Math.round(13 * Math.sqrt(1 - ((v + 0.5) / 6) ** 2)); g.fillRect(X + o.x - r * 11, Y + o.y + v * 11, r * 22, 11); } }
+      g.drawImage(anh, m.sx, m.sy, m.w, m.h, X + x, Y + y, m.w, m.h); g.restore();
     }
-    return { png: c.toDataURL('image/png'), tran };
+    return { png: c.toDataURL(o.ra.endsWith('.webp') ? 'image/webp' : 'image/png', 0.92), tran };
   })()`);
   await b.close();
   if (kq.tran.length) console.log('Tràn khung [khung, x, y, rộng, cao]:', JSON.stringify(kq.tran));
-  fs.writeFileSync(path.join(__dirname, '..', 'web/public/assets/game/may_bay.png'), Buffer.from(kq.png.split(',')[1], 'base64'));
-})();
+  fs.writeFileSync(path.join(__dirname, '..', 'web/public/assets/game', o.ra), Buffer.from(kq.png.split(',')[1], 'base64'));
+}
+
+module.exports = { xuatAtlas };
+// Tâm khung (256, 256) là tâm thân; mặt đất dưới tâm khung 84 điểm ảnh (= MB_CENTRO / MB_TO trong game.ts)
+if (require.main === module) xuatAtlas({ mau: mauMayBay, cot: 2, hang: 3, w: 512, h: 512, x: 256, y: 256 + 84, ra: 'may_bay.png' });
